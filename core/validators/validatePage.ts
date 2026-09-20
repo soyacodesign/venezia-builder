@@ -1,0 +1,891 @@
+import { z } from 'zod';
+import { BLOCK_TYPES } from '../types/schema';
+import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page';
+import type {
+  GlobalSettings,
+  Block,
+  StyleProps,
+  AdvancedProps,
+  CssLength,
+  TypographyValue,
+  Responsive,
+  TextAlign,
+  TokenOrValue,
+  SeoResult,
+  JsonLdNode,
+  FaqQuestionJsonLd,
+  LocalBusinessJsonLd,
+  OpeningHoursSpecification
+} from '../types';
+
+export type ValidationCode =
+  | 'invalid_page'
+  | 'invalid_scheme'
+  | 'invalid_identifier'
+  | 'invalid_font_family'
+  | 'invalid_json_ld'
+  | 'css_function_forbidden'
+  | 'unknown_block_type'
+  | 'unknown_global_token'
+  | 'out_of_range'
+  | 'invalid_length'
+  | 'invalid_color'
+  | 'invalid_custom_class'
+  | 'invalid_image'
+  | 'invalid_custom_property'
+  | 'unknown_property'
+  | 'invalid_richtext'
+  | 'duplicate_block_id'
+  | 'invalid_heading_level'
+  | 'unsupported_schema_version';
+
+const VALIDATION_CODES: readonly string[] = [
+  'invalid_page',
+  'invalid_scheme',
+  'invalid_identifier',
+  'invalid_font_family',
+  'invalid_json_ld',
+  'css_function_forbidden',
+  'unknown_block_type',
+  'unknown_global_token',
+  'out_of_range',
+  'invalid_length',
+  'invalid_color',
+  'invalid_custom_class',
+  'invalid_image',
+  'invalid_custom_property',
+  'unknown_property',
+  'invalid_richtext',
+  'duplicate_block_id',
+  'invalid_heading_level',
+  'unsupported_schema_version'
+];
+
+export interface ValidationIssue {
+  code: ValidationCode;
+  path: string;
+  message: string;
+}
+
+export class PageValidationError extends Error {
+  readonly issues: ValidationIssue[];
+
+  constructor(issues: ValidationIssue[]) {
+    super(`Page validation failed with ${issues.length} issue(s)`);
+    this.name = 'PageValidationError';
+    this.issues = issues;
+  }
+}
+
+import {
+  isCssIdentifier,
+  isCssLength,
+  isCssLengthOrAuto,
+  isCssUnitlessOrLength,
+  isSafeColorValue,
+  isSafeFontFamily,
+  isSafePlainText,
+  isSafeHttpsUrl,
+  looksLikeUrl,
+  isSafeUrl,
+  TIME_OF_DAY_REGEX
+} from '../security/cssValues';
+
+const BLOCK_TYPE_SET: ReadonlySet<string> = new Set(BLOCK_TYPES);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isValidationCode(value: unknown): value is ValidationCode {
+  return typeof value === 'string' && VALIDATION_CODES.includes(value);
+}
+
+const CssIdentifierSchema = z.string().refine(isCssIdentifier, {
+  params: { code: 'invalid_identifier' }
+});
+
+const CssLengthSchema = z.string().refine(isCssLength, {
+  params: { code: 'invalid_length' }
+});
+
+const CssLengthOrAutoSchema = z.string().refine(isCssLengthOrAuto, {
+  params: { code: 'invalid_length' }
+});
+
+const CssUnitlessOrLengthSchema = z.string().refine(isCssUnitlessOrLength, {
+  params: { code: 'invalid_length' }
+});
+
+const SafeColorSchema = z.string().refine(isSafeColorValue, {
+  params: { code: 'invalid_color' }
+});
+
+const SafeFontFamilySchema = z.string().refine(isSafeFontFamily, {
+  params: { code: 'invalid_font_family' }
+});
+
+const PlainTextSchema = z.string().refine(isSafePlainText, {
+  params: { code: 'invalid_custom_property' }
+});
+
+const FontWeightSchema = z.union([
+  z.literal(100),
+  z.literal(200),
+  z.literal(300),
+  z.literal(400),
+  z.literal(500),
+  z.literal(600),
+  z.literal(700),
+  z.literal(800),
+  z.literal(900)
+]);
+
+const BorderStyleSchema = z.enum(['solid', 'dashed', 'dotted', 'double', 'none']);
+const ShadowSchema = z.enum(['none', 'sm', 'md', 'lg', 'custom']);
+const TextTransformSchema = z.enum(['none', 'uppercase', 'capitalize']);
+const TextAlignSchema = z.enum(['left', 'center', 'right']);
+
+function createTokenOrValueSchema<T extends z.ZodTypeAny>(valueSchema: T) {
+  return z.union([
+    z.object({ source: z.literal('global'), tokenId: CssIdentifierSchema }),
+    z.object({ source: z.literal('custom'), value: valueSchema })
+  ]);
+}
+
+const ResponsiveLengthSchema = z.object({
+  desktop: CssLengthSchema,
+  tablet: CssLengthSchema.optional(),
+  mobile: CssLengthSchema.optional()
+});
+
+const ResponsiveAlignSchema = z.object({
+  desktop: TextAlignSchema,
+  tablet: TextAlignSchema.optional(),
+  mobile: TextAlignSchema.optional()
+});
+
+const TypographyValueSchema = z.object({
+  font: createTokenOrValueSchema(SafeFontFamilySchema),
+  size: ResponsiveLengthSchema,
+  weight: FontWeightSchema,
+  lineHeight: CssUnitlessOrLengthSchema,
+  letterSpacing: CssLengthSchema,
+  transform: TextTransformSchema.optional(),
+  align: ResponsiveAlignSchema.optional()
+});
+
+const SpacingValueSchema = z.object({
+  top: CssLengthSchema,
+  right: CssLengthSchema,
+  bottom: CssLengthSchema,
+  left: CssLengthSchema
+});
+
+const MarginValueSchema = z.object({
+  top: CssLengthOrAutoSchema,
+  right: CssLengthOrAutoSchema,
+  bottom: CssLengthOrAutoSchema,
+  left: CssLengthOrAutoSchema
+});
+
+const StylePropsSchema = z.object({
+  color: createTokenOrValueSchema(SafeColorSchema).optional(),
+  backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
+  gradient: z
+    .object({
+      from: createTokenOrValueSchema(SafeColorSchema),
+      to: createTokenOrValueSchema(SafeColorSchema),
+      angle: z
+        .number()
+        .refine((val) => val >= 0 && val <= 360, {
+          params: { code: 'out_of_range' }
+        })
+    })
+    .optional(),
+  typography: TypographyValueSchema.optional(),
+  padding: SpacingValueSchema.optional(),
+  margin: MarginValueSchema.optional(),
+  borderRadius: CssLengthSchema.optional(),
+  border: z
+    .object({
+      width: CssLengthSchema,
+      style: BorderStyleSchema,
+      color: createTokenOrValueSchema(SafeColorSchema)
+    })
+    .optional(),
+  shadow: ShadowSchema.optional(),
+  opacity: z
+    .number()
+    .refine((val) => val >= 0 && val <= 1, {
+      params: { code: 'out_of_range' }
+    })
+    .optional()
+});
+
+const AdvancedPropsSchema = z.object({
+  customClass: z
+    .string()
+    .refine(
+      (val) => {
+        const tokens = val.trim().split(/\s+/).filter((t) => t.length > 0);
+        return tokens.every((token) => isCssIdentifier(token) && !token.startsWith('sb-'));
+      },
+      {
+        params: { code: 'invalid_custom_class' }
+      }
+    )
+    .optional(),
+  visibility: z
+    .object({
+      hideOnTablet: z.boolean().optional(),
+      hideOnMobile: z.boolean().optional()
+    })
+    .optional(),
+  animation: z.enum(['none', 'fade-up', 'fade-in']).optional(),
+  anchorId: CssIdentifierSchema.optional()
+});
+
+const ImageValueSchema = z.object({
+  src: z.string().refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } }),
+  alt: z.string().min(1).refine(isSafePlainText, { params: { code: 'invalid_image' } }),
+  width: z.number().positive(),
+  height: z.number().positive()
+});
+
+const GlobalColorItemSchema = z.object({
+  id: CssIdentifierSchema,
+  name: PlainTextSchema,
+  value: SafeColorSchema
+});
+
+const GlobalFontItemSchema = z.object({
+  id: CssIdentifierSchema,
+  name: PlainTextSchema,
+  family: SafeFontFamilySchema,
+  fallback: SafeFontFamilySchema,
+  weights: z.array(FontWeightSchema)
+});
+
+const BlockSchema = z.object({
+  id: CssIdentifierSchema,
+  type: z
+    .string()
+    .refine((value) => BLOCK_TYPE_SET.has(value), {
+      params: { code: 'unknown_block_type' }
+    }),
+  content: z.record(z.string(), z.unknown()),
+  styles: StylePropsSchema.optional(),
+  advanced: AdvancedPropsSchema.optional()
+});
+
+const GlobalSettingsSchema = z.object({
+  colors: z.array(GlobalColorItemSchema),
+  fonts: z.array(GlobalFontItemSchema),
+  typographyPresets: z.object({
+    heading: TypographyValueSchema,
+    body: TypographyValueSchema,
+    accent: TypographyValueSchema
+  }),
+  layout: z.object({
+    containerWidth: z.number().positive(),
+    sectionGap: CssLengthSchema,
+    breakpoints: z
+      .object({
+        tablet: z.number().positive(),
+        mobile: z.number().positive()
+      })
+      .refine((value) => value.tablet > value.mobile, {
+        params: { code: 'out_of_range' }
+      })
+  }),
+  borderRadius: CssLengthSchema
+});
+
+const JsonLdTextSchema = z
+  .string()
+  .min(1)
+  .max(2000)
+  .refine(isSafePlainText, { params: { code: 'invalid_json_ld' } });
+
+const DayOfWeekSchema = z.enum([
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday'
+]);
+
+const TimeOfDaySchema = z.string().refine((value) => TIME_OF_DAY_REGEX.test(value), {
+  params: { code: 'invalid_json_ld' }
+});
+
+const OpeningHoursSchema = z.object({
+  dayOfWeek: z.array(DayOfWeekSchema).min(1),
+  opens: TimeOfDaySchema,
+  closes: TimeOfDaySchema
+});
+
+const FaqQuestionSchema = z.object({
+  '@type': z.literal('Question'),
+  name: JsonLdTextSchema,
+  acceptedAnswer: z.object({
+    '@type': z.literal('Answer'),
+    text: JsonLdTextSchema
+  })
+});
+
+const FaqPageSchema = z.object({
+  '@type': z.literal('FAQPage'),
+  mainEntity: z.array(FaqQuestionSchema)
+});
+
+const LocalBusinessSchema = z.object({
+  '@type': z.enum(['ExerciseGym', 'HealthClub']),
+  name: JsonLdTextSchema,
+  address: JsonLdTextSchema.optional(),
+  telephone: JsonLdTextSchema.optional(),
+  openingHoursSpecification: z.array(OpeningHoursSchema).optional()
+});
+
+const JsonLdNodeSchema = z.union([FaqPageSchema, LocalBusinessSchema]);
+
+const SeoSchema = z.object({
+  title: PlainTextSchema,
+  description: PlainTextSchema,
+  og: z.object({
+    title: PlainTextSchema,
+    description: PlainTextSchema,
+    image: z.string().refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } }).optional()
+  }),
+  jsonLd: z.array(JsonLdNodeSchema)
+});
+
+const PageSchema = z.object({
+  schemaVersion: z
+    .any()
+    .refine((val) => val === CURRENT_SCHEMA_VERSION, {
+      params: { code: 'unsupported_schema_version' }
+    }),
+  globalSettings: GlobalSettingsSchema,
+  blocks: z.array(BlockSchema),
+  seo: SeoSchema
+});
+
+type ParsedPage = z.infer<typeof PageSchema>;
+type ParsedBlock = z.infer<typeof BlockSchema>;
+type ParsedTypography = z.infer<typeof TypographyValueSchema>;
+type ParsedStyleProps = z.infer<typeof StylePropsSchema>;
+type ParsedAdvancedProps = z.infer<typeof AdvancedPropsSchema>;
+type ParsedJsonLdNode = z.infer<typeof JsonLdNodeSchema>;
+
+function buildTypography(parsed: ParsedTypography): TypographyValue {
+  const size: Responsive<CssLength> = { desktop: parsed.size.desktop };
+  if (parsed.size.tablet !== undefined) size.tablet = parsed.size.tablet;
+  if (parsed.size.mobile !== undefined) size.mobile = parsed.size.mobile;
+
+  const typography: TypographyValue = {
+    font: parsed.font,
+    size,
+    weight: parsed.weight,
+    lineHeight: parsed.lineHeight,
+    letterSpacing: parsed.letterSpacing
+  };
+
+  if (parsed.transform !== undefined) typography.transform = parsed.transform;
+
+  if (parsed.align !== undefined) {
+    const align: Responsive<TextAlign> = { desktop: parsed.align.desktop };
+    if (parsed.align.tablet !== undefined) align.tablet = parsed.align.tablet;
+    if (parsed.align.mobile !== undefined) align.mobile = parsed.align.mobile;
+    typography.align = align;
+  }
+
+  return typography;
+}
+
+function buildOpeningHours(parsed: z.infer<typeof OpeningHoursSchema>): OpeningHoursSpecification {
+  return {
+    dayOfWeek: [...parsed.dayOfWeek],
+    opens: parsed.opens,
+    closes: parsed.closes
+  };
+}
+
+function buildJsonLdNode(parsed: ParsedJsonLdNode): JsonLdNode {
+  if ('mainEntity' in parsed) {
+    const questions: FaqQuestionJsonLd[] = parsed.mainEntity.map((question) => ({
+      '@type': 'Question',
+      name: question.name,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: question.acceptedAnswer.text
+      }
+    }));
+    return { '@type': 'FAQPage', mainEntity: questions };
+  }
+
+  const business: LocalBusinessJsonLd = {
+    '@type': parsed['@type'],
+    name: parsed.name
+  };
+  if (parsed.address !== undefined) business.address = parsed.address;
+  if (parsed.telephone !== undefined) business.telephone = parsed.telephone;
+  if (parsed.openingHoursSpecification !== undefined) {
+    business.openingHoursSpecification = parsed.openingHoursSpecification.map(buildOpeningHours);
+  }
+  return business;
+}
+
+function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
+  const styles: StyleProps = {};
+
+  if (parsed.color !== undefined) styles.color = parsed.color;
+  if (parsed.backgroundColor !== undefined) styles.backgroundColor = parsed.backgroundColor;
+
+  if (parsed.gradient !== undefined) {
+    styles.gradient = {
+      from: parsed.gradient.from,
+      to: parsed.gradient.to,
+      angle: parsed.gradient.angle
+    };
+  }
+
+  if (parsed.typography !== undefined) styles.typography = buildTypography(parsed.typography);
+
+  if (parsed.padding !== undefined) {
+    styles.padding = {
+      top: parsed.padding.top,
+      right: parsed.padding.right,
+      bottom: parsed.padding.bottom,
+      left: parsed.padding.left
+    };
+  }
+
+  if (parsed.margin !== undefined) {
+    styles.margin = {
+      top: parsed.margin.top,
+      right: parsed.margin.right,
+      bottom: parsed.margin.bottom,
+      left: parsed.margin.left
+    };
+  }
+
+  if (parsed.borderRadius !== undefined) styles.borderRadius = parsed.borderRadius;
+
+  if (parsed.border !== undefined) {
+    styles.border = {
+      width: parsed.border.width,
+      style: parsed.border.style,
+      color: parsed.border.color
+    };
+  }
+
+  if (parsed.shadow !== undefined) styles.shadow = parsed.shadow;
+  if (parsed.opacity !== undefined) styles.opacity = parsed.opacity;
+
+  return styles;
+}
+
+function buildAdvancedProps(parsed: ParsedAdvancedProps): AdvancedProps {
+  const advanced: AdvancedProps = {};
+
+  if (parsed.customClass !== undefined) advanced.customClass = parsed.customClass;
+  if (parsed.animation !== undefined) advanced.animation = parsed.animation;
+  if (parsed.anchorId !== undefined) advanced.anchorId = parsed.anchorId;
+
+  if (parsed.visibility !== undefined) {
+    const visibility: NonNullable<AdvancedProps['visibility']> = {};
+    if (parsed.visibility.hideOnTablet !== undefined) visibility.hideOnTablet = parsed.visibility.hideOnTablet;
+    if (parsed.visibility.hideOnMobile !== undefined) visibility.hideOnMobile = parsed.visibility.hideOnMobile;
+    advanced.visibility = visibility;
+  }
+
+  return advanced;
+}
+
+function scanContentValue(value: unknown, path: string, issues: ValidationIssue[]): void {
+  if (typeof value === 'string') {
+    if (looksLikeUrl(value) && !isSafeUrl(value)) {
+      issues.push({
+        code: 'invalid_scheme',
+        path,
+        message: 'Content string looks like a URL and is not allowed by the scheme allowlist'
+      });
+    }
+    return;
+  }
+
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return;
+
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => scanContentValue(item, `${path}[${index}]`, issues));
+    return;
+  }
+
+  if (!isRecord(value)) return;
+
+  if ('src' in value) {
+    const image = ImageValueSchema.safeParse(value);
+    if (!image.success) {
+      issues.push({
+        code: 'invalid_image',
+        path,
+        message: 'Object with "src" must be a complete ImageValue with https src, non-empty alt and positive dimensions'
+      });
+    }
+    return;
+  }
+
+  // Detección de nodo RichText por su discriminante "type"
+  if ('type' in value && typeof value['type'] === 'string') {
+    const nodeType = value['type'];
+    const allowedRichTextTypes = new Set(['paragraph', 'heading', 'list', 'list-item', 'link']);
+    if (allowedRichTextTypes.has(nodeType)) {
+      validateRichTextNode(value, path, 0, issues);
+      return;
+    }
+  }
+
+  for (const [key, nested] of Object.entries(value)) {
+    scanContentValue(nested, `${path}.${key}`, issues);
+  }
+}
+
+function validateRichTextNode(
+  node: Record<string, unknown>,
+  path: string,
+  depth: number,
+  issues: ValidationIssue[]
+): void {
+  // Profundidad máxima <= 2 (bloque -> link -> span o list -> item -> link/span)
+  if (depth > 2) {
+    issues.push({
+      code: 'invalid_richtext',
+      path,
+      message: 'Rich text node exceeds maximum allowed nesting depth'
+    });
+    return;
+  }
+
+  const nodeType = node['type'];
+
+  if (nodeType === 'paragraph') {
+    if (!Array.isArray(node['children'])) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Paragraph must have children array' });
+      return;
+    }
+    node['children'].forEach((child, idx) => {
+      validateRichTextInline(child, `${path}.children[${idx}]`, depth + 1, issues);
+    });
+    return;
+  }
+
+  if (nodeType === 'heading') {
+    const level = node['level'];
+    if (typeof level !== 'number' || level < 2 || level > 6) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.level`, message: 'Heading level must be between 2 and 6' });
+    }
+    if (!Array.isArray(node['children'])) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Heading must have children array' });
+      return;
+    }
+    node['children'].forEach((child, idx) => {
+      validateRichTextInline(child, `${path}.children[${idx}]`, depth + 1, issues);
+    });
+    return;
+  }
+
+  if (nodeType === 'list') {
+    if (node['ordered'] !== undefined && typeof node['ordered'] !== 'boolean') {
+      issues.push({ code: 'invalid_richtext', path: `${path}.ordered`, message: 'Ordered must be boolean' });
+    }
+    if (!Array.isArray(node['items'])) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.items`, message: 'List must have items array' });
+      return;
+    }
+    node['items'].forEach((item, idx) => {
+      if (!isRecord(item) || item['type'] !== 'list-item') {
+        issues.push({ code: 'invalid_richtext', path: `${path}.items[${idx}]`, message: 'List item must have type "list-item"' });
+      } else {
+        validateRichTextNode(item, `${path}.items[${idx}]`, depth + 1, issues);
+      }
+    });
+    return;
+  }
+
+  if (nodeType === 'list-item') {
+    if (!Array.isArray(node['children'])) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'List item must have children array' });
+      return;
+    }
+    node['children'].forEach((child, idx) => {
+      validateRichTextInline(child, `${path}.children[${idx}]`, depth + 1, issues);
+    });
+    return;
+  }
+
+  if (nodeType === 'link') {
+    validateRichTextInline(node, path, depth, issues);
+    return;
+  }
+
+  issues.push({
+    code: 'invalid_richtext',
+    path: `${path}.type`,
+    message: `Unknown rich text node type: ${String(nodeType)}`
+  });
+}
+
+function validateRichTextInline(
+  node: unknown,
+  path: string,
+  depth: number,
+  issues: ValidationIssue[]
+): void {
+  if (!isRecord(node)) {
+    issues.push({ code: 'invalid_richtext', path, message: 'Inline node must be an object' });
+    return;
+  }
+
+  if (node['type'] === 'link') {
+    const href = node['href'];
+    if (typeof href !== 'string' || !isSafeUrl(href)) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.href`, message: 'Link href must be an allowed safe URL' });
+    }
+    if (!Array.isArray(node['children'])) {
+      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Link must have children array' });
+      return;
+    }
+    node['children'].forEach((span, idx) => {
+      validateRichTextInline(span, `${path}.children[${idx}]`, depth + 1, issues);
+    });
+    return;
+  }
+
+  // Span de texto
+  if (typeof node['text'] !== 'string') {
+    issues.push({ code: 'invalid_richtext', path: `${path}.text`, message: 'Span must contain string text' });
+    return;
+  }
+
+  const textVal = node['text'];
+  if (!isSafePlainText(textVal)) {
+    issues.push({ code: 'invalid_richtext', path: `${path}.text`, message: 'Span text must not contain HTML markup or control characters' });
+  }
+
+  if (node['bold'] !== undefined && typeof node['bold'] !== 'boolean') {
+    issues.push({ code: 'invalid_richtext', path: `${path}.bold`, message: 'bold property must be boolean' });
+  }
+  if (node['italic'] !== undefined && typeof node['italic'] !== 'boolean') {
+    issues.push({ code: 'invalid_richtext', path: `${path}.italic`, message: 'italic property must be boolean' });
+  }
+}
+
+function verifyTokenReferentialIntegrity(
+  token: TokenOrValue<string>,
+  type: 'color' | 'font',
+  path: string,
+  settings: GlobalSettings,
+  issues: ValidationIssue[]
+): void {
+  if (token.source !== 'global') return;
+
+  const exists =
+    type === 'color'
+      ? settings.colors.some((color) => color.id === token.tokenId)
+      : settings.fonts.some((font) => font.id === token.tokenId);
+
+  if (!exists) {
+    issues.push({
+      code: 'unknown_global_token',
+      path,
+      message: `Global ${type} token not found in settings`
+    });
+  }
+}
+
+function checkStyleTokens(
+  styles: StyleProps,
+  basePath: string,
+  settings: GlobalSettings,
+  issues: ValidationIssue[]
+): void {
+  if (styles.color !== undefined) {
+    verifyTokenReferentialIntegrity(styles.color, 'color', `${basePath}.color`, settings, issues);
+  }
+  if (styles.backgroundColor !== undefined) {
+    verifyTokenReferentialIntegrity(styles.backgroundColor, 'color', `${basePath}.backgroundColor`, settings, issues);
+  }
+  if (styles.gradient !== undefined) {
+    verifyTokenReferentialIntegrity(styles.gradient.from, 'color', `${basePath}.gradient.from`, settings, issues);
+    verifyTokenReferentialIntegrity(styles.gradient.to, 'color', `${basePath}.gradient.to`, settings, issues);
+  }
+  if (styles.typography !== undefined) {
+    verifyTokenReferentialIntegrity(styles.typography.font, 'font', `${basePath}.typography.font`, settings, issues);
+  }
+  if (styles.border !== undefined) {
+    verifyTokenReferentialIntegrity(styles.border.color, 'color', `${basePath}.border.color`, settings, issues);
+  }
+}
+
+function readNestedIssues(issue: unknown): unknown[] {
+  if (!isRecord(issue)) return [];
+  const groups = issue['errors'];
+  if (!Array.isArray(groups)) return [];
+  return groups.flatMap((group) => (Array.isArray(group) ? group : []));
+}
+
+function collectIssues(error: z.ZodError): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const seen = new Set<string>();
+
+  const visit = (issue: unknown, inheritedPath: string): void => {
+    const record = isRecord(issue) ? issue : {};
+    const rawPath = record['path'];
+    const ownPath = Array.isArray(rawPath) ? rawPath.join('.') : '';
+    const path = ownPath.length > 0 ? ownPath : inheritedPath;
+
+    const nested = readNestedIssues(issue);
+    if (nested.length > 0) {
+      for (const child of nested) visit(child, path);
+      return;
+    }
+
+    const params = record['params'];
+    const rawCode = isRecord(params) ? params['code'] : undefined;
+    const code: ValidationCode = isValidationCode(rawCode) ? rawCode : 'unknown_property';
+    const key = `${code}|${path}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    issues.push({ code, path, message: 'Validation failed for field' });
+  };
+
+  for (const issue of error.issues) visit(issue, '');
+  return issues;
+}
+
+function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
+  return {
+    colors: parsed.colors.map((color) => ({
+      id: color.id,
+      name: color.name,
+      value: color.value
+    })),
+    fonts: parsed.fonts.map((font) => ({
+      id: font.id,
+      name: font.name,
+      family: font.family,
+      fallback: font.fallback,
+      weights: [...font.weights]
+    })),
+    typographyPresets: {
+      heading: buildTypography(parsed.typographyPresets.heading),
+      body: buildTypography(parsed.typographyPresets.body),
+      accent: buildTypography(parsed.typographyPresets.accent)
+    },
+    layout: {
+      containerWidth: parsed.layout.containerWidth,
+      sectionGap: parsed.layout.sectionGap,
+      breakpoints: {
+        tablet: parsed.layout.breakpoints.tablet,
+        mobile: parsed.layout.breakpoints.mobile
+      }
+    },
+    borderRadius: parsed.borderRadius
+  };
+}
+
+function buildBlock(parsed: ParsedBlock): Block {
+  const block: Block = {
+    id: parsed.id,
+    type: parsed.type,
+    content: { ...parsed.content }
+  };
+  if (parsed.styles !== undefined) block.styles = buildStyleProps(parsed.styles);
+  if (parsed.advanced !== undefined) block.advanced = buildAdvancedProps(parsed.advanced);
+  return block;
+}
+
+export function validatePage(input: unknown): ValidatedPage {
+  if (!isRecord(input)) {
+    throw new PageValidationError([
+      { code: 'invalid_page', path: '', message: 'Page data must be a non-null plain object' }
+    ]);
+  }
+
+  const parseResult = PageSchema.safeParse(input);
+  if (!parseResult.success) {
+    throw new PageValidationError(collectIssues(parseResult.error));
+  }
+
+  const parsed = parseResult.data;
+  const issues: ValidationIssue[] = [];
+  const settings = buildSettings(parsed.globalSettings);
+
+  checkStyleTokens({ typography: settings.typographyPresets.heading }, 'globalSettings.typographyPresets.heading', settings, issues);
+  checkStyleTokens({ typography: settings.typographyPresets.body }, 'globalSettings.typographyPresets.body', settings, issues);
+  checkStyleTokens({ typography: settings.typographyPresets.accent }, 'globalSettings.typographyPresets.accent', settings, issues);
+
+  const blocks: Block[] = [];
+  const seenBlockIds = new Set<string>();
+
+  parsed.blocks.forEach((parsedBlock, index) => {
+    const basePath = `blocks[${index}]`;
+
+    if (seenBlockIds.has(parsedBlock.id)) {
+      issues.push({
+        code: 'duplicate_block_id',
+        path: `${basePath}.id`,
+        message: 'Duplicate block id detected'
+      });
+    } else {
+      seenBlockIds.add(parsedBlock.id);
+    }
+
+    if (parsedBlock.styles !== undefined) {
+      checkStyleTokens(buildStyleProps(parsedBlock.styles), `${basePath}.styles`, settings, issues);
+    }
+
+    if ('headingLevel' in parsedBlock.content && parsedBlock.content.headingLevel !== undefined) {
+      const hl = parsedBlock.content.headingLevel;
+      if (typeof hl !== 'number' || !Number.isInteger(hl) || hl < 1 || hl > 6) {
+        issues.push({
+          code: 'invalid_heading_level',
+          path: `${basePath}.content.headingLevel`,
+          message: 'headingLevel must be an integer between 1 and 6'
+        });
+      }
+    }
+
+    scanContentValue(parsedBlock.content, `${basePath}.content`, issues);
+
+    blocks.push(buildBlock(parsedBlock));
+  });
+
+  if (issues.length > 0) {
+    throw new PageValidationError(issues);
+  }
+
+  const seo: SeoResult = {
+    title: parsed.seo.title,
+    description: parsed.seo.description,
+    og: {
+      title: parsed.seo.og.title,
+      description: parsed.seo.og.description
+    },
+    jsonLd: parsed.seo.jsonLd.map(buildJsonLdNode)
+  };
+  if (parsed.seo.og.image !== undefined) seo.og.image = parsed.seo.og.image;
+
+  const validated: SavedPage = {
+    schemaVersion: parsed.schemaVersion,
+    globalSettings: settings,
+    blocks,
+    seo
+  };
+
+  return validated as ValidatedPage;
+}

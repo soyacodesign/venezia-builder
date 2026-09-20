@@ -1,0 +1,171 @@
+// svelte/stores/editorStore.test.ts
+import { describe, it, expect } from 'vitest';
+import { EditorStore } from './editorStore.svelte';
+import type { StorageAdapter } from '../../core/storage/adapter';
+import type { SavedPage, ValidatedPage } from '../../core/types/page';
+import { createDefaultSettings } from '../../core/page/defaultSettings';
+import { createDefaultPage } from '../../core/page/defaultPage';
+
+class MockStorageAdapter implements StorageAdapter {
+  saved: ValidatedPage | null = null;
+  loadData: SavedPage | null = null;
+  shouldFail = false;
+
+  async load(): Promise<SavedPage | null> {
+    if (this.shouldFail) throw new Error('Load failed');
+    return this.loadData;
+  }
+
+  async save(validated: ValidatedPage): Promise<void> {
+    if (this.shouldFail) throw new Error('Save failed');
+    this.saved = validated;
+  }
+}
+
+describe('svelte/stores/editorStore', () => {
+  it('initializes with default page and default global settings', () => {
+    const store = new EditorStore();
+    expect(store.settings.colors.length).toBeGreaterThan(0);
+    expect(store.blocks).toEqual([]);
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('computes globalCss dynamically from settings', () => {
+    const store = new EditorStore();
+    expect(store.globalCss).toContain(':root');
+    expect(store.globalCss).toContain('--sb-c-primary');
+  });
+
+  it('updates settings and flags isDirty', () => {
+    const store = new EditorStore();
+    const newSettings = createDefaultSettings();
+    newSettings.borderRadius = '8px';
+    store.updateSettings(newSettings);
+
+    expect(store.settings.borderRadius).toBe('8px');
+    expect(store.isDirty).toBe(true);
+    expect(store.globalCss).toContain('--sb-border-radius: 8px;');
+  });
+
+  it('saves successfully through StorageAdapter with validation (I3/I4)', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+
+    const success = await store.save(adapter);
+    expect(success).toBe(true);
+    expect(adapter.saved).not.toBeNull();
+    expect(store.isDirty).toBe(false);
+    expect(store.lastError).toBeNull();
+  });
+
+  it('fails closed when saving corrupted or invalid data without throwing unhandled exceptions', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+    // Inject invalid breakpoint
+    store.currentPage.globalSettings.layout.breakpoints = { tablet: 400, mobile: 600 };
+
+    const success = await store.save(adapter);
+    expect(success).toBe(false);
+    expect(adapter.saved).toBeNull();
+    expect(store.lastError).toBeDefined();
+  });
+
+  it('loads valid page from StorageAdapter', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+    const page = createDefaultPage(createDefaultSettings());
+    adapter.loadData = page;
+
+    const success = await store.load(adapter);
+    expect(success).toBe(true);
+    expect(store.currentPage).toEqual(page);
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('handles load failure safely and records error message', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+    adapter.shouldFail = true;
+
+    const success = await store.load(adapter);
+    expect(success).toBe(false);
+    expect(store.lastError).toBe('Load failed');
+  });
+
+  it('manages blocks lifecycle: add, select, update, move, remove and reorder', () => {
+    const store = new EditorStore();
+    expect(store.blocks.length).toBe(0);
+
+    const block1 = store.addBlock('hero');
+    expect(store.blocks.length).toBe(1);
+    expect(store.selectedBlockId).toBe(block1.id);
+    expect(store.selectedBlock?.type).toBe('hero');
+    expect(store.isDirty).toBe(true);
+
+    const block2 = store.addBlock('features');
+    expect(store.blocks.length).toBe(2);
+    expect(store.selectedBlockId).toBe(block2.id);
+
+    // Update block content
+    store.updateBlockContent(block1.id, { title: 'New Hero Title' });
+    expect(store.blocks[0]?.content.title).toBe('New Hero Title');
+
+    // Move blocks
+    store.moveBlocks(0, 1);
+    expect(store.blocks[0]?.id).toBe(block2.id);
+    expect(store.blocks[1]?.id).toBe(block1.id);
+
+    // Remove block
+    store.removeBlock(block2.id);
+    expect(store.blocks.length).toBe(1);
+    expect(store.selectedBlockId).toBeNull();
+
+    // Reorder
+    store.reorderBlocks([]);
+    expect(store.blocks.length).toBe(0);
+  });
+
+  it('supports undo and redo stack transitions', () => {
+    const store = new EditorStore();
+    expect(store.canUndo).toBe(false);
+    expect(store.canRedo).toBe(false);
+
+    // Snapshot 1
+    const block1 = store.addBlock('hero');
+    expect(store.canUndo).toBe(true);
+    expect(store.canRedo).toBe(false);
+    expect(store.blocks.length).toBe(1);
+
+    // Snapshot 2
+    store.addBlock('features');
+    expect(store.blocks.length).toBe(2);
+
+    // Undo to Snapshot 1
+    expect(store.undo()).toBe(true);
+    expect(store.blocks.length).toBe(1);
+    expect(store.blocks[0]?.id).toBe(block1.id);
+    expect(store.canRedo).toBe(true);
+
+    // Undo to Snapshot 0 (empty)
+    expect(store.undo()).toBe(true);
+    expect(store.blocks.length).toBe(0);
+    expect(store.canUndo).toBe(false);
+
+    // Redo to Snapshot 1
+    expect(store.redo()).toBe(true);
+    expect(store.blocks.length).toBe(1);
+
+    // Redo to Snapshot 2
+    expect(store.redo()).toBe(true);
+    expect(store.blocks.length).toBe(2);
+    expect(store.canRedo).toBe(false);
+
+    // Branching history
+    expect(store.undo()).toBe(true);
+    expect(store.blocks.length).toBe(1);
+    store.addBlock('faq');
+    expect(store.blocks.length).toBe(2);
+    expect(store.blocks[1]?.type).toBe('faq');
+    expect(store.canRedo).toBe(false);
+  });
+});

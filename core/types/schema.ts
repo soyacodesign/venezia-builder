@@ -1,0 +1,37 @@
+// core/types/schema.ts
+export type PropertyType =
+  | 'text' | 'textarea' | 'number' | 'url' | 'icon'
+  | 'token-or-color' | 'typography' | 'spacing' | 'border'
+  | 'select' | 'boolean' | 'image' | 'richtext' | 'repeater';
+
+export interface ImageValue {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface PropertySchema {
+  name: string;
+  label: string;
+  type: PropertyType;
+  options?: string[];
+  defaultValue?: string | number | boolean | null;
+  itemFields?: Array<PropertySchema & { type: Exclude<PropertyType, 'repeater'> }>;
+}
+
+export interface BlockSchema {
+  type: string;
+  label: string;
+  icon: string;
+  category: 'layout' | 'content' | 'media' | 'form';
+  properties: PropertySchema[];
+  defaults: Record<string, unknown>;
+}
+
+export const BLOCK_TYPES = [
+  'hero', 'features', 'plans', 'schedules',
+  'gallery', 'testimonials', 'lead_form', 'contact_info', 'faq'
+] as const;
+
+export type BlockType = typeof BLOCK_TYPES[number];

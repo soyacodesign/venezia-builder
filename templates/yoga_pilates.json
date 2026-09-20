@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "globalSettings": {
+    "colors": [
+      { "id": "primary", "name": "Primary", "value": "#0d9488" },
+      { "id": "secondary", "name": "Secondary", "value": "#52525b" },
+      { "id": "background", "name": "Background", "value": "#ffffff" },
+      { "id": "text", "name": "Text", "value": "#18181b" }
+    ],
+    "fonts": [
+      { "id": "heading", "name": "Heading Font", "family": "system-ui", "fallback": "sans-serif", "weights": [600] },
+      { "id": "body", "name": "Body Font", "family": "system-ui", "fallback": "sans-serif", "weights": [400] }
+    ],
+    "typographyPresets": {
+      "heading": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "2.5rem" }, "weight": 600, "lineHeight": "1.2", "letterSpacing": "0" },
+      "body": { "font": { "source": "global", "tokenId": "body" }, "size": { "desktop": "1rem" }, "weight": 400, "lineHeight": "1.6", "letterSpacing": "0" },
+      "accent": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "1rem" }, "weight": 600, "lineHeight": "1.2", "letterSpacing": "0" }
+    },
+    "layout": { "containerWidth": 1200, "sectionGap": "4rem", "breakpoints": { "tablet": 768, "mobile": 480 } },
+    "borderRadius": "0.5rem"
+  },
+  "blocks": [
+    {
+      "id": "hero-yp",
+      "type": "hero",
+      "content": {
+        "title": "Breathe, Align, Transform",
+        "headingLevel": 1,
+        "subtitle": "Holistic yoga flow and classical Pilates in a mindful, sunlit sanctuary.",
+        "ctaText": "Book Your Mat",
+        "ctaUrl": "#classes"
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "testimonials-yp",
+      "type": "testimonials",
+      "content": {
+        "title": "Member Experiences",
+        "headingLevel": 2,
+        "subtitle": "Stories of balance, alignment, and mindful recovery.",
+        "items": [
+          {
+            "id": "t1",
+            "quote": "The reformer Pilates classes completely relieved my lower back tension. Teachers are attentive and warm.",
+            "author": "Elena Rostova",
+            "role": "Pilates Practitioner"
+          },
+          {
+            "id": "t2",
+            "quote": "A true sanctuary in the city. The breathwork and candlelight Yin sessions have changed my life.",
+            "author": "Marcus Bell",
+            "role": "Yoga Member"
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "gallery-yp",
+      "type": "gallery",
+      "content": {
+        "title": "Our Sanctuary",
+        "headingLevel": 2,
+        "subtitle": "Natural bamboo flooring, organic props, and serene meditation spaces.",
+        "images": [
+          { "id": "g1", "src": "https://example.com/yoga-studio.jpg", "alt": "Sunlit yoga studio room", "width": 600, "height": 400 },
+          { "id": "g2", "src": "https://example.com/reformer-room.jpg", "alt": "Pilates reformer equipment room", "width": 600, "height": 400 }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    }
+  ],
+  "seo": {
+    "title": "Breathe, Align, Transform",
+    "description": "Holistic yoga flow and classical Pilates in a mindful, sunlit sanctuary.",
+    "og": {
+      "title": "Breathe, Align, Transform",
+      "description": "Holistic yoga flow and classical Pilates in a mindful, sunlit sanctuary."
+    },
+    "jsonLd": []
+  }
+}

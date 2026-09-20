@@ -1,0 +1,10 @@
+/* svelte/blocks/shared.styles.css — deduped cross-block rules */
+.sb-faq-container,.sb-testimonials-container,.sb-plans-container,.sb-schedules-container,.sb-gallery-container,.sb-contact_info-container{max-width:var(--sb-container-width,1200px);margin:0 auto}
+.sb-faq-title,.sb-testimonials-title,.sb-plans-title,.sb-schedules-title,.sb-gallery-title,.sb-contact_info-title,.sb-lead_form-title{font-size:2rem;font-weight:700;margin-bottom:0.5rem;text-align:center;color:var(--sb-c-text, inherit)}
+.sb-faq-subtitle,.sb-testimonials-subtitle,.sb-plans-subtitle,.sb-schedules-subtitle,.sb-gallery-subtitle,.sb-contact_info-subtitle,.sb-lead_form-subtitle{font-size:1.125rem;margin-bottom:2rem;text-align:center;color:var(--sb-c-secondary, #666)}
+.sb-testimonials,.sb-plans,.sb-schedules,.sb-gallery,.sb-contact_info,.sb-lead_form{padding:3rem 1.5rem}
+.sb-testimonials-card,.sb-plans-card,.sb-contact_info-card{border:1px solid var(--sb-card-border,#e5e7eb);border-radius:var(--sb-border-radius,8px)}
+.sb-plans-plan-name,.sb-contact_info-name{font-size:1.25rem;font-weight:700;margin:0 0 0.5rem 0;color:var(--sb-c-text, inherit)}
+.sb-testimonials-card,.sb-plans-card,.sb-plans-features,.sb-faq-list,.sb-contact_info-card,.sb-testimonials-caption,.sb-lead_form-group,.sb-lead_form-form{display:flex;flex-direction:column}
+.sb-schedules-caption,.sb-schedules-th,.sb-schedules-td{padding:0.75rem 1rem;border-bottom:1px solid var(--sb-table-border,#e5e7eb)}
+.sb-richtext{line-height:1.6}

@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "globalSettings": {
+    "colors": [
+      {
+        "id": "primary",
+        "name": "Primary",
+        "value": "#2563eb"
+      },
+      {
+        "id": "secondary",
+        "name": "Secondary",
+        "value": "#475569"
+      },
+      {
+        "id": "background",
+        "name": "Background",
+        "value": "#ffffff"
+      },
+      {
+        "id": "text",
+        "name": "Text",
+        "value": "#0f172a"
+      }
+    ],
+    "fonts": [
+      {
+        "id": "heading",
+        "name": "Heading",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [
+          700
+        ]
+      },
+      {
+        "id": "body",
+        "name": "Body",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [
+          400
+        ]
+      }
+    ],
+    "typographyPresets": {
+      "heading": {
+        "font": {
+          "source": "global",
+          "tokenId": "heading"
+        },
+        "size": {
+          "desktop": "2.5rem"
+        },
+        "weight": 700,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      },
+      "body": {
+        "font": {
+          "source": "global",
+          "tokenId": "body"
+        },
+        "size": {
+          "desktop": "1rem"
+        },
+        "weight": 400,
+        "lineHeight": "1.5",
+        "letterSpacing": "0"
+      },
+      "accent": {
+        "font": {
+          "source": "global",
+          "tokenId": "heading"
+        },
+        "size": {
+          "desktop": "1rem"
+        },
+        "weight": 700,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      }
+    },
+    "layout": {
+      "containerWidth": 1200,
+      "sectionGap": "4rem",
+      "breakpoints": {
+        "tablet": 768,
+        "mobile": 480
+      }
+    },
+    "borderRadius": "0.375rem"
+  },
+  "blocks": [
+    {
+      "id": "hero-1",
+      "type": "hero",
+      "content": {
+        "title": "Pure Static Hero",
+        "subtitle": "Sub",
+        "ctaText": "Explore",
+        "ctaUrl": "#explore"
+      },
+      "styles": {
+        "color": {
+          "source": "custom",
+          "value": "#0f172a"
+        },
+        "padding": {
+          "top": "4rem",
+          "right": "1.5rem",
+          "bottom": "4rem",
+          "left": "1.5rem"
+        }
+      },
+      "advanced": {}
+    },
+    {
+      "id": "feat-1",
+      "type": "features",
+      "content": {
+        "title": "Core Features",
+        "subtitle": "Sub",
+        "items": [
+          {
+            "id": "f1",
+            "title": "High Performance",
+            "description": "D",
+            "icon": "star"
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "faq-1",
+      "type": "faq",
+      "content": {
+        "title": "Membership FAQ",
+        "subtitle": "Sub",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Are there contracts?",
+            "answer": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "No contracts required.",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "testim-1",
+      "type": "testimonials",
+      "content": {
+        "title": "Member Stories",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "items": [
+          {
+            "id": "t1",
+            "quote": "Q",
+            "author": "Jordan Reed",
+            "role": "Member"
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "plans-1",
+      "type": "plans",
+      "content": {
+        "title": "Flexible Memberships",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "items": [
+          {
+            "id": "p1",
+            "name": "Standard Access",
+            "price": "$45",
+            "period": "/month",
+            "features": [
+              "F"
+            ],
+            "ctaText": "Select",
+            "ctaUrl": "https://example.com/join",
+            "highlighted": false
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "sched-1",
+      "type": "schedules",
+      "content": {
+        "title": "Weekly Sessions",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "items": [
+          {
+            "id": "s1",
+            "label": "Morning Strength",
+            "time": "08:00 AM",
+            "instructor": "Coach Lee"
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "gall-1",
+      "type": "gallery",
+      "content": {
+        "title": "Facility Gallery",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "images": [
+          {
+            "id": "g1",
+            "src": "https://example.com/gym-floor.jpg",
+            "alt": "Main training floor",
+            "width": 600,
+            "height": 400
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "contact-1",
+      "type": "contact_info",
+      "content": {
+        "title": "Contact Us",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "name": "Venezia HQ",
+        "address": "A",
+        "phone": "+1 (555) 000-1111",
+        "email": "hq@venezia.com",
+        "hours": [
+          {
+            "id": "h1",
+            "days": [
+              "Mon"
+            ],
+            "opens": "07:00",
+            "closes": "21:00"
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "lead-1",
+      "type": "lead_form",
+      "content": {
+        "title": "Contact Form",
+        "headingLevel": 2,
+        "subtitle": "Sub",
+        "action": "https://example.com/api/contact",
+        "submitLabel": "Submit",
+        "fields": [
+          {
+            "id": "f1",
+            "name": "email",
+            "label": "Email Address",
+            "type": "email",
+            "required": true
+          }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    }
+  ],
+  "seo": {
+    "title": "Venezia Static Test Page",
+    "description": "Validated static publish test fixture",
+    "og": {
+      "title": "Venezia Static Test Page",
+      "description": "Validated static publish test fixture"
+    },
+    "jsonLd": [
+      {
+        "@type": "ExerciseGym",
+        "name": "HQ",
+        "address": "Venice"
+      }
+    ]
+  }
+}

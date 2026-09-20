@@ -1,0 +1,902 @@
+// core/validators/validatePage.test.ts
+import { describe, it, expect, expectTypeOf } from 'vitest';
+import { validatePage, PageValidationError, type ValidationCode } from './validatePage';
+import { createDefaultPage } from '../page/defaultPage';
+import type { ValidatedPage } from '../types/page';
+import type { GlobalSettings } from '../types/global';
+import type { SpacingValue, BorderStyle, FontWeight } from '../types/styles';
+
+describe('core/validators/validatePage', () => {
+  const validSettings: GlobalSettings = {
+    colors: [
+      { id: 'primary', name: 'Primary', value: '#ff5500' },
+      { id: 'secondary', name: 'Secondary', value: 'rgb(0, 0, 0)' }
+    ],
+    fonts: [
+      { id: 'heading', name: 'Heading', family: 'Inter', fallback: 'sans-serif', weights: [700] },
+      { id: 'body', name: 'Body', family: 'Roboto', fallback: 'sans-serif', weights: [400] }
+    ],
+    typographyPresets: {
+      heading: {
+        font: { source: 'global', tokenId: 'heading' },
+        size: { desktop: '2rem' },
+        weight: 700,
+        lineHeight: '1.2',
+        letterSpacing: '0'
+      },
+      body: {
+        font: { source: 'global', tokenId: 'body' },
+        size: { desktop: '1rem' },
+        weight: 400,
+        lineHeight: '1.5',
+        letterSpacing: '0'
+      },
+      accent: {
+        font: { source: 'global', tokenId: 'heading' },
+        size: { desktop: '1rem' },
+        weight: 700,
+        lineHeight: '1.2',
+        letterSpacing: '0'
+      }
+    },
+    layout: {
+      containerWidth: 1200,
+      sectionGap: '2rem',
+      breakpoints: { tablet: 768, mobile: 480 }
+    },
+    borderRadius: '4px'
+  };
+
+  it('validatePage produce ValidatedPage para un defaultPage válido', () => {
+    const page = createDefaultPage(validSettings);
+    const validated = validatePage(page);
+    expect(validated).toBeDefined();
+    expectTypeOf(validated).toMatchTypeOf<ValidatedPage>();
+
+    // Type branding test: un SavedPage sin pasar por validatePage no es ValidatedPage
+    // @ts-expect-error ValidatedPage cannot be assigned directly from SavedPage
+    const _invalidCast: ValidatedPage = page;
+  });
+
+  it('validatePage no muta la entrada (profundo con Object.freeze)', () => {
+    const page = createDefaultPage(validSettings);
+    Object.freeze(page);
+    Object.freeze(page.globalSettings);
+    Object.freeze(page.globalSettings.colors);
+    Object.freeze(page.globalSettings.fonts);
+    Object.freeze(page.globalSettings.typographyPresets);
+    Object.freeze(page.globalSettings.typographyPresets.heading);
+    Object.freeze(page.globalSettings.typographyPresets.body);
+    Object.freeze(page.globalSettings.typographyPresets.accent);
+    Object.freeze(page.globalSettings.layout);
+    Object.freeze(page.globalSettings.layout.breakpoints);
+    Object.freeze(page.blocks);
+    Object.freeze(page.seo);
+    Object.freeze(page.seo.og);
+    Object.freeze(page.seo.jsonLd);
+
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('rechaza block.type fuera de BLOCK_TYPES', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'block_1',
+      type: 'carousel', // diferido, no en BLOCK_TYPES
+      content: {}
+    });
+
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'unknown_block_type')).toBe(true);
+    }
+  });
+
+  it('URL borde: rechaza schemes no permitidos y https sin host; acepta validos', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: {
+        badUrl1: 'javascript:alert(1)',
+        badUrl2: 'data:text/html;base64,PHNjcmlwdD4=',
+        badUrl3: 'http://insecure.com',
+        badUrl4: 'https://'
+      }
+    });
+
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    const validPage = createDefaultPage(validSettings);
+    validPage.blocks.push({
+      id: 'hero_2',
+      type: 'hero',
+      content: {
+        url1: 'https://example.com/path?q=1#x',
+        url2: 'mailto:test@example.com',
+        url3: 'tel:+123456789',
+        url4: '#anchor-section'
+      }
+    });
+    expect(() => validatePage(validPage)).not.toThrow();
+  });
+
+  it('ImageValue: exige src https, dimensiones positivas y alt no vacio', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'gallery_1',
+      type: 'gallery',
+      content: {
+        badImage: {
+          src: 'http://insecure.com/pic.jpg',
+          alt: '',
+          width: -10,
+          height: 0
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('ImageValue caso positivo: acepta objeto completo valido', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'gallery_valid',
+      type: 'gallery',
+      content: {
+        banner: {
+          src: 'https://cdn.example.com/hero.jpg',
+          alt: 'Gym Banner',
+          width: 1200,
+          height: 600
+        }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('customClass: acepta tokens seguros y rechaza CSS raw / selectores', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'feat_1',
+      type: 'features',
+      content: {},
+      advanced: { customClass: 'valid-class _another-one col-12' }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    page.blocks[0]!.advanced!.customClass = 'bad;color:red;';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  // 3.1 Pruebas atómicas separadas de I9
+  it('I9 categorias: opacidad fuera de 0..1 es rechazada con out_of_range', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_opacity',
+      type: 'hero',
+      content: {},
+      styles: { opacity: 1.5 }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'out_of_range')).toBe(true);
+    }
+  });
+
+  it('I9 categorias: gradient angle fuera de 0..360 es rechazado con out_of_range', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_angle',
+      type: 'hero',
+      content: {},
+      styles: {
+        gradient: {
+          from: { source: 'global', tokenId: 'primary' },
+          to: { source: 'global', tokenId: 'secondary' },
+          angle: 400
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'out_of_range')).toBe(true);
+    }
+  });
+
+  it('I9 categorias: border.style fuera de union es rechazado con unknown_property', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_border',
+      type: 'hero',
+      content: {},
+      styles: {
+        border: {
+          width: '2px',
+          style: 'wavy' as unknown as BorderStyle,
+          color: { source: 'global', tokenId: 'primary' }
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'unknown_property')).toBe(true);
+    }
+  });
+
+  it('I9 categorias: typography.weight fuera de union es rechazado con unknown_property', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_weight',
+      type: 'hero',
+      content: {},
+      styles: {
+        typography: {
+          font: { source: 'global', tokenId: 'heading' },
+          size: { desktop: '1rem' },
+          weight: 450 as unknown as FontWeight,
+          lineHeight: '1.5',
+          letterSpacing: '0'
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'unknown_property')).toBe(true);
+    }
+  });
+
+  // 3.2 Casos obligatorios del plan
+  it('I9: line-height acepta normal, 1.5, 24px y rechaza calc() y 1.5px;', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_lh',
+      type: 'hero',
+      content: {},
+      styles: {
+        typography: {
+          font: { source: 'global', tokenId: 'heading' },
+          size: { desktop: '1rem' },
+          weight: 400,
+          lineHeight: '1.5',
+          letterSpacing: '0'
+        }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    page.blocks[0]!.styles!.typography!.lineHeight = '24px';
+    expect(() => validatePage(page)).not.toThrow();
+
+    page.blocks[0]!.styles!.typography!.lineHeight = 'normal';
+    expect(() => validatePage(page)).not.toThrow();
+
+    page.blocks[0]!.styles!.typography!.lineHeight = 'calc(1.5 + 0.2)';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.typography!.lineHeight = '1.5px;';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('I9: longitudes aceptan -0.5rem, .5rem, 1.5em, 100%, 0 y rechazan calc(), url(), 1e3px', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_len',
+      type: 'hero',
+      content: {},
+      styles: {
+        borderRadius: '0',
+        padding: { top: '-0.5rem', right: '.5rem', bottom: '1.5em', left: '100%' }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    page.blocks[0]!.styles!.borderRadius = 'calc(10px + 2px)';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.borderRadius = 'url(evil.jpg)';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.borderRadius = '1e3px';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('I9: @import en color rechaza con invalid_color; clamp/min/max rechazados', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_color_fn',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: '@import "evil.css"' }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.color = { source: 'custom', value: 'clamp(10px, 20px, 30px)' };
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.borderRadius = 'min(10px, 20px)';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.styles!.borderRadius = 'max(10px, 20px)';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('I9: id/anchorId con formato inseguro rechaza con invalid_identifier', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'a b',
+      type: 'hero',
+      content: {}
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.id = 'a;b';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.id = '1x';
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    page.blocks[0]!.id = 'valid_id';
+    page.blocks[0]!.advanced = { anchorId: 'bad anchor' };
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('content con vbscript:, ftp:, file: rechaza con invalid_scheme', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_schemes',
+      type: 'hero',
+      content: {
+        s1: 'vbscript:msgbox(1)',
+        s2: 'ftp://files.example.com/doc.pdf',
+        s3: 'file:///C:/secrets.txt'
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+  });
+
+  it('I9: margin acepta auto; padding RECHAZA auto', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'margin_block',
+      type: 'hero',
+      content: {},
+      styles: {
+        margin: { top: 'auto', right: '1rem', bottom: '0', left: 'auto' }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    const badPaddingPage = createDefaultPage(validSettings);
+    badPaddingPage.blocks.push({
+      id: 'padding_block',
+      type: 'hero',
+      content: {},
+      styles: {
+        padding: { top: 'auto', right: '1rem', bottom: '0', left: '1rem' } as unknown as SpacingValue
+      }
+    });
+    expect(() => validatePage(badPaddingPage)).toThrow(PageValidationError);
+  });
+
+  it('Integridad referencial: tokenId inexistente lanza error unknown_global_token', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'ref_block',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'global', tokenId: 'non_existent_color_id' }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.some((i) => i.code === 'unknown_global_token')).toBe(true);
+    }
+  });
+
+  // C.1 Helper que elimina el patrón de catch condicional
+  function expectIssue(page: unknown, code: ValidationCode): void {
+    let caught: unknown;
+    try {
+      validatePage(page);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(PageValidationError);
+    const issues = (caught as PageValidationError).issues.map((issue) => issue.code);
+    expect(issues).toContain(code);
+  }
+
+  // C.2 Casos atómicos con código asertado
+  it('C1: fallback con inyección CSS rechaza con invalid_font_family', () => {
+    const page = createDefaultPage({
+      ...validSettings,
+      fonts: [
+        {
+          id: 'heading',
+          name: 'Heading',
+          family: 'Inter',
+          fallback: 'sans-serif; } body{color:red}',
+          weights: [700]
+        }
+      ]
+    });
+    expectIssue(page, 'invalid_font_family');
+  });
+
+  it('C1b: family con inyección CSS rechaza con invalid_font_family', () => {
+    const page = createDefaultPage({
+      ...validSettings,
+      fonts: [
+        {
+          id: 'heading',
+          name: 'Heading',
+          family: 'x} body{background:red}',
+          fallback: 'sans-serif',
+          weights: [700]
+        }
+      ]
+    });
+    expectIssue(page, 'invalid_font_family');
+  });
+
+  it('C2: color custom con inyección CSS rechaza con invalid_color', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: 'rgb(0,0,0); } body{color:red} /*' }
+      }
+    });
+    expectIssue(page, 'invalid_color');
+  });
+
+  it('C2b-1: color custom rgb fuera de rango rechaza con invalid_color', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: 'rgb(999, 0, 0)' }
+      }
+    });
+    expectIssue(page, 'invalid_color');
+  });
+
+  it('C2b-2: color custom hsl fuera de rango rechaza con invalid_color', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: 'hsl(120, 100%, 150%)' }
+      }
+    });
+    expectIssue(page, 'invalid_color');
+  });
+
+  it('C2b-3: color custom rgba fuera de rango rechaza con invalid_color', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: 'rgba(0, 0, 0, 2)' }
+      }
+    });
+    expectIssue(page, 'invalid_color');
+  });
+
+  it('C3: typography.font custom con url rechaza con invalid_font_family', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: {},
+      styles: {
+        typography: {
+          font: { source: 'custom', value: 'Arial, url("https://evil.example/x")' },
+          size: { desktop: '1rem' },
+          weight: 400,
+          lineHeight: '1.5',
+          letterSpacing: '0'
+        }
+      }
+    });
+    expectIssue(page, 'invalid_font_family');
+  });
+
+  it('C4-1: content.link con javascript: rechaza con invalid_scheme', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: { link: 'javascript:alert(1)' }
+    });
+    expectIssue(page, 'invalid_scheme');
+  });
+
+  it('C4-2: content.anything con protocol-relative // rechaza con invalid_scheme', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: { anything: '//evil.example/x' }
+    });
+    expectIssue(page, 'invalid_scheme');
+  });
+
+  it('C4-3: content.x con tab y javascript: rechaza con invalid_scheme', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: { x: '\tjavascript:alert(1)' }
+    });
+    expectIssue(page, 'invalid_scheme');
+  });
+
+  it('C4b: objeto con src sin width/height rechaza con invalid_image', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: { partialImg: { src: 'https://example.com/test.jpg' } }
+    });
+    expectIssue(page, 'invalid_image');
+  });
+
+  it('C5: jsonLd con </script> rechaza con invalid_json_ld', () => {
+    const page = createDefaultPage(validSettings);
+    page.seo.jsonLd.push({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: '</script><script>alert(1)</script>',
+          acceptedAnswer: { '@type': 'Answer', text: 'Safe answer' }
+        }
+      ]
+    });
+    expectIssue(page, 'invalid_json_ld');
+  });
+
+  it('H1: mailto con comillas y handler inline rechaza con invalid_scheme', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b1',
+      type: 'hero',
+      content: { contact: 'mailto:x" onmouseover="alert(1)' }
+    });
+    expectIssue(page, 'invalid_scheme');
+  });
+
+  it('H2: seo.og.image con javascript: rechaza con invalid_image', () => {
+    const page = createDefaultPage(validSettings);
+    page.seo.og.image = 'javascript:alert(1)';
+    expectIssue(page, 'invalid_image');
+  });
+
+  it('M4: bloques con id duplicado rechaza con duplicate_block_id', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push(
+      { id: 'dup', type: 'hero', content: {} },
+      { id: 'dup', type: 'features', content: {} }
+    );
+    expectIssue(page, 'duplicate_block_id');
+  });
+
+  // 3.4 Guardarraíles de falsos positivos
+  it('Guardarraíles: texto normal con dos puntos o sin URL es aceptado', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'safe_text',
+      type: 'hero',
+      content: {
+        subtitle: 'Horario: 08:00 a 20:00',
+        note: 'Sin URL'
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('Guardarraíles: JSON-LD FAQPage y ExerciseGym válidos son aceptados', () => {
+    const page = createDefaultPage(validSettings);
+    page.seo.jsonLd.push({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What are the opening hours?',
+          acceptedAnswer: { '@type': 'Answer', text: 'We are open from 8am to 8pm.' }
+        }
+      ]
+    });
+    page.seo.jsonLd.push({
+      '@type': 'ExerciseGym',
+      name: 'Venezia Gym',
+      address: '123 Fitness St',
+      telephone: '+1234567890',
+      openingHoursSpecification: [
+        {
+          dayOfWeek: ['Monday', 'Tuesday'],
+          opens: '08:00',
+          closes: '20:00'
+        }
+      ]
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('Guardarraíles: colores válidos rgb, hsl, hex y var() son aceptados', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'safe_colors',
+      type: 'hero',
+      content: {},
+      styles: {
+        color: { source: 'custom', value: 'rgb(0, 0, 0)' },
+        backgroundColor: { source: 'custom', value: 'hsl(120, 100%, 50%)' },
+        border: {
+          width: '1px',
+          style: 'solid',
+          color: { source: 'custom', value: '#ff5500' }
+        },
+        gradient: {
+          from: { source: 'custom', value: 'var(--sb-c-primary)' },
+          to: { source: 'custom', value: '#000000' },
+          angle: 90
+        }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('Guardarraíles: URLs válidas https, mailto, tel y anchors son aceptadas', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'safe_urls',
+      type: 'hero',
+      content: {
+        website: 'https://example.com/path?q=1#x',
+        email: 'mailto:info@gym.com',
+        phone: 'tel:+584121234567',
+        section: '#seccion-contacto'
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('Mensaje de error no contiene el valor malicioso de entrada y asserta lanzamiento', () => {
+    const maliciousPayload = 'javascript:executeMaliciousCode()';
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'p1',
+      type: 'hero',
+      content: { actionUrl: maliciousPayload }
+    });
+
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+
+    try {
+      validatePage(page);
+    } catch (e) {
+      const err = e as PageValidationError;
+      expect(err.issues.length).toBeGreaterThan(0);
+      for (const issue of err.issues) {
+        expect(issue.message).not.toContain(maliciousPayload);
+      }
+    }
+  });
+
+  it('RichText: acepta árbol válido de párrafos, headings, listas y links', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'rt1',
+      type: 'faq',
+      content: {
+        answer: {
+          type: 'paragraph',
+          children: [
+            { text: 'Hello ', bold: true },
+            {
+              type: 'link',
+              href: 'https://example.com/terms',
+              children: [{ text: 'Terms', italic: true }]
+            }
+          ]
+        }
+      }
+    });
+    expect(() => validatePage(page)).not.toThrow();
+  });
+
+  it('RichText: rechaza nodo con tipo desconocido', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'rt2',
+      type: 'faq',
+      content: {
+        answer: {
+          type: 'paragraph',
+          children: [
+            { type: 'raw_html', html: '<script>' }
+          ]
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const issues = (e as PageValidationError).issues;
+      expect(issues.some((i) => i.code === 'invalid_richtext')).toBe(true);
+    }
+  });
+
+  it('RichText: rechaza link con href malicioso o de esquema no permitido', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'rt3',
+      type: 'faq',
+      content: {
+        answer: {
+          type: 'paragraph',
+          children: [
+            {
+              type: 'link',
+              href: 'javascript:alert(1)',
+              children: [{ text: 'Click' }]
+            }
+          ]
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const issues = (e as PageValidationError).issues;
+      expect(issues.some((i) => i.code === 'invalid_richtext')).toBe(true);
+    }
+  });
+
+  it('RichText: rechaza span con HTML markup sin escapar (< o >)', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'rt4',
+      type: 'faq',
+      content: {
+        answer: {
+          type: 'paragraph',
+          children: [
+            { text: 'Dangerous <img src="x"> markup' }
+          ]
+        }
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const issues = (e as PageValidationError).issues;
+      expect(issues.some((i) => i.code === 'invalid_richtext')).toBe(true);
+    }
+  });
+
+  it('customClass: rechaza prefijo reservado sb- en tokens de usuario', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'h1',
+      type: 'hero',
+      content: { title: 'Test' },
+      advanced: {
+        customClass: 'my-class sb-fake-token'
+      }
+    });
+    expect(() => validatePage(page)).toThrow(PageValidationError);
+    try {
+      validatePage(page);
+    } catch (e) {
+      const issues = (e as PageValidationError).issues;
+      expect(issues.some((i) => i.code === 'invalid_custom_class')).toBe(true);
+    }
+  });
+
+  it('headingLevel: acepta 1..6 y rechaza strings, floats o fuera de rango', () => {
+    const validPage = createDefaultPage(validSettings);
+    validPage.blocks.push({
+      id: 'h1',
+      type: 'hero',
+      content: { title: 'Valid Title', headingLevel: 1 }
+    });
+    expect(() => validatePage(validPage)).not.toThrow();
+
+    const badLevels = ['2', 0, 7, 2.5, null, {}];
+    for (const bad of badLevels) {
+      const page = createDefaultPage(validSettings);
+      page.blocks.push({
+        id: 'h1',
+        type: 'hero',
+        content: { title: 'Test', headingLevel: bad as unknown as number }
+      });
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (e) {
+        const issues = (e as PageValidationError).issues;
+        expect(issues.some((i) => i.code === 'invalid_heading_level')).toBe(true);
+      }
+    }
+  });
+
+  describe('schemaVersion validation (I8-25)', () => {
+    it('acepta schemaVersion: 1', () => {
+      const page = createDefaultPage(validSettings);
+      expect(page.schemaVersion).toBe(1);
+      const validated = validatePage(page);
+      expect(validated.schemaVersion).toBe(1);
+    });
+
+    it('rechaza schemaVersion ausente', () => {
+      const raw = createDefaultPage(validSettings) as unknown as Record<string, unknown>;
+      delete raw['schemaVersion'];
+      expect(() => validatePage(raw)).toThrow(PageValidationError);
+      try {
+        validatePage(raw);
+      } catch (e) {
+        const issues = (e as PageValidationError).issues;
+        expect(issues.some((i) => i.code === 'unsupported_schema_version')).toBe(true);
+      }
+    });
+
+    it('rechaza schemaVersion distinta de 1 (ej: 2)', () => {
+      const raw = { ...createDefaultPage(validSettings), schemaVersion: 2 };
+      expect(() => validatePage(raw)).toThrow(PageValidationError);
+      try {
+        validatePage(raw);
+      } catch (e) {
+        const issues = (e as PageValidationError).issues;
+        expect(issues.some((i) => i.code === 'unsupported_schema_version')).toBe(true);
+      }
+    });
+
+    it('rechaza schemaVersion como string (ej: "1")', () => {
+      const raw = { ...createDefaultPage(validSettings), schemaVersion: '1' };
+      expect(() => validatePage(raw)).toThrow(PageValidationError);
+      try {
+        validatePage(raw);
+      } catch (e) {
+        const issues = (e as PageValidationError).issues;
+        expect(issues.some((i) => i.code === 'unsupported_schema_version')).toBe(true);
+      }
+    });
+  });
+});
+

@@ -1,0 +1,42 @@
+# Documentación de Arquitectura: Editor y Site Settings
+
+## 1. Visión General
+El editor visual de **Venezia Builder** está estructurado sobre componentes reactivos de Svelte 5 (`runes`) y desacoplado completamente de la persistencia de datos mediante el contrato `StorageAdapter`.
+
+## 2. Inyección Reactiva de CSS (Sin Re-renders de Bloques)
+Para garantizar la máxima fluidez y performance en tiempo de diseño:
+- Las variables globales CSS (colores, fuentes, gap de sección, breakpoints, radio de bordes) se compilan con `compileGlobalCss(settings)`.
+- El resultado se inyecta en el documento con un elemento `<style>` vacío en `<svelte:head>` referenciado mediante `bind:this={styleEl}` y actualizado dinámicamente en un `$effect` asignando `styleEl.textContent = store.globalCss`.
+- **Manipulación DOM controlada**: La asignación de `textContent` sobre el nodo `<style>` enlazado cuenta con la directiva justificada `eslint-disable-next-line svelte/no-dom-manipulating`. Constituye la única manipulación directa de DOM en la app cliente del editor, motivada por la incapacidad técnica de Svelte para evaluar expresiones reactivas dentro del tag `<style>` estático (I8-10). No afecta el output publicado (I2 intacto).
+- **Efecto clave**: Cualquier ajuste en el panel de Site Settings actualiza instantáneamente las variables `--sb-*` en el stylesheet de la página. El DOM de los bloques nunca se desmonta ni recrea, permitiendo una experiencia visual fluida.
+
+## 3. Manejo de Estado (`EditorStore`)
+- Implementado con runas `$state` en `svelte/stores/editorStore.svelte.ts`.
+- `currentPage`: Representa el estado actual `SavedPage`.
+- `isDirty`: Rastrea modificaciones pendientes de guardado.
+- `save(adapter)`: Valida la página actual antes de guardar (`validatePage`). Si la validación falla, no toca el adapter y marca `lastError`.
+- `load(adapter)`: Carga y asigna el resultado validado `this.currentPage = validatePage(data)`, garantizando integridad estructural contra payloads manipulados.
+
+## 4. Accesibilidad y Estándares WCAG AA
+- El panel `SiteSettingsPanel.svelte` y el kit de controles cumplen con el estándar WCAG AA de área táctil mínima ($44 \times 44$ px) para botones, selectores e inputs interactivos.
+- Todos los campos cuentan con etiquetas explícitas (`<label for="...">`) o spans accesibles para lectores de pantalla (`.sr-only`).
+
+## 5. Internacionalización (`svelte/i18n`)
+- Cero strings visibles hardcodeados. Todas las cadenas de texto se gestionan mediante la función tipada `t(key, params)` en `svelte/i18n`.
+- Paridad 1:1 estricta entre los diccionarios `en` y `es` validada por suite de tests unitarios.
+
+## 6. Estrategia de Testing (Etapa 3)
+- **Entorno jsdom selectivo**: `vitest.config.ts` mantiene `environment: 'node'` por defecto para velocidad en tests de TS puro (`core/`, `adapters/`). Los tests de componentes que requieren DOM interactivo utilizan la anotación `// @vitest-environment jsdom` por archivo.
+- **Renderizado SSR de Bloques**: La verificación de SSR de los renderers (`*Renderer.svelte`) se realiza sin navegador mediante `render()` de `svelte/server` en entorno Node puro, asegurando que el output sea HTML semántico libre de scripts y handlers inline.
+- **Mapeo estático de Iconos**: Para cumplir con el principio de seguridad y tree-shaking, los iconos se resuelven contra un diccionario estático predefinido de `@lucide/svelte` con fallback seguro, sin imports dinámicos en tiempo de ejecución.
+
+## 7. Kit de Controles, Canvas DnD y Flujo E2E
+- **Kit de Controles**: 6 controles reutilizables con targets $\ge 44$px (`ColorControl`, `TypographyControl`, `SpacingControl`, `BorderControl`, `IconControl`, `RepeaterControl`).
+- **Canvas con DnD**: `Canvas.svelte` implementa reordenamiento accesible mediante `svelte-dnd-action` (`use:dndzone`) con `flipDurationMs: 150` y eventos `onconsider`/`onfinalize` vinculados a `editorStore.reorderBlocks`.
+- **Panel de Propiedades**: `PropertiesPanel.svelte` organiza la edición en 3 pestañas (`Content`, `Style`, `Advanced`), soportando la customización de clases, anchors y atributos del bloque seleccionado.
+- **Pruebas End-to-End (E2E)**: La suite de Playwright (`examples/sveltekit-demo/e2e/editor.spec.ts`) valida el ciclo de vida completo en navegadores de escritorio (Chromium) y móviles (Pixel 7): adición de bloque Hero desde paleta $\to$ edición en vivo de título $\to$ compilación y reflejo reactivo de variables globales CSS en `:root` $\to$ guardado a `LocalStorageAdapter` $\to$ recarga y verificación de persistencia.
+
+## 8. Publicación Estática y CSS Plano (Etapa 4)
+1. **CSS Plano por Bloque (`<type>.styles.css`)**: El CSS estático de los bloques ya no utiliza `<style>` scoped en componentes Svelte (I8-14). Reside en `svelte/blocks/<type>/<type>.styles.css` y se concatena en el archivo estático plano `styles.css`.
+2. **Precedencia y Clases de Instancia**: Cada renderer incluye la clase de tipo y de instancia: `class={`sb-<type> sb-${id} ${advanced?.customClass ?? ''}`.trim()}`. El orden en `styles.css` es `:root` global $\to$ CSS plano de bloques $\to$ overrides compilados de `StyleProps` (`.sb-<id>`), garantizando que la personalización gane por orden a igual especificidad sin conflictos de hashes Svelte.
+3. **Gate «0 KB JS»**: El gate automatizado (`scripts/check-output.mjs`) inspecciona recursivamente la salida publicada, garantizando 0 KB JS, ausencia de inline handlers, HTML válido, jerarquía estricta de encabezados y cobertura total de reglas para clases `sb-*`.

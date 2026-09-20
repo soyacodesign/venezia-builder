@@ -1,0 +1,164 @@
+<script lang="ts">
+  import RepeaterControl, { type RepeaterItem } from '../../../controls/RepeaterControl.svelte';
+  import IconControl from '../../../controls/IconControl.svelte';
+
+  export interface FeatureItemContent extends RepeaterItem {
+    id: string;
+    title: string;
+    description: string;
+    icon: string;
+  }
+
+  export interface FeaturesContent {
+    title?: string;
+    subtitle?: string;
+    items?: FeatureItemContent[];
+    [key: string]: unknown;
+  }
+
+  interface Props {
+    content: FeaturesContent;
+    onchange: (updated: FeaturesContent) => void;
+  }
+
+  let { content, onchange }: Props = $props();
+
+  function updateField<K extends keyof FeaturesContent>(field: K, value: unknown): void {
+    onchange({
+      ...content,
+      [field]: value
+    });
+  }
+
+  function handleItemsChange(items: RepeaterItem[]) {
+    updateField('items', items as FeatureItemContent[]);
+  }
+
+  function createNewFeature(): FeatureItemContent {
+    return {
+      id: `feat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title: 'New Feature',
+      description: 'Feature description text...',
+      icon: 'star'
+    };
+  }
+
+  function updateItemField(index: number, key: keyof FeatureItemContent, value: string) {
+    const current = [...(content.items ?? [])];
+    const item = current[index];
+    if (!item) return;
+    current[index] = { ...item, [key]: value };
+    handleItemsChange(current);
+  }
+</script>
+
+<div class="features-editor">
+  <div class="form-group">
+    <label class="form-label" for="features-title-input">Section Title</label>
+    <input
+      id="features-title-input"
+      type="text"
+      class="form-control"
+      value={content.title ?? ''}
+      oninput={(e) => updateField('title', e.currentTarget.value)}
+      placeholder="e.g. Why Train With Us"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="features-subtitle-input">Subtitle</label>
+    <textarea
+      id="features-subtitle-input"
+      class="form-control form-textarea"
+      value={content.subtitle ?? ''}
+      oninput={(e) => updateField('subtitle', e.currentTarget.value)}
+      placeholder="e.g. Top-tier coaching and modern facilities..."
+      rows="2"
+    ></textarea>
+  </div>
+
+  <div class="form-group">
+    <RepeaterControl
+      label="Features List"
+      items={content.items ?? []}
+      onchange={handleItemsChange}
+      newItemFactory={createNewFeature}
+    >
+      {#snippet itemSnippet(item, index)}
+        {@const feature = item as FeatureItemContent}
+        <div class="feature-item-fields">
+          <div class="form-group">
+            <label class="form-label" for="feat-title-{feature.id}">Title</label>
+            <input
+              id="feat-title-{feature.id}"
+              type="text"
+              class="form-control"
+              value={feature.title}
+              oninput={(e) => updateItemField(index, 'title', e.currentTarget.value)}
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="feat-desc-{feature.id}">Description</label>
+            <textarea
+              id="feat-desc-{feature.id}"
+              class="form-control form-textarea"
+              value={feature.description}
+              oninput={(e) => updateItemField(index, 'description', e.currentTarget.value)}
+              rows="2"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <IconControl
+              label="Icon"
+              value={feature.icon}
+              onchange={(val) => updateItemField(index, 'icon', val)}
+            />
+          </div>
+        </div>
+      {/snippet}
+    </RepeaterControl>
+  </div>
+</div>
+
+<style>
+  .features-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .form-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .form-control {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #1f2937;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    box-sizing: border-box;
+  }
+
+  .form-textarea {
+    resize: vertical;
+  }
+
+  .feature-item-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+</style>

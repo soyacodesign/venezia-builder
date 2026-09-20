@@ -1,0 +1,243 @@
+// svelte/stores/editorStore.svelte.ts
+import type { SavedPage, ValidatedPage } from '../../core/types/page';
+import type { GlobalSettings } from '../../core/types/global';
+import type { Block } from '../../core/types/block';
+import type { StorageAdapter } from '../../core/storage/adapter';
+import { validatePage } from '../../core/validators/validatePage';
+import { createDefaultSettings } from '../../core/page/defaultSettings';
+import { createDefaultPage } from '../../core/page/defaultPage';
+import { compileGlobalCss } from '../../core/compiler/css';
+
+import { getBlockSchema } from '../../core/blocks/registry';
+
+export class EditorStore {
+  currentPage = $state<SavedPage>(createDefaultPage(createDefaultSettings()));
+  selectedBlockId = $state<string | null>(null);
+  isDirty = $state<boolean>(false);
+  isLoading = $state<boolean>(false);
+  isSaving = $state<boolean>(false);
+  lastError = $state<string | null>(null);
+
+  private history: string[] = [];
+  private historyIndex = -1;
+  private maxHistory = 50;
+
+  constructor(initialPage?: SavedPage) {
+    if (initialPage) {
+      this.currentPage = initialPage;
+    }
+    this.recordSnapshot();
+  }
+
+  private recordSnapshot(): void {
+    const serialized = JSON.stringify(this.currentPage);
+    if (this.historyIndex >= 0 && this.history[this.historyIndex] === serialized) {
+      return;
+    }
+    // Truncar historia futura si estamos en medio de un undo
+    if (this.historyIndex < this.history.length - 1) {
+      this.history = this.history.slice(0, this.historyIndex + 1);
+    }
+    this.history.push(serialized);
+    if (this.history.length > this.maxHistory) {
+      this.history.shift();
+    } else {
+      this.historyIndex++;
+    }
+  }
+
+  get canUndo(): boolean {
+    return this.historyIndex > 0;
+  }
+
+  get canRedo(): boolean {
+    return this.historyIndex < this.history.length - 1;
+  }
+
+  undo(): boolean {
+    if (!this.canUndo) return false;
+    this.historyIndex--;
+    const snapshot = this.history[this.historyIndex];
+    if (snapshot) {
+      this.currentPage = JSON.parse(snapshot) as SavedPage;
+      this.isDirty = true;
+      return true;
+    }
+    return false;
+  }
+
+  redo(): boolean {
+    if (!this.canRedo) return false;
+    this.historyIndex++;
+    const snapshot = this.history[this.historyIndex];
+    if (snapshot) {
+      this.currentPage = JSON.parse(snapshot) as SavedPage;
+      this.isDirty = true;
+      return true;
+    }
+    return false;
+  }
+
+  get settings(): GlobalSettings {
+    return this.currentPage.globalSettings;
+  }
+
+  get blocks(): Block[] {
+    return this.currentPage.blocks;
+  }
+
+  get selectedBlock(): Block | null {
+    if (!this.selectedBlockId) return null;
+    return this.currentPage.blocks.find((b) => b.id === this.selectedBlockId) ?? null;
+  }
+
+  get globalCss(): string {
+    return compileGlobalCss(this.currentPage.globalSettings);
+  }
+
+  selectBlock(id: string | null): void {
+    this.selectedBlockId = id;
+  }
+
+  addBlock(type: string): Block {
+    const schema = getBlockSchema(type);
+    const defaults = schema ? { ...schema.defaults } : {};
+    const id = `b_${type}_${Date.now()}`;
+    const newBlock: Block = {
+      id,
+      type,
+      content: defaults,
+      styles: {},
+      advanced: {}
+    };
+
+    this.currentPage.blocks = [...this.currentPage.blocks, newBlock];
+    this.selectedBlockId = id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return newBlock;
+  }
+
+  removeBlock(id: string): void {
+    this.currentPage.blocks = this.currentPage.blocks.filter((b) => b.id !== id);
+    if (this.selectedBlockId === id) {
+      this.selectedBlockId = null;
+    }
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  updateBlockContent(id: string, patch: Record<string, unknown>): void {
+    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
+    if (idx === -1) return;
+    const current = this.currentPage.blocks[idx]!;
+    const updated = {
+      ...current,
+      content: { ...current.content, ...patch }
+    };
+    const nextBlocks = [...this.currentPage.blocks];
+    nextBlocks[idx] = updated;
+    this.currentPage.blocks = nextBlocks;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  updateBlockStyles(id: string, patch: Record<string, unknown>): void {
+    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
+    if (idx === -1) return;
+    const current = this.currentPage.blocks[idx]!;
+    const updated = {
+      ...current,
+      styles: { ...current.styles, ...patch }
+    };
+    const nextBlocks = [...this.currentPage.blocks];
+    nextBlocks[idx] = updated;
+    this.currentPage.blocks = nextBlocks;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {
+    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
+    if (idx === -1) return;
+    const current = this.currentPage.blocks[idx]!;
+    const updated = {
+      ...current,
+      advanced: { ...current.advanced, ...patch }
+    };
+    const nextBlocks = [...this.currentPage.blocks];
+    nextBlocks[idx] = updated;
+    this.currentPage.blocks = nextBlocks;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  moveBlocks(from: number, to: number): void {
+    if (from < 0 || from >= this.currentPage.blocks.length || to < 0 || to >= this.currentPage.blocks.length) return;
+    const nextBlocks = [...this.currentPage.blocks];
+    const item = nextBlocks.splice(from, 1)[0];
+    if (!item) return;
+    nextBlocks.splice(to, 0, item);
+    this.currentPage.blocks = nextBlocks;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  reorderBlocks(blocks: Block[]): void {
+    this.currentPage.blocks = [...blocks];
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  updateSettings(newSettings: GlobalSettings): void {
+    this.currentPage.globalSettings = newSettings;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  setBlocks(blocks: Block[]): void {
+    this.currentPage.blocks = blocks;
+    this.isDirty = true;
+    this.recordSnapshot();
+  }
+
+  async load(adapter: StorageAdapter): Promise<boolean> {
+    this.isLoading = true;
+    this.lastError = null;
+    try {
+      const data = await adapter.load();
+      if (data) {
+        this.currentPage = validatePage(data);
+        this.history = [];
+        this.historyIndex = -1;
+        this.recordSnapshot();
+      }
+      this.isDirty = false;
+      return true;
+    } catch (err: unknown) {
+      this.lastError = err instanceof Error ? err.message : 'Unknown load error';
+      return false;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async save(adapter: StorageAdapter): Promise<boolean> {
+    this.isSaving = true;
+    this.lastError = null;
+    try {
+      // Validate page before saving to produce a ValidatedPage (I3 / I4)
+      const validated: ValidatedPage = validatePage(this.currentPage);
+      await adapter.save(validated);
+      this.isDirty = false;
+      return true;
+    } catch (err: unknown) {
+      this.lastError = err instanceof Error ? err.message : 'Unknown save error';
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+}
+
+export const editorStore = new EditorStore();

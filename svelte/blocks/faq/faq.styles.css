@@ -1,0 +1,9 @@
+/* svelte/blocks/faq/faq.styles.css */
+.sb-faq{padding:var(--sb-section-gap,4rem) 1.5rem;box-sizing:border-box}
+.sb-faq-title{margin:0 0 0.5rem 0}
+.sb-faq-subtitle{color:#64748b;margin:0 0 2.5rem 0}
+.sb-faq-list{gap:1rem;max-width:800px;margin:0 auto}
+.sb-faq-item{border:1px solid #e2e8f0;border-radius:0.5rem;background-color:#fff;overflow:hidden}
+.sb-faq-summary{font-weight:600;font-size:1.125rem;padding:1.25rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.sb-faq-summary::-webkit-details-marker{display:none}
+.sb-faq-answer{padding:0 1.25rem 1.25rem 1.25rem;color:#4b5563;line-height:1.6}

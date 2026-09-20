@@ -1,0 +1,8 @@
+/* svelte/blocks/schedules/schedules.styles.css */
+.sb-schedules{background-color:var(--sb-bg-schedules, transparent)}
+.sb-schedules-table-wrap{overflow-x:auto;border:1px solid var(--sb-table-border,#e5e7eb);border-radius:var(--sb-border-radius,8px)}
+.sb-schedules-table{width:100%;border-collapse:collapse;text-align:left}
+.sb-schedules-caption{font-weight:600;text-align:left;background-color:var(--sb-c-background, #f3f4f6);color:var(--sb-c-text, inherit)}
+.sb-schedules-th{font-size:0.875rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;background-color:var(--sb-c-background, #f9fafb);color:var(--sb-c-secondary, #666)}
+.sb-schedules-td{font-size:0.9375rem;color:var(--sb-c-text, inherit)}
+.sb-schedules-row:last-child .sb-schedules-td{border-bottom:none}

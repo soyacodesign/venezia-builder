@@ -1,0 +1,92 @@
+{
+  "name": "venezia-builder",
+  "version": "0.1.0",
+  "description": "Visual block-based page builder for SvelteKit: semantic HTML + minimal CSS with 0 KB JS in the published output.",
+  "keywords": [
+    "svelte",
+    "sveltekit",
+    "page-builder",
+    "block-builder",
+    "seo",
+    "no-js"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "files": [
+    "core",
+    "adapters",
+    "svelte",
+    "templates",
+    "README.md",
+    "LICENSE",
+    "!**/*.test.ts"
+  ],
+  "svelte": "./svelte/index.ts",
+  "exports": {
+    ".": {
+      "types": "./svelte/index.ts",
+      "svelte": "./svelte/index.ts",
+      "default": "./svelte/index.ts"
+    },
+    "./core": {
+      "types": "./core/types/index.ts",
+      "default": "./core/types/index.ts"
+    },
+    "./adapters/localStorage": {
+      "types": "./adapters/localStorageAdapter.ts",
+      "default": "./adapters/localStorageAdapter.ts"
+    },
+    "./styles.css": "./svelte/blocks/blocks.css"
+  },
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "check": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "build:demo": "node scripts/demo.mjs build",
+    "audit:prod": "pnpm audit --prod",
+    "spike:clean": "node scripts/spike-clean.mjs",
+    "prepublishOnly": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@lucide/svelte": "1.46.0",
+    "clsx": "2.1.1",
+    "svelte-dnd-action": "0.9.79",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@sveltejs/adapter-static": "3.0.10",
+    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/package": "2.5.8",
+    "@sveltejs/vite-plugin-svelte": "7.3.0",
+    "@testing-library/svelte": "5.4.2",
+    "@types/node": "22.20.2",
+    "@vitest/coverage-v8": "5.0.1",
+    "eslint": "10.10.0",
+    "eslint-plugin-svelte": "3.23.0",
+    "globals": "17.12.0",
+    "jsdom": "30.0.1",
+    "parse5": "8.0.1",
+    "prettier": "3.9.6",
+    "prettier-plugin-svelte": "4.1.1",
+    "svelte": "5.57.0",
+    "svelte-check": "4.7.6",
+    "svelte-eslint-parser": "1.8.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.0",
+    "vite": "8.3.0",
+    "vitest": "5.0.1"
+  }
+}

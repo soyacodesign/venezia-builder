@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "globalSettings": {
+    "colors": [
+      { "id": "primary", "name": "Primary", "value": "#ea580c" },
+      { "id": "secondary", "name": "Secondary", "value": "#374151" },
+      { "id": "background", "name": "Background", "value": "#ffffff" },
+      { "id": "text", "name": "Text", "value": "#18181b" }
+    ],
+    "fonts": [
+      { "id": "heading", "name": "Heading Font", "family": "system-ui", "fallback": "sans-serif", "weights": [700] },
+      { "id": "body", "name": "Body Font", "family": "system-ui", "fallback": "sans-serif", "weights": [400] }
+    ],
+    "typographyPresets": {
+      "heading": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "2.5rem" }, "weight": 700, "lineHeight": "1.2", "letterSpacing": "0" },
+      "body": { "font": { "source": "global", "tokenId": "body" }, "size": { "desktop": "1rem" }, "weight": 400, "lineHeight": "1.5", "letterSpacing": "0" },
+      "accent": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "1rem" }, "weight": 700, "lineHeight": "1.2", "letterSpacing": "0" }
+    },
+    "layout": { "containerWidth": 1200, "sectionGap": "4rem", "breakpoints": { "tablet": 768, "mobile": 480 } },
+    "borderRadius": "0.25rem"
+  },
+  "blocks": [
+    {
+      "id": "hero-cf",
+      "type": "hero",
+      "content": {
+        "title": "Forge Elite Fitness at Apex Box",
+        "headingLevel": 1,
+        "subtitle": "High-intensity functional conditioning led by certified coaches.",
+        "ctaText": "Book An Intro Class",
+        "ctaUrl": "#schedule"
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "schedules-cf",
+      "type": "schedules",
+      "content": {
+        "title": "Daily WOD Schedule",
+        "headingLevel": 2,
+        "subtitle": "Drop in or join our regular member heats.",
+        "items": [
+          { "id": "w1", "label": "Morning WOD", "time": "06:00 AM - 07:00 AM", "instructor": "Coach Dave" },
+          { "id": "w2", "label": "Midday Conditioning", "time": "12:00 PM - 01:00 PM", "instructor": "Coach Sarah" },
+          { "id": "w3", "label": "Evening Strength & WOD", "time": "06:00 PM - 07:15 PM", "instructor": "Coach Dave" }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    },
+    {
+      "id": "lead-cf",
+      "type": "lead_form",
+      "content": {
+        "title": "Schedule Your Free Onboarding",
+        "headingLevel": 2,
+        "subtitle": "Leave your details and one of our head coaches will reach out.",
+        "action": "https://example.com/api/box-intro",
+        "submitLabel": "Claim Free Class",
+        "fields": [
+          { "id": "f1", "name": "name", "label": "Full Name", "type": "text", "required": true },
+          { "id": "f2", "name": "email", "label": "Email Address", "type": "email", "required": true },
+          { "id": "f3", "name": "phone", "label": "Phone Number", "type": "tel", "required": false }
+        ]
+      },
+      "styles": {},
+      "advanced": {}
+    }
+  ],
+  "seo": {
+    "title": "Forge Elite Fitness at Apex Box",
+    "description": "High-intensity functional conditioning led by certified coaches.",
+    "og": {
+      "title": "Forge Elite Fitness at Apex Box",
+      "description": "High-intensity functional conditioning led by certified coaches."
+    },
+    "jsonLd": []
+  }
+}

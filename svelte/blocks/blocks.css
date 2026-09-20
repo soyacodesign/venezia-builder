@@ -1,0 +1,10 @@
+@import './shared.styles.css';
+@import './hero/hero.styles.css';
+@import './features/features.styles.css';
+@import './faq/faq.styles.css';
+@import './testimonials/testimonials.styles.css';
+@import './plans/plans.styles.css';
+@import './schedules/schedules.styles.css';
+@import './gallery/gallery.styles.css';
+@import './contact_info/contact_info.styles.css';
+@import './lead_form/lead_form.styles.css';
