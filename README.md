@@ -26,7 +26,7 @@ pnpm add venezia-builder
   import { LocalStorageAdapter } from 'venezia-builder/adapters/localStorage';
   import 'venezia-builder/styles.css';
 
-  const adapter = new LocalStorageAdapter('my-gym-landing-page');
+  const adapter = new LocalStorageAdapter({ key: 'my-gym-landing-page' });
 </script>
 
 <EditorApp {adapter} />
@@ -63,6 +63,7 @@ pnpm add venezia-builder
 - [Getting Started](docs/getting-started.md)
 - [API Reference](docs/api.md)
 - [Custom Blocks Guide](docs/custom-blocks.md)
+- [Limits and Responsibilities](docs/limitations.md)
 - [Architecture & Playbook](PLAYBOOK.md)
 
 ## Development & Verification
@@ -78,6 +79,24 @@ node scripts/verify.mjs
 pnpm lint
 ```
 
-## License
+## License & model
 
-MIT
+**Core: MIT** — see [LICENSE](LICENSE). You can use, modify and redistribute the core, including commercially.
+
+The project follows an **open core** model: everything in this repository is and will remain MIT. Future paid
+add-ons (premium block packs, the WordPress Pro plugin, agency/white-label tooling and managed services) are
+planned as **separate packages**, so nothing here is ever withdrawn from the MIT license.
+
+**Trademark:** the MIT license covers the code. The project name and logo are not licensed for use in
+derivative products or services.
+
+**No telemetry:** the library collects nothing. Page data stays in the storage you configure (your own
+`localStorage`, your database). There is no analytics, phone-home or tracking of any kind.
+
+**Limits and responsibilities:** see [docs/limitations.md](docs/limitations.md) — forms, accessibility
+assistance and structured data have explicit boundaries you should know before shipping.
+
+## Status
+
+Pre-release (`0.1.0`): the API is not stable and there is no maintenance commitment yet.
+Contributions are **not** being accepted at this time — see [CONTRIBUTING.md](CONTRIBUTING.md).

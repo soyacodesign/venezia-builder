@@ -1,0 +1,52 @@
+# Limits and Responsibilities
+
+This document states the boundaries of what Venezia Builder does and does not guarantee. It is part of the
+public contract: read it before shipping a page built with the library.
+
+## Forms (`lead_form`)
+
+- The builder **only renders** a native `<form method="POST" action="...">` with no JavaScript. It does
+  **not** process the submission, does **not** store leads, does **not** execute validation logic and does
+  **not** guarantee that the endpoint works.
+- `action` must be an `https:` URL. The **consumer owns the receiving backend** and is responsible for:
+  CSRF protection, anti-spam, rate limiting, input validation, storage and any data-protection obligation
+  (for example GDPR/CCPA notices and lawful basis).
+- Conditional fields are intentionally **not supported** without JavaScript. Use multi-step forms as
+  separate pages if you need branching.
+
+## Accessibility
+
+- The editor enforces **structural** rules: exactly one `<h1>` per page, no skipped heading levels, semantic
+  landmarks, and contrast guidance in the colour controls.
+- This is an **assistant, not a certification**. Automated checks detect only a fraction of real
+  accessibility problems. Conformance with WCAG (or any legal requirement) always requires human review,
+  including testing with assistive technology.
+
+## Structured data (JSON-LD)
+
+- `FAQPage`, `ExerciseGym`/`HealthClub` and `OpeningHoursSpecification` nodes are generated and validated.
+- **Rich results are not guaranteed.** Search engines decide whether to render them, and their requirements
+  change without notice. Treat the emitted JSON-LD as a correct input, not as a promise of appearance.
+
+## Performance budget
+
+- "0 KB JS / ≤10 KB CSS" applies to the **published output** produced by the publish flow
+  (`scripts/publish.mjs`), which is static HTML plus CSS.
+- The **editor is an application** and ships JavaScript. The budget is not a statement about the editor.
+- The CSS budget is enforced on the **gzip** size of the generated CSS (see `scripts/check-output.mjs`).
+
+## Security boundaries
+
+- `validatePage()` is the only producer of a `ValidatedPage` and rejects invalid input fail-closed, but the
+  library is **not** a WAF. Hosting, HTTP headers, TLS, secrets management and the receiving endpoints of
+  your forms are your responsibility.
+- No server, database or queue is included. Persistence is delegated to the storage adapter you choose; the
+  included `SupabaseAdapter` uses **your** authenticated session and **your** row-level security policies —
+  it never creates tables or RPCs, and a `service_role` key must never be used in front-end code.
+
+## Platform scope
+
+- Pages are rendered at publish time from the validated JSON. Blocks are limited to the catalog shipped in
+  this repository; adding block types is a contract change, not a configuration option.
+- Anything requiring client-side state (carts, conditional logic, live filtering, A/B assignment in the
+  browser) is outside the "0 KB JS" promise.
