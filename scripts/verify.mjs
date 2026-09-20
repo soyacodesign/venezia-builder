@@ -64,8 +64,10 @@ if (testFiles.length > 0) {
   skip('vitest run', 'no test files');
 }
 
-const demoTsconfig = join(root, 'examples', 'sveltekit-demo', 'tsconfig.json');
+const demoDir = join(root, 'examples', 'sveltekit-demo');
+const demoTsconfig = join(demoDir, 'tsconfig.json');
 if (existsSync(demoTsconfig)) {
+  if (!run('svelte-kit sync (demo)', bin('svelte-kit'), ['sync'], demoDir)) process.exitCode = 1;
   const checkLib = run('svelte-check lib', bin('svelte-check'), ['--tsconfig', './tsconfig.json', '--threshold', 'error']);
   const checkDemo = run('svelte-check demo', bin('svelte-check'), ['--tsconfig', 'examples/sveltekit-demo/tsconfig.json', '--threshold', 'error']);
   if (!checkLib || !checkDemo) process.exitCode = 1;
@@ -105,7 +107,6 @@ if (packResult.status !== 0) {
   }
 }
 
-const demoDir = join(root, 'examples', 'sveltekit-demo');
 const demoViteConfig = join(demoDir, 'vite.config.ts');
 
 if (existsSync(demoViteConfig)) {
