@@ -47,7 +47,7 @@ describe('svelte/blocks/plans/PlansRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="test-plans"');
     expect(body).toContain('class="sb-plans sb-test-plans"');
-    expect(body).toMatch(/<h2[^>]*>Membership Packages<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Membership Packages(?:<!---->)?<\/h2>/);
     expect(body).toContain('<ul class="sb-plans-grid">');
     expect(body).toContain('<li class="sb-plans-card">');
     expect(body).toContain('sb-plans-card-highlighted');

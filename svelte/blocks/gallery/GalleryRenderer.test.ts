@@ -34,7 +34,7 @@ describe('svelte/blocks/gallery/GalleryRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="test-gallery"');
     expect(body).toContain('class="sb-gallery sb-test-gallery"');
-    expect(body).toMatch(/<h2[^>]*>Gym Tour<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Gym Tour(?:<!---->)?<\/h2>/);
     expect(body).toContain('<figure class="sb-gallery-figure">');
     expect(body).toContain('src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48"');
     expect(body).toContain('alt="Weight room racks"');

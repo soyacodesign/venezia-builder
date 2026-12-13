@@ -26,7 +26,7 @@ describe('svelte/blocks/hero/HeroRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="hero-block-1"');
     expect(body).toContain('class="sb-hero sb-hero-block-1"');
-    expect(body).toMatch(/<h1[^>]*>Transform Your Gym Operations<\/h1>/);
+    expect(body).toMatch(/<h1[^>]*>Transform Your Gym Operations(?:<!---->)?<\/h1>/);
     expect(body).toContain('All-in-one management platform.');
     expect(body).toContain('href="https://example.com/signup"');
     expect(body).toContain('Start Free Trial');

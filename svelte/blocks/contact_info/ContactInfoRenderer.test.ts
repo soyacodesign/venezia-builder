@@ -37,7 +37,7 @@ describe('svelte/blocks/contact_info/ContactInfoRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="test-contact"');
     expect(body).toContain('class="sb-contact_info sb-test-contact"');
-    expect(body).toMatch(/<h2[^>]*>Visit Our Club<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Visit Our Club(?:<!---->)?<\/h2>/);
     expect(body).toContain('Metropolis Fitness');
     expect(body).toContain(
       '<address class="sb-contact_info-address">456 Main St, Metropolis, NY</address>',

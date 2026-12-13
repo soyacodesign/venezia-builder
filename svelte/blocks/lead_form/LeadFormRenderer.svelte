@@ -38,19 +38,7 @@
 <section {id} class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-lead_form-container">
     {#if content.title}
-      {#if level === 1}
-        <h1 class="sb-lead_form-title">{content.title}</h1>
-      {:else if level === 2}
-        <h2 class="sb-lead_form-title">{content.title}</h2>
-      {:else if level === 3}
-        <h3 class="sb-lead_form-title">{content.title}</h3>
-      {:else if level === 4}
-        <h4 class="sb-lead_form-title">{content.title}</h4>
-      {:else if level === 5}
-        <h5 class="sb-lead_form-title">{content.title}</h5>
-      {:else}
-        <h6 class="sb-lead_form-title">{content.title}</h6>
-      {/if}
+      <svelte:element this={`h${level}`} class="sb-lead_form-title">{content.title}</svelte:element>
     {/if}
     {#if content.subtitle}
       <p class="sb-lead_form-subtitle">{content.subtitle}</p>

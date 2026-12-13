@@ -30,7 +30,7 @@ describe('svelte/blocks/faq/FaqRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="faq-block-1"');
     expect(body).toContain('class="sb-faq sb-faq-block-1"');
-    expect(body).toMatch(/<h2[^>]*>Common Questions<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Common Questions(?:<!---->)?<\/h2>/);
     expect(body).toContain('Everything about our memberships');
     expect(body).toContain('<details class="sb-faq-item">');
     expect(body).toContain('<summary class="sb-faq-summary">');

@@ -33,7 +33,7 @@ describe('svelte/blocks/testimonials/TestimonialsRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="test-testimonials"');
     expect(body).toContain('class="sb-testimonials sb-test-testimonials"');
-    expect(body).toMatch(/<h2[^>]*>Client Stories<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Client Stories(?:<!---->)?<\/h2>/);
     expect(body).toContain('<figure class="sb-testimonials-card">');
     expect(body).toContain('<blockquote class="sb-testimonials-quote">');
     expect(body).toContain('Lost 20 lbs and gained real strength within 6 months.');

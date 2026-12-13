@@ -32,11 +32,11 @@ describe('svelte/blocks/features/FeaturesRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="features-1"');
     expect(body).toContain('class="sb-features sb-features-1"');
-    expect(body).toMatch(/<h2[^>]*>Core Features<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Core Features(?:<!---->)?<\/h2>/);
     expect(body).toContain('Everything you need to succeed.');
     expect(body).toContain('<article');
-    expect(body).toMatch(/<h3[^>]*>Strength Training<\/h3>/);
-    expect(body).toMatch(/<h3[^>]*>Cardio Zone<\/h3>/);
+    expect(body).toMatch(/<h3[^>]*>Strength Training(?:<!---->)?<\/h3>/);
+    expect(body).toMatch(/<h3[^>]*>Cardio Zone(?:<!---->)?<\/h3>/);
     expect(body).toContain('Free weights and platforms');
 
     // No h1 allowed in secondary blocks

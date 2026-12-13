@@ -52,7 +52,7 @@ describe('svelte/blocks/lead_form/LeadFormRenderer (SSR)', () => {
     expect(body).toContain('<section');
     expect(body).toContain('id="test-form"');
     expect(body).toContain('class="sb-lead_form sb-test-form"');
-    expect(body).toMatch(/<h2[^>]*>Start Training<\/h2>/);
+    expect(body).toMatch(/<h2[^>]*>Start Training(?:<!---->)?<\/h2>/);
     expect(body).toContain('<form method="POST" action="https://example.com/api/contact"');
     expect(body).toContain('name="_subject" value="Trial Pass Request"');
     expect(body).toContain('name="_next" value="https://example.com/thank-you"');
