@@ -56,6 +56,11 @@ if (hasTsInputs) {
   skip('tsc --noEmit', 'no TypeScript inputs');
 }
 
+if (!run('eslint .', bin('eslint'), ['.'])) process.exitCode = 1;
+
+const pnpmCommand = isWindows ? 'pnpm.cmd' : 'pnpm';
+if (!run('pnpm audit --prod', pnpmCommand, ['audit', '--prod'])) process.exitCode = 1;
+
 const testFiles = sourceDirs.flatMap((dir) => collect(join(root, dir), '.ts')).filter((file) => file.endsWith('.test.ts'));
 
 if (testFiles.length > 0) {
