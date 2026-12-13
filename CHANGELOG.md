@@ -1,0 +1,43 @@
+# Changelog
+
+## 0.1.1 — 2026-12-13
+
+Versión incremental. La API sigue siendo pre-release y 1.0 queda aparcado hasta
+cerrar el contrato y el split editor/renderer.
+
+### Added
+
+- Editor schema-driven: paleta, canvas y panel generados desde los registros;
+  los 9 bloques se añaden y editan.
+- Validación estricta de contenido y repeaters; campos desconocidos fallan con
+  `unknown_property`.
+- Jerarquía de headings a nivel página: un `h1`, empieza en `h1`, sin saltos.
+- SEO conectado a guardar/publicar: description, OG, canonical, `lang` y JSON-LD
+  con `@context`.
+- i18n reactivo `en`/`es` con API exportada y metadatos de bloque traducidos.
+- Errores de validación por campo en el panel con `aria-invalid`.
+- Export de `SupabaseAdapter`, plantillas JSON y helper de CSS
+  (`getBlockCss`, `getPageBlockCss`).
+- Build completo del root con `svelte-package` (`dist/` con `.svelte` + JS +
+  `.d.ts`) y runtime Node sin Svelte en `venezia-builder/core`.
+- Gate axe en estados clave y de error; 0 violaciones WCAG 2.1 A/AA.
+- `publint`, `attw`, spike de instalación limpia y CI con matriz Node 22/24.
+
+### Changed
+
+- Historial agrupa ediciones de teclado por 750 ms o blur.
+- Renderers usan `svelte:element` para headings.
+- CI con permisos mínimos, concurrencia, nightly, actions por SHA y Dependabot.
+- Documentación de API, ADRs y estado alineada con `dist`.
+
+### Fixed
+
+- IDs duplicados en canvas, `anchorId`, `<title>` escapado y preview de estilos.
+- Galería alineada con `ImageValue` (`src`, `alt`, `width`, `height`).
+- Contraste del panel vacío y del botón de borrar bloque.
+- `lead_form` exige action HTTPS y tipos de campo permitidos.
+
+### Security
+
+- `zod` y `devalue` actualizados; `pnpm audit --prod` limpio.
+- Allowlist de URLs y validación de CSS/tokens sin valores crudos.

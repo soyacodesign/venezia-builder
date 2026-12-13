@@ -109,4 +109,4 @@ The project follows an **open core** model: everything in this repository is and
 
 ## Status
 
-Pre-release (`0.1.0`): the API is not stable and there is no maintenance commitment yet. Contributions are **not** being accepted at this time — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Pre-release (`0.1.1`): the API is not stable and there is no maintenance commitment yet. Contributions are **not** being accepted at this time - see [CONTRIBUTING.md](CONTRIBUTING.md).

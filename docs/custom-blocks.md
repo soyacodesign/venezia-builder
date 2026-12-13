@@ -2,7 +2,7 @@
 
 This guide describes how to add a block inside a Venezia Builder checkout.
 
-> Custom blocks are **not a public plugin API yet**. In 0.1.0 the block list is a
+> Custom blocks are **not a public plugin API yet**. In 0.1.x the block list is a
 > closed allowlist (`BLOCK_TYPES`). Adding a block means changing the core,
 > adding tests and updating both registries. The schema-driven editor and the
 > extensible registry are tracked in F1/ADR-003.
