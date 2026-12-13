@@ -1,5 +1,5 @@
 // svelte/stores/editorStore.test.ts
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { EditorStore } from './editorStore.svelte';
 import type { StorageAdapter } from '../../core/storage/adapter';
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
@@ -231,5 +231,49 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks.length).toBe(2);
     expect(store.blocks[1]?.type).toBe('faq');
     expect(store.canRedo).toBe(false);
+  });
+
+  it('groups consecutive content edits into one undo step', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+
+    store.updateBlockContent(block.id, { title: 'H' });
+    store.updateBlockContent(block.id, { title: 'He' });
+    store.updateBlockContent(block.id, { title: 'Hello' });
+
+    expect(store.undo()).toBe(true);
+    expect(store.blocks[0]?.content.title).toBe('Build Beautiful High-Performance Pages');
+
+    expect(store.redo()).toBe(true);
+    expect(store.blocks[0]?.content.title).toBe('Hello');
+  });
+
+  it('starts a new history step after flushHistory (blur)', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+
+    store.updateBlockContent(block.id, { title: 'One' });
+    store.flushHistory();
+    store.updateBlockContent(block.id, { title: 'Two' });
+
+    expect(store.undo()).toBe(true);
+    expect(store.blocks[0]?.content.title).toBe('One');
+  });
+
+  it('starts a new history step after the grouping window expires', () => {
+    vi.useFakeTimers();
+    try {
+      const store = new EditorStore();
+      const block = store.addBlock('hero');
+
+      store.updateBlockContent(block.id, { title: 'One' });
+      vi.advanceTimersByTime(800);
+      store.updateBlockContent(block.id, { title: 'Two' });
+
+      expect(store.undo()).toBe(true);
+      expect(store.blocks[0]?.content.title).toBe('One');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

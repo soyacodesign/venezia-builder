@@ -53,7 +53,7 @@
   }
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} onfocusout={() => store.flushHistory()} />
 
 <svelte:head>
   <style bind:this={styleEl}></style>

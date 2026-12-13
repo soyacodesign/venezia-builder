@@ -27,6 +27,10 @@ export class EditorStore {
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
   private maxHistory = 50;
+  private coalesceKey: string | null = null;
+  private coalesceTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastSnapshotAt = 0;
+  private readonly coalesceWindowMs = 750;
 
   constructor(initialPage?: SavedPage) {
     if (initialPage) {
@@ -35,12 +39,51 @@ export class EditorStore {
     this.recordSnapshot();
   }
 
-  private recordSnapshot(): void {
+  private clearCoalesceTimer(): void {
+    if (this.coalesceTimer !== null) {
+      clearTimeout(this.coalesceTimer);
+      this.coalesceTimer = null;
+    }
+  }
+
+  private scheduleCoalesceReset(): void {
+    this.clearCoalesceTimer();
+    this.coalesceTimer = setTimeout(() => {
+      this.coalesceKey = null;
+      this.coalesceTimer = null;
+    }, this.coalesceWindowMs);
+  }
+
+  /** Ends the current typing group so the next edit starts a new history step. */
+  flushHistory(): void {
+    this.clearCoalesceTimer();
+    this.coalesceKey = null;
+  }
+
+  private recordSnapshot(coalesceKey: string | null = null): void {
     const serialized = JSON.stringify(this.currentPage);
     if (this.historyIndex >= 0 && this.history[this.historyIndex] === serialized) {
       return;
     }
     this.validationIssues = [];
+
+    const now = Date.now();
+    const canCoalesce =
+      coalesceKey !== null &&
+      this.coalesceKey === coalesceKey &&
+      now - this.lastSnapshotAt <= this.coalesceWindowMs &&
+      this.historyIndex >= 0;
+
+    if (canCoalesce) {
+      const next = [...this.history];
+      next[this.historyIndex] = serialized;
+      this.history = next;
+      this.lastSnapshotAt = now;
+      this.scheduleCoalesceReset();
+      return;
+    }
+
+    this.clearCoalesceTimer();
     // Truncar historia futura si estamos en medio de un undo
     if (this.historyIndex < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyIndex + 1);
@@ -51,6 +94,9 @@ export class EditorStore {
     } else {
       this.historyIndex++;
     }
+    this.coalesceKey = coalesceKey;
+    this.lastSnapshotAt = now;
+    if (coalesceKey !== null) this.scheduleCoalesceReset();
   }
 
   get canUndo(): boolean {
@@ -63,6 +109,7 @@ export class EditorStore {
 
   undo(): boolean {
     if (!this.canUndo) return false;
+    this.flushHistory();
     this.historyIndex--;
     const snapshot = this.history[this.historyIndex];
     if (snapshot) {
@@ -75,6 +122,7 @@ export class EditorStore {
 
   redo(): boolean {
     if (!this.canRedo) return false;
+    this.flushHistory();
     this.historyIndex++;
     const snapshot = this.history[this.historyIndex];
     if (snapshot) {
@@ -158,7 +206,7 @@ export class EditorStore {
     nextBlocks[idx] = updated;
     this.currentPage.blocks = nextBlocks;
     this.isDirty = true;
-    this.recordSnapshot();
+    this.recordSnapshot(`content:${id}`);
   }
 
   updateBlockStyles(id: string, patch: Record<string, unknown>): void {
@@ -173,7 +221,7 @@ export class EditorStore {
     nextBlocks[idx] = updated;
     this.currentPage.blocks = nextBlocks;
     this.isDirty = true;
-    this.recordSnapshot();
+    this.recordSnapshot(`styles:${id}`);
   }
 
   updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {
@@ -188,7 +236,7 @@ export class EditorStore {
     nextBlocks[idx] = updated;
     this.currentPage.blocks = nextBlocks;
     this.isDirty = true;
-    this.recordSnapshot();
+    this.recordSnapshot(`advanced:${id}`);
   }
 
   moveBlocks(from: number, to: number): void {
@@ -222,7 +270,7 @@ export class EditorStore {
   updateSettings(newSettings: GlobalSettings): void {
     this.currentPage.globalSettings = newSettings;
     this.isDirty = true;
-    this.recordSnapshot();
+    this.recordSnapshot('settings');
   }
 
   setBlocks(blocks: Block[]): void {
@@ -235,6 +283,7 @@ export class EditorStore {
     this.isLoading = true;
     this.lastError = null;
     this.validationIssues = [];
+    this.flushHistory();
     try {
       const data = await adapter.load();
       if (data) {
@@ -260,6 +309,7 @@ export class EditorStore {
     this.isSaving = true;
     this.lastError = null;
     this.validationIssues = [];
+    this.flushHistory();
     try {
       const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
       const currentSeo = this.currentPage.seo;
