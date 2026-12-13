@@ -1065,6 +1065,7 @@ export function validatePage(input: unknown): ValidatedPage {
 
   const blocks: Block[] = [];
   const seenBlockIds = new Set<string>();
+  const headingSequence: number[] = [];
 
   parsed.blocks.forEach((parsedBlock, index) => {
     const basePath = `blocks[${index}]`;
@@ -1133,10 +1134,59 @@ export function validatePage(input: unknown): ValidatedPage {
       }
     }
 
+    const blockSchema = getBlockSchema(parsedBlock.type);
+    const explicitHeading = parsedBlock.content['headingLevel'];
+    const defaultHeading = blockSchema?.defaults['headingLevel'];
+    const headingLevel =
+      typeof explicitHeading === 'number'
+        ? explicitHeading
+        : typeof defaultHeading === 'number'
+          ? defaultHeading
+          : null;
+    if (
+      headingLevel !== null &&
+      Number.isInteger(headingLevel) &&
+      headingLevel >= 1 &&
+      headingLevel <= 6
+    ) {
+      headingSequence.push(headingLevel);
+    }
+
     scanContentValue(parsedBlock.content, `${basePath}.content`, issues);
 
     blocks.push(buildBlock(parsedBlock));
   });
+
+  // Page-level hierarchy. Rich-text headings inside FAQ answers are content
+  // within a section and are intentionally not part of the page outline.
+  if (blocks.length > 0) {
+    const h1Count = headingSequence.filter((level) => level === 1).length;
+    if (h1Count !== 1) {
+      issues.push({
+        code: 'invalid_heading_level',
+        path: 'blocks',
+        message: 'Page must contain exactly one h1',
+      });
+    }
+    if (headingSequence.length > 0 && headingSequence[0] !== 1) {
+      issues.push({
+        code: 'invalid_heading_level',
+        path: 'blocks[0]',
+        message: 'Page must start with an h1',
+      });
+    }
+    for (let index = 1; index < headingSequence.length; index += 1) {
+      const previous = headingSequence[index - 1]!;
+      const current = headingSequence[index]!;
+      if (current > previous + 1) {
+        issues.push({
+          code: 'invalid_heading_level',
+          path: `blocks[${index}]`,
+          message: `Heading level skipped from h${previous} to h${current}`,
+        });
+      }
+    }
+  }
 
   if (issues.length > 0) {
     throw new PageValidationError(issues);

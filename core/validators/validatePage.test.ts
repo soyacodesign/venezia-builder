@@ -147,6 +147,7 @@ describe('core/validators/validatePage', () => {
       id: 'gallery_valid',
       type: 'gallery',
       content: {
+        headingLevel: 1,
         banner: {
           src: 'https://cdn.example.com/hero.jpg',
           alt: 'Gym Banner',
@@ -163,7 +164,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'feat_1',
       type: 'features',
-      content: {},
+      content: { headingLevel: 1 },
       advanced: { customClass: 'valid-class _another-one col-12' },
     });
     expect(() => validatePage(page)).not.toThrow();
@@ -726,6 +727,7 @@ describe('core/validators/validatePage', () => {
       id: 'rt1',
       type: 'faq',
       content: {
+        headingLevel: 1,
         answer: {
           type: 'paragraph',
           children: [
@@ -939,6 +941,7 @@ describe('core/validators/validatePage', () => {
         id: 'b_gallery_ok',
         type: 'gallery',
         content: {
+          headingLevel: 1,
           images: [
             {
               id: 'g1',
@@ -952,6 +955,56 @@ describe('core/validators/validatePage', () => {
       });
 
       expect(() => validatePage(page)).not.toThrow();
+    });
+  });
+
+  describe('jerarquía de headings a nivel página', () => {
+    it('acepta h1 → h2 → h3', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+        { id: 'h_features', type: 'features', content: { headingLevel: 2 } },
+        { id: 'h_faq', type: 'faq', content: { headingLevel: 3 } },
+      );
+
+      expect(() => validatePage(page)).not.toThrow();
+    });
+
+    it('rechaza páginas sin h1', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({ id: 'h_features', type: 'features', content: { headingLevel: 2 } });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza más de un h1', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'h_hero_1', type: 'hero', content: { headingLevel: 1 } },
+        { id: 'h_hero_2', type: 'hero', content: { headingLevel: 1 } },
+      );
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza saltos de nivel', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+        { id: 'h_features', type: 'features', content: { headingLevel: 3 } },
+      );
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza que la página empiece por h2', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'h_features', type: 'features', content: { headingLevel: 2 } },
+        { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+      );
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
     });
   });
 
