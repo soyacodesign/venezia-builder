@@ -145,6 +145,19 @@ fs.writeFileSync(
 console.log('Installing dependencies in clean project...');
 execSync(`${pnpm} install`, { cwd: tmpDir, stdio: 'inherit' });
 
+fs.writeFileSync(
+  path.join(tmpDir, 'runtime-check.mjs'),
+  `import { validatePage, BLOCK_TYPES } from 'venezia-builder/core';
+if (typeof validatePage !== 'function') throw new Error('missing validatePage');
+if (!Array.isArray(BLOCK_TYPES) || BLOCK_TYPES.length === 0) throw new Error('missing BLOCK_TYPES');
+console.log('Runtime core OK:', BLOCK_TYPES.length, 'blocks');
+`,
+  'utf8',
+);
+
+console.log('Checking Node runtime from venezia-builder/core...');
+execSync('node runtime-check.mjs', { cwd: tmpDir, stdio: 'inherit' });
+
 console.log('Syncing svelte-kit in clean project...');
 execSync(`${pnpm} exec svelte-kit sync`, { cwd: tmpDir, stdio: 'inherit' });
 

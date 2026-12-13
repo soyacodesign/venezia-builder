@@ -20,25 +20,20 @@
   },
   "packageManager": "pnpm@11.24.0",
   "files": [
-    "core",
-    "adapters",
-    "svelte",
-    "templates",
     "dist",
     "README.md",
-    "LICENSE",
-    "!**/*.test.ts"
+    "LICENSE"
   ],
-  "svelte": "./svelte/index.ts",
+  "svelte": "./dist/svelte/index.js",
   "exports": {
     ".": {
-      "types": "./svelte/index.ts",
-      "svelte": "./svelte/index.ts",
-      "default": "./svelte/index.ts"
+      "types": "./dist/svelte/index.d.ts",
+      "svelte": "./dist/svelte/index.js",
+      "default": "./dist/svelte/index.js"
     },
     "./core": {
-      "types": "./dist/core/types/index.d.ts",
-      "default": "./dist/core/types/index.js"
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
     },
     "./adapters/localStorage": {
       "types": "./dist/adapters/localStorageAdapter.d.ts",
@@ -48,13 +43,14 @@
       "types": "./dist/adapters/supabaseAdapter.d.ts",
       "default": "./dist/adapters/supabaseAdapter.js"
     },
-    "./templates/*.json": "./templates/*.json",
-    "./styles.css": "./svelte/blocks/blocks.css"
+    "./templates/*.json": "./dist/templates/*.json",
+    "./styles.css": "./dist/svelte/blocks/blocks.css"
   },
   "scripts": {
     "verify": "node scripts/verify.mjs",
     "build:core": "node scripts/build-core.mjs",
-    "prepack": "node scripts/build-core.mjs",
+    "build:root": "node scripts/build-root.mjs",
+    "prepack": "node scripts/build-root.mjs",
     "check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

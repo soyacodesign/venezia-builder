@@ -46,17 +46,29 @@ CSS yourself.
 
 ---
 
-## Types (`venezia-builder/core`)
+## Runtime and types (`venezia-builder/core`)
 
-`venezia-builder/core` ships compiled JavaScript and `.d.ts` from `dist/`. It
-exposes the public types plus schema constants such as `BLOCK_TYPES`.
+`venezia-builder/core` is the compiled, Svelte-free entry (`dist/core/index.js`
++ `.d.ts`). It works in Node without a bundler:
 
-- `SavedPage`, `ValidatedPage`
-- `Block`, `BlockType`, `BlockSchema`
-- `GlobalSettings`, `StyleProps`, `AdvancedProps`
-- `SeoResult`, `JsonLdNode`
+```ts
+import { validatePage, createDefaultSettings } from 'venezia-builder/core';
 
-For editor and publish runtime functions use the package root.
+const page = validatePage(input);
+```
+
+It exposes:
+
+- `validatePage`, `PageValidationError`
+- `createDefaultPage`, `createDefaultSettings`
+- `blockRegistry`, `getBlockSchema`, `BLOCK_TYPES`
+- `extractSeo`
+- `compileBlockCss`, `compileGlobalCss`
+- Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
+  `GlobalSettings`, `StyleProps`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
+
+Svelte components (`EditorApp`, `EditorStore`, renderers) live in the package
+root and require the `svelte` condition (SvelteKit/Vite).
 
 ---
 

@@ -1,0 +1,15 @@
+// core/index.ts
+// Runtime entry for Node and non-Svelte consumers. No Svelte imports.
+export {
+  validatePage,
+  PageValidationError,
+  type ValidationIssue,
+  type ValidationCode,
+} from './validators/validatePage.js';
+export { createDefaultPage } from './page/defaultPage.js';
+export { createDefaultSettings } from './page/defaultSettings.js';
+export { blockRegistry, getBlockSchema } from './blocks/registry.js';
+export { extractSeo } from './seo/extractSeo.js';
+export { compileBlockCss, compileGlobalCss } from './compiler/css.js';
+export { BLOCK_TYPES } from './types/schema.js';
+export * from './types/index.js';

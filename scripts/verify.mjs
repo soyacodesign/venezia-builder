@@ -53,7 +53,7 @@ const hasTsInputs =
 
 if (hasTsInputs) {
   if (!run('tsc --noEmit', bin('tsc'), ['--noEmit', '--pretty', 'false'])) process.exitCode = 1;
-  if (!run('build:core', 'node', ['scripts/build-core.mjs'])) process.exitCode = 1;
+  if (!run('build:root', 'node', ['scripts/build-root.mjs'])) process.exitCode = 1;
 } else {
   skip('tsc --noEmit', 'no TypeScript inputs');
 }

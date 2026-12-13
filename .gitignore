@@ -27,6 +27,7 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+.package-src/
 .publish/
 examples/published-output/
 
