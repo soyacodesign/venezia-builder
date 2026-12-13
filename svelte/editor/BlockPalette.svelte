@@ -114,4 +114,25 @@
   .block-palette__btn-add:hover {
     background: #1d4ed8;
   }
+
+  @media (max-width: 1024px) {
+    .block-palette {
+      width: 100%;
+      max-height: none;
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    .block-palette__list {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .block-palette__item {
+      min-width: 180px;
+      flex: 0 0 180px;
+    }
+  }
 </style>

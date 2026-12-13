@@ -218,8 +218,10 @@
     padding: 1rem;
     background: #f8fafc;
     border-right: 1px solid #e2e8f0;
+    width: 320px;
     max-width: 380px;
-    width: 100%;
+    flex-shrink: 0;
+    overflow-y: auto;
     box-sizing: border-box;
   }
 
@@ -312,5 +314,15 @@
     border: 1px solid #fca5a5;
     border-radius: 4px;
     cursor: pointer;
+  }
+
+  @media (max-width: 1024px) {
+    .settings-panel {
+      width: 100%;
+      max-width: none;
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-y: visible;
+    }
   }
 </style>

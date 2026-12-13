@@ -60,6 +60,7 @@
 </svelte:head>
 
 <div class="editor-app">
+  <a class="skip-link" href="#editor-canvas">{t('editor.skipToCanvas')}</a>
   <header class="editor-topbar">
     <div class="topbar-branding">
       <span class="builder-logo">Venezia Builder</span>
@@ -109,6 +110,7 @@
     />
     <Canvas
       blocks={store.blocks}
+      selectedId={store.selectedBlockId}
       onselect={(id) => store.selectBlock(id)}
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
@@ -131,6 +133,28 @@
       'Segoe UI',
       Roboto,
       sans-serif;
+  }
+
+  .editor-app :global(:where(button, a, input, select, textarea, [tabindex]):focus-visible) {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 0 0 0.375rem 0.375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    top: 0;
   }
 
   .editor-topbar {
@@ -187,7 +211,8 @@
     padding: 0.4rem 0.8rem;
     font-weight: 500;
     font-size: 0.8125rem;
-    min-height: 36px;
+    min-height: 44px;
+    min-width: 44px;
     cursor: pointer;
   }
 
@@ -200,5 +225,35 @@
     flex: 1;
     display: flex;
     overflow: hidden;
+  }
+
+  @media (max-width: 1024px) {
+    .editor-app {
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+    }
+
+    .editor-topbar {
+      height: auto;
+      min-height: 56px;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .topbar-actions {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .status-error {
+      flex-basis: 100%;
+    }
+
+    .editor-workspace {
+      flex-direction: column;
+      overflow: visible;
+    }
   }
 </style>

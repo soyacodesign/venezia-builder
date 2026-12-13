@@ -6,12 +6,13 @@
 
   interface Props {
     blocks: Block[];
+    selectedId?: string | null;
     onselect?: (id: string) => void;
     onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
   }
 
-  let { blocks, onselect, onpreviewreorder, onreorder }: Props = $props();
+  let { blocks, selectedId = null, onselect, onpreviewreorder, onreorder }: Props = $props();
 
   function handleDndConsider(e: CustomEvent<{ items: Block[] }>) {
     if (onpreviewreorder) {
@@ -26,7 +27,13 @@
   }
 </script>
 
-<div class="canvas-viewport" role="region" aria-label={t('editor.canvas.label')}>
+<div
+  id="editor-canvas"
+  class="canvas-viewport"
+  role="group"
+  aria-label={t('editor.canvas.label')}
+  tabindex="-1"
+>
   <main class="canvas-container">
     {#if blocks.length === 0}
       <div class="canvas-empty">
@@ -41,34 +48,38 @@
       >
         {#each blocks as block (block.id)}
           {@const Renderer = blockRenderers[block.type]}
-          <section
+          {@const isSelected = block.id === selectedId}
+          <div
             id={block.advanced?.anchorId}
             data-block-id={block.id}
             class={`builder-block builder-block-${block.type}`}
-            tabindex="0"
-            role="button"
-            onclick={() => onselect?.(block.id)}
-            onkeydown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onselect?.(block.id);
-              }
-            }}
+            class:is-selected={isSelected}
           >
-            {#if Renderer}
-              <Renderer
-                id={block.id}
-                content={block.content}
-                styles={block.styles}
-                advanced={block.advanced}
-              />
-            {:else}
-              <div class="block-preview-placeholder">
-                <span class="block-type-badge">{block.type}</span>
-                <span class="block-id-label">#{block.id}</span>
-              </div>
-            {/if}
-          </section>
+            <button
+              type="button"
+              class="block-select"
+              aria-pressed={isSelected}
+              aria-label={t('editor.canvas.selectBlock', { type: block.type })}
+              onclick={() => onselect?.(block.id)}
+            >
+              <span class="block-select__label">{t('editor.canvas.select')}</span>
+            </button>
+            <div class="block-content" inert>
+              {#if Renderer}
+                <Renderer
+                  id={block.id}
+                  content={block.content}
+                  styles={block.styles}
+                  advanced={block.advanced}
+                />
+              {:else}
+                <div class="block-preview-placeholder">
+                  <span class="block-type-badge">{block.type}</span>
+                  <span class="block-id-label">#{block.id}</span>
+                </div>
+              {/if}
+            </div>
+          </div>
         {/each}
       </div>
     {/if}
@@ -84,6 +95,15 @@
     display: flex;
     justify-content: center;
     box-sizing: border-box;
+  }
+
+  .canvas-viewport:focus {
+    outline: none;
+  }
+
+  .canvas-viewport:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
   }
 
   .canvas-container {
@@ -127,6 +147,59 @@
     padding: 1.5rem;
   }
 
+  .builder-block.is-selected {
+    border-style: solid;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgb(37 99 235 / 0.25);
+  }
+
+  .block-select {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .block-select:hover {
+    border-color: rgb(37 99 235 / 0.35);
+  }
+
+  .block-select:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .block-select__label {
+    position: absolute;
+    top: 0.375rem;
+    left: 0.375rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 2rem;
+  }
+
+  .block-select:hover .block-select__label {
+    background: #f1f5f9;
+  }
+
+  .block-content {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
   .block-preview-placeholder {
     display: flex;
     align-items: center;
@@ -146,5 +219,16 @@
   .block-id-label {
     color: #64748b;
     font-size: 0.875rem;
+  }
+
+  @media (max-width: 1024px) {
+    .canvas-viewport {
+      padding: 1rem;
+    }
+
+    .canvas-container {
+      padding: 1rem;
+      min-height: 40vh;
+    }
   }
 </style>

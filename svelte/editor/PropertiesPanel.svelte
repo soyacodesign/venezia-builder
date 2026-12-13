@@ -286,4 +286,18 @@
   .properties-panel__btn-delete:hover {
     background: #dc2626;
   }
+
+  .properties-panel__tab:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 1024px) {
+    .properties-panel {
+      width: 100%;
+      border-left: none;
+      border-top: 1px solid #e2e8f0;
+      overflow-y: visible;
+    }
+  }
 </style>

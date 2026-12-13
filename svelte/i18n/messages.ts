@@ -34,6 +34,9 @@ export type MessageKey =
   | 'editor.redo'
   | 'editor.canvas.empty'
   | 'editor.canvas.label'
+  | 'editor.canvas.select'
+  | 'editor.canvas.selectBlock'
+  | 'editor.skipToCanvas'
   | 'properties.panelLabel'
   | 'properties.selectBlock'
   | 'properties.tabs.content'
@@ -118,6 +121,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.redo': 'Redo',
     'editor.canvas.empty': 'Start designing by adding blocks',
     'editor.canvas.label': 'Page canvas',
+    'editor.canvas.select': 'Select',
+    'editor.canvas.selectBlock': 'Select {type} block',
+    'editor.skipToCanvas': 'Skip to canvas',
     'properties.panelLabel': 'Properties Panel',
     'properties.selectBlock': 'Select a block to edit its properties',
     'properties.tabs.content': 'Content',
@@ -199,6 +205,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.redo': 'Rehacer',
     'editor.canvas.empty': 'Comienza a diseñar agregando bloques',
     'editor.canvas.label': 'Lienzo de página',
+    'editor.canvas.select': 'Seleccionar',
+    'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
+    'editor.skipToCanvas': 'Ir al lienzo',
     'properties.panelLabel': 'Panel de Propiedades',
     'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
     'properties.tabs.content': 'Contenido',
