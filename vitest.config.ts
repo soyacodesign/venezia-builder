@@ -35,8 +35,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',
-      include: ['core/**/*.ts', 'adapters/**/*.ts'],
+      include: ['core/**/*.ts', 'adapters/**/*.ts', 'svelte/**/*.ts'],
       exclude: ['**/*.test.ts', '**/types/**'],
+      thresholds: {
+        statements: 80,
+        branches: 68,
+        functions: 84,
+        lines: 82,
+      },
     },
   },
 });

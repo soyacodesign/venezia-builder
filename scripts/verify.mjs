@@ -69,9 +69,9 @@ const testFiles = sourceDirs
   .filter((file) => file.endsWith('.test.ts'));
 
 if (testFiles.length > 0) {
-  if (!run('vitest run', bin('vitest'), ['run'])) process.exitCode = 1;
+  if (!run('vitest run --coverage', bin('vitest'), ['run', '--coverage'])) process.exitCode = 1;
 } else {
-  skip('vitest run', 'no test files');
+  skip('vitest run --coverage', 'no test files');
 }
 
 const demoDir = join(root, 'examples', 'sveltekit-demo');
