@@ -7,14 +7,15 @@
   interface Props {
     blocks: Block[];
     onselect?: (id: string) => void;
+    onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
   }
 
-  let { blocks, onselect, onreorder }: Props = $props();
+  let { blocks, onselect, onpreviewreorder, onreorder }: Props = $props();
 
   function handleDndConsider(e: CustomEvent<{ items: Block[] }>) {
-    if (onreorder) {
-      onreorder(e.detail.items);
+    if (onpreviewreorder) {
+      onpreviewreorder(e.detail.items);
     }
   }
 

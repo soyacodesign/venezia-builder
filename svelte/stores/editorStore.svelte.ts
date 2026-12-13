@@ -201,6 +201,11 @@ export class EditorStore {
     this.recordSnapshot();
   }
 
+  previewReorderBlocks(blocks: Block[]): void {
+    this.currentPage.blocks = [...blocks];
+    this.isDirty = true;
+  }
+
   reorderBlocks(blocks: Block[]): void {
     this.currentPage.blocks = [...blocks];
     this.isDirty = true;

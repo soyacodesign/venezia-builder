@@ -138,6 +138,20 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks.length).toBe(0);
   });
 
+  it('previewReorderBlocks updates order without committing a snapshot', () => {
+    const store = new EditorStore();
+    const first = store.addBlock('hero');
+    const second = store.addBlock('features');
+
+    store.previewReorderBlocks([second, first]);
+
+    expect(store.blocks[0]?.id).toBe(second.id);
+    expect(store.blocks[1]?.id).toBe(first.id);
+
+    store.reorderBlocks([second, first]);
+    expect(store.blocks[0]?.id).toBe(second.id);
+  });
+
   it('supports undo and redo stack transitions', () => {
     const store = new EditorStore();
     expect(store.canUndo).toBe(false);

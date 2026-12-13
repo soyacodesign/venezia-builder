@@ -110,6 +110,7 @@
     <Canvas
       blocks={store.blocks}
       onselect={(id) => store.selectBlock(id)}
+      onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
     />
     <PropertiesPanel {store} />
