@@ -997,6 +997,28 @@ describe('core/validators/validatePage', () => {
 
       expect(() => validatePage(page)).not.toThrow();
     });
+
+    it('conserva el código del schema y marca campos desconocidos', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_hero_codes',
+        type: 'hero',
+        content: {
+          headingLevel: 1,
+          ctaUrl: 'javascript:alert(1)',
+          extra: 'not-in-schema',
+        },
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (error) {
+        const issues = (error as PageValidationError).issues;
+        expect(issues.some((issue) => issue.code === 'invalid_scheme')).toBe(true);
+        expect(issues.some((issue) => issue.code === 'unknown_property')).toBe(true);
+      }
+    });
   });
 
   describe('jerarquía de headings a nivel página', () => {

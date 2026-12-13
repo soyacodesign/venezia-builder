@@ -46,4 +46,27 @@ test.describe('Venezia Builder a11y', () => {
     }
     await expectNoViolations(page);
   });
+
+  test('estados de error de validación no introducen violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: 'Select Hero block' }).click();
+
+    await page.getByRole('textbox', { name: 'Button URL' }).fill('javascript:alert(1)');
+    await page.getByRole('button', { name: /Save/i }).click();
+
+    await expect(page.getByText(/need attention/i).first()).toBeVisible();
+    await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
+    await expectNoViolations(page);
+
+    await page.getByRole('button', { name: /Add Lead Form Block/i }).click();
+    await page.getByRole('button', { name: 'Select Lead Form block' }).click();
+    await page
+      .getByRole('textbox', { name: 'Form Action URL (https only)' })
+      .fill('http://insecure.example/contact');
+    await page.getByRole('button', { name: /Save/i }).click();
+
+    await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
+    await expectNoViolations(page);
+  });
 });

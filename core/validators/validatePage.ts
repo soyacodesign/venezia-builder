@@ -326,6 +326,17 @@ const BlockSchema = z.object({
 
 const BLOCK_CONTENT_SCHEMA_CACHE = new Map<string, z.ZodTypeAny>();
 
+function contentIssueCode(issue: { code: string; params?: unknown }): ValidationCode {
+  if (issue.code === 'unrecognized_keys') return 'unknown_property';
+  if (issue.code === 'too_big' || issue.code === 'too_small') return 'invalid_length';
+
+  const params = isRecord(issue.params) ? issue.params : {};
+  const code = params['code'];
+  if (typeof code === 'string' && isValidationCode(code)) return code;
+
+  return 'invalid_page';
+}
+
 function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
   switch (property.type) {
     case 'text':
@@ -1084,7 +1095,7 @@ export function validatePage(input: unknown): ValidatedPage {
     if (!contentResult.success) {
       for (const issue of contentResult.error.issues) {
         issues.push({
-          code: 'invalid_page',
+          code: contentIssueCode(issue),
           path: `${basePath}.content.${issue.path.join('.')}`,
           message: 'Invalid block content',
         });
