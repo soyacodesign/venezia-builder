@@ -1,60 +1,80 @@
 # Custom Blocks Guide
 
-How to create custom blocks in `venezia-builder`.
+This guide describes how to add a block inside a Venezia Builder checkout.
 
-## Requirements for Custom Blocks
+> Custom blocks are **not a public plugin API yet**. In 0.1.0 the block list is a
+> closed allowlist (`BLOCK_TYPES`). Adding a block means changing the core,
+> adding tests and updating both registries. The schema-driven editor and the
+> extensible registry are tracked in F1/ADR-003.
 
-To guarantee the **0 KB Client JS** invariant and strict security standards, custom blocks must obey the following contracts:
+## Requirements
 
-1. **No Client-side Scripts**: Do not use `<script>` tags (except LD+JSON in SEO) or inline event handlers (`on*=`).
-2. **Accessible Semantics**:
-   - Use headings according to `content.headingLevel` or `level` prop.
-   - Use semantic tags (`<section>`, `<article>`, `<header>`, `<footer>`, `<figure>`).
-3. **Fail-Closed CSS**:
-   - Class names must follow the `sb-<blockType>` and `sb-${id}` convention.
-   - External styles must be authored without arbitrary user-injected values.
+1. **No client scripts**: no `<script>` tags, no inline handlers (`on*=`), no `{@html}`.
+2. **Semantic HTML**: use headings according to `content.headingLevel`, and semantic elements (`section`, `article`, `figure`, etc.).
+3. **Safe CSS**: use `.sb-<type>` and `.sb-<id>` classes; no raw user values or CSS functions.
+4. **Images**: HTTPS `src`, non-empty `alt`, positive `width`/`height`.
+5. **Tests**: schema, renderer, CSS and registry coverage.
 
-## Step-by-Step Implementation
+## 1. Define the block schema
 
-### 1. Define Schema (`core/blocks/<type>/schema.ts`)
+`core/blocks/<type>/schema.ts` — the real shape is `BlockSchema`, not
+`BlockSchemaDefinition`:
+
 ```ts
-import { z } from 'zod';
-import type { BlockSchemaDefinition } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema';
 
-export const BannerSchema = z.object({
-  title: z.string().max(100),
-  badge: z.string().max(30).optional()
-});
-
-export const bannerDefinition: BlockSchemaDefinition = {
+export const bannerSchema: BlockSchema = {
   type: 'banner',
+  label: 'Banner',
+  icon: 'layout',
   category: 'content',
-  schema: BannerSchema,
+  properties: [
+    {
+      name: 'title',
+      label: 'Title',
+      type: 'text',
+      defaultValue: 'Special Offer',
+    },
+    {
+      name: 'badge',
+      label: 'Badge',
+      type: 'text',
+      defaultValue: 'Limited Time',
+    },
+  ],
   defaults: {
     title: 'Special Offer',
-    badge: 'Limited Time'
-  }
+    badge: 'Limited Time',
+  },
 };
 ```
 
-### 2. Implement Svelte 5 SSR Renderer (`svelte/blocks/<type>/<Type>Renderer.svelte`)
+`properties` drives the future schema-driven editor. Today, block content is
+validated by `validatePage` with the generic content scan; per-block Zod schemas
+are an F1 item.
+
+## 2. Implement the SSR renderer
+
+`svelte/blocks/<type>/<Type>Renderer.svelte`:
+
 ```svelte
 <script lang="ts">
-  import type { StyleProps } from '../../../core/types/styles';
+  import type { StyleProps, AdvancedProps } from '../../../core/types';
 
   interface Props {
     id?: string;
-    content: {
-      title: string;
-      badge?: string;
-    };
-    styles?: StyleProps;
+    content: { title: string; badge?: string };
+    styles?: StyleProps | undefined;
+    advanced?: AdvancedProps | undefined;
   }
 
-  let { id = 'banner', content, styles }: Props = $props();
+  let { id, content, styles: _styles, advanced }: Props = $props();
 </script>
 
-<section class={`sb-banner sb-${id}`} id={id}>
+<section
+  id={advanced?.anchorId ?? id}
+  class={`sb-banner ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+>
   {#if content.badge}
     <span class="sb-banner-badge">{content.badge}</span>
   {/if}
@@ -62,5 +82,15 @@ export const bannerDefinition: BlockSchemaDefinition = {
 </section>
 ```
 
-### 3. Register in Block Registries
-Add the schema to `core/blocks/registry.ts` and the renderer component to `svelte/blocks/registry.ts`.
+CSS goes in `svelte/blocks/<type>/<type>.styles.css`, not in a `<style>` block.
+
+## 3. Register the block
+
+1. Add the type to `BLOCK_TYPES` in `core/types/schema.ts`.
+2. Add the schema to `core/blocks/registry.ts`.
+3. Add the renderer to `svelte/blocks/registry.ts`.
+4. Add the stylesheet and import it in `svelte/blocks/blocks.css`.
+5. Add tests and run `pnpm verify`.
+
+Changing `BLOCK_TYPES` is an architecture change: write the motivation first and
+get approval before coding.

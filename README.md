@@ -1,14 +1,17 @@
 # Venezia Builder
 
-Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with strictly **0 KB of JavaScript** in the published output.
+Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with **0 KB of JavaScript** in the published output.
 
 ## Features
 
-- **0 KB Client JS**: Published pages ship strictly semantic HTML and CSS with 0 bytes of JavaScript runtime.
-- **Strict Accessibility**: Validated headings hierarchy (exactly one `<h1>` per page, no level skipping), WCAG AA contrast, and semantic landmarks.
-- **Extensible Architecture**: Framework-agnostic `core/` validators, pure dependency-injection adapters (`LocalStorageAdapter`, `SupabaseAdapter`), and Svelte 5 runes-powered editor.
-- **Built-in Performance Budget**: Under 10 KB gzip CSS budget enforcement and zero hydration overhead.
-- **Rich Gym / Fitness Blocks**: Hero, Features, FAQ (with FAQPage schema JSON-LD), Testimonials, Plans, Schedules, Gallery, Contact Info, and Lead Form.
+- **0 KB client JS**: the publish flow emits semantic HTML and CSS with no JavaScript runtime, inline handlers or third-party scripts.
+- **Validated content**: strict `validatePage()` with scheme allowlists, CSS value validation, size limits and branded `ValidatedPage`.
+- **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS, one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets on the generated fixture.
+- **9 block renderers**: Hero, Features, FAQ, Testimonials, Plans, Schedules, Gallery, Contact Info and Lead Form.
+- **Svelte 5 editor**: runes-based store with undo/redo, block previews and CSS variable compilation.
+- **CSS budget**: the generated CSS is enforced at ≤10 KB gzip and ≤14 KB raw in the current gate.
+
+> The editor currently supports adding and editing Hero (plus Features editing plumbing). The rest of the catalog is renderer-complete and is being wired into the schema-driven editor in F1. See `STATUS.md`.
 
 ## Installation
 
@@ -18,25 +21,31 @@ pnpm add venezia-builder
 
 ## Quick Start
 
-### In your SvelteKit editor route:
+### Editor route
 
 ```svelte
 <script lang="ts">
-  import { EditorApp } from 'venezia-builder';
+  import { onMount } from 'svelte';
+  import { EditorApp, EditorStore } from 'venezia-builder';
   import { LocalStorageAdapter } from 'venezia-builder/adapters/localStorage';
   import 'venezia-builder/styles.css';
 
   const adapter = new LocalStorageAdapter({ key: 'my-gym-landing-page' });
+  const store = new EditorStore();
+
+  onMount(() => {
+    store.load(adapter);
+  });
 </script>
 
-<EditorApp {adapter} />
+<EditorApp {adapter} {store} />
 ```
 
-### In your published/render route:
+### Published/render route
 
 ```svelte
 <script lang="ts">
-  import { HeroRenderer, FeaturesRenderer, FaqRenderer } from 'venezia-builder';
+  import { blockRenderers } from 'venezia-builder';
   import type { ValidatedPage } from 'venezia-builder/core';
   import 'venezia-builder/styles.css';
 
@@ -49,14 +58,21 @@ pnpm add venezia-builder
 </svelte:head>
 
 <main>
-  <!-- Render blocks dynamically or with registry -->
   {#each page.blocks as block (block.id)}
-    {#if block.type === 'hero'}
-      <HeroRenderer content={block.content} styles={block.styles} />
+    {@const Renderer = blockRenderers[block.type]}
+    {#if Renderer}
+      <Renderer
+        id={block.id}
+        content={block.content}
+        styles={block.styles}
+        advanced={block.advanced}
+      />
     {/if}
   {/each}
 </main>
 ```
+
+For a fully static HTML + CSS file, use the publish flow; `renderPublishedPage()` requires the caller to supply the aggregated block CSS.
 
 ## Documentation
 
@@ -64,39 +80,33 @@ pnpm add venezia-builder
 - [API Reference](docs/api.md)
 - [Custom Blocks Guide](docs/custom-blocks.md)
 - [Limits and Responsibilities](docs/limitations.md)
+- [Project documentation](docs/README.md)
 - [Architecture & Playbook](PLAYBOOK.md)
 
 ## Development & Verification
 
 ```bash
-# Install dependencies
 pnpm install
-
-# Run strict verification gate
-node scripts/verify.mjs
-
-# Run linter
+pnpm verify
 pnpm lint
+pnpm test:e2e
+pnpm audit --prod
 ```
+
+`pnpm verify` runs types, ESLint, Prettier, audit, coverage, tests, Svelte checks, package check, demo build, static publish and the 0 KB gate.
 
 ## License & model
 
 **Core: MIT** — see [LICENSE](LICENSE). You can use, modify and redistribute the core, including commercially.
 
-The project follows an **open core** model: everything in this repository is and will remain MIT. Future paid
-add-ons (premium block packs, the WordPress Pro plugin, agency/white-label tooling and managed services) are
-planned as **separate packages**, so nothing here is ever withdrawn from the MIT license.
+The project follows an **open core** model: everything in this repository is and will remain MIT. Future paid add-ons (premium block packs, the WordPress Pro plugin, agency/white-label tooling and managed services) are planned as **separate packages**, so nothing here is ever withdrawn from the MIT license.
 
-**Trademark:** the MIT license covers the code. The project name and logo are not licensed for use in
-derivative products or services.
+**Trademark:** the MIT license covers the code. The project name and logo are not licensed for use in derivative products or services.
 
-**No telemetry:** the library collects nothing. Page data stays in the storage you configure (your own
-`localStorage`, your database). There is no analytics, phone-home or tracking of any kind.
+**No telemetry:** the library collects nothing. Page data stays in the storage you configure (your own `localStorage`, your database). There is no analytics, phone-home or tracking of any kind.
 
-**Limits and responsibilities:** see [docs/limitations.md](docs/limitations.md) — forms, accessibility
-assistance and structured data have explicit boundaries you should know before shipping.
+**Limits and responsibilities:** see [docs/limitations.md](docs/limitations.md) — forms, accessibility assistance and structured data have explicit boundaries you should know before shipping.
 
 ## Status
 
-Pre-release (`0.1.0`): the API is not stable and there is no maintenance commitment yet.
-Contributions are **not** being accepted at this time — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Pre-release (`0.1.0`): the API is not stable and there is no maintenance commitment yet. Contributions are **not** being accepted at this time — see [CONTRIBUTING.md](CONTRIBUTING.md).
