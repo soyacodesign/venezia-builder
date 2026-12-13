@@ -242,7 +242,7 @@
   .properties-panel__empty {
     padding: 2rem 1rem;
     text-align: center;
-    color: #94a3b8;
+    color: #475569;
     font-size: 0.875rem;
   }
 
@@ -311,7 +311,7 @@
   .properties-panel__btn-delete {
     margin-top: 1rem;
     min-height: 44px;
-    background: #ef4444;
+    background: #b91c1c;
     color: #ffffff;
     border: none;
     border-radius: 0.25rem;
@@ -320,7 +320,7 @@
   }
 
   .properties-panel__btn-delete:hover {
-    background: #dc2626;
+    background: #991b1b;
   }
 
   .properties-panel__error {
