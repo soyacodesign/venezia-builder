@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import SchemaField from './SchemaField.svelte';
+import { setLocale } from '../i18n';
 import type { PropertySchema } from '../../core/types/schema';
 
 const textProperty: PropertySchema = {
@@ -12,6 +13,10 @@ const textProperty: PropertySchema = {
 };
 
 describe('svelte/editor/SchemaField', () => {
+  afterEach(() => {
+    setLocale('en');
+  });
+
   it('renders a text field and emits changes', async () => {
     const onchange = vi.fn();
     const { getByLabelText } = render(SchemaField, {
@@ -42,6 +47,15 @@ describe('svelte/editor/SchemaField', () => {
 
     await fireEvent.change(checkbox, { target: { checked: false } });
     expect(onchange).toHaveBeenCalledWith(false);
+  });
+
+  it('translates the schema label into the active locale', () => {
+    setLocale('es');
+    const { getByLabelText } = render(SchemaField, {
+      props: { property: textProperty, value: 'Hola', onchange: vi.fn() },
+    });
+
+    expect(getByLabelText('Título')).toBeTruthy();
   });
 
   it('preserves image metadata when the URL changes', async () => {

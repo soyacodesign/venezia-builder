@@ -39,7 +39,7 @@ describe('svelte/editor/Canvas', () => {
 
     render(Canvas, { blocks: testBlocks, onselect });
 
-    const button = screen.getByRole('button', { name: 'Select hero block' });
+    const button = screen.getByRole('button', { name: 'Select Hero block' });
     await fireEvent.click(button);
 
     expect(onselect).toHaveBeenCalledWith('b-hero-2');
@@ -58,7 +58,7 @@ describe('svelte/editor/Canvas', () => {
 
     render(Canvas, { blocks: testBlocks, selectedId: 'b-hero-3' });
 
-    const button = screen.getByRole('button', { name: 'Select hero block' });
+    const button = screen.getByRole('button', { name: 'Select Hero block' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 

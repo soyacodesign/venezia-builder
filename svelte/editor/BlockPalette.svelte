@@ -2,6 +2,7 @@
   import { getBlockSchema } from '../../core/blocks/registry';
   import { BLOCK_TYPES, type BlockSchema } from '../../core/types/schema';
   import { t } from '../i18n';
+  import { translateBlockLabel, translateCategory } from '../i18n/schemaLabels';
 
   interface Props {
     onadd: (type: string) => void;
@@ -20,10 +21,10 @@
     {#each availableBlocks as block (block.type)}
       <div class="block-palette__item">
         <div class="block-palette__info">
-          <span class="block-palette__item-title">{block.label}</span>
+          <span class="block-palette__item-title">{translateBlockLabel(block.label)}</span>
           <span class="block-palette__item-desc">
             {t('blockPalette.meta', {
-              category: block.category,
+              category: translateCategory(block.category),
               count: block.properties.length,
             })}
           </span>
@@ -32,7 +33,9 @@
           type="button"
           class="block-palette__btn-add"
           onclick={() => onadd(block.type)}
-          aria-label={t('blockPalette.addBlock', { name: block.label })}
+          aria-label={t('blockPalette.addBlock', {
+            name: translateBlockLabel(block.label),
+          })}
         >
           {t('blockPalette.add')}
         </button>

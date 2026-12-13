@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PropertySchema } from '../../core/types/schema';
   import RepeaterControl, { type RepeaterItem } from '../controls/RepeaterControl.svelte';
+  import { translatePropertyLabel } from '../i18n/schemaLabels';
   import SchemaField from './SchemaField.svelte';
 
   interface Props {
@@ -50,7 +51,7 @@
 </script>
 
 <RepeaterControl
-  label={property.label}
+  label={translatePropertyLabel(property.label)}
   items={normalizedItems}
   onchange={handleChange}
   newItemFactory={createItem}

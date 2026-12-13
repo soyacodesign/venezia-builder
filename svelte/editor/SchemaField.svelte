@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PropertySchema } from '../../core/types/schema';
   import { t } from '../i18n';
+  import { translatePropertyLabel } from '../i18n/schemaLabels';
   import IconControl from '../controls/IconControl.svelte';
 
   interface Props {
@@ -12,6 +13,7 @@
   const { property, value, onchange }: Props = $props();
   const uid = $props.id();
   const fieldId = `schema-${uid}`;
+  const propertyLabel = $derived(translatePropertyLabel(property.label));
 
   function isRecord(input: unknown): input is Record<string, unknown> {
     return typeof input === 'object' && input !== null && !Array.isArray(input);
@@ -83,11 +85,11 @@
 {#if property.type === 'boolean'}
   <label class="schema-check" for={fieldId}>
     <input id={fieldId} type="checkbox" checked={booleanValue} onchange={updateBoolean} />
-    <span>{property.label}</span>
+    <span>{propertyLabel}</span>
   </label>
 {:else}
   <div class="schema-field">
-    <label class="schema-label" for={fieldId}>{property.label}</label>
+    <label class="schema-label" for={fieldId}>{propertyLabel}</label>
 
     {#if property.type === 'textarea'}
       <textarea
@@ -122,7 +124,7 @@
         placeholder={t('schema.urlPlaceholder')}
       />
     {:else if property.type === 'icon'}
-      <IconControl label={property.label} value={textValue} onchange={(value) => onchange(value)} />
+      <IconControl label={propertyLabel} value={textValue} onchange={(value) => onchange(value)} />
     {:else if property.type === 'image'}
       <div class="schema-image">
         <label class="schema-sublabel" for={`${fieldId}-src`}>

@@ -2,7 +2,9 @@
   import type { Block } from '../../core/types/block';
   import { dndzone } from 'svelte-dnd-action';
   import { blockRenderers } from '../blocks/registry';
+  import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
+  import { translateBlockLabel } from '../i18n/schemaLabels';
 
   interface Props {
     blocks: Block[];
@@ -49,6 +51,7 @@
         {#each blocks as block (block.id)}
           {@const Renderer = blockRenderers[block.type]}
           {@const isSelected = block.id === selectedId}
+          {@const blockLabel = translateBlockLabel(getBlockSchema(block.type)?.label ?? block.type)}
           <div
             id={block.advanced?.anchorId}
             data-block-id={block.id}
@@ -59,7 +62,7 @@
               type="button"
               class="block-select"
               aria-pressed={isSelected}
-              aria-label={t('editor.canvas.selectBlock', { type: block.type })}
+              aria-label={t('editor.canvas.selectBlock', { type: blockLabel })}
               onclick={() => onselect?.(block.id)}
             >
               <span class="block-select__label">{t('editor.canvas.select')}</span>

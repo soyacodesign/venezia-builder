@@ -1,0 +1,110 @@
+// svelte/i18n/schemaLabels.ts
+//
+// Block schemas are data and keep their English source labels. This module maps
+// that metadata to the active locale without touching `core/` or the saved
+// content. Keys are the English source strings so an unknown label falls back
+// safely instead of rendering an empty string.
+import type { Locale } from './messages';
+import { localeState } from './locale.svelte';
+
+type Translations = Record<string, Record<Locale, string>>;
+
+export const blockLabelTranslations: Translations = {
+  Hero: { en: 'Hero', es: 'Hero' },
+  Features: { en: 'Features', es: 'Características' },
+  FAQ: { en: 'FAQ', es: 'Preguntas Frecuentes' },
+  Testimonials: { en: 'Testimonials', es: 'Testimonios' },
+  'Pricing Plans': { en: 'Pricing Plans', es: 'Planes de Precios' },
+  'Class Schedules': { en: 'Class Schedules', es: 'Horarios de Clases' },
+  Gallery: { en: 'Gallery', es: 'Galería' },
+  'Contact Info': { en: 'Contact Info', es: 'Información de Contacto' },
+  'Lead Form': { en: 'Lead Form', es: 'Formulario de Contacto' },
+};
+
+export const categoryTranslations: Translations = {
+  content: { en: 'content', es: 'contenido' },
+  layout: { en: 'layout', es: 'diseño' },
+  media: { en: 'media', es: 'medios' },
+  form: { en: 'form', es: 'formulario' },
+};
+
+export const propertyLabelTranslations: Translations = {
+  Title: { en: 'Title', es: 'Título' },
+  Subtitle: { en: 'Subtitle', es: 'Subtítulo' },
+  'Section Title': { en: 'Section Title', es: 'Título de Sección' },
+  'Section Subtitle': { en: 'Section Subtitle', es: 'Subtítulo de Sección' },
+  'Heading Level': { en: 'Heading Level', es: 'Nivel de Encabezado' },
+  'Button Text': { en: 'Button Text', es: 'Texto del Botón' },
+  'Button URL': { en: 'Button URL', es: 'URL del Botón' },
+  'Feature Title': { en: 'Feature Title', es: 'Título de la Característica' },
+  'Feature Items': { en: 'Feature Items', es: 'Elementos de Características' },
+  'Feature Highlights': { en: 'Feature Highlights', es: 'Características Destacadas' },
+  Icon: { en: 'Icon', es: 'Icono' },
+  Description: { en: 'Description', es: 'Descripción' },
+  'Gallery Images': { en: 'Gallery Images', es: 'Imágenes de Galería' },
+  'Image URL': { en: 'Image URL', es: 'URL de Imagen' },
+  'Alt Text': { en: 'Alt Text', es: 'Texto Alternativo' },
+  Width: { en: 'Width', es: 'Ancho' },
+  Height: { en: 'Height', es: 'Alto' },
+  'Questions & Answers': { en: 'Questions & Answers', es: 'Preguntas y Respuestas' },
+  Question: { en: 'Question', es: 'Pregunta' },
+  Answer: { en: 'Answer', es: 'Respuesta' },
+  'Testimonial Cards': { en: 'Testimonial Cards', es: 'Tarjetas de Testimonios' },
+  Quote: { en: 'Quote', es: 'Cita' },
+  'Author Name': { en: 'Author Name', es: 'Nombre del Autor' },
+  'Role / Subtitle': { en: 'Role / Subtitle', es: 'Rol / Subtítulo' },
+  'Plan Name': { en: 'Plan Name', es: 'Nombre del Plan' },
+  Plans: { en: 'Plans', es: 'Planes' },
+  Price: { en: 'Price', es: 'Precio' },
+  'Billing Period': { en: 'Billing Period', es: 'Período de Facturación' },
+  'Highlight Plan': { en: 'Highlight Plan', es: 'Destacar Plan' },
+  'Opening Hours': { en: 'Opening Hours', es: 'Horario de Apertura' },
+  Days: { en: 'Days', es: 'Días' },
+  'Opens At': { en: 'Opens At', es: 'Abre a las' },
+  'Closes At': { en: 'Closes At', es: 'Cierra a las' },
+  'Time Slot': { en: 'Time Slot', es: 'Franja Horaria' },
+  'Schedule Entries': { en: 'Schedule Entries', es: 'Entradas de Horario' },
+  'Business Name': { en: 'Business Name', es: 'Nombre del Negocio' },
+  Address: { en: 'Address', es: 'Dirección' },
+  'Phone Number': { en: 'Phone Number', es: 'Teléfono' },
+  'Email Address': { en: 'Email Address', es: 'Correo Electrónico' },
+  'Class Name': { en: 'Class Name', es: 'Nombre de la Clase' },
+  'Coach / Instructor': { en: 'Coach / Instructor', es: 'Entrenador / Instructor' },
+  'Form Title': { en: 'Form Title', es: 'Título del Formulario' },
+  'Form Subtitle': { en: 'Form Subtitle', es: 'Subtítulo del Formulario' },
+  'Form Action URL (https only)': {
+    en: 'Form Action URL (https only)',
+    es: 'URL de Acción del Formulario (solo https)',
+  },
+  'Submit Button Label': { en: 'Submit Button Label', es: 'Texto del Botón de Envío' },
+  'Redirect URL': { en: 'Redirect URL', es: 'URL de Redirección' },
+  'Form Fields': { en: 'Form Fields', es: 'Campos del Formulario' },
+  'Field Name': { en: 'Field Name', es: 'Nombre del Campo' },
+  'Field Label': { en: 'Field Label', es: 'Etiqueta del Campo' },
+  'Field Type (text, email, tel, textarea)': {
+    en: 'Field Type (text, email, tel, textarea)',
+    es: 'Tipo de Campo (text, email, tel, textarea)',
+  },
+  Required: { en: 'Required', es: 'Obligatorio' },
+  'Subject Line': { en: 'Subject Line', es: 'Asunto' },
+  Message: { en: 'Message', es: 'Mensaje' },
+  'Your Name': { en: 'Your Name', es: 'Tu Nombre' },
+};
+
+function pick(map: Translations, source: string): string {
+  const entry = map[source];
+  if (!entry) return source;
+  return entry[localeState.current] ?? entry.en ?? source;
+}
+
+export function translateBlockLabel(label: string): string {
+  return pick(blockLabelTranslations, label);
+}
+
+export function translateCategory(category: string): string {
+  return pick(categoryTranslations, category);
+}
+
+export function translatePropertyLabel(label: string): string {
+  return pick(propertyLabelTranslations, label);
+}
