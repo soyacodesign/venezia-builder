@@ -1,18 +1,18 @@
 // svelte/i18n/index.ts
 import { messages, type Locale, type MessageKey } from './messages';
-
-let currentLocale: Locale = 'en';
+import { localeState } from './locale.svelte';
 
 export function setLocale(locale: Locale): void {
-  currentLocale = locale;
+  localeState.current = locale;
 }
 
 export function getLocale(): Locale {
-  return currentLocale;
+  return localeState.current;
 }
 
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  const dict = messages[currentLocale] || messages.en;
+  const locale = localeState.current;
+  const dict = messages[locale] || messages.en;
   let str = dict[key] || messages.en[key] || key;
 
   if (params) {

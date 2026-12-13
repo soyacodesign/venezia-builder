@@ -2,6 +2,8 @@
 export { default as EditorApp } from './editor/EditorApp.svelte';
 export { default as RichText } from './components/RichText.svelte';
 export { EditorStore } from './stores/editorStore.svelte';
+export { getLocale, setLocale, t } from './i18n';
+export type { Locale, MessageKey } from './i18n';
 export { renderPublishedPage } from './publish/renderPage';
 export { blockRenderers, getBlockRenderer } from './blocks/registry';
 export { default as HeroRenderer } from './blocks/hero/HeroRenderer.svelte';
