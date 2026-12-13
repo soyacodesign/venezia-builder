@@ -58,6 +58,20 @@ describe('svelte/editor/SchemaField', () => {
     expect(getByLabelText('Título')).toBeTruthy();
   });
 
+  it('renders an inline error and marks the input invalid', () => {
+    const { getByLabelText, getByText } = render(SchemaField, {
+      props: {
+        property: textProperty,
+        value: '',
+        onchange: vi.fn(),
+        error: 'Use a valid https:// URL.',
+      },
+    });
+
+    expect(getByText('Use a valid https:// URL.')).toBeTruthy();
+    expect(getByLabelText('Title').getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('preserves image metadata when the URL changes', async () => {
     const onchange = vi.fn();
     const property: PropertySchema = {

@@ -8,11 +8,13 @@
     property: PropertySchema;
     value: unknown;
     onchange: (value: unknown) => void;
+    error?: string | undefined;
   }
 
-  const { property, value, onchange }: Props = $props();
+  const { property, value, onchange, error }: Props = $props();
   const uid = $props.id();
   const fieldId = `schema-${uid}`;
+  const errorId = `${fieldId}-error`;
   const propertyLabel = $derived(translatePropertyLabel(property.label));
 
   function isRecord(input: unknown): input is Record<string, unknown> {
@@ -83,10 +85,22 @@
 </script>
 
 {#if property.type === 'boolean'}
-  <label class="schema-check" for={fieldId}>
-    <input id={fieldId} type="checkbox" checked={booleanValue} onchange={updateBoolean} />
-    <span>{propertyLabel}</span>
-  </label>
+  <div class="schema-field">
+    <label class="schema-check" for={fieldId}>
+      <input
+        id={fieldId}
+        type="checkbox"
+        checked={booleanValue}
+        onchange={updateBoolean}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+      />
+      <span>{propertyLabel}</span>
+    </label>
+    {#if error}
+      <p id={errorId} class="schema-error" role="alert">{error}</p>
+    {/if}
+  </div>
 {:else}
   <div class="schema-field">
     <label class="schema-label" for={fieldId}>{propertyLabel}</label>
@@ -97,7 +111,9 @@
         class="schema-input schema-textarea"
         rows="3"
         value={textValue}
-        oninput={updateText}></textarea>
+        oninput={updateText}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}></textarea>
     {:else if property.type === 'richtext'}
       <textarea
         id={fieldId}
@@ -105,7 +121,9 @@
         rows="3"
         value={richTextValue}
         oninput={updateText}
-        placeholder={t('schema.richtextPlaceholder')}></textarea>
+        placeholder={t('schema.richtextPlaceholder')}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}></textarea>
     {:else if property.type === 'number'}
       <input
         id={fieldId}
@@ -113,6 +131,8 @@
         type="number"
         value={numberValue}
         oninput={updateNumber}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
       />
     {:else if property.type === 'url'}
       <input
@@ -122,6 +142,8 @@
         value={textValue}
         oninput={updateText}
         placeholder={t('schema.urlPlaceholder')}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
       />
     {:else if property.type === 'icon'}
       <IconControl label={propertyLabel} value={textValue} onchange={(value) => onchange(value)} />
@@ -136,6 +158,8 @@
             value={imageValue.src}
             oninput={(event) => updateImage({ src: event.currentTarget.value })}
             placeholder={t('schema.urlPlaceholder')}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={error ? errorId : undefined}
           />
         </label>
         <label class="schema-sublabel" for={`${fieldId}-alt`}>
@@ -179,13 +203,27 @@
         class="schema-input"
         value={selectValue}
         onchange={(event) => onchange(event.currentTarget.value)}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
       >
         {#each property.options ?? [] as option (option)}
           <option value={option}>{option}</option>
         {/each}
       </select>
     {:else}
-      <input id={fieldId} class="schema-input" type="text" value={textValue} oninput={updateText} />
+      <input
+        id={fieldId}
+        class="schema-input"
+        type="text"
+        value={textValue}
+        oninput={updateText}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
+      />
+    {/if}
+
+    {#if error}
+      <p id={errorId} class="schema-error" role="alert">{error}</p>
     {/if}
   </div>
 {/if}
@@ -255,5 +293,17 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
+  }
+
+  .schema-error {
+    margin: 0.25rem 0 0;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .schema-input[aria-invalid='true'] {
+    border-color: #dc2626;
+    background: #fef2f2;
   }
 </style>

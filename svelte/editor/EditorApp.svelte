@@ -66,7 +66,11 @@
       <span class="builder-logo">Venezia Builder</span>
     </div>
     <div class="topbar-actions">
-      {#if store.lastError}
+      {#if store.validationIssues.length > 0}
+        <span class="status-error" role="alert">
+          {t('validation.summary', { count: store.validationIssues.length })}
+        </span>
+      {:else if store.lastError}
         <span class="status-error" role="alert">{store.lastError}</span>
       {/if}
       <button

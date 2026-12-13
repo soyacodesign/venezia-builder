@@ -20,9 +20,10 @@
   interface Props {
     content: FeaturesContent;
     onchange: (updated: FeaturesContent) => void;
+    errors?: ReadonlyMap<string, string>;
   }
 
-  let { content, onchange }: Props = $props();
+  let { content, onchange, errors }: Props = $props();
 
   function updateField<K extends keyof FeaturesContent>(field: K, value: unknown): void {
     onchange({
@@ -63,7 +64,12 @@
       value={content.title ?? ''}
       oninput={(e) => updateField('title', e.currentTarget.value)}
       placeholder={t('blocks.features.titlePlaceholder')}
+      aria-invalid={errors?.get('title') ? 'true' : undefined}
+      aria-describedby={errors?.get('title') ? 'features-title-error' : undefined}
     />
+    {#if errors?.get('title')}
+      <p id="features-title-error" class="field-error" role="alert">{errors.get('title')}</p>
+    {/if}
   </div>
 
   <div class="form-group">
@@ -74,7 +80,12 @@
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
       placeholder={t('blocks.features.subtitlePlaceholder')}
-      rows="2"></textarea>
+      rows="2"
+      aria-invalid={errors?.get('subtitle') ? 'true' : undefined}
+      aria-describedby={errors?.get('subtitle') ? 'features-subtitle-error' : undefined}></textarea>
+    {#if errors?.get('subtitle')}
+      <p id="features-subtitle-error" class="field-error" role="alert">{errors.get('subtitle')}</p>
+    {/if}
   </div>
 
   <div class="form-group">
@@ -97,7 +108,16 @@
               class="form-control"
               value={feature.title}
               oninput={(e) => updateItemField(index, 'title', e.currentTarget.value)}
+              aria-invalid={errors?.get(`items.${index}.title`) ? 'true' : undefined}
+              aria-describedby={errors?.get(`items.${index}.title`)
+                ? `feat-title-error-${feature.id}`
+                : undefined}
             />
+            {#if errors?.get(`items.${index}.title`)}
+              <p id="feat-title-error-{feature.id}" class="field-error" role="alert">
+                {errors.get(`items.${index}.title`)}
+              </p>
+            {/if}
           </div>
           <div class="form-group">
             <label class="form-label" for="feat-desc-{feature.id}"
@@ -108,7 +128,16 @@
               class="form-control form-textarea"
               value={feature.description}
               oninput={(e) => updateItemField(index, 'description', e.currentTarget.value)}
-              rows="2"></textarea>
+              rows="2"
+              aria-invalid={errors?.get(`items.${index}.description`) ? 'true' : undefined}
+              aria-describedby={errors?.get(`items.${index}.description`)
+                ? `feat-desc-error-${feature.id}`
+                : undefined}></textarea>
+            {#if errors?.get(`items.${index}.description`)}
+              <p id="feat-desc-error-{feature.id}" class="field-error" role="alert">
+                {errors.get(`items.${index}.description`)}
+              </p>
+            {/if}
           </div>
           <div class="form-group">
             <IconControl
@@ -120,6 +149,9 @@
         </div>
       {/snippet}
     </RepeaterControl>
+    {#if errors?.get('items')}
+      <p class="field-error" role="alert">{errors.get('items')}</p>
+    {/if}
   </div>
 </div>
 
@@ -163,5 +195,17 @@
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
+  }
+
+  .field-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .form-control[aria-invalid='true'] {
+    border-color: #dc2626;
+    background: #fef2f2;
   }
 </style>

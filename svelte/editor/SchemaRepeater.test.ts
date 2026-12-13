@@ -43,4 +43,22 @@ describe('svelte/editor/SchemaRepeater', () => {
     expect(items[0]?.['title']).toBe('Default');
     expect(typeof items[0]?.['id']).toBe('string');
   });
+
+  it('shows nested item errors and repeater-level errors', () => {
+    const { getByLabelText, getByText } = render(SchemaRepeater, {
+      props: {
+        property: repeaterProperty,
+        items: [{ id: 'item-1', title: 'One' }],
+        onchange: vi.fn(),
+        errors: new Map([
+          ['0.title', 'Check this field.'],
+          ['items', 'This value is not allowed.'],
+        ]),
+      },
+    });
+
+    expect(getByText('Check this field.')).toBeTruthy();
+    expect(getByText('This value is not allowed.')).toBeTruthy();
+    expect(getByLabelText('Title').getAttribute('aria-invalid')).toBe('true');
+  });
 });

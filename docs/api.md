@@ -74,6 +74,7 @@ Svelte 5 runes-powered store:
 
 - `currentPage`, `selectedBlockId`, `isDirty`, `isLoading`, `isSaving`, `lastError`.
 - `canUndo` / `canRedo`, `undo()` / `redo()`.
+- `validationIssues` — issues from the last failed `save()`/`load()`, with `code`, `path` and `message`. The properties panel maps paths such as `blocks[0].content.ctaUrl` to inline field errors.
 - `addBlock(type)`, `removeBlock(id)`, `moveBlocks(from, to)`, `reorderBlocks(blocks)`.
 - `previewReorderBlocks(blocks)` — updates visual order without committing a history snapshot.
 - `globalCss` — compiled `:root` variables.

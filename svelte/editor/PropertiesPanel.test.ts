@@ -77,6 +77,25 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(store.selectedBlock?.content.title).toBe('Updated Hero Title');
   });
 
+  it('shows inline validation errors for the selected block', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.selectBlock(block.id);
+    store.validationIssues = [
+      {
+        code: 'invalid_scheme',
+        path: 'blocks[0].content.ctaUrl',
+        message: 'Invalid URL',
+      },
+    ];
+
+    const { getByText, getByRole } = render(PropertiesPanel, { props: { store } });
+
+    expect(getByText('Use a valid https:// URL.')).toBeTruthy();
+    expect(getByText('1 field(s) need attention before saving')).toBeTruthy();
+    expect(getByRole('textbox', { name: 'Button URL' }).getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('renders schema-driven fields for FAQ and edits the section title', async () => {
     const store = new EditorStore();
     store.addBlock('faq');

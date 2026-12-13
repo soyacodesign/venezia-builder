@@ -82,7 +82,19 @@ export type MessageKey =
   | 'schema.imageAlt'
   | 'schema.imageWidth'
   | 'schema.imageHeight'
-  | 'icon.none';
+  | 'icon.none'
+  | 'validation.summary'
+  | 'validation.invalidField'
+  | 'validation.invalidScheme'
+  | 'validation.invalidImage'
+  | 'validation.invalidHeading'
+  | 'validation.invalidClass'
+  | 'validation.invalidLength'
+  | 'validation.invalidColor'
+  | 'validation.unknownProperty'
+  | 'validation.duplicateBlock'
+  | 'validation.invalidRichtext'
+  | 'validation.invalidPage';
 
 export type Locale = 'en' | 'es';
 
@@ -170,6 +182,19 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'schema.imageWidth': 'Width',
     'schema.imageHeight': 'Height',
     'icon.none': '(None)',
+    'validation.summary': '{count} field(s) need attention before saving',
+    'validation.invalidField': 'Check this field.',
+    'validation.invalidScheme': 'Use a valid https:// URL.',
+    'validation.invalidImage': 'Use an https:// image with alt text, width and height.',
+    'validation.invalidHeading':
+      'Fix the heading level; the page needs one h1 and no skipped levels.',
+    'validation.invalidClass': 'Use valid CSS class names.',
+    'validation.invalidLength': 'The value is outside the allowed range.',
+    'validation.invalidColor': 'Use a valid CSS color.',
+    'validation.unknownProperty': 'This value is not allowed.',
+    'validation.duplicateBlock': 'Two blocks share the same id.',
+    'validation.invalidRichtext': 'The rich text content is not valid.',
+    'validation.invalidPage': 'The page could not be validated.',
   },
   es: {
     'settings.title': 'Configuración Global del Sitio',
@@ -256,5 +281,18 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'schema.imageWidth': 'Ancho',
     'schema.imageHeight': 'Alto',
     'icon.none': '(Ninguno)',
+    'validation.summary': '{count} campo(s) requieren atención antes de guardar',
+    'validation.invalidField': 'Revisa este campo.',
+    'validation.invalidScheme': 'Usa una URL https:// válida.',
+    'validation.invalidImage': 'Usa una imagen https:// con texto alternativo, ancho y alto.',
+    'validation.invalidHeading':
+      'Corrige el nivel de encabezado; la página necesita un h1 y sin saltos.',
+    'validation.invalidClass': 'Usa nombres de clase CSS válidos.',
+    'validation.invalidLength': 'El valor está fuera del rango permitido.',
+    'validation.invalidColor': 'Usa un color CSS válido.',
+    'validation.unknownProperty': 'Este valor no está permitido.',
+    'validation.duplicateBlock': 'Dos bloques comparten el mismo id.',
+    'validation.invalidRichtext': 'El contenido de texto enriquecido no es válido.',
+    'validation.invalidPage': 'No se pudo validar la página.',
   },
 };

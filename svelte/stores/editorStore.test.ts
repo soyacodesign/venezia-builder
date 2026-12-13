@@ -103,6 +103,23 @@ describe('svelte/stores/editorStore', () => {
     expect(store.lastError).toBeDefined();
   });
 
+  it('exposes block validation issues and clears them on the next edit', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+    const hero = store.addBlock('hero');
+    store.updateBlockContent(hero.id, { headingLevel: 1, ctaUrl: 'javascript:alert(1)' });
+
+    const success = await store.save(adapter);
+
+    expect(success).toBe(false);
+    expect(store.validationIssues.length).toBeGreaterThan(0);
+    expect(store.validationIssues.some((issue) => issue.code === 'invalid_scheme')).toBe(true);
+    expect(store.validationIssues.some((issue) => issue.path.includes('ctaUrl'))).toBe(true);
+
+    store.updateBlockContent(hero.id, { title: 'Fixed' });
+    expect(store.validationIssues).toEqual([]);
+  });
+
   it('loads valid page from StorageAdapter', async () => {
     const store = new EditorStore();
     const adapter = new MockStorageAdapter();

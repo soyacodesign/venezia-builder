@@ -12,9 +12,10 @@
   interface Props {
     content: HeroContent;
     onchange: (updated: HeroContent) => void;
+    errors?: ReadonlyMap<string, string>;
   }
 
-  let { content, onchange }: Props = $props();
+  let { content, onchange, errors }: Props = $props();
 
   function updateField<K extends keyof HeroContent>(field: K, value: string): void {
     onchange({
@@ -34,7 +35,12 @@
       value={content.title ?? ''}
       oninput={(e) => updateField('title', e.currentTarget.value)}
       placeholder={t('blocks.hero.titlePlaceholder')}
+      aria-invalid={errors?.get('title') ? 'true' : undefined}
+      aria-describedby={errors?.get('title') ? 'hero-title-error' : undefined}
     />
+    {#if errors?.get('title')}
+      <p id="hero-title-error" class="field-error" role="alert">{errors.get('title')}</p>
+    {/if}
   </div>
 
   <div class="form-group">
@@ -45,7 +51,12 @@
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
       placeholder={t('blocks.hero.subtitlePlaceholder')}
-      rows="3"></textarea>
+      rows="3"
+      aria-invalid={errors?.get('subtitle') ? 'true' : undefined}
+      aria-describedby={errors?.get('subtitle') ? 'hero-subtitle-error' : undefined}></textarea>
+    {#if errors?.get('subtitle')}
+      <p id="hero-subtitle-error" class="field-error" role="alert">{errors.get('subtitle')}</p>
+    {/if}
   </div>
 
   <div class="form-group">
@@ -57,7 +68,12 @@
       value={content.ctaText ?? ''}
       oninput={(e) => updateField('ctaText', e.currentTarget.value)}
       placeholder={t('blocks.hero.ctaTextPlaceholder')}
+      aria-invalid={errors?.get('ctaText') ? 'true' : undefined}
+      aria-describedby={errors?.get('ctaText') ? 'hero-cta-text-error' : undefined}
     />
+    {#if errors?.get('ctaText')}
+      <p id="hero-cta-text-error" class="field-error" role="alert">{errors.get('ctaText')}</p>
+    {/if}
   </div>
 
   <div class="form-group">
@@ -69,7 +85,12 @@
       value={content.ctaUrl ?? ''}
       oninput={(e) => updateField('ctaUrl', e.currentTarget.value)}
       placeholder={t('blocks.hero.ctaUrlPlaceholder')}
+      aria-invalid={errors?.get('ctaUrl') ? 'true' : undefined}
+      aria-describedby={errors?.get('ctaUrl') ? 'hero-cta-url-error' : undefined}
     />
+    {#if errors?.get('ctaUrl')}
+      <p id="hero-cta-url-error" class="field-error" role="alert">{errors.get('ctaUrl')}</p>
+    {/if}
   </div>
 </div>
 
@@ -111,5 +132,17 @@
 
   .form-textarea {
     resize: vertical;
+  }
+
+  .field-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .form-control[aria-invalid='true'] {
+    border-color: #dc2626;
+    background: #fef2f2;
   }
 </style>

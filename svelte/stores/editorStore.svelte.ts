@@ -3,7 +3,11 @@ import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import type { Block } from '../../core/types/block';
 import type { StorageAdapter } from '../../core/storage/adapter';
-import { validatePage } from '../../core/validators/validatePage';
+import {
+  validatePage,
+  PageValidationError,
+  type ValidationIssue,
+} from '../../core/validators/validatePage';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
@@ -18,6 +22,7 @@ export class EditorStore {
   isLoading = $state<boolean>(false);
   isSaving = $state<boolean>(false);
   lastError = $state<string | null>(null);
+  validationIssues = $state<ValidationIssue[]>([]);
 
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
@@ -35,6 +40,7 @@ export class EditorStore {
     if (this.historyIndex >= 0 && this.history[this.historyIndex] === serialized) {
       return;
     }
+    this.validationIssues = [];
     // Truncar historia futura si estamos en medio de un undo
     if (this.historyIndex < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyIndex + 1);
@@ -228,6 +234,7 @@ export class EditorStore {
   async load(adapter: StorageAdapter): Promise<boolean> {
     this.isLoading = true;
     this.lastError = null;
+    this.validationIssues = [];
     try {
       const data = await adapter.load();
       if (data) {
@@ -240,6 +247,9 @@ export class EditorStore {
       return true;
     } catch (err: unknown) {
       this.lastError = err instanceof Error ? err.message : 'Unknown load error';
+      if (err instanceof PageValidationError) {
+        this.validationIssues = err.issues;
+      }
       return false;
     } finally {
       this.isLoading = false;
@@ -249,6 +259,7 @@ export class EditorStore {
   async save(adapter: StorageAdapter): Promise<boolean> {
     this.isSaving = true;
     this.lastError = null;
+    this.validationIssues = [];
     try {
       const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
       const currentSeo = this.currentPage.seo;
@@ -277,6 +288,9 @@ export class EditorStore {
       return true;
     } catch (err: unknown) {
       this.lastError = err instanceof Error ? err.message : 'Unknown save error';
+      if (err instanceof PageValidationError) {
+        this.validationIssues = err.issues;
+      }
       return false;
     } finally {
       this.isSaving = false;

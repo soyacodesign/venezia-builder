@@ -8,9 +8,10 @@
     property: PropertySchema;
     items: Array<Record<string, unknown>>;
     onchange: (items: Array<Record<string, unknown>>) => void;
+    errors?: ReadonlyMap<string, string>;
   }
 
-  const { property, items, onchange }: Props = $props();
+  const { property, items, onchange, errors }: Props = $props();
   const itemFields = $derived(property.itemFields ?? []);
 
   const normalizedItems = $derived(
@@ -62,6 +63,7 @@
         <SchemaField
           property={field}
           value={item[field.name]}
+          error={errors?.get(`${index}.${field.name}`)}
           onchange={(value) => updateField(index, field.name, value)}
         />
       {/each}
@@ -69,11 +71,22 @@
   {/snippet}
 </RepeaterControl>
 
+{#if errors?.get(property.name)}
+  <p class="schema-error" role="alert">{errors.get(property.name)}</p>
+{/if}
+
 <style>
   .schema-repeater-fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
+  }
+
+  .schema-error {
+    margin: 0.25rem 0 0;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 </style>

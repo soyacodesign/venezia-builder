@@ -1,9 +1,11 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import type { EditorStore } from '../stores/editorStore.svelte';
   import type { SpacingValue, CssColor, TokenOrValue } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
+  import { validationMessage } from '../i18n/validation';
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
@@ -28,6 +30,25 @@
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
+  const blockIndex = $derived(
+    selectedBlock
+      ? store.currentPage.blocks.findIndex((block) => block.id === selectedBlock.id)
+      : -1,
+  );
+  const fieldErrors = $derived.by(() => {
+    const errors = new SvelteMap<string, string>();
+    if (blockIndex < 0) return errors;
+
+    const prefix = `blocks[${blockIndex}].content.`;
+    for (const issue of store.validationIssues) {
+      if (!issue.path.startsWith(prefix)) continue;
+      const fieldPath = issue.path.slice(prefix.length);
+      if (!fieldPath || errors.has(fieldPath)) continue;
+      errors.set(fieldPath, validationMessage(issue.code));
+    }
+    return errors;
+  });
+  const fieldErrorCount = $derived(fieldErrors.size);
 
   async function handleTabKeydown(event: KeyboardEvent, tab: Tab): Promise<void> {
     const index = TAB_ORDER.indexOf(tab);
@@ -97,10 +118,23 @@
     >
       {#if currentTab === 'content'}
         <div class="properties-panel__section">
+          {#if fieldErrorCount > 0}
+            <p class="properties-panel__error" role="alert">
+              {t('validation.summary', { count: fieldErrorCount })}
+            </p>
+          {/if}
           {#if selectedBlock.type === 'hero'}
-            <HeroEditor content={selectedBlock.content} onchange={updateContent} />
+            <HeroEditor
+              content={selectedBlock.content}
+              onchange={updateContent}
+              errors={fieldErrors}
+            />
           {:else if selectedBlock.type === 'features'}
-            <FeaturesEditor content={selectedBlock.content} onchange={updateContent} />
+            <FeaturesEditor
+              content={selectedBlock.content}
+              onchange={updateContent}
+              errors={fieldErrors}
+            />
           {:else if blockSchema}
             {#each blockSchema.properties as property (property.name)}
               {@const rawValue = selectedBlock.content[property.name]}
@@ -110,12 +144,14 @@
                   items={Array.isArray(rawValue)
                     ? (rawValue as Array<Record<string, unknown>>)
                     : []}
+                  errors={fieldErrors}
                   onchange={(items) => updateContent({ [property.name]: items })}
                 />
               {:else}
                 <SchemaField
                   {property}
                   value={rawValue}
+                  error={fieldErrors.get(property.name)}
                   onchange={(value) => updateContent({ [property.name]: value })}
                 />
               {/if}
@@ -285,6 +321,17 @@
 
   .properties-panel__btn-delete:hover {
     background: #dc2626;
+  }
+
+  .properties-panel__error {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #fca5a5;
+    border-radius: 0.375rem;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    font-weight: 500;
   }
 
   .properties-panel__tab:focus-visible {
