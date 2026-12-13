@@ -124,12 +124,19 @@ fs.writeFileSync(
 fs.writeFileSync(
   path.join(tmpDir, 'src', 'routes', '+page.svelte'),
   `<script lang="ts">
-  import { EditorApp, HeroRenderer } from 'venezia-builder';
-  import type { ValidatedPage } from 'venezia-builder/core';
+  import { EditorApp, getPageBlockCss } from 'venezia-builder';
+  import { SupabaseAdapter } from 'venezia-builder/adapters/supabase';
+  import traditionalGym from 'venezia-builder/templates/traditional_gym.json';
   import 'venezia-builder/styles.css';
+
+  const sharedCss = getPageBlockCss({ blocks: [] });
+  const templateBlocks = traditionalGym.blocks?.length ?? 0;
 </script>
 
 <h1>Clean Spike Test</h1>
+<p>CSS bytes: {sharedCss.length}</p>
+<p>Template blocks: {templateBlocks}</p>
+<p>Adapter: {SupabaseAdapter.name}</p>
 <EditorApp />
 `,
   'utf8',

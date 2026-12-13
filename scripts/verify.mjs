@@ -132,6 +132,22 @@ if (packResult.status !== 0) {
 
 const demoViteConfig = join(demoDir, 'vite.config.ts');
 
+if (!run('publint', bin('publint'), [])) process.exitCode = 1;
+if (
+  !run('attw (esm + bundler)', bin('attw'), [
+    '--pack',
+    '.',
+    '--profile',
+    'esm-only',
+    '--ignore-rules',
+    'internal-resolution-error',
+    '--exclude-entrypoints',
+    'styles.css',
+  ])
+) {
+  process.exitCode = 1;
+}
+
 if (existsSync(demoViteConfig)) {
   if (!run('vite build demo', bin('vite'), ['build'], demoDir)) process.exitCode = 1;
 } else {
