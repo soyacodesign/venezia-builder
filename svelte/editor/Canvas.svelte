@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
   import { dndzone } from 'svelte-dnd-action';
-  import HeroRenderer from '../blocks/hero/HeroRenderer.svelte';
+  import { blockRenderers } from '../blocks/registry';
   import { t } from '../i18n';
 
   interface Props {
@@ -40,6 +40,7 @@
         onfinalize={handleDndFinalize}
       >
         {#each blocks as block (block.id)}
+          {@const Renderer = blockRenderers[block.type]}
           <section
             id={block.advanced?.anchorId}
             data-block-id={block.id}
@@ -54,8 +55,8 @@
               }
             }}
           >
-            {#if block.type === 'hero'}
-              <HeroRenderer
+            {#if Renderer}
+              <Renderer
                 id={block.id}
                 content={block.content}
                 styles={block.styles}

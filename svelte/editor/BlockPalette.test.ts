@@ -10,12 +10,15 @@ describe('BlockPalette', () => {
       props: { onadd },
     });
 
-    const heroTitle = getByText('Hero Block');
-    expect(heroTitle.textContent).toBe('Hero Block');
+    const heroTitle = getByText('Hero');
+    expect(heroTitle.textContent).toBe('Hero');
 
-    const btn = getByLabelText('Add Hero Block') as HTMLButtonElement;
+    const buttons = document.querySelectorAll('button');
+    expect(buttons.length).toBe(9);
+
+    const btn = getByLabelText('Add Hero block') as HTMLButtonElement;
     expect(btn.getAttribute('type')).toBe('button');
-    expect(btn.getAttribute('aria-label')).toBe('Add Hero Block');
+    expect(btn.getAttribute('aria-label')).toBe('Add Hero block');
     await fireEvent.click(btn);
 
     expect(onadd).toHaveBeenCalledWith('hero');

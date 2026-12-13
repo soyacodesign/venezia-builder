@@ -1,17 +1,16 @@
 <script lang="ts">
+  import { getBlockSchema } from '../../core/blocks/registry';
+  import { BLOCK_TYPES, type BlockSchema } from '../../core/types/schema';
+
   interface Props {
     onadd: (type: string) => void;
   }
 
   const { onadd }: Props = $props();
 
-  const availableBlocks = [
-    {
-      type: 'hero',
-      title: 'Hero Block',
-      description: 'Header banner with headline, subtitle, and CTA button',
-    },
-  ];
+  const availableBlocks = BLOCK_TYPES.map((type) => getBlockSchema(type)).filter(
+    (block): block is BlockSchema => block !== undefined,
+  );
 </script>
 
 <aside class="block-palette" aria-label="Block Palette">
@@ -20,14 +19,16 @@
     {#each availableBlocks as block (block.type)}
       <div class="block-palette__item">
         <div class="block-palette__info">
-          <span class="block-palette__item-title">{block.title}</span>
-          <span class="block-palette__item-desc">{block.description}</span>
+          <span class="block-palette__item-title">{block.label}</span>
+          <span class="block-palette__item-desc">
+            {block.category} · {block.properties.length} fields
+          </span>
         </div>
         <button
           type="button"
           class="block-palette__btn-add"
           onclick={() => onadd(block.type)}
-          aria-label={`Add ${block.title}`}
+          aria-label={`Add ${block.label} block`}
         >
           + Add
         </button>
@@ -94,7 +95,7 @@
 
   .block-palette__btn-add {
     min-height: 44px;
-    background: #3b82f6;
+    background: #2563eb;
     color: #ffffff;
     border: none;
     border-radius: 0.25rem;
@@ -107,6 +108,6 @@
   }
 
   .block-palette__btn-add:hover {
-    background: #2563eb;
+    background: #1d4ed8;
   }
 </style>
