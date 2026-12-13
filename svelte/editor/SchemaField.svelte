@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PropertySchema } from '../../core/types/schema';
+  import { t } from '../i18n';
   import IconControl from '../controls/IconControl.svelte';
 
   interface Props {
@@ -102,7 +103,7 @@
         rows="3"
         value={richTextValue}
         oninput={updateText}
-        placeholder="Plain text; rich formatting is preserved only when untouched"></textarea>
+        placeholder={t('schema.richtextPlaceholder')}></textarea>
     {:else if property.type === 'number'}
       <input
         id={fieldId}
@@ -118,25 +119,25 @@
         type="url"
         value={textValue}
         oninput={updateText}
-        placeholder="https://..."
+        placeholder={t('schema.urlPlaceholder')}
       />
     {:else if property.type === 'icon'}
       <IconControl label={property.label} value={textValue} onchange={(value) => onchange(value)} />
     {:else if property.type === 'image'}
       <div class="schema-image">
         <label class="schema-sublabel" for={`${fieldId}-src`}>
-          URL
+          {t('schema.imageUrl')}
           <input
             id={`${fieldId}-src`}
             class="schema-input"
             type="url"
             value={imageValue.src}
             oninput={(event) => updateImage({ src: event.currentTarget.value })}
-            placeholder="https://..."
+            placeholder={t('schema.urlPlaceholder')}
           />
         </label>
         <label class="schema-sublabel" for={`${fieldId}-alt`}>
-          Alt
+          {t('schema.imageAlt')}
           <input
             id={`${fieldId}-alt`}
             class="schema-input"
@@ -147,7 +148,7 @@
         </label>
         <div class="schema-image-size">
           <label class="schema-sublabel" for={`${fieldId}-width`}>
-            Width
+            {t('schema.imageWidth')}
             <input
               id={`${fieldId}-width`}
               class="schema-input"
@@ -158,7 +159,7 @@
             />
           </label>
           <label class="schema-sublabel" for={`${fieldId}-height`}>
-            Height
+            {t('schema.imageHeight')}
             <input
               id={`${fieldId}-height`}
               class="schema-input"

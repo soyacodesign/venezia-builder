@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as icons from '@lucide/svelte';
   import type { Component } from 'svelte';
+  import { t } from '../i18n';
 
   interface Props {
     label: string;
@@ -39,7 +40,7 @@
   <label for={selectId} class="icon-control__label">{label}</label>
   <div class="icon-control__input-group">
     <select id={selectId} class="icon-control__select" {value} onchange={handleChange}>
-      <option value="">(None)</option>
+      <option value="">{t('icon.none')}</option>
       {#each availableIcons as iconKey (iconKey)}
         <option value={iconKey}>{iconKey}</option>
       {/each}
