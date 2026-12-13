@@ -40,7 +40,7 @@
       >
         {#each blocks as block (block.id)}
           <section
-            id={block.id}
+            data-block-id={block.id}
             class={`builder-block builder-block-${block.type}`}
             tabindex="0"
             role="button"

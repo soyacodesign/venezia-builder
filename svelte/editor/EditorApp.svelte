@@ -18,9 +18,9 @@
   let styleEl: HTMLStyleElement | undefined = $state();
 
   $effect(() => {
-    const css = store.globalCss;
+    const css = store.previewCss;
     if (styleEl) {
-      // Inyeccion reactiva de CSS global compilado via textContent (I8-10)
+      // Inyeccion reactiva de CSS global + overrides de bloque via textContent (I8-10)
       // eslint-disable-next-line svelte/no-dom-manipulating
       styleEl.textContent = css;
     }
@@ -32,6 +32,12 @@
   }
 
   function handleKeydown(event: KeyboardEvent): void {
+    const target = event.target;
+    const isEditable =
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+    if (isEditable) return;
+
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
       if (event.shiftKey) {
         event.preventDefault();

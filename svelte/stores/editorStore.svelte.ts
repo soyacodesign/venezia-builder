@@ -6,7 +6,7 @@ import type { StorageAdapter } from '../../core/storage/adapter';
 import { validatePage } from '../../core/validators/validatePage';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
-import { compileGlobalCss } from '../../core/compiler/css';
+import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 
@@ -18,8 +18,8 @@ export class EditorStore {
   isSaving = $state<boolean>(false);
   lastError = $state<string | null>(null);
 
-  private history: string[] = [];
-  private historyIndex = -1;
+  private history = $state.raw<string[]>([]);
+  private historyIndex = $state(-1);
   private maxHistory = 50;
 
   constructor(initialPage?: SavedPage) {
@@ -95,14 +95,26 @@ export class EditorStore {
     return compileGlobalCss(this.currentPage.globalSettings);
   }
 
+  get previewCss(): string {
+    const settings = this.currentPage.globalSettings;
+    const globalCss = compileGlobalCss(settings);
+    const blockCss = this.currentPage.blocks
+      .map((block) =>
+        compileBlockCss(block.id, block.styles ?? {}, settings.layout.breakpoints, settings),
+      )
+      .filter((css) => css.trim().length > 0);
+
+    return [globalCss, ...blockCss].filter((css) => css.length > 0).join('\n\n');
+  }
+
   selectBlock(id: string | null): void {
     this.selectedBlockId = id;
   }
 
   addBlock(type: string): Block {
     const schema = getBlockSchema(type);
-    const defaults = schema ? { ...schema.defaults } : {};
-    const id = `b_${type}_${Date.now()}`;
+    const defaults = schema ? structuredClone(schema.defaults) : {};
+    const id = `b_${type}_${crypto.randomUUID()}`;
     const newBlock: Block = {
       id,
       type,

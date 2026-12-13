@@ -36,6 +36,19 @@ describe('svelte/stores/editorStore', () => {
     expect(store.globalCss).toContain('--sb-c-primary');
   });
 
+  it('computes previewCss with global tokens and block overrides', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.updateBlockStyles(block.id, {
+      backgroundColor: { source: 'custom', value: '#ff0000' },
+    });
+
+    const css = store.previewCss;
+    expect(css).toContain(':root');
+    expect(css).toContain(`.sb-${block.id}`);
+    expect(css).toContain('background-color: #ff0000;');
+  });
+
   it('updates settings and flags isDirty', () => {
     const store = new EditorStore();
     const newSettings = createDefaultSettings();
