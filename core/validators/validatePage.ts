@@ -370,12 +370,16 @@ const FaqQuestionSchema = z.object({
   }),
 });
 
+const JsonLdContextSchema = z.literal('https://schema.org');
+
 const FaqPageSchema = z.object({
+  '@context': JsonLdContextSchema.optional(),
   '@type': z.literal('FAQPage'),
   mainEntity: z.array(FaqQuestionSchema).max(100),
 });
 
 const LocalBusinessSchema = z.object({
+  '@context': JsonLdContextSchema.optional(),
   '@type': z.enum(['ExerciseGym', 'HealthClub']),
   name: JsonLdTextSchema,
   address: JsonLdTextSchema.optional(),
@@ -397,6 +401,16 @@ const SeoSchema = z.object({
       .optional(),
   }),
   jsonLd: z.array(JsonLdNodeSchema).max(50),
+  canonical: z
+    .string()
+    .refine(isSafeHttpsUrl, { params: { code: 'invalid_scheme' } })
+    .optional(),
+  language: z
+    .string()
+    .refine((value) => /^[a-z]{2}(?:-[A-Z]{2})?$/.test(value), {
+      params: { code: 'invalid_custom_property' },
+    })
+    .optional(),
 });
 
 const PageSchema = z.object({
@@ -458,10 +472,15 @@ function buildJsonLdNode(parsed: ParsedJsonLdNode): JsonLdNode {
         text: question.acceptedAnswer.text,
       },
     }));
-    return { '@type': 'FAQPage', mainEntity: questions };
+    return {
+      ...(parsed['@context'] ? { '@context': parsed['@context'] } : {}),
+      '@type': 'FAQPage',
+      mainEntity: questions,
+    };
   }
 
   const business: LocalBusinessJsonLd = {
+    ...(parsed['@context'] ? { '@context': parsed['@context'] } : {}),
     '@type': parsed['@type'],
     name: parsed.name,
   };
@@ -1013,6 +1032,8 @@ export function validatePage(input: unknown): ValidatedPage {
     jsonLd: parsed.seo.jsonLd.map(buildJsonLdNode),
   };
   if (parsed.seo.og.image !== undefined) seo.og.image = parsed.seo.og.image;
+  if (parsed.seo.canonical !== undefined) seo.canonical = parsed.seo.canonical;
+  if (parsed.seo.language !== undefined) seo.language = parsed.seo.language;
 
   const validated: SavedPage = {
     schemaVersion: parsed.schemaVersion,

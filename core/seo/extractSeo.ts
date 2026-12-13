@@ -91,6 +91,7 @@ export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResul
 
   if (faqQuestions.length > 0) {
     jsonLd.push({
+      '@context': 'https://schema.org',
       '@type': 'FAQPage',
       mainEntity: faqQuestions,
     });
@@ -124,6 +125,7 @@ export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResul
         }
 
         const localBusiness: LocalBusinessJsonLd = {
+          '@context': 'https://schema.org',
           '@type': 'ExerciseGym',
           name: businessName,
         };

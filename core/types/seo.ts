@@ -25,6 +25,7 @@ export interface OpeningHoursSpecification {
 }
 
 export interface LocalBusinessJsonLd {
+  '@context'?: 'https://schema.org';
   '@type': 'ExerciseGym' | 'HealthClub';
   name: string;
   address?: string;
@@ -33,11 +34,18 @@ export interface LocalBusinessJsonLd {
 }
 
 export type JsonLdNode =
-  { '@type': 'FAQPage'; mainEntity: FaqQuestionJsonLd[] } | LocalBusinessJsonLd;
+  | {
+      '@context'?: 'https://schema.org';
+      '@type': 'FAQPage';
+      mainEntity: FaqQuestionJsonLd[];
+    }
+  | LocalBusinessJsonLd;
 
 export interface SeoResult {
   title: string;
   description: string;
   og: { title: string; description: string; image?: string };
   jsonLd: JsonLdNode[];
+  canonical?: string;
+  language?: string;
 }
