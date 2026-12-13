@@ -76,4 +76,21 @@ describe('svelte/editor/PropertiesPanel', () => {
 
     expect(store.selectedBlock?.content.title).toBe('Updated Hero Title');
   });
+
+  it('renders schema-driven fields for FAQ and edits the section title', async () => {
+    const store = new EditorStore();
+    store.addBlock('faq');
+    const block = store.blocks[0]!;
+    store.selectBlock(block.id);
+
+    const { getByRole, getByText } = render(PropertiesPanel, { props: { store } });
+
+    const titleInput = getByRole('textbox', { name: /^Section Title$/ }) as HTMLInputElement;
+    expect(titleInput.value).toBe('Frequently Asked Questions');
+
+    await fireEvent.input(titleInput, { target: { value: 'New FAQ Title' } });
+    expect(store.selectedBlock?.content.title).toBe('New FAQ Title');
+
+    expect(getByText('Questions & Answers')).toBeTruthy();
+  });
 });
