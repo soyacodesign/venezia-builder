@@ -1,5 +1,5 @@
 // core/blocks/schedules/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const schedulesSchema: BlockSchema = {
   type: 'schedules',

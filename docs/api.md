@@ -4,7 +4,7 @@
 
 ### `validatePage(input: unknown): ValidatedPage`
 
-Validates unknown input against the strict schema. Returns a branded `ValidatedPage` or throws `PageValidationError` with machine-readable issues.
+Validates unknown input against the strict schema. Returns a branded `ValidatedPage` or throws `PageValidationError` with machine-readable issues. Block content and repeater items reject unknown fields (`unknown_property`).
 
 ### `createDefaultPage(settings: GlobalSettings): SavedPage`
 
@@ -48,14 +48,15 @@ CSS yourself.
 
 ## Types (`venezia-builder/core`)
 
-`venezia-builder/core` exports **types only**:
+`venezia-builder/core` ships compiled JavaScript and `.d.ts` from `dist/`. It
+exposes the public types plus schema constants such as `BLOCK_TYPES`.
 
 - `SavedPage`, `ValidatedPage`
 - `Block`, `BlockType`, `BlockSchema`
 - `GlobalSettings`, `StyleProps`, `AdvancedProps`
 - `SeoResult`, `JsonLdNode`
 
-For runtime functions use the package root.
+For editor and publish runtime functions use the package root.
 
 ---
 

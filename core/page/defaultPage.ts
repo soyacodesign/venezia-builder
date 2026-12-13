@@ -1,6 +1,6 @@
 // core/page/defaultPage.ts
-import type { GlobalSettings } from '../types/global';
-import { CURRENT_SCHEMA_VERSION, type SavedPage } from '../types/page';
+import type { GlobalSettings } from '../types/global.js';
+import { CURRENT_SCHEMA_VERSION, type SavedPage } from '../types/page.js';
 
 export function createDefaultPage(settings: GlobalSettings): SavedPage {
   return {

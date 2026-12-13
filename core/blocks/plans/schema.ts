@@ -1,5 +1,5 @@
 // core/blocks/plans/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const plansSchema: BlockSchema = {
   type: 'plans',

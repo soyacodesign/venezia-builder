@@ -1,5 +1,5 @@
 // core/types/block.ts
-import type { StyleProps, AdvancedProps, CssIdentifier } from './styles';
+import type { StyleProps, AdvancedProps, CssIdentifier } from './styles.js';
 
 export interface Block {
   id: CssIdentifier; // .sb-<id> (I9)

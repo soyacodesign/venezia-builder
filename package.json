@@ -24,6 +24,7 @@
     "adapters",
     "svelte",
     "templates",
+    "dist",
     "README.md",
     "LICENSE",
     "!**/*.test.ts"
@@ -36,27 +37,31 @@
       "default": "./svelte/index.ts"
     },
     "./core": {
-      "types": "./core/types/index.ts",
-      "default": "./core/types/index.ts"
+      "types": "./dist/core/types/index.d.ts",
+      "default": "./dist/core/types/index.js"
     },
     "./adapters/localStorage": {
-      "types": "./adapters/localStorageAdapter.ts",
-      "default": "./adapters/localStorageAdapter.ts"
+      "types": "./dist/adapters/localStorageAdapter.d.ts",
+      "default": "./dist/adapters/localStorageAdapter.js"
     },
     "./adapters/supabase": {
-      "types": "./adapters/supabaseAdapter.ts",
-      "default": "./adapters/supabaseAdapter.ts"
+      "types": "./dist/adapters/supabaseAdapter.d.ts",
+      "default": "./dist/adapters/supabaseAdapter.js"
     },
     "./templates/*.json": "./templates/*.json",
     "./styles.css": "./svelte/blocks/blocks.css"
   },
   "scripts": {
     "verify": "node scripts/verify.mjs",
+    "build:core": "node scripts/build-core.mjs",
+    "prepack": "node scripts/build-core.mjs",
     "check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "pretest": "node scripts/build-core.mjs",
     "test": "vitest run",
+    "pretest:coverage": "node scripts/build-core.mjs",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

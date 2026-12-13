@@ -1,5 +1,5 @@
 // core/blocks/contact_info/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const contactInfoSchema: BlockSchema = {
   type: 'contact_info',

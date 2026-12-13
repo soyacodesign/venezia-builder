@@ -6,7 +6,7 @@ import type {
   CssLength,
   CssIdentifier,
   FontWeight,
-} from './styles';
+} from './styles.js';
 
 export interface GlobalSettings {
   colors: Array<{ id: CssIdentifier; name: string; value: CssColor }>;

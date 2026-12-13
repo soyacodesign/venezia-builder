@@ -1,5 +1,5 @@
 // core/blocks/testimonials/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const testimonialsSchema: BlockSchema = {
   type: 'testimonials',

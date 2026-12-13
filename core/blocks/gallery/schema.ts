@@ -1,5 +1,5 @@
 // core/blocks/gallery/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const gallerySchema: BlockSchema = {
   type: 'gallery',

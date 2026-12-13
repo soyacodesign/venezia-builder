@@ -1,5 +1,5 @@
 // core/page/defaultSettings.ts
-import type { GlobalSettings } from '../types/global';
+import type { GlobalSettings } from '../types/global.js';
 
 export function createDefaultSettings(): GlobalSettings {
   return {

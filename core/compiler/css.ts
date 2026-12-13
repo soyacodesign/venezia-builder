@@ -8,8 +8,8 @@ import type {
   TypographyValue,
   MarginValue,
   SpacingValue,
-} from '../types';
-import { isCssIdentifier, isCssLength, isSafeColorValue } from '../security/cssValues';
+} from '../types/index.js';
+import { isCssIdentifier, isCssLength, isSafeColorValue } from '../security/cssValues.js';
 
 const ID_REGEX = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
 

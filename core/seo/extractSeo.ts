@@ -1,14 +1,14 @@
 // core/seo/extractSeo.ts
-import type { Block } from '../types/block';
-import type { GlobalSettings } from '../types/global';
+import type { Block } from '../types/block.js';
+import type { GlobalSettings } from '../types/global.js';
 import type {
   SeoResult,
   JsonLdNode,
   FaqQuestionJsonLd,
   LocalBusinessJsonLd,
   OpeningHoursSpecification,
-} from '../types/seo';
-import type { RichTextDocument } from '../types/richtext';
+} from '../types/seo.js';
+import type { RichTextDocument } from '../types/richtext.js';
 
 function extractPlainText(doc: unknown): string {
   if (!doc) return '';

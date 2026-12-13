@@ -1,8 +1,8 @@
 // core/types/index.ts
-export * from './styles';
-export * from './global';
-export * from './schema';
-export * from './block';
-export * from './seo';
-export * from './page';
-export * from './richtext';
+export * from './styles.js';
+export * from './global.js';
+export * from './schema.js';
+export * from './block.js';
+export * from './seo.js';
+export * from './page.js';
+export * from './richtext.js';

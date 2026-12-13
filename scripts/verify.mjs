@@ -53,6 +53,7 @@ const hasTsInputs =
 
 if (hasTsInputs) {
   if (!run('tsc --noEmit', bin('tsc'), ['--noEmit', '--pretty', 'false'])) process.exitCode = 1;
+  if (!run('build:core', 'node', ['scripts/build-core.mjs'])) process.exitCode = 1;
 } else {
   skip('tsc --noEmit', 'no TypeScript inputs');
 }
@@ -143,6 +144,20 @@ if (
     'internal-resolution-error',
     '--exclude-entrypoints',
     'styles.css',
+  ])
+) {
+  process.exitCode = 1;
+}
+if (
+  !run('attw (dist subpaths)', bin('attw'), [
+    '--pack',
+    '.',
+    '--entrypoints',
+    './core',
+    './adapters/localStorage',
+    './adapters/supabase',
+    '--profile',
+    'esm-only',
   ])
 ) {
   process.exitCode = 1;

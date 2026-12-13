@@ -1,5 +1,5 @@
 // core/blocks/hero/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const heroSchema: BlockSchema = {
   type: 'hero',

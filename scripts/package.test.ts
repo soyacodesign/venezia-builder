@@ -45,15 +45,16 @@ describe('package.json packaging', () => {
     expect(templates.length).toBeGreaterThan(0);
   });
 
-  it('exports the Supabase adapter', () => {
+  it('exports the Supabase adapter from the compiled dist', () => {
     expect(pkg.exports?.['./adapters/supabase']).toEqual({
-      types: './adapters/supabaseAdapter.ts',
-      default: './adapters/supabaseAdapter.ts',
+      types: './dist/adapters/supabaseAdapter.d.ts',
+      default: './dist/adapters/supabaseAdapter.js',
     });
   });
 
-  it('declares svelte as a peer dependency and ships templates', () => {
+  it('declares svelte as a peer dependency and ships templates and dist', () => {
     expect(pkg.peerDependencies?.svelte).toBeTruthy();
     expect(pkg.files).toContain('templates');
+    expect(pkg.files).toContain('dist');
   });
 });

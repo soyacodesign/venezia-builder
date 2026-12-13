@@ -1,5 +1,5 @@
 // core/blocks/lead_form/schema.ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const leadFormSchema: BlockSchema = {
   type: 'lead_form',

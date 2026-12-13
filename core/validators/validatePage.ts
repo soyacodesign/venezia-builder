@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { getBlockSchema } from '../blocks/registry';
-import { BLOCK_TYPES, type PropertySchema } from '../types/schema';
-import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page';
+import { getBlockSchema } from '../blocks/registry.js';
+import { BLOCK_TYPES, type PropertySchema } from '../types/schema.js';
+import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page.js';
 import type {
   GlobalSettings,
   Block,
@@ -17,7 +17,7 @@ import type {
   FaqQuestionJsonLd,
   LocalBusinessJsonLd,
   OpeningHoursSpecification,
-} from '../types';
+} from '../types/index.js';
 
 export type ValidationCode =
   | 'invalid_page'
@@ -90,7 +90,7 @@ import {
   looksLikeUrl,
   isSafeUrl,
   TIME_OF_DAY_REGEX,
-} from '../security/cssValues';
+} from '../security/cssValues.js';
 
 const BLOCK_TYPE_SET: ReadonlySet<string> = new Set(BLOCK_TYPES);
 
@@ -370,7 +370,7 @@ function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
       for (const field of property.itemFields ?? []) {
         itemShape[field.name] = buildPropertySchema(field);
       }
-      return z.array(z.object(itemShape).passthrough()).max(50).optional();
+      return z.array(z.object(itemShape).strict()).max(50).optional();
     }
     default:
       return z.unknown().optional();
@@ -388,7 +388,7 @@ function buildContentSchema(type: string): z.ZodTypeAny {
   for (const property of schema.properties) {
     shape[property.name] = buildPropertySchema(property);
   }
-  const built = z.object(shape).passthrough();
+  const built = z.object(shape).strict();
   BLOCK_CONTENT_SCHEMA_CACHE.set(type, built);
   return built;
 }

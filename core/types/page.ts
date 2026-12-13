@@ -1,7 +1,7 @@
 // core/types/page.ts
-import type { GlobalSettings } from './global';
-import type { Block } from './block';
-import type { SeoResult } from './seo';
+import type { GlobalSettings } from './global.js';
+import type { Block } from './block.js';
+import type { SeoResult } from './seo.js';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 

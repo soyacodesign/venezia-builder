@@ -1,6 +1,6 @@
 // adapters/localStorageAdapter.ts
-import type { StorageAdapter } from '../core/storage/adapter';
-import type { SavedPage, ValidatedPage } from '../core/types/page';
+import type { StorageAdapter } from '../core/storage/adapter.js';
+import type { SavedPage, ValidatedPage } from '../core/types/page.js';
 
 export interface StorageLike {
   getItem(key: string): string | null;

@@ -96,32 +96,45 @@ describe('core/validators/validatePage', () => {
   });
 
   it('URL borde: rechaza schemes no permitidos y https sin host; acepta validos', () => {
-    const page = createDefaultPage(validSettings);
-    page.blocks.push({
-      id: 'hero_1',
-      type: 'hero',
-      content: {
-        badUrl1: 'javascript:alert(1)',
-        badUrl2: 'data:text/html;base64,PHNjcmlwdD4=',
-        badUrl3: 'http://insecure.com',
-        badUrl4: 'https://',
-      },
-    });
+    const badUrls = [
+      'javascript:alert(1)',
+      'data:text/html;base64,PHNjcmlwdD4=',
+      'http://insecure.com',
+      'https://',
+    ];
 
-    expect(() => validatePage(page)).toThrow(PageValidationError);
+    for (const badUrl of badUrls) {
+      const page = createDefaultPage(validSettings);
+      page.blocks.push({
+        id: 'hero_1',
+        type: 'hero',
+        content: { headingLevel: 1, ctaUrl: badUrl },
+      });
 
-    const validPage = createDefaultPage(validSettings);
-    validPage.blocks.push({
-      id: 'hero_2',
-      type: 'hero',
-      content: {
-        url1: 'https://example.com/path?q=1#x',
-        url2: 'mailto:test@example.com',
-        url3: 'tel:+123456789',
-        url4: '#anchor-section',
-      },
-    });
-    expect(() => validatePage(validPage)).not.toThrow();
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (error) {
+        expect(
+          (error as PageValidationError).issues.some((issue) => issue.code === 'invalid_scheme'),
+        ).toBe(true);
+      }
+    }
+
+    for (const validUrl of [
+      'https://example.com/path?q=1#x',
+      'mailto:test@example.com',
+      'tel:+123456789',
+      '#anchor-section',
+    ]) {
+      const validPage = createDefaultPage(validSettings);
+      validPage.blocks.push({
+        id: 'hero_2',
+        type: 'hero',
+        content: { headingLevel: 1, ctaUrl: validUrl },
+      });
+      expect(() => validatePage(validPage)).not.toThrow();
+    }
   });
 
   it('ImageValue: exige src https, dimensiones positivas y alt no vacio', () => {
@@ -148,12 +161,15 @@ describe('core/validators/validatePage', () => {
       type: 'gallery',
       content: {
         headingLevel: 1,
-        banner: {
-          src: 'https://cdn.example.com/hero.jpg',
-          alt: 'Gym Banner',
-          width: 1200,
-          height: 600,
-        },
+        images: [
+          {
+            id: 'banner',
+            src: 'https://cdn.example.com/hero.jpg',
+            alt: 'Gym Banner',
+            width: 1200,
+            height: 600,
+          },
+        ],
       },
     });
     expect(() => validatePage(page)).not.toThrow();
@@ -626,7 +642,6 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {
         subtitle: 'Horario: 08:00 a 20:00',
-        note: 'Sin URL',
       },
     });
     expect(() => validatePage(page)).not.toThrow();
@@ -685,18 +700,20 @@ describe('core/validators/validatePage', () => {
   });
 
   it('Guardarraíles: URLs válidas https, mailto, tel y anchors son aceptadas', () => {
-    const page = createDefaultPage(validSettings);
-    page.blocks.push({
-      id: 'safe_urls',
-      type: 'hero',
-      content: {
-        website: 'https://example.com/path?q=1#x',
-        email: 'mailto:info@gym.com',
-        phone: 'tel:+584121234567',
-        section: '#seccion-contacto',
-      },
-    });
-    expect(() => validatePage(page)).not.toThrow();
+    for (const validUrl of [
+      'https://example.com/path?q=1#x',
+      'mailto:info@gym.com',
+      'tel:+584121234567',
+      '#seccion-contacto',
+    ]) {
+      const page = createDefaultPage(validSettings);
+      page.blocks.push({
+        id: 'safe_urls',
+        type: 'hero',
+        content: { headingLevel: 1, ctaUrl: validUrl },
+      });
+      expect(() => validatePage(page)).not.toThrow();
+    }
   });
 
   it('Mensaje de error no contiene el valor malicioso de entrada y asserta lanzamiento', () => {
@@ -705,7 +722,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'p1',
       type: 'hero',
-      content: { actionUrl: maliciousPayload },
+      content: { headingLevel: 1, ctaUrl: maliciousPayload },
     });
 
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -728,17 +745,23 @@ describe('core/validators/validatePage', () => {
       type: 'faq',
       content: {
         headingLevel: 1,
-        answer: {
-          type: 'paragraph',
-          children: [
-            { text: 'Hello ', bold: true },
-            {
-              type: 'link',
-              href: 'https://example.com/terms',
-              children: [{ text: 'Terms', italic: true }],
+        items: [
+          {
+            id: 'faq-rt1',
+            question: 'Terms?',
+            answer: {
+              type: 'paragraph',
+              children: [
+                { text: 'Hello ', bold: true },
+                {
+                  type: 'link',
+                  href: 'https://example.com/terms',
+                  children: [{ text: 'Terms', italic: true }],
+                },
+              ],
             },
-          ],
-        },
+          },
+        ],
       },
     });
     expect(() => validatePage(page)).not.toThrow();
@@ -750,10 +773,16 @@ describe('core/validators/validatePage', () => {
       id: 'rt2',
       type: 'faq',
       content: {
-        answer: {
-          type: 'paragraph',
-          children: [{ type: 'raw_html', html: '<script>' }],
-        },
+        items: [
+          {
+            id: 'faq-rt2',
+            question: 'Unsafe?',
+            answer: {
+              type: 'paragraph',
+              children: [{ type: 'raw_html', html: '<script>' }],
+            },
+          },
+        ],
       },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -771,16 +800,22 @@ describe('core/validators/validatePage', () => {
       id: 'rt3',
       type: 'faq',
       content: {
-        answer: {
-          type: 'paragraph',
-          children: [
-            {
-              type: 'link',
-              href: 'javascript:alert(1)',
-              children: [{ text: 'Click' }],
+        items: [
+          {
+            id: 'faq-rt3',
+            question: 'Click?',
+            answer: {
+              type: 'paragraph',
+              children: [
+                {
+                  type: 'link',
+                  href: 'javascript:alert(1)',
+                  children: [{ text: 'Click' }],
+                },
+              ],
             },
-          ],
-        },
+          },
+        ],
       },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -798,10 +833,16 @@ describe('core/validators/validatePage', () => {
       id: 'rt4',
       type: 'faq',
       content: {
-        answer: {
-          type: 'paragraph',
-          children: [{ text: 'Dangerous <img src="x"> markup' }],
-        },
+        items: [
+          {
+            id: 'faq-rt4',
+            question: 'Markup?',
+            answer: {
+              type: 'paragraph',
+              children: [{ text: 'Dangerous <img src="x"> markup' }],
+            },
+          },
+        ],
       },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);

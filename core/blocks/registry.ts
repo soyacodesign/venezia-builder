@@ -1,14 +1,14 @@
 // core/blocks/registry.ts
-import type { BlockSchema, BlockType } from '../types/schema';
-import { heroSchema } from './hero/schema';
-import { featuresSchema } from './features/schema';
-import { faqSchema } from './faq/schema';
-import { testimonialsSchema } from './testimonials/schema';
-import { plansSchema } from './plans/schema';
-import { schedulesSchema } from './schedules/schema';
-import { gallerySchema } from './gallery/schema';
-import { contactInfoSchema } from './contact_info/schema';
-import { leadFormSchema } from './lead_form/schema';
+import type { BlockSchema, BlockType } from '../types/schema.js';
+import { heroSchema } from './hero/schema.js';
+import { featuresSchema } from './features/schema.js';
+import { faqSchema } from './faq/schema.js';
+import { testimonialsSchema } from './testimonials/schema.js';
+import { plansSchema } from './plans/schema.js';
+import { schedulesSchema } from './schedules/schema.js';
+import { gallerySchema } from './gallery/schema.js';
+import { contactInfoSchema } from './contact_info/schema.js';
+import { leadFormSchema } from './lead_form/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
