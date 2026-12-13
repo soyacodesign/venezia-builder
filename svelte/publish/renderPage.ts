@@ -1,5 +1,5 @@
 import { render } from 'svelte/server';
-import type { SavedPage } from '../../core/types/page';
+import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import { compileGlobalCss, compileBlockCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
@@ -9,8 +9,17 @@ export interface RenderResult {
   css: string;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function renderPublishedPage(
-  page: SavedPage,
+  page: ValidatedPage,
   settings: GlobalSettings,
   blockCss: string,
 ): RenderResult {
@@ -49,7 +58,9 @@ export function renderPublishedPage(
         .replace(/<!--\[-->/g, '')
         .replace(/<!--\]-->/g, '')
         .replace(/<!---->/g, '');
-      blocksHtml += '\n' + cleanBody;
+      const anchorId = block.advanced?.anchorId;
+      blocksHtml +=
+        '\n' + (anchorId ? `<div id="${escapeHtml(anchorId)}">${cleanBody}</div>` : cleanBody);
     }
   }
 
@@ -70,7 +81,7 @@ export function renderPublishedPage(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${page.seo.title || 'Published Page'}</title>
+  <title>${escapeHtml(page.seo.title || 'Published Page')}</title>
   <link rel="stylesheet" href="styles.css" />${jsonLdScript}
 </head>
 <body>

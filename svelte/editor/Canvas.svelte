@@ -40,6 +40,7 @@
       >
         {#each blocks as block (block.id)}
           <section
+            id={block.advanced?.anchorId}
             data-block-id={block.id}
             class={`builder-block builder-block-${block.type}`}
             tabindex="0"
