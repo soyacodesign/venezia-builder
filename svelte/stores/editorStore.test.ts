@@ -71,6 +71,26 @@ describe('svelte/stores/editorStore', () => {
     expect(store.lastError).toBeNull();
   });
 
+  it('extracts SEO and JSON-LD from blocks on save', async () => {
+    const store = new EditorStore();
+    const adapter = new MockStorageAdapter();
+    const hero = store.addBlock('hero');
+    store.updateBlockContent(hero.id, {
+      title: 'SEO Hero',
+      subtitle: 'SEO Description',
+    });
+    store.addBlock('faq');
+
+    const success = await store.save(adapter);
+
+    expect(success).toBe(true);
+    expect(adapter.saved?.seo.title).toBe('SEO Hero');
+    expect(adapter.saved?.seo.description).toBe('SEO Description');
+    expect(adapter.saved?.seo.jsonLd.length).toBeGreaterThan(0);
+    expect(adapter.saved?.seo.jsonLd[0]?.['@context']).toBe('https://schema.org');
+    expect(store.currentPage.seo.title).toBe('SEO Hero');
+  });
+
   it('fails closed when saving corrupted or invalid data without throwing unhandled exceptions', async () => {
     const store = new EditorStore();
     const adapter = new MockStorageAdapter();

@@ -99,6 +99,7 @@ describe('core/seo/extractSeo', () => {
     const faqNode = res.jsonLd.find((n) => n['@type'] === 'FAQPage');
     expect(faqNode).toBeDefined();
     if (faqNode && faqNode['@type'] === 'FAQPage') {
+      expect(faqNode['@context']).toBe('https://schema.org');
       expect(faqNode.mainEntity).toHaveLength(1);
       expect(faqNode.mainEntity[0]!.name).toBe('Do you offer showers?');
       expect(faqNode.mainEntity[0]!.acceptedAnswer.text).toBe(
@@ -109,6 +110,7 @@ describe('core/seo/extractSeo', () => {
     const gymNode = res.jsonLd.find((n) => n['@type'] === 'ExerciseGym');
     expect(gymNode).toBeDefined();
     if (gymNode && gymNode['@type'] === 'ExerciseGym') {
+      expect(gymNode['@context']).toBe('https://schema.org');
       expect(gymNode.name).toBe('Metro Fitness');
       expect(gymNode.address).toBe('456 Iron Street');
       expect(gymNode.telephone).toBe('+1 555 123 4567');
