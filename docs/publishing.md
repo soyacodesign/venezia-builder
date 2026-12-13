@@ -17,9 +17,10 @@ The publish flow turns a `ValidatedPage` into standalone HTML + CSS:
 5. **SEO:** the title is escaped and `page.seo.jsonLd` is serialized into
    `<script type="application/ld+json">` with `<` escaped as `\u003c`.
 
-`extractSeo()` is **not** called by the publish flow yet and is not exported in
-0.1.0. JSON-LD must already be present in `page.seo.jsonLd`; connecting
-`extractSeo` is an F1 task.
+`EditorStore.save()` runs `extractSeo()` and stores the result in
+`page.seo` before persisting. `renderPublishedPage` emits the SEO `<head>`:
+description, Open Graph, canonical and `lang`, plus the JSON-LD blocks already
+present in `page.seo.jsonLd`.
 
 ## 2. The 0 KB gate (`scripts/check-output.mjs`)
 

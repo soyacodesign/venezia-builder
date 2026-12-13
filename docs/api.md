@@ -84,4 +84,7 @@ The Supabase adapter source exists in `adapters/supabaseAdapter.ts`, but it is *
 
 ## SEO
 
-`extractSeo(blocks, settings)` exists internally but is **not exported** in 0.1.0. SEO generation is being connected to the editor and publish flow in F1. Do not rely on it as public API yet.
+`extractSeo(blocks, settings)` is exported from the package root and is called by
+`EditorStore.save()`. `renderPublishedPage` emits the resulting description,
+Open Graph tags, canonical URL and `lang`; JSON-LD nodes receive
+`@context`. See `docs/publishing.md`.
