@@ -3,7 +3,7 @@
   import type {
     RichTextDocument,
     RichTextInlineNode,
-    RichTextLink
+    RichTextLink,
   } from '../../core/types/richtext';
 
   interface Props {

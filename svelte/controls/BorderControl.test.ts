@@ -13,10 +13,10 @@ describe('svelte/controls/BorderControl', () => {
       value: {
         width: '2px',
         style: 'dashed',
-        color: { source: 'global', tokenId: 'primary' }
+        color: { source: 'global', tokenId: 'primary' },
       },
       settings,
-      onchange: vi.fn()
+      onchange: vi.fn(),
     });
 
     const widthInput = screen.getByLabelText('Width') as HTMLInputElement;
@@ -33,10 +33,10 @@ describe('svelte/controls/BorderControl', () => {
       value: {
         width: '1px',
         style: 'solid',
-        color: { source: 'global', tokenId: 'primary' }
+        color: { source: 'global', tokenId: 'primary' },
       },
       settings,
-      onchange
+      onchange,
     });
 
     const styleSelect = screen.getByLabelText('Style');

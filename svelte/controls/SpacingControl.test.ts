@@ -8,7 +8,7 @@ describe('svelte/controls/SpacingControl', () => {
     render(SpacingControl, {
       label: 'Padding',
       value: { top: '10px', right: '15px', bottom: '20px', left: '25px' },
-      onchange: vi.fn()
+      onchange: vi.fn(),
     });
 
     const topInput = screen.getByLabelText('Top') as HTMLInputElement;
@@ -23,7 +23,7 @@ describe('svelte/controls/SpacingControl', () => {
     render(SpacingControl, {
       label: 'Padding',
       value: { top: '0px', right: '0px', bottom: '0px', left: '0px' },
-      onchange
+      onchange,
     });
 
     const topInput = screen.getByLabelText('Top');
@@ -33,7 +33,7 @@ describe('svelte/controls/SpacingControl', () => {
       top: '2rem',
       right: '0px',
       bottom: '0px',
-      left: '0px'
+      left: '0px',
     });
   });
 });

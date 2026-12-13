@@ -36,7 +36,7 @@
 </script>
 
 <section
-  id={id}
+  {id}
   class={`sb-contact_info ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
 >
   <div class="sb-contact_info-container">
@@ -95,7 +95,8 @@
           <h3 class="sb-contact_info-name">Opening Hours</h3>
           {#each content.hours as hour (hour.id ?? `${hour.opens}-${hour.closes}`)}
             <div class="sb-contact_info-hours">
-              <strong>{formatDays(hour.days)}:</strong> {hour.opens} - {hour.closes}
+              <strong>{formatDays(hour.days)}:</strong>
+              {hour.opens} - {hour.closes}
             </div>
           {/each}
         </div>

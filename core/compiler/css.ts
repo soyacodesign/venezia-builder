@@ -7,13 +7,9 @@ import type {
   CssFontFamily,
   TypographyValue,
   MarginValue,
-  SpacingValue
+  SpacingValue,
 } from '../types';
-import {
-  isCssIdentifier,
-  isCssLength,
-  isSafeColorValue
-} from '../security/cssValues';
+import { isCssIdentifier, isCssLength, isSafeColorValue } from '../security/cssValues';
 
 const ID_REGEX = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
 
@@ -30,7 +26,7 @@ const CSS_GENERIC_FONTS: ReadonlySet<string> = new Set([
   'ui-rounded',
   'math',
   'emoji',
-  'fangsong'
+  'fangsong',
 ]);
 
 export class InvalidIdentifierError extends Error {
@@ -40,10 +36,7 @@ export class InvalidIdentifierError extends Error {
   }
 }
 
-export function resolveColor(
-  t: TokenOrValue<CssColor>,
-  settings: GlobalSettings
-): string | null {
+export function resolveColor(t: TokenOrValue<CssColor>, settings: GlobalSettings): string | null {
   if (t.source === 'global') {
     const exists = settings.colors.some((c) => c.id === t.tokenId);
     if (!exists) return null;
@@ -54,7 +47,7 @@ export function resolveColor(
 
 export function resolveFont(
   t: TokenOrValue<CssFontFamily>,
-  settings: GlobalSettings
+  settings: GlobalSettings,
 ): string | null {
   if (t.source === 'global') {
     const exists = settings.fonts.some((f) => f.id === t.tokenId);
@@ -161,7 +154,7 @@ interface Declarations {
 function compileTypography(
   typo: TypographyValue,
   settings: GlobalSettings,
-  decls: Declarations
+  decls: Declarations,
 ): void {
   const fontVal = resolveFont(typo.font, settings);
   if (fontVal) decls.desktop.push(`font-family: ${fontVal};`);
@@ -213,7 +206,7 @@ export function compileBlockCss(
   id: string,
   styles: StyleProps,
   breakpoints: GlobalSettings['layout']['breakpoints'],
-  settings: GlobalSettings
+  settings: GlobalSettings,
 ): string {
   if (!ID_REGEX.test(id)) {
     throw new InvalidIdentifierError(id);
@@ -235,7 +228,9 @@ export function compileBlockCss(
     const from = resolveColor(styles.gradient.from, settings);
     const to = resolveColor(styles.gradient.to, settings);
     if (from && to) {
-      decls.desktop.push(`background: linear-gradient(${styles.gradient.angle}deg, ${from}, ${to});`);
+      decls.desktop.push(
+        `background: linear-gradient(${styles.gradient.angle}deg, ${from}, ${to});`,
+      );
     }
   }
 
@@ -271,7 +266,7 @@ export function compileBlockCss(
       sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
       md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
       lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-      custom: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+      custom: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
     };
     if (shadows[styles.shadow]) {
       decls.desktop.push(`box-shadow: ${shadows[styles.shadow]};`);
@@ -288,7 +283,7 @@ export function compileBlockCss(
     parts.push(
       `@media (max-width: ${breakpoints.tablet}px) {\n  .sb-${id} {\n${decls.tablet
         .map((d) => `    ${d}`)
-        .join('\n')}\n  }\n}`
+        .join('\n')}\n  }\n}`,
     );
   }
 
@@ -296,7 +291,7 @@ export function compileBlockCss(
     parts.push(
       `@media (max-width: ${breakpoints.mobile}px) {\n  .sb-${id} {\n${decls.mobile
         .map((d) => `    ${d}`)
-        .join('\n')}\n  }\n}`
+        .join('\n')}\n  }\n}`,
     );
   }
 

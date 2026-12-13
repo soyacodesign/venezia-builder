@@ -6,7 +6,7 @@ import {
   resolveColor,
   resolveFont,
   formatFontFamily,
-  InvalidIdentifierError
+  InvalidIdentifierError,
 } from './css';
 import type { GlobalSettings, StyleProps } from '../types';
 
@@ -14,11 +14,17 @@ describe('core/compiler/css', () => {
   const baseSettings: GlobalSettings = {
     colors: [
       { id: 'primary', name: 'Primary', value: '#ff5500' },
-      { id: 'secondary', name: 'Secondary', value: 'rgb(0, 100, 200)' }
+      { id: 'secondary', name: 'Secondary', value: 'rgb(0, 100, 200)' },
     ],
     fonts: [
-      { id: 'heading', name: 'Heading', family: 'Inter', fallback: 'sans-serif', weights: [600, 700] },
-      { id: 'body', name: 'Body', family: 'Roboto', fallback: 'sans-serif', weights: [400] }
+      {
+        id: 'heading',
+        name: 'Heading',
+        family: 'Inter',
+        fallback: 'sans-serif',
+        weights: [600, 700],
+      },
+      { id: 'body', name: 'Body', family: 'Roboto', fallback: 'sans-serif', weights: [400] },
     ],
     typographyPresets: {
       heading: {
@@ -26,33 +32,35 @@ describe('core/compiler/css', () => {
         size: { desktop: '2.5rem' },
         weight: 700,
         lineHeight: '1.2',
-        letterSpacing: '-0.02em'
+        letterSpacing: '-0.02em',
       },
       body: {
         font: { source: 'global', tokenId: 'body' },
         size: { desktop: '1rem' },
         weight: 400,
         lineHeight: '1.5',
-        letterSpacing: '0'
+        letterSpacing: '0',
       },
       accent: {
         font: { source: 'global', tokenId: 'heading' },
         size: { desktop: '0.875rem' },
         weight: 600,
         lineHeight: '1.4',
-        letterSpacing: '0.05em'
-      }
+        letterSpacing: '0.05em',
+      },
     },
     layout: {
       containerWidth: 1200,
       sectionGap: '4rem',
-      breakpoints: { tablet: 768, mobile: 480 }
+      breakpoints: { tablet: 768, mobile: 480 },
     },
-    borderRadius: '8px'
+    borderRadius: '8px',
   };
 
   it('resolveColor: token -> var(--sb-c-*); custom -> literal validado', () => {
-    expect(resolveColor({ source: 'global', tokenId: 'primary' }, baseSettings)).toBe('var(--sb-c-primary)');
+    expect(resolveColor({ source: 'global', tokenId: 'primary' }, baseSettings)).toBe(
+      'var(--sb-c-primary)',
+    );
     expect(resolveColor({ source: 'custom', value: '#123456' }, baseSettings)).toBe('#123456');
   });
 
@@ -61,7 +69,9 @@ describe('core/compiler/css', () => {
   });
 
   it('resolveFont: token -> var(--sb-f-*); custom -> comillado/escapado (genéricos sin comillas)', () => {
-    expect(resolveFont({ source: 'global', tokenId: 'heading' }, baseSettings)).toBe('var(--sb-f-heading)');
+    expect(resolveFont({ source: 'global', tokenId: 'heading' }, baseSettings)).toBe(
+      'var(--sb-f-heading)',
+    );
     expect(resolveFont({ source: 'custom', value: 'Open Sans' }, baseSettings)).toBe('"Open Sans"');
     expect(resolveFont({ source: 'custom', value: 'sans-serif' }, baseSettings)).toBe('sans-serif');
   });
@@ -100,13 +110,15 @@ describe('core/compiler/css', () => {
           name: 'Heading',
           family: 'Inter',
           fallback: 'sans-serif; } body{background:url(https://evil.example/x)}',
-          weights: [700]
-        }
-      ]
+          weights: [700],
+        },
+      ],
     };
     const css = compileGlobalCss(maliciousSettings);
     // Debe salir envuelto en comillas como string literal de font-family
-    expect(css).toContain('--sb-f-heading: "Inter", "sans-serif; } body{background:url(https://evil.example/x)}";');
+    expect(css).toContain(
+      '--sb-f-heading: "Inter", "sans-serif; } body{background:url(https://evil.example/x)}";',
+    );
     expect(css.startsWith(':root {\n')).toBe(true);
     expect(css.endsWith('\n}')).toBe(true);
     expect(css).not.toContain('\nbody{');
@@ -115,16 +127,21 @@ describe('core/compiler/css', () => {
 
   it('compileBlockCss: emite selector exactamente .sb-<id>', () => {
     const styles: StyleProps = {
-      color: { source: 'global', tokenId: 'primary' }
+      color: { source: 'global', tokenId: 'primary' },
     };
-    const css = compileBlockCss('my-block_1', styles, baseSettings.layout.breakpoints, baseSettings);
+    const css = compileBlockCss(
+      'my-block_1',
+      styles,
+      baseSettings.layout.breakpoints,
+      baseSettings,
+    );
     expect(css).toContain('.sb-my-block_1 {');
     expect(css).toContain('color: var(--sb-c-primary);');
   });
 
   it('compileBlockCss (regresión C6): token global resuelve color sin perderse en silencio', () => {
     const styles: StyleProps = {
-      color: { source: 'global', tokenId: 'primary' }
+      color: { source: 'global', tokenId: 'primary' },
     };
     const css = compileBlockCss('hero_1', styles, baseSettings.layout.breakpoints, baseSettings);
     expect(css).toContain('color: var(--sb-c-primary);');
@@ -144,7 +161,7 @@ describe('core/compiler/css', () => {
 
   it('compileBlockCss: omite declaraciones si el token global es desconocido (null)', () => {
     const styles: StyleProps = {
-      color: { source: 'global', tokenId: 'missing_color' }
+      color: { source: 'global', tokenId: 'missing_color' },
     };
     const css = compileBlockCss('b1', styles, baseSettings.layout.breakpoints, baseSettings);
     expect(css).toBe('');
@@ -157,10 +174,15 @@ describe('core/compiler/css', () => {
         size: { desktop: '2rem', tablet: '1.5rem', mobile: '1rem' },
         weight: 600,
         lineHeight: '1.2',
-        letterSpacing: '0'
-      }
+        letterSpacing: '0',
+      },
     };
-    const css = compileBlockCss('hero_title', styles, baseSettings.layout.breakpoints, baseSettings);
+    const css = compileBlockCss(
+      'hero_title',
+      styles,
+      baseSettings.layout.breakpoints,
+      baseSettings,
+    );
     expect(css).toContain('.sb-hero_title {');
     expect(css).toContain('@media (max-width: 768px)');
     expect(css).toContain('@media (max-width: 480px)');
@@ -169,7 +191,12 @@ describe('core/compiler/css', () => {
   it('compileBlockCss: rechaza id malicioso con InvalidIdentifierError (evita CSS injection)', () => {
     const maliciousId = 'x}body{color:red}';
     expect(() => {
-      compileBlockCss(maliciousId, { borderRadius: '4px' }, baseSettings.layout.breakpoints, baseSettings);
+      compileBlockCss(
+        maliciousId,
+        { borderRadius: '4px' },
+        baseSettings.layout.breakpoints,
+        baseSettings,
+      );
     }).toThrow(InvalidIdentifierError);
   });
 
@@ -185,7 +212,7 @@ describe('core/compiler/css', () => {
       'b1',
       { color: { source: 'custom', value: maliciousColor } },
       baseSettings.layout.breakpoints,
-      baseSettings
+      baseSettings,
     );
     expect(css).toBe('');
   });
@@ -194,8 +221,12 @@ describe('core/compiler/css', () => {
     const badSettings: GlobalSettings = {
       ...baseSettings,
       colors: [
-        { id: 'primary', name: 'Primary', value: 'rgb(0,0,0); } body{color:red}' as unknown as string }
-      ]
+        {
+          id: 'primary',
+          name: 'Primary',
+          value: 'rgb(0,0,0); } body{color:red}' as unknown as string,
+        },
+      ],
     };
     const css = compileGlobalCss(badSettings);
     expect(css).not.toContain('body{');
@@ -207,9 +238,7 @@ describe('core/compiler/css', () => {
   it('compileGlobalCss con id de color malicioso omite la variable', () => {
     const badSettings: GlobalSettings = {
       ...baseSettings,
-      colors: [
-        { id: 'x} body{' as unknown as string, name: 'Bad', value: '#ff5500' }
-      ]
+      colors: [{ id: 'x} body{' as unknown as string, name: 'Bad', value: '#ff5500' }],
     };
     const css = compileGlobalCss(badSettings);
     expect(css).not.toContain('body{');
@@ -222,8 +251,8 @@ describe('core/compiler/css', () => {
       borderRadius: '4px; } body{color:red}' as unknown as string,
       layout: {
         ...baseSettings.layout,
-        sectionGap: 'calc(1px)' as unknown as string
-      }
+        sectionGap: 'calc(1px)' as unknown as string,
+      },
     };
     const css = compileGlobalCss(badSettings);
     expect(css).not.toContain('body{');

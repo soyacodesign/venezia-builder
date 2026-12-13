@@ -12,8 +12,8 @@ export default tseslint.config(
       '**/build/**',
       '**/coverage/**',
       '**/playwright-report/**',
-      '**/test-results/**'
-    ]
+      '**/test-results/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -22,8 +22,8 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         ...globals.browser,
-        ...globals.node
-      }
+        ...globals.node,
+      },
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
@@ -31,18 +31,18 @@ export default tseslint.config(
         'error',
         {
           argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_'
-        }
+          varsIgnorePattern: '^_',
+        },
       ],
-      'no-console': ['warn', { allow: ['warn', 'error'] }]
-    }
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
   },
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: {
       parserOptions: {
-        parser: tseslint.parser
-      }
-    }
-  }
+        parser: tseslint.parser,
+      },
+    },
+  },
 );

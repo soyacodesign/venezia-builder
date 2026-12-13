@@ -7,9 +7,7 @@ describe('svelte/blocks/features/editor/FeaturesEditor', () => {
   const content = {
     title: 'Why Choose Us',
     subtitle: 'Best facilities',
-    items: [
-      { id: '1', title: 'Feature 1', description: 'Desc 1', icon: 'star' }
-    ]
+    items: [{ id: '1', title: 'Feature 1', description: 'Desc 1', icon: 'star' }],
   };
 
   it('renders input fields and existing repeater items', () => {
@@ -31,8 +29,10 @@ describe('svelte/blocks/features/editor/FeaturesEditor', () => {
     const titleInput = screen.getByLabelText('Section Title');
     await fireEvent.input(titleInput, { target: { value: 'New Features Title' } });
 
-    expect(onchange).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'New Features Title'
-    }));
+    expect(onchange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'New Features Title',
+      }),
+    );
   });
 });

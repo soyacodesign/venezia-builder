@@ -56,7 +56,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       raw = this.storage.getItem(this.key);
     } catch (err) {
       throw new StorageUnavailableError(
-        `Failed to access storage: ${err instanceof Error ? err.message : 'unknown error'}`
+        `Failed to access storage: ${err instanceof Error ? err.message : 'unknown error'}`,
       );
     }
 
@@ -88,12 +88,14 @@ export class LocalStorageAdapter implements StorageAdapter {
       this.storage.setItem(this.key, serialized);
     } catch (err) {
       throw new StorageUnavailableError(
-        `Failed to write to storage: ${err instanceof Error ? err.message : 'unknown error'}`
+        `Failed to write to storage: ${err instanceof Error ? err.message : 'unknown error'}`,
       );
     }
   }
 }
 
-export function createLocalStorageAdapter(options?: LocalStorageAdapterOptions): LocalStorageAdapter {
+export function createLocalStorageAdapter(
+  options?: LocalStorageAdapterOptions,
+): LocalStorageAdapter {
   return new LocalStorageAdapter(options);
 }

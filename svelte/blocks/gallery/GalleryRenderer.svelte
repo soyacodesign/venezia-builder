@@ -19,10 +19,7 @@
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
 </script>
 
-<section
-  id={id}
-  class={`sb-gallery ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
->
+<section {id} class={`sb-gallery ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-gallery-container">
     {#if content.title}
       {#if level === 1}

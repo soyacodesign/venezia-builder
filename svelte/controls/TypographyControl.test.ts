@@ -12,7 +12,7 @@ describe('svelte/controls/TypographyControl', () => {
       label: 'Title Typography',
       value: settings.typographyPresets.heading,
       settings,
-      onchange: vi.fn()
+      onchange: vi.fn(),
     });
 
     const sizeInput = screen.getByLabelText('Size') as HTMLInputElement;
@@ -25,7 +25,7 @@ describe('svelte/controls/TypographyControl', () => {
       label: 'Body Typography',
       value: settings.typographyPresets.body,
       settings,
-      onchange
+      onchange,
     });
 
     const sizeInput = screen.getByLabelText('Size');

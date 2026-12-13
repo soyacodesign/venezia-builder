@@ -7,9 +7,14 @@ describe('svelte/blocks/features/FeaturesRenderer (SSR)', () => {
     title: 'Core Features',
     subtitle: 'Everything you need to succeed.',
     items: [
-      { id: '1', title: 'Strength Training', description: 'Free weights and platforms', icon: 'star' },
-      { id: '2', title: 'Cardio Zone', description: 'Treadmills and rowers', icon: 'heart' }
-    ]
+      {
+        id: '1',
+        title: 'Strength Training',
+        description: 'Free weights and platforms',
+        icon: 'star',
+      },
+      { id: '2', title: 'Cardio Zone', description: 'Treadmills and rowers', icon: 'heart' },
+    ],
   };
 
   it('renders semantic HTML with h2, article and h3 in SSR without JS', () => {
@@ -18,8 +23,8 @@ describe('svelte/blocks/features/FeaturesRenderer (SSR)', () => {
         id: 'features-1',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

@@ -14,9 +14,9 @@ describe('svelte/blocks/gallery/GalleryRenderer (SSR)', () => {
         src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48',
         alt: 'Weight room racks',
         width: 800,
-        height: 600
-      }
-    ]
+        height: 600,
+      },
+    ],
   };
 
   it('renders semantic figure, img with width/height and loading="lazy" without JS', () => {
@@ -25,8 +25,8 @@ describe('svelte/blocks/gallery/GalleryRenderer (SSR)', () => {
         id: 'test-gallery',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

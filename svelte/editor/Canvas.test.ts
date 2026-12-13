@@ -12,8 +12,8 @@ describe('svelte/editor/Canvas', () => {
         type: 'hero',
         content: { title: 'Welcome Hero' },
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     ];
 
     render(Canvas, { blocks: testBlocks });

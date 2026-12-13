@@ -10,9 +10,9 @@ describe('svelte/blocks/faq/FaqRenderer (SSR)', () => {
       {
         id: 'q1',
         question: 'Do you offer month-to-month plans?',
-        answer: 'Yes, all memberships can be cancelled with 30 days notice.'
-      }
-    ]
+        answer: 'Yes, all memberships can be cancelled with 30 days notice.',
+      },
+    ],
   };
 
   it('renders semantic details, summary and heading without JS', () => {
@@ -21,8 +21,8 @@ describe('svelte/blocks/faq/FaqRenderer (SSR)', () => {
         id: 'faq-block-1',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

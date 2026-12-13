@@ -1,5 +1,22 @@
 /* svelte/blocks/gallery/gallery.styles.css */
-.sb-gallery{background-color:var(--sb-bg-gallery, transparent)}
-.sb-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
-.sb-gallery-figure{margin:0;overflow:hidden;border-radius:var(--sb-border-radius,8px);background-color:#f3f4f6}
-.sb-gallery-img{width:100%;height:auto;display:block;object-fit:cover;aspect-ratio:4/3}
+.sb-gallery {
+  background-color: var(--sb-bg-gallery, transparent);
+}
+.sb-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.sb-gallery-figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--sb-border-radius, 8px);
+  background-color: #f3f4f6;
+}
+.sb-gallery-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 4/3;
+}

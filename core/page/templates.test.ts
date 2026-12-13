@@ -10,7 +10,7 @@ describe('templates/ niche templates', () => {
     'traditional_gym.json',
     'crossfit_box.json',
     'martial_arts.json',
-    'yoga_pilates.json'
+    'yoga_pilates.json',
   ];
 
   for (const templateName of templates) {
@@ -33,7 +33,7 @@ describe('templates/ niche templates', () => {
 
       // Check heading hierarchy: exactly one h1
       const h1Blocks = validated.blocks.filter(
-        (b) => b.type === 'hero' && (b.content as { headingLevel?: number })?.headingLevel === 1
+        (b) => b.type === 'hero' && (b.content as { headingLevel?: number })?.headingLevel === 1,
       );
       expect(h1Blocks.length).toBe(1);
     });

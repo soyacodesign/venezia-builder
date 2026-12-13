@@ -17,7 +17,7 @@
   function updateField<K extends keyof HeroContent>(field: K, value: string): void {
     onchange({
       ...content,
-      [field]: value
+      [field]: value,
     });
   }
 </script>
@@ -43,8 +43,7 @@
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
       placeholder="Enter supporting text..."
-      rows="3"
-    ></textarea>
+      rows="3"></textarea>
   </div>
 
   <div class="form-group">

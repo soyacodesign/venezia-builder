@@ -5,33 +5,38 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 export default defineConfig({
   plugins: [
     ...svelte().filter((p) => p.name !== 'vite-plugin-svelte:setup-optimizer'),
-    svelteTesting()
+    svelteTesting(),
   ],
   optimizeDeps: {
     noDiscovery: true,
-    include: []
+    include: [],
   },
   resolve: {
-    conditions: ['browser']
+    conditions: ['browser'],
   },
   test: {
     environment: 'node',
     deps: {
       optimizer: {
         ssr: {
-          enabled: false
+          enabled: false,
         },
         client: {
-          enabled: false
-        }
-      }
+          enabled: false,
+        },
+      },
     },
-    include: ['core/**/*.test.ts', 'adapters/**/*.test.ts', 'svelte/**/*.test.ts', 'scripts/**/*.test.ts'],
+    include: [
+      'core/**/*.test.ts',
+      'adapters/**/*.test.ts',
+      'svelte/**/*.test.ts',
+      'scripts/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',
       include: ['core/**/*.ts', 'adapters/**/*.ts'],
-      exclude: ['**/*.test.ts', '**/types/**']
-    }
-  }
+      exclude: ['**/*.test.ts', '**/types/**'],
+    },
+  },
 });

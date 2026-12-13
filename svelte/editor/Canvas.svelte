@@ -89,7 +89,9 @@
     background: var(--sb-c-background, #ffffff);
     color: var(--sb-c-text, #0f172a);
     min-height: 80vh;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.1),
+      0 2px 4px -2px rgb(0 0 0 / 0.1);
     border-radius: var(--sb-border-radius, 4px);
     padding: 2rem;
     box-sizing: border-box;

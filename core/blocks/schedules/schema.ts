@@ -11,19 +11,19 @@ export const schedulesSchema: BlockSchema = {
       name: 'title',
       label: 'Section Title',
       type: 'text',
-      defaultValue: 'Weekly Timetable'
+      defaultValue: 'Weekly Timetable',
     },
     {
       name: 'headingLevel',
       label: 'Heading Level',
       type: 'number',
-      defaultValue: 2
+      defaultValue: 2,
     },
     {
       name: 'subtitle',
       label: 'Section Subtitle',
       type: 'textarea',
-      defaultValue: 'Check out our regular sessions and certified coach line-up.'
+      defaultValue: 'Check out our regular sessions and certified coach line-up.',
     },
     {
       name: 'items',
@@ -34,22 +34,22 @@ export const schedulesSchema: BlockSchema = {
           name: 'label',
           label: 'Class Name',
           type: 'text',
-          defaultValue: 'Morning HIIT'
+          defaultValue: 'Morning HIIT',
         },
         {
           name: 'time',
           label: 'Time Slot',
           type: 'text',
-          defaultValue: '07:00 - 08:00 AM'
+          defaultValue: '07:00 - 08:00 AM',
         },
         {
           name: 'instructor',
           label: 'Coach / Instructor',
           type: 'text',
-          defaultValue: 'Coach Alex'
-        }
-      ]
-    }
+          defaultValue: 'Coach Alex',
+        },
+      ],
+    },
   ],
   defaults: {
     title: 'Weekly Timetable',
@@ -60,14 +60,14 @@ export const schedulesSchema: BlockSchema = {
         id: 's1',
         label: 'Morning Functional Training',
         time: '07:00 - 08:00 AM',
-        instructor: 'Coach Alex'
+        instructor: 'Coach Alex',
       },
       {
         id: 's2',
         label: 'Strength & Conditioning',
         time: '06:00 - 07:15 PM',
-        instructor: 'Coach Taylor'
-      }
-    ]
-  }
+        instructor: 'Coach Taylor',
+      },
+    ],
+  },
 };

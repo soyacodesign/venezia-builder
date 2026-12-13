@@ -26,7 +26,7 @@
 </script>
 
 <section
-  id={id}
+  {id}
   class={`sb-testimonials ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
 >
   <div class="sb-testimonials-container">

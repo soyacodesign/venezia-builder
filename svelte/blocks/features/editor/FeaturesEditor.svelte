@@ -26,7 +26,7 @@
   function updateField<K extends keyof FeaturesContent>(field: K, value: unknown): void {
     onchange({
       ...content,
-      [field]: value
+      [field]: value,
     });
   }
 
@@ -39,7 +39,7 @@
       id: `feat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       title: 'New Feature',
       description: 'Feature description text...',
-      icon: 'star'
+      icon: 'star',
     };
   }
 
@@ -73,8 +73,7 @@
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
       placeholder="e.g. Top-tier coaching and modern facilities..."
-      rows="2"
-    ></textarea>
+      rows="2"></textarea>
   </div>
 
   <div class="form-group">
@@ -104,8 +103,7 @@
               class="form-control form-textarea"
               value={feature.description}
               oninput={(e) => updateItemField(index, 'description', e.currentTarget.value)}
-              rows="2"
-            ></textarea>
+              rows="2"></textarea>
           </div>
           <div class="form-group">
             <IconControl

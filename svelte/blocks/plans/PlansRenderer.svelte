@@ -31,14 +31,14 @@
   function parseFeatures(features: string[] | string | undefined): string[] {
     if (!features) return [];
     if (Array.isArray(features)) return features;
-    return features.split('\n').map((f) => f.trim()).filter(Boolean);
+    return features
+      .split('\n')
+      .map((f) => f.trim())
+      .filter(Boolean);
   }
 </script>
 
-<section
-  id={id}
-  class={`sb-plans ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
->
+<section {id} class={`sb-plans ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-plans-container">
     {#if content.title}
       {#if level === 1}

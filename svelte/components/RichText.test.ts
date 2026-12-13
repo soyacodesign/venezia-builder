@@ -7,8 +7,8 @@ describe('svelte/components/RichText (SSR)', () => {
   it('renders string fallback inside paragraph', () => {
     const result = render(RichText, {
       props: {
-        content: 'Simple plain text paragraph'
-      }
+        content: 'Simple plain text paragraph',
+      },
     });
 
     expect(result.body).toContain('<p>Simple plain text paragraph</p>');
@@ -21,9 +21,7 @@ describe('svelte/components/RichText (SSR)', () => {
       {
         type: 'heading',
         level: 3,
-        children: [
-          { text: 'Frequently Asked Question', bold: true }
-        ]
+        children: [{ text: 'Frequently Asked Question', bold: true }],
       },
       {
         type: 'paragraph',
@@ -34,9 +32,9 @@ describe('svelte/components/RichText (SSR)', () => {
           {
             type: 'link',
             href: 'https://example.com/terms',
-            children: [{ text: 'helpful link' }]
-          }
-        ]
+            children: [{ text: 'helpful link' }],
+          },
+        ],
       },
       {
         type: 'list',
@@ -44,26 +42,28 @@ describe('svelte/components/RichText (SSR)', () => {
         items: [
           {
             type: 'list-item',
-            children: [{ text: 'First item', italic: true }]
+            children: [{ text: 'First item', italic: true }],
           },
           {
             type: 'list-item',
-            children: [{ text: 'Second item' }]
-          }
-        ]
-      }
+            children: [{ text: 'Second item' }],
+          },
+        ],
+      },
     ];
 
     const result = render(RichText, {
       props: {
         content: doc,
-        class: 'custom-richtext'
-      }
+        class: 'custom-richtext',
+      },
     });
 
     const body = result.body;
     expect(body).toContain('custom-richtext');
-    expect(body).toMatch(/<h3[^>]*>[\s\S]*<strong>Frequently Asked Question<\/strong>[\s\S]*<\/h3>/);
+    expect(body).toMatch(
+      /<h3[^>]*>[\s\S]*<strong>Frequently Asked Question<\/strong>[\s\S]*<\/h3>/,
+    );
     expect(body).toContain('<strong><em>bold and italic text</em></strong>');
     expect(body).toContain('href="https://example.com/terms"');
     expect(body).toContain('helpful link');

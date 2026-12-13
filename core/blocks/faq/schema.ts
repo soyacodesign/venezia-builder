@@ -11,19 +11,19 @@ export const faqSchema: BlockSchema = {
       name: 'title',
       label: 'Section Title',
       type: 'text',
-      defaultValue: 'Frequently Asked Questions'
+      defaultValue: 'Frequently Asked Questions',
     },
     {
       name: 'headingLevel',
       label: 'Heading Level',
       type: 'number',
-      defaultValue: 2
+      defaultValue: 2,
     },
     {
       name: 'subtitle',
       label: 'Subtitle',
       type: 'textarea',
-      defaultValue: 'Find answers to common questions about our facilities and memberships.'
+      defaultValue: 'Find answers to common questions about our facilities and memberships.',
     },
     {
       name: 'items',
@@ -34,16 +34,16 @@ export const faqSchema: BlockSchema = {
           name: 'question',
           label: 'Question',
           type: 'text',
-          defaultValue: 'What are your opening hours?'
+          defaultValue: 'What are your opening hours?',
         },
         {
           name: 'answer',
           label: 'Answer',
           type: 'richtext',
-          defaultValue: null
-        }
-      ]
-    }
+          defaultValue: null,
+        },
+      ],
+    },
   ],
   defaults: {
     title: 'Frequently Asked Questions',
@@ -56,9 +56,11 @@ export const faqSchema: BlockSchema = {
         answer: {
           type: 'paragraph',
           children: [
-            { text: 'We are open Monday through Friday from 6:00 AM to 10:00 PM, and weekends from 8:00 AM to 8:00 PM.' }
-          ]
-        }
+            {
+              text: 'We are open Monday through Friday from 6:00 AM to 10:00 PM, and weekends from 8:00 AM to 8:00 PM.',
+            },
+          ],
+        },
       },
       {
         id: 'faq-2',
@@ -68,10 +70,10 @@ export const faqSchema: BlockSchema = {
           children: [
             { text: 'Yes, first-time visitors can register for a ' },
             { text: 'free one-day trial pass', bold: true },
-            { text: ' at the front desk.' }
-          ]
-        }
-      }
-    ]
-  }
+            { text: ' at the front desk.' },
+          ],
+        },
+      },
+    ],
+  },
 };

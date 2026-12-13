@@ -9,12 +9,30 @@ describe('core/seo/extractSeo', () => {
     colors: [],
     fonts: [],
     typographyPresets: {
-      heading: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '2rem' }, weight: 700, lineHeight: '1.2', letterSpacing: '0' },
-      body: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 400, lineHeight: '1.5', letterSpacing: '0' },
-      accent: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 600, lineHeight: '1.4', letterSpacing: '0' }
+      heading: {
+        font: { source: 'custom', value: 'sans-serif' },
+        size: { desktop: '2rem' },
+        weight: 700,
+        lineHeight: '1.2',
+        letterSpacing: '0',
+      },
+      body: {
+        font: { source: 'custom', value: 'sans-serif' },
+        size: { desktop: '1rem' },
+        weight: 400,
+        lineHeight: '1.5',
+        letterSpacing: '0',
+      },
+      accent: {
+        font: { source: 'custom', value: 'sans-serif' },
+        size: { desktop: '1rem' },
+        weight: 600,
+        lineHeight: '1.4',
+        letterSpacing: '0',
+      },
     },
     layout: { containerWidth: 1200, sectionGap: '2rem', breakpoints: { tablet: 768, mobile: 480 } },
-    borderRadius: '4px'
+    borderRadius: '4px',
   };
 
   it('extractSeo con blocks vacíos devuelve SeoResult con estructura válida', () => {
@@ -34,8 +52,8 @@ describe('core/seo/extractSeo', () => {
         type: 'hero',
         content: {
           title: 'Ultimate Gym Experience',
-          subtitle: 'Join the finest athletic club in downtown.'
-        }
+          subtitle: 'Join the finest athletic club in downtown.',
+        },
       },
       {
         id: 'faq-1',
@@ -47,11 +65,11 @@ describe('core/seo/extractSeo', () => {
               question: 'Do you offer showers?',
               answer: {
                 type: 'paragraph',
-                children: [{ text: 'Yes, full locker rooms with showers.' }]
-              }
-            }
-          ]
-        }
+                children: [{ text: 'Yes, full locker rooms with showers.' }],
+              },
+            },
+          ],
+        },
       },
       {
         id: 'contact-1',
@@ -64,11 +82,11 @@ describe('core/seo/extractSeo', () => {
             {
               days: ['Monday', 'Tuesday', 'Wednesday'],
               opens: '06:00',
-              closes: '22:00'
-            }
-          ]
-        }
-      }
+              closes: '22:00',
+            },
+          ],
+        },
+      },
     ];
 
     const res = extractSeo(blocks, dummySettings);
@@ -83,7 +101,9 @@ describe('core/seo/extractSeo', () => {
     if (faqNode && faqNode['@type'] === 'FAQPage') {
       expect(faqNode.mainEntity).toHaveLength(1);
       expect(faqNode.mainEntity[0]!.name).toBe('Do you offer showers?');
-      expect(faqNode.mainEntity[0]!.acceptedAnswer.text).toBe('Yes, full locker rooms with showers.');
+      expect(faqNode.mainEntity[0]!.acceptedAnswer.text).toBe(
+        'Yes, full locker rooms with showers.',
+      );
     }
 
     const gymNode = res.jsonLd.find((n) => n['@type'] === 'ExerciseGym');
@@ -96,8 +116,8 @@ describe('core/seo/extractSeo', () => {
         {
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday'],
           opens: '06:00',
-          closes: '22:00'
-        }
+          closes: '22:00',
+        },
       ]);
     }
   });
@@ -114,12 +134,12 @@ describe('core/seo/extractSeo', () => {
               question: 'How to use </script><script>alert(1)</script>?',
               answer: {
                 type: 'paragraph',
-                children: [{ text: 'Never inject </script> unescaped.' }]
-              }
-            }
-          ]
-        }
-      }
+                children: [{ text: 'Never inject </script> unescaped.' }],
+              },
+            },
+          ],
+        },
+      },
     ];
 
     const res = extractSeo(blocks, dummySettings);

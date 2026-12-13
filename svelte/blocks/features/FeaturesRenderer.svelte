@@ -35,14 +35,11 @@
     'map-pin': icons.MapPin as unknown as Component,
     heart: icons.Heart as unknown as Component,
     user: icons.User as unknown as Component,
-    arrowRight: icons.ArrowRight as unknown as Component
+    arrowRight: icons.ArrowRight as unknown as Component,
   };
 </script>
 
-<section
-  id={id}
-  class={`sb-features ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
->
+<section {id} class={`sb-features ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-features-container">
     {#if content.title}
       {#if level === 1}

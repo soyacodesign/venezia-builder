@@ -15,7 +15,7 @@ import type {
   JsonLdNode,
   FaqQuestionJsonLd,
   LocalBusinessJsonLd,
-  OpeningHoursSpecification
+  OpeningHoursSpecification,
 } from '../types';
 
 export type ValidationCode =
@@ -58,7 +58,7 @@ const VALIDATION_CODES: readonly string[] = [
   'invalid_richtext',
   'duplicate_block_id',
   'invalid_heading_level',
-  'unsupported_schema_version'
+  'unsupported_schema_version',
 ];
 
 export interface ValidationIssue {
@@ -88,7 +88,7 @@ import {
   isSafeHttpsUrl,
   looksLikeUrl,
   isSafeUrl,
-  TIME_OF_DAY_REGEX
+  TIME_OF_DAY_REGEX,
 } from '../security/cssValues';
 
 const BLOCK_TYPE_SET: ReadonlySet<string> = new Set(BLOCK_TYPES);
@@ -101,33 +101,54 @@ function isValidationCode(value: unknown): value is ValidationCode {
   return typeof value === 'string' && VALIDATION_CODES.includes(value);
 }
 
-const CssIdentifierSchema = z.string().max(64).refine(isCssIdentifier, {
-  params: { code: 'invalid_identifier' }
-});
+const CssIdentifierSchema = z
+  .string()
+  .max(64)
+  .refine(isCssIdentifier, {
+    params: { code: 'invalid_identifier' },
+  });
 
-const CssLengthSchema = z.string().max(32).refine(isCssLength, {
-  params: { code: 'invalid_length' }
-});
+const CssLengthSchema = z
+  .string()
+  .max(32)
+  .refine(isCssLength, {
+    params: { code: 'invalid_length' },
+  });
 
-const CssLengthOrAutoSchema = z.string().max(32).refine(isCssLengthOrAuto, {
-  params: { code: 'invalid_length' }
-});
+const CssLengthOrAutoSchema = z
+  .string()
+  .max(32)
+  .refine(isCssLengthOrAuto, {
+    params: { code: 'invalid_length' },
+  });
 
-const CssUnitlessOrLengthSchema = z.string().max(32).refine(isCssUnitlessOrLength, {
-  params: { code: 'invalid_length' }
-});
+const CssUnitlessOrLengthSchema = z
+  .string()
+  .max(32)
+  .refine(isCssUnitlessOrLength, {
+    params: { code: 'invalid_length' },
+  });
 
-const SafeColorSchema = z.string().max(64).refine(isSafeColorValue, {
-  params: { code: 'invalid_color' }
-});
+const SafeColorSchema = z
+  .string()
+  .max(64)
+  .refine(isSafeColorValue, {
+    params: { code: 'invalid_color' },
+  });
 
-const SafeFontFamilySchema = z.string().max(160).refine(isSafeFontFamily, {
-  params: { code: 'invalid_font_family' }
-});
+const SafeFontFamilySchema = z
+  .string()
+  .max(160)
+  .refine(isSafeFontFamily, {
+    params: { code: 'invalid_font_family' },
+  });
 
-const PlainTextSchema = z.string().max(2000).refine(isSafePlainText, {
-  params: { code: 'invalid_custom_property' }
-});
+const PlainTextSchema = z
+  .string()
+  .max(2000)
+  .refine(isSafePlainText, {
+    params: { code: 'invalid_custom_property' },
+  });
 
 const FontWeightSchema = z.union([
   z.literal(100),
@@ -138,7 +159,7 @@ const FontWeightSchema = z.union([
   z.literal(600),
   z.literal(700),
   z.literal(800),
-  z.literal(900)
+  z.literal(900),
 ]);
 
 const BorderStyleSchema = z.enum(['solid', 'dashed', 'dotted', 'double', 'none']);
@@ -149,20 +170,20 @@ const TextAlignSchema = z.enum(['left', 'center', 'right']);
 function createTokenOrValueSchema<T extends z.ZodTypeAny>(valueSchema: T) {
   return z.union([
     z.object({ source: z.literal('global'), tokenId: CssIdentifierSchema }),
-    z.object({ source: z.literal('custom'), value: valueSchema })
+    z.object({ source: z.literal('custom'), value: valueSchema }),
   ]);
 }
 
 const ResponsiveLengthSchema = z.object({
   desktop: CssLengthSchema,
   tablet: CssLengthSchema.optional(),
-  mobile: CssLengthSchema.optional()
+  mobile: CssLengthSchema.optional(),
 });
 
 const ResponsiveAlignSchema = z.object({
   desktop: TextAlignSchema,
   tablet: TextAlignSchema.optional(),
-  mobile: TextAlignSchema.optional()
+  mobile: TextAlignSchema.optional(),
 });
 
 const TypographyValueSchema = z.object({
@@ -172,21 +193,21 @@ const TypographyValueSchema = z.object({
   lineHeight: CssUnitlessOrLengthSchema,
   letterSpacing: CssLengthSchema,
   transform: TextTransformSchema.optional(),
-  align: ResponsiveAlignSchema.optional()
+  align: ResponsiveAlignSchema.optional(),
 });
 
 const SpacingValueSchema = z.object({
   top: CssLengthSchema,
   right: CssLengthSchema,
   bottom: CssLengthSchema,
-  left: CssLengthSchema
+  left: CssLengthSchema,
 });
 
 const MarginValueSchema = z.object({
   top: CssLengthOrAutoSchema,
   right: CssLengthOrAutoSchema,
   bottom: CssLengthOrAutoSchema,
-  left: CssLengthOrAutoSchema
+  left: CssLengthOrAutoSchema,
 });
 
 const StylePropsSchema = z.object({
@@ -196,11 +217,9 @@ const StylePropsSchema = z.object({
     .object({
       from: createTokenOrValueSchema(SafeColorSchema),
       to: createTokenOrValueSchema(SafeColorSchema),
-      angle: z
-        .number()
-        .refine((val) => val >= 0 && val <= 360, {
-          params: { code: 'out_of_range' }
-        })
+      angle: z.number().refine((val) => val >= 0 && val <= 360, {
+        params: { code: 'out_of_range' },
+      }),
     })
     .optional(),
   typography: TypographyValueSchema.optional(),
@@ -211,16 +230,16 @@ const StylePropsSchema = z.object({
     .object({
       width: CssLengthSchema,
       style: BorderStyleSchema,
-      color: createTokenOrValueSchema(SafeColorSchema)
+      color: createTokenOrValueSchema(SafeColorSchema),
     })
     .optional(),
   shadow: ShadowSchema.optional(),
   opacity: z
     .number()
     .refine((val) => val >= 0 && val <= 1, {
-      params: { code: 'out_of_range' }
+      params: { code: 'out_of_range' },
     })
-    .optional()
+    .optional(),
 });
 
 const AdvancedPropsSchema = z.object({
@@ -229,25 +248,28 @@ const AdvancedPropsSchema = z.object({
     .max(200)
     .refine(
       (val) => {
-        const tokens = val.trim().split(/\s+/).filter((t) => t.length > 0);
+        const tokens = val
+          .trim()
+          .split(/\s+/)
+          .filter((t) => t.length > 0);
         return (
           tokens.length <= 20 &&
           tokens.every((token) => isCssIdentifier(token) && !token.startsWith('sb-'))
         );
       },
       {
-        params: { code: 'invalid_custom_class' }
-      }
+        params: { code: 'invalid_custom_class' },
+      },
     )
     .optional(),
   visibility: z
     .object({
       hideOnTablet: z.boolean().optional(),
-      hideOnMobile: z.boolean().optional()
+      hideOnMobile: z.boolean().optional(),
     })
     .optional(),
   animation: z.enum(['none', 'fade-up', 'fade-in']).optional(),
-  anchorId: CssIdentifierSchema.optional()
+  anchorId: CssIdentifierSchema.optional(),
 });
 
 const ImageValueSchema = z.object({
@@ -258,13 +280,13 @@ const ImageValueSchema = z.object({
     .max(500)
     .refine(isSafePlainText, { params: { code: 'invalid_image' } }),
   width: z.number().positive().max(20000),
-  height: z.number().positive().max(20000)
+  height: z.number().positive().max(20000),
 });
 
 const GlobalColorItemSchema = z.object({
   id: CssIdentifierSchema,
   name: PlainTextSchema,
-  value: SafeColorSchema
+  value: SafeColorSchema,
 });
 
 const GlobalFontItemSchema = z.object({
@@ -272,7 +294,7 @@ const GlobalFontItemSchema = z.object({
   name: PlainTextSchema,
   family: SafeFontFamilySchema,
   fallback: SafeFontFamilySchema,
-  weights: z.array(FontWeightSchema).max(9)
+  weights: z.array(FontWeightSchema).max(9),
 });
 
 const BlockSchema = z.object({
@@ -281,15 +303,13 @@ const BlockSchema = z.object({
     .string()
     .max(64)
     .refine((value) => BLOCK_TYPE_SET.has(value), {
-      params: { code: 'unknown_block_type' }
+      params: { code: 'unknown_block_type' },
     }),
-  content: z
-    .record(z.string(), z.unknown())
-    .refine((value) => Object.keys(value).length <= 200, {
-      params: { code: 'out_of_range' }
-    }),
+  content: z.record(z.string(), z.unknown()).refine((value) => Object.keys(value).length <= 200, {
+    params: { code: 'out_of_range' },
+  }),
   styles: StylePropsSchema.optional(),
-  advanced: AdvancedPropsSchema.optional()
+  advanced: AdvancedPropsSchema.optional(),
 });
 
 const GlobalSettingsSchema = z.object({
@@ -298,7 +318,7 @@ const GlobalSettingsSchema = z.object({
   typographyPresets: z.object({
     heading: TypographyValueSchema,
     body: TypographyValueSchema,
-    accent: TypographyValueSchema
+    accent: TypographyValueSchema,
   }),
   layout: z.object({
     containerWidth: z.number().positive(),
@@ -306,13 +326,13 @@ const GlobalSettingsSchema = z.object({
     breakpoints: z
       .object({
         tablet: z.number().positive(),
-        mobile: z.number().positive()
+        mobile: z.number().positive(),
       })
       .refine((value) => value.tablet > value.mobile, {
-        params: { code: 'out_of_range' }
-      })
+        params: { code: 'out_of_range' },
+      }),
   }),
-  borderRadius: CssLengthSchema
+  borderRadius: CssLengthSchema,
 });
 
 const JsonLdTextSchema = z
@@ -328,17 +348,17 @@ const DayOfWeekSchema = z.enum([
   'Thursday',
   'Friday',
   'Saturday',
-  'Sunday'
+  'Sunday',
 ]);
 
 const TimeOfDaySchema = z.string().refine((value) => TIME_OF_DAY_REGEX.test(value), {
-  params: { code: 'invalid_json_ld' }
+  params: { code: 'invalid_json_ld' },
 });
 
 const OpeningHoursSchema = z.object({
   dayOfWeek: z.array(DayOfWeekSchema).min(1).max(7),
   opens: TimeOfDaySchema,
-  closes: TimeOfDaySchema
+  closes: TimeOfDaySchema,
 });
 
 const FaqQuestionSchema = z.object({
@@ -346,13 +366,13 @@ const FaqQuestionSchema = z.object({
   name: JsonLdTextSchema,
   acceptedAnswer: z.object({
     '@type': z.literal('Answer'),
-    text: JsonLdTextSchema
-  })
+    text: JsonLdTextSchema,
+  }),
 });
 
 const FaqPageSchema = z.object({
   '@type': z.literal('FAQPage'),
-  mainEntity: z.array(FaqQuestionSchema).max(100)
+  mainEntity: z.array(FaqQuestionSchema).max(100),
 });
 
 const LocalBusinessSchema = z.object({
@@ -360,7 +380,7 @@ const LocalBusinessSchema = z.object({
   name: JsonLdTextSchema,
   address: JsonLdTextSchema.optional(),
   telephone: JsonLdTextSchema.optional(),
-  openingHoursSpecification: z.array(OpeningHoursSchema).max(14).optional()
+  openingHoursSpecification: z.array(OpeningHoursSchema).max(14).optional(),
 });
 
 const JsonLdNodeSchema = z.union([FaqPageSchema, LocalBusinessSchema]);
@@ -371,20 +391,21 @@ const SeoSchema = z.object({
   og: z.object({
     title: PlainTextSchema,
     description: PlainTextSchema,
-    image: z.string().refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } }).optional()
+    image: z
+      .string()
+      .refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } })
+      .optional(),
   }),
-  jsonLd: z.array(JsonLdNodeSchema).max(50)
+  jsonLd: z.array(JsonLdNodeSchema).max(50),
 });
 
 const PageSchema = z.object({
-  schemaVersion: z
-    .any()
-    .refine((val) => val === CURRENT_SCHEMA_VERSION, {
-      params: { code: 'unsupported_schema_version' }
-    }),
+  schemaVersion: z.any().refine((val) => val === CURRENT_SCHEMA_VERSION, {
+    params: { code: 'unsupported_schema_version' },
+  }),
   globalSettings: GlobalSettingsSchema,
   blocks: z.array(BlockSchema).max(100),
-  seo: SeoSchema
+  seo: SeoSchema,
 });
 
 type ParsedPage = z.infer<typeof PageSchema>;
@@ -404,7 +425,7 @@ function buildTypography(parsed: ParsedTypography): TypographyValue {
     size,
     weight: parsed.weight,
     lineHeight: parsed.lineHeight,
-    letterSpacing: parsed.letterSpacing
+    letterSpacing: parsed.letterSpacing,
   };
 
   if (parsed.transform !== undefined) typography.transform = parsed.transform;
@@ -423,7 +444,7 @@ function buildOpeningHours(parsed: z.infer<typeof OpeningHoursSchema>): OpeningH
   return {
     dayOfWeek: [...parsed.dayOfWeek],
     opens: parsed.opens,
-    closes: parsed.closes
+    closes: parsed.closes,
   };
 }
 
@@ -434,15 +455,15 @@ function buildJsonLdNode(parsed: ParsedJsonLdNode): JsonLdNode {
       name: question.name,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: question.acceptedAnswer.text
-      }
+        text: question.acceptedAnswer.text,
+      },
     }));
     return { '@type': 'FAQPage', mainEntity: questions };
   }
 
   const business: LocalBusinessJsonLd = {
     '@type': parsed['@type'],
-    name: parsed.name
+    name: parsed.name,
   };
   if (parsed.address !== undefined) business.address = parsed.address;
   if (parsed.telephone !== undefined) business.telephone = parsed.telephone;
@@ -462,7 +483,7 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
     styles.gradient = {
       from: parsed.gradient.from,
       to: parsed.gradient.to,
-      angle: parsed.gradient.angle
+      angle: parsed.gradient.angle,
     };
   }
 
@@ -473,7 +494,7 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
       top: parsed.padding.top,
       right: parsed.padding.right,
       bottom: parsed.padding.bottom,
-      left: parsed.padding.left
+      left: parsed.padding.left,
     };
   }
 
@@ -482,7 +503,7 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
       top: parsed.margin.top,
       right: parsed.margin.right,
       bottom: parsed.margin.bottom,
-      left: parsed.margin.left
+      left: parsed.margin.left,
     };
   }
 
@@ -492,7 +513,7 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
     styles.border = {
       width: parsed.border.width,
       style: parsed.border.style,
-      color: parsed.border.color
+      color: parsed.border.color,
     };
   }
 
@@ -511,8 +532,10 @@ function buildAdvancedProps(parsed: ParsedAdvancedProps): AdvancedProps {
 
   if (parsed.visibility !== undefined) {
     const visibility: NonNullable<AdvancedProps['visibility']> = {};
-    if (parsed.visibility.hideOnTablet !== undefined) visibility.hideOnTablet = parsed.visibility.hideOnTablet;
-    if (parsed.visibility.hideOnMobile !== undefined) visibility.hideOnMobile = parsed.visibility.hideOnMobile;
+    if (parsed.visibility.hideOnTablet !== undefined)
+      visibility.hideOnTablet = parsed.visibility.hideOnTablet;
+    if (parsed.visibility.hideOnMobile !== undefined)
+      visibility.hideOnMobile = parsed.visibility.hideOnMobile;
     advanced.visibility = visibility;
   }
 
@@ -525,7 +548,7 @@ function scanContentValue(value: unknown, path: string, issues: ValidationIssue[
       issues.push({
         code: 'invalid_scheme',
         path,
-        message: 'Content string looks like a URL and is not allowed by the scheme allowlist'
+        message: 'Content string looks like a URL and is not allowed by the scheme allowlist',
       });
     }
     return;
@@ -546,7 +569,8 @@ function scanContentValue(value: unknown, path: string, issues: ValidationIssue[
       issues.push({
         code: 'invalid_image',
         path,
-        message: 'Object with "src" must be a complete ImageValue with https src, non-empty alt and positive dimensions'
+        message:
+          'Object with "src" must be a complete ImageValue with https src, non-empty alt and positive dimensions',
       });
     }
     return;
@@ -571,14 +595,14 @@ function validateRichTextNode(
   node: Record<string, unknown>,
   path: string,
   depth: number,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): void {
   // Profundidad máxima <= 2 (bloque -> link -> span o list -> item -> link/span)
   if (depth > 2) {
     issues.push({
       code: 'invalid_richtext',
       path,
-      message: 'Rich text node exceeds maximum allowed nesting depth'
+      message: 'Rich text node exceeds maximum allowed nesting depth',
     });
     return;
   }
@@ -587,7 +611,11 @@ function validateRichTextNode(
 
   if (nodeType === 'paragraph') {
     if (!Array.isArray(node['children'])) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Paragraph must have children array' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.children`,
+        message: 'Paragraph must have children array',
+      });
       return;
     }
     node['children'].forEach((child, idx) => {
@@ -599,10 +627,18 @@ function validateRichTextNode(
   if (nodeType === 'heading') {
     const level = node['level'];
     if (typeof level !== 'number' || level < 2 || level > 6) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.level`, message: 'Heading level must be between 2 and 6' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.level`,
+        message: 'Heading level must be between 2 and 6',
+      });
     }
     if (!Array.isArray(node['children'])) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Heading must have children array' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.children`,
+        message: 'Heading must have children array',
+      });
       return;
     }
     node['children'].forEach((child, idx) => {
@@ -613,15 +649,27 @@ function validateRichTextNode(
 
   if (nodeType === 'list') {
     if (node['ordered'] !== undefined && typeof node['ordered'] !== 'boolean') {
-      issues.push({ code: 'invalid_richtext', path: `${path}.ordered`, message: 'Ordered must be boolean' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.ordered`,
+        message: 'Ordered must be boolean',
+      });
     }
     if (!Array.isArray(node['items'])) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.items`, message: 'List must have items array' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.items`,
+        message: 'List must have items array',
+      });
       return;
     }
     node['items'].forEach((item, idx) => {
       if (!isRecord(item) || item['type'] !== 'list-item') {
-        issues.push({ code: 'invalid_richtext', path: `${path}.items[${idx}]`, message: 'List item must have type "list-item"' });
+        issues.push({
+          code: 'invalid_richtext',
+          path: `${path}.items[${idx}]`,
+          message: 'List item must have type "list-item"',
+        });
       } else {
         validateRichTextNode(item, `${path}.items[${idx}]`, depth + 1, issues);
       }
@@ -631,7 +679,11 @@ function validateRichTextNode(
 
   if (nodeType === 'list-item') {
     if (!Array.isArray(node['children'])) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'List item must have children array' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.children`,
+        message: 'List item must have children array',
+      });
       return;
     }
     node['children'].forEach((child, idx) => {
@@ -648,7 +700,7 @@ function validateRichTextNode(
   issues.push({
     code: 'invalid_richtext',
     path: `${path}.type`,
-    message: `Unknown rich text node type: ${String(nodeType)}`
+    message: `Unknown rich text node type: ${String(nodeType)}`,
   });
 }
 
@@ -656,7 +708,7 @@ function validateRichTextInline(
   node: unknown,
   path: string,
   depth: number,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): void {
   if (!isRecord(node)) {
     issues.push({ code: 'invalid_richtext', path, message: 'Inline node must be an object' });
@@ -666,10 +718,18 @@ function validateRichTextInline(
   if (node['type'] === 'link') {
     const href = node['href'];
     if (typeof href !== 'string' || !isSafeUrl(href)) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.href`, message: 'Link href must be an allowed safe URL' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.href`,
+        message: 'Link href must be an allowed safe URL',
+      });
     }
     if (!Array.isArray(node['children'])) {
-      issues.push({ code: 'invalid_richtext', path: `${path}.children`, message: 'Link must have children array' });
+      issues.push({
+        code: 'invalid_richtext',
+        path: `${path}.children`,
+        message: 'Link must have children array',
+      });
       return;
     }
     node['children'].forEach((span, idx) => {
@@ -680,20 +740,36 @@ function validateRichTextInline(
 
   // Span de texto
   if (typeof node['text'] !== 'string') {
-    issues.push({ code: 'invalid_richtext', path: `${path}.text`, message: 'Span must contain string text' });
+    issues.push({
+      code: 'invalid_richtext',
+      path: `${path}.text`,
+      message: 'Span must contain string text',
+    });
     return;
   }
 
   const textVal = node['text'];
   if (!isSafePlainText(textVal)) {
-    issues.push({ code: 'invalid_richtext', path: `${path}.text`, message: 'Span text must not contain HTML markup or control characters' });
+    issues.push({
+      code: 'invalid_richtext',
+      path: `${path}.text`,
+      message: 'Span text must not contain HTML markup or control characters',
+    });
   }
 
   if (node['bold'] !== undefined && typeof node['bold'] !== 'boolean') {
-    issues.push({ code: 'invalid_richtext', path: `${path}.bold`, message: 'bold property must be boolean' });
+    issues.push({
+      code: 'invalid_richtext',
+      path: `${path}.bold`,
+      message: 'bold property must be boolean',
+    });
   }
   if (node['italic'] !== undefined && typeof node['italic'] !== 'boolean') {
-    issues.push({ code: 'invalid_richtext', path: `${path}.italic`, message: 'italic property must be boolean' });
+    issues.push({
+      code: 'invalid_richtext',
+      path: `${path}.italic`,
+      message: 'italic property must be boolean',
+    });
   }
 }
 
@@ -702,7 +778,7 @@ function verifyTokenReferentialIntegrity(
   type: 'color' | 'font',
   path: string,
   settings: GlobalSettings,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): void {
   if (token.source !== 'global') return;
 
@@ -715,7 +791,7 @@ function verifyTokenReferentialIntegrity(
     issues.push({
       code: 'unknown_global_token',
       path,
-      message: `Global ${type} token not found in settings`
+      message: `Global ${type} token not found in settings`,
     });
   }
 }
@@ -724,23 +800,53 @@ function checkStyleTokens(
   styles: StyleProps,
   basePath: string,
   settings: GlobalSettings,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): void {
   if (styles.color !== undefined) {
     verifyTokenReferentialIntegrity(styles.color, 'color', `${basePath}.color`, settings, issues);
   }
   if (styles.backgroundColor !== undefined) {
-    verifyTokenReferentialIntegrity(styles.backgroundColor, 'color', `${basePath}.backgroundColor`, settings, issues);
+    verifyTokenReferentialIntegrity(
+      styles.backgroundColor,
+      'color',
+      `${basePath}.backgroundColor`,
+      settings,
+      issues,
+    );
   }
   if (styles.gradient !== undefined) {
-    verifyTokenReferentialIntegrity(styles.gradient.from, 'color', `${basePath}.gradient.from`, settings, issues);
-    verifyTokenReferentialIntegrity(styles.gradient.to, 'color', `${basePath}.gradient.to`, settings, issues);
+    verifyTokenReferentialIntegrity(
+      styles.gradient.from,
+      'color',
+      `${basePath}.gradient.from`,
+      settings,
+      issues,
+    );
+    verifyTokenReferentialIntegrity(
+      styles.gradient.to,
+      'color',
+      `${basePath}.gradient.to`,
+      settings,
+      issues,
+    );
   }
   if (styles.typography !== undefined) {
-    verifyTokenReferentialIntegrity(styles.typography.font, 'font', `${basePath}.typography.font`, settings, issues);
+    verifyTokenReferentialIntegrity(
+      styles.typography.font,
+      'font',
+      `${basePath}.typography.font`,
+      settings,
+      issues,
+    );
   }
   if (styles.border !== undefined) {
-    verifyTokenReferentialIntegrity(styles.border.color, 'color', `${basePath}.border.color`, settings, issues);
+    verifyTokenReferentialIntegrity(
+      styles.border.color,
+      'color',
+      `${basePath}.border.color`,
+      settings,
+      issues,
+    );
   }
 }
 
@@ -785,29 +891,29 @@ function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
     colors: parsed.colors.map((color) => ({
       id: color.id,
       name: color.name,
-      value: color.value
+      value: color.value,
     })),
     fonts: parsed.fonts.map((font) => ({
       id: font.id,
       name: font.name,
       family: font.family,
       fallback: font.fallback,
-      weights: [...font.weights]
+      weights: [...font.weights],
     })),
     typographyPresets: {
       heading: buildTypography(parsed.typographyPresets.heading),
       body: buildTypography(parsed.typographyPresets.body),
-      accent: buildTypography(parsed.typographyPresets.accent)
+      accent: buildTypography(parsed.typographyPresets.accent),
     },
     layout: {
       containerWidth: parsed.layout.containerWidth,
       sectionGap: parsed.layout.sectionGap,
       breakpoints: {
         tablet: parsed.layout.breakpoints.tablet,
-        mobile: parsed.layout.breakpoints.mobile
-      }
+        mobile: parsed.layout.breakpoints.mobile,
+      },
     },
-    borderRadius: parsed.borderRadius
+    borderRadius: parsed.borderRadius,
   };
 }
 
@@ -815,7 +921,7 @@ function buildBlock(parsed: ParsedBlock): Block {
   const block: Block = {
     id: parsed.id,
     type: parsed.type,
-    content: { ...parsed.content }
+    content: { ...parsed.content },
   };
   if (parsed.styles !== undefined) block.styles = buildStyleProps(parsed.styles);
   if (parsed.advanced !== undefined) block.advanced = buildAdvancedProps(parsed.advanced);
@@ -825,7 +931,7 @@ function buildBlock(parsed: ParsedBlock): Block {
 export function validatePage(input: unknown): ValidatedPage {
   if (!isRecord(input)) {
     throw new PageValidationError([
-      { code: 'invalid_page', path: '', message: 'Page data must be a non-null plain object' }
+      { code: 'invalid_page', path: '', message: 'Page data must be a non-null plain object' },
     ]);
   }
 
@@ -838,9 +944,24 @@ export function validatePage(input: unknown): ValidatedPage {
   const issues: ValidationIssue[] = [];
   const settings = buildSettings(parsed.globalSettings);
 
-  checkStyleTokens({ typography: settings.typographyPresets.heading }, 'globalSettings.typographyPresets.heading', settings, issues);
-  checkStyleTokens({ typography: settings.typographyPresets.body }, 'globalSettings.typographyPresets.body', settings, issues);
-  checkStyleTokens({ typography: settings.typographyPresets.accent }, 'globalSettings.typographyPresets.accent', settings, issues);
+  checkStyleTokens(
+    { typography: settings.typographyPresets.heading },
+    'globalSettings.typographyPresets.heading',
+    settings,
+    issues,
+  );
+  checkStyleTokens(
+    { typography: settings.typographyPresets.body },
+    'globalSettings.typographyPresets.body',
+    settings,
+    issues,
+  );
+  checkStyleTokens(
+    { typography: settings.typographyPresets.accent },
+    'globalSettings.typographyPresets.accent',
+    settings,
+    issues,
+  );
 
   const blocks: Block[] = [];
   const seenBlockIds = new Set<string>();
@@ -852,7 +973,7 @@ export function validatePage(input: unknown): ValidatedPage {
       issues.push({
         code: 'duplicate_block_id',
         path: `${basePath}.id`,
-        message: 'Duplicate block id detected'
+        message: 'Duplicate block id detected',
       });
     } else {
       seenBlockIds.add(parsedBlock.id);
@@ -868,7 +989,7 @@ export function validatePage(input: unknown): ValidatedPage {
         issues.push({
           code: 'invalid_heading_level',
           path: `${basePath}.content.headingLevel`,
-          message: 'headingLevel must be an integer between 1 and 6'
+          message: 'headingLevel must be an integer between 1 and 6',
         });
       }
     }
@@ -887,9 +1008,9 @@ export function validatePage(input: unknown): ValidatedPage {
     description: parsed.seo.description,
     og: {
       title: parsed.seo.og.title,
-      description: parsed.seo.og.description
+      description: parsed.seo.og.description,
     },
-    jsonLd: parsed.seo.jsonLd.map(buildJsonLdNode)
+    jsonLd: parsed.seo.jsonLd.map(buildJsonLdNode),
   };
   if (parsed.seo.og.image !== undefined) seo.og.image = parsed.seo.og.image;
 
@@ -897,7 +1018,7 @@ export function validatePage(input: unknown): ValidatedPage {
     schemaVersion: parsed.schemaVersion,
     globalSettings: settings,
     blocks,
-    seo
+    seo,
   };
 
   return validated as ValidatedPage;

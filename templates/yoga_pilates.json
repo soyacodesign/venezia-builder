@@ -8,15 +8,49 @@
       { "id": "text", "name": "Text", "value": "#18181b" }
     ],
     "fonts": [
-      { "id": "heading", "name": "Heading Font", "family": "system-ui", "fallback": "sans-serif", "weights": [600] },
-      { "id": "body", "name": "Body Font", "family": "system-ui", "fallback": "sans-serif", "weights": [400] }
+      {
+        "id": "heading",
+        "name": "Heading Font",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [600]
+      },
+      {
+        "id": "body",
+        "name": "Body Font",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [400]
+      }
     ],
     "typographyPresets": {
-      "heading": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "2.5rem" }, "weight": 600, "lineHeight": "1.2", "letterSpacing": "0" },
-      "body": { "font": { "source": "global", "tokenId": "body" }, "size": { "desktop": "1rem" }, "weight": 400, "lineHeight": "1.6", "letterSpacing": "0" },
-      "accent": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "1rem" }, "weight": 600, "lineHeight": "1.2", "letterSpacing": "0" }
+      "heading": {
+        "font": { "source": "global", "tokenId": "heading" },
+        "size": { "desktop": "2.5rem" },
+        "weight": 600,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      },
+      "body": {
+        "font": { "source": "global", "tokenId": "body" },
+        "size": { "desktop": "1rem" },
+        "weight": 400,
+        "lineHeight": "1.6",
+        "letterSpacing": "0"
+      },
+      "accent": {
+        "font": { "source": "global", "tokenId": "heading" },
+        "size": { "desktop": "1rem" },
+        "weight": 600,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      }
     },
-    "layout": { "containerWidth": 1200, "sectionGap": "4rem", "breakpoints": { "tablet": 768, "mobile": 480 } },
+    "layout": {
+      "containerWidth": 1200,
+      "sectionGap": "4rem",
+      "breakpoints": { "tablet": 768, "mobile": 480 }
+    },
     "borderRadius": "0.5rem"
   },
   "blocks": [
@@ -66,8 +100,20 @@
         "headingLevel": 2,
         "subtitle": "Natural bamboo flooring, organic props, and serene meditation spaces.",
         "images": [
-          { "id": "g1", "src": "https://example.com/yoga-studio.jpg", "alt": "Sunlit yoga studio room", "width": 600, "height": 400 },
-          { "id": "g2", "src": "https://example.com/reformer-room.jpg", "alt": "Pilates reformer equipment room", "width": 600, "height": 400 }
+          {
+            "id": "g1",
+            "src": "https://example.com/yoga-studio.jpg",
+            "alt": "Sunlit yoga studio room",
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "g2",
+            "src": "https://example.com/reformer-room.jpg",
+            "alt": "Pilates reformer equipment room",
+            "width": 600,
+            "height": 400
+          }
         ]
       },
       "styles": {},

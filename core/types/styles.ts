@@ -1,11 +1,11 @@
 // core/types/styles.ts
 
 export type CssIdentifier = string; // validatePage: ^-?[_a-zA-Z][_a-zA-Z0-9-]*$
-export type CssLength = string;     // validatePage: ^-?(\d+(\.\d+)?|\.\d+)(px|rem|em|%|vh|vw|ch|ex)$
+export type CssLength = string; // validatePage: ^-?(\d+(\.\d+)?|\.\d+)(px|rem|em|%|vh|vw|ch|ex)$
 export type CssLengthOrAuto = CssLength | 'auto'; // SOLO donde CSS lo permite (margin/width/height/inset)
-export type CssUnitless = string;   // validatePage: ^-?\d+(\.\d+)?$ | 'normal'
-export type CssAngle = number;      // 0..360
-export type CssColor = string;      // hex | rgb() | hsl() | var(--sb-c-*)
+export type CssUnitless = string; // validatePage: ^-?\d+(\.\d+)?$ | 'normal'
+export type CssAngle = number; // 0..360
+export type CssColor = string; // hex | rgb() | hsl() | var(--sb-c-*)
 export type CssFontFamily = string; // escapado al emitir (NO regex)
 
 export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
@@ -15,8 +15,7 @@ export type TextTransform = 'none' | 'uppercase' | 'capitalize';
 export type TextAlign = 'left' | 'center' | 'right';
 
 export type TokenOrValue<T extends string = string> =
-  | { source: 'global'; tokenId: CssIdentifier }
-  | { source: 'custom'; value: T };
+  { source: 'global'; tokenId: CssIdentifier } | { source: 'custom'; value: T };
 
 export interface Responsive<T> {
   desktop: T;

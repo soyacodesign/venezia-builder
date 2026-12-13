@@ -21,7 +21,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   function runGate(targetDir: string) {
     return spawnSync('node', [scriptPath, targetDir], {
       cwd: rootDir,
-      encoding: 'utf-8'
+      encoding: 'utf-8',
     });
   }
 
@@ -50,7 +50,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   it('PASS: valid minimal output exits with code 0', () => {
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -65,7 +65,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const dir = createTestFixture({
       'index.html': validHtml,
       'styles.css': validCss,
-      'sub/app.js': 'console.log("leak");'
+      'sub/app.js': 'console.log("leak");',
     });
     try {
       const res = runGate(dir);
@@ -77,10 +77,13 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   });
 
   it('FAIL (2): onclick inline handler fails gate', () => {
-    const htmlWithOnclick = validHtml.replace('<h1 class="sb-hero-title">Title</h1>', '<h1 class="sb-hero-title" onclick="x()">Title</h1>');
+    const htmlWithOnclick = validHtml.replace(
+      '<h1 class="sb-hero-title">Title</h1>',
+      '<h1 class="sb-hero-title" onclick="x()">Title</h1>',
+    );
     const dir = createTestFixture({
       'index.html': htmlWithOnclick,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -95,7 +98,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const htmlWithTwoH1 = validHtml.replace('</h1>', '</h1><h1 class="sb-hero-title">Second</h1>');
     const dir = createTestFixture({
       'index.html': htmlWithTwoH1,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -110,7 +113,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const badScriptHtml = validHtml.replace('type="application/ld+json"', 'type="text/javascript"');
     const dir = createTestFixture({
       'index.html': badScriptHtml,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -122,10 +125,13 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   });
 
   it('FAIL (4b): script with src attribute fails gate', () => {
-    const badScriptHtml = validHtml.replace('type="application/ld+json"', 'type="application/ld+json" src="leak.json"');
+    const badScriptHtml = validHtml.replace(
+      'type="application/ld+json"',
+      'type="application/ld+json" src="leak.json"',
+    );
     const dir = createTestFixture({
       'index.html': badScriptHtml,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -142,7 +148,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const randomCss = validCss + '\n/* ' + rand.toString('base64') + ' */\n';
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': randomCss
+      'styles.css': randomCss,
     });
     try {
       const res = runGate(dir);
@@ -158,7 +164,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const repetitiveCss = validCss + '\n' + '.sb-rule { color: blue; margin: 0; }\n'.repeat(500);
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': repetitiveCss
+      'styles.css': repetitiveCss,
     });
     try {
       const res = runGate(dir);
@@ -174,7 +180,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const largeHtml = validHtml.replace('</main>', '<p>' + 'A'.repeat(16000) + '</p></main>');
     const dir = createTestFixture({
       'index.html': largeHtml,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -187,10 +193,13 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   });
 
   it('FAIL (6): missing CSS rule for sb-* class used in HTML fails gate', () => {
-    const htmlWithExtraClass = validHtml.replace('class="sb-hero-title"', 'class="sb-hero-title sb-hero-extra"');
+    const htmlWithExtraClass = validHtml.replace(
+      'class="sb-hero-title"',
+      'class="sb-hero-title sb-hero-extra"',
+    );
     const dir = createTestFixture({
       'index.html': htmlWithExtraClass,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -202,10 +211,13 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   });
 
   it('FAIL (7): href with javascript: scheme fails gate', () => {
-    const htmlWithJsHref = validHtml.replace('</h1>', '</h1><a href="javascript:alert(1)">Click</a>');
+    const htmlWithJsHref = validHtml.replace(
+      '</h1>',
+      '</h1><a href="javascript:alert(1)">Click</a>',
+    );
     const dir = createTestFixture({
       'index.html': htmlWithJsHref,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -220,7 +232,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const htmlWithComment = validHtml.replace('<main>', '<main><!--[-->');
     const dir = createTestFixture({
       'index.html': htmlWithComment,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -235,7 +247,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const badCss = '// svelte/blocks/hero/hero.styles.css\n' + validCss;
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': badCss
+      'styles.css': badCss,
     });
     try {
       const res = runGate(dir);
@@ -250,7 +262,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const badCss = validCss + '\n.sb-extra { color: red;';
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': badCss
+      'styles.css': badCss,
     });
     try {
       const res = runGate(dir);
@@ -264,11 +276,11 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   it('FAIL (11): form with javascript: action fails gate', () => {
     const htmlWithBadAction = validHtml.replace(
       '</h1>',
-      '</h1><form action="javascript:alert(1)"><button type="submit">Submit</button></form>'
+      '</h1><form action="javascript:alert(1)"><button type="submit">Submit</button></form>',
     );
     const dir = createTestFixture({
       'index.html': htmlWithBadAction,
-      'styles.css': validCss
+      'styles.css': validCss,
     });
     try {
       const res = runGate(dir);
@@ -283,12 +295,14 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     const badCss = validCss + '\n.sb-hero-title { color: var(--sb-ghost); }';
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': badCss
+      'styles.css': badCss,
     });
     try {
       const res = runGate(dir);
       expect(res.status).not.toBe(0);
-      expect(res.stderr).toContain('CSS references undefined custom property --sb-ghost without fallback');
+      expect(res.stderr).toContain(
+        'CSS references undefined custom property --sb-ghost without fallback',
+      );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -302,7 +316,7 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
 `;
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': goodCss
+      'styles.css': goodCss,
     });
     try {
       const res = runGate(dir);
@@ -314,10 +328,12 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   });
 
   it('PASS: valid CSS with url("https://...") and content: "}" does not trigger false positives', () => {
-    const cssWithQuotes = validCss + '\n.sb-icon::after { content: "}"; background: url("https://example.com/icon.png"); }\n';
+    const cssWithQuotes =
+      validCss +
+      '\n.sb-icon::after { content: "}"; background: url("https://example.com/icon.png"); }\n';
     const dir = createTestFixture({
       'index.html': validHtml,
-      'styles.css': cssWithQuotes
+      'styles.css': cssWithQuotes,
     });
     try {
       const res = runGate(dir);

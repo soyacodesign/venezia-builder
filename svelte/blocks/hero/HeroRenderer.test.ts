@@ -8,7 +8,7 @@ describe('svelte/blocks/hero/HeroRenderer (SSR)', () => {
     title: 'Transform Your Gym Operations',
     subtitle: 'All-in-one management platform.',
     ctaText: 'Start Free Trial',
-    ctaUrl: 'https://example.com/signup'
+    ctaUrl: 'https://example.com/signup',
   };
 
   it('renders semantic HTML with h1 and anchor in SSR without JS or handlers', () => {
@@ -17,8 +17,8 @@ describe('svelte/blocks/hero/HeroRenderer (SSR)', () => {
         id: 'hero-block-1',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;
@@ -42,8 +42,8 @@ describe('svelte/blocks/hero/HeroRenderer (SSR)', () => {
       props: {
         content: { title: 'Simple Title' },
         styles: {},
-        advanced: { customClass: 'custom-hero-class' }
-      }
+        advanced: { customClass: 'custom-hero-class' },
+      },
     });
 
     expect(result.body).toContain('custom-hero-class');

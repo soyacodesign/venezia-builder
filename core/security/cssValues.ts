@@ -3,11 +3,14 @@
 export const CSS_ID_REGEX = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
 export const CSS_LENGTH_REGEX = /^-?(\d+(\.\d+)?|\.\d+)(px|rem|em|%|vh|vw|ch|ex)$/;
 export const CSS_UNITLESS_REGEX = /^-?\d+(\.\d+)?$/;
-export const CSS_FUNCTION_REGEX = /\b(calc|clamp|min|max|url|var|image-set|attr|env|expression)\s*\(/i;
+export const CSS_FUNCTION_REGEX =
+  /\b(calc|clamp|min|max|url|var|image-set|attr|env|expression)\s*\(/i;
 
 export const HEX_COLOR_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-export const RGB_COLOR_REGEX = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d+(?:\.\d+)?|\.\d+)\s*)?\)$/;
-export const HSL_COLOR_REGEX = /^hsla?\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)%\s*,\s*(\d+(?:\.\d+)?)%\s*(?:,\s*(\d+(?:\.\d+)?|\.\d+)\s*)?\)$/;
+export const RGB_COLOR_REGEX =
+  /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d+(?:\.\d+)?|\.\d+)\s*)?\)$/;
+export const HSL_COLOR_REGEX =
+  /^hsla?\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)%\s*,\s*(\d+(?:\.\d+)?)%\s*(?:,\s*(\d+(?:\.\d+)?|\.\d+)\s*)?\)$/;
 export const VAR_COLOR_REGEX = /^var\(--sb-c-[a-zA-Z0-9-]+\)$/;
 
 export const FONT_PART_REGEX = /^[A-Za-z0-9][A-Za-z0-9 _-]*$/;
@@ -33,10 +36,11 @@ export const URL_LIKE_SCHEMES: ReadonlySet<string> = new Set([
   'tel',
   'about',
   'jar',
-  'chrome'
+  'chrome',
 ]);
 
-export const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+export const EMAIL_REGEX =
+  /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 export const ANCHOR_REGEX = /^#[A-Za-z0-9_-]+$/;
 export const TEL_REGEX = /^\+?\d{6,15}$/;
 export const TIME_OF_DAY_REGEX = /^(?:[01]\d|2[0-3]):[0-5]\d$/;

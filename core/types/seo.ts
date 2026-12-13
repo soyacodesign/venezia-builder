@@ -33,8 +33,7 @@ export interface LocalBusinessJsonLd {
 }
 
 export type JsonLdNode =
-  | { '@type': 'FAQPage'; mainEntity: FaqQuestionJsonLd[] }
-  | LocalBusinessJsonLd;
+  { '@type': 'FAQPage'; mainEntity: FaqQuestionJsonLd[] } | LocalBusinessJsonLd;
 
 export interface SeoResult {
   title: string;

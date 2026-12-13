@@ -11,19 +11,19 @@ export const gallerySchema: BlockSchema = {
       name: 'title',
       label: 'Section Title',
       type: 'text',
-      defaultValue: 'Our Facilities'
+      defaultValue: 'Our Facilities',
     },
     {
       name: 'headingLevel',
       label: 'Heading Level',
       type: 'number',
-      defaultValue: 2
+      defaultValue: 2,
     },
     {
       name: 'subtitle',
       label: 'Section Subtitle',
       type: 'textarea',
-      defaultValue: 'Take a virtual tour through our modern training zones.'
+      defaultValue: 'Take a virtual tour through our modern training zones.',
     },
     {
       name: 'images',
@@ -34,10 +34,10 @@ export const gallerySchema: BlockSchema = {
           name: 'image',
           label: 'Image',
           type: 'image',
-          defaultValue: null
-        }
-      ]
-    }
+          defaultValue: null,
+        },
+      ],
+    },
   ],
   defaults: {
     title: 'Our Facilities',
@@ -49,15 +49,15 @@ export const gallerySchema: BlockSchema = {
         src: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48',
         alt: 'Weight room with barbells and racks',
         width: 800,
-        height: 600
+        height: 600,
       },
       {
         id: 'g2',
         src: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f',
         alt: 'Cardio area with treadmills',
         width: 800,
-        height: 600
-      }
-    ]
-  }
+        height: 600,
+      },
+    ],
+  },
 };

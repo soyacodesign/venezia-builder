@@ -9,7 +9,7 @@ describe('svelte/blocks/hero/editor/HeroEditor', () => {
       title: 'Hero Heading',
       subtitle: 'Hero Description',
       ctaText: 'Action',
-      ctaUrl: '#action'
+      ctaUrl: '#action',
     };
 
     render(HeroEditor, { content, onchange: vi.fn() });
@@ -31,7 +31,7 @@ describe('svelte/blocks/hero/editor/HeroEditor', () => {
     await fireEvent.input(titleInput, { target: { value: 'Updated Title' } });
 
     expect(onchange).toHaveBeenCalledWith({
-      title: 'Updated Title'
+      title: 'Updated Title',
     });
   });
 });

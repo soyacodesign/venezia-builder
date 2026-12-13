@@ -6,7 +6,7 @@ import type {
   JsonLdNode,
   FaqQuestionJsonLd,
   LocalBusinessJsonLd,
-  OpeningHoursSpecification
+  OpeningHoursSpecification,
 } from '../types/seo';
 import type { RichTextDocument } from '../types/richtext';
 
@@ -25,8 +25,10 @@ function extractPlainText(doc: unknown): string {
           return (node.items || [])
             .map((item) =>
               (item.children || [])
-                .map((c) => ('text' in c ? c.text : (c.children || []).map((sc) => sc.text).join('')))
-                .join(' ')
+                .map((c) =>
+                  'text' in c ? c.text : (c.children || []).map((sc) => sc.text).join(''),
+                )
+                .join(' '),
             )
             .join(' ');
         }
@@ -44,10 +46,7 @@ function extractPlainText(doc: unknown): string {
   return '';
 }
 
-export function extractSeo(
-  blocks: Block[],
-  _settings: GlobalSettings
-): SeoResult {
+export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResult {
   let pageTitle = '';
   let pageDescription = '';
 
@@ -68,7 +67,12 @@ export function extractSeo(
   for (const block of blocks) {
     if (block.type === 'faq' && block.content && Array.isArray(block.content.items)) {
       for (const item of block.content.items) {
-        if (item && typeof item === 'object' && typeof item.question === 'string' && item.question.trim()) {
+        if (
+          item &&
+          typeof item === 'object' &&
+          typeof item.question === 'string' &&
+          item.question.trim()
+        ) {
           const plainAnswer = extractPlainText(item.answer);
           if (plainAnswer.trim()) {
             faqQuestions.push({
@@ -76,8 +80,8 @@ export function extractSeo(
               name: item.question.trim(),
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: plainAnswer.trim()
-              }
+                text: plainAnswer.trim(),
+              },
             });
           }
         }
@@ -88,7 +92,7 @@ export function extractSeo(
   if (faqQuestions.length > 0) {
     jsonLd.push({
       '@type': 'FAQPage',
-      mainEntity: faqQuestions
+      mainEntity: faqQuestions,
     });
   }
 
@@ -105,12 +109,15 @@ export function extractSeo(
               const days = Array.isArray(h.days)
                 ? h.days
                 : typeof h.days === 'string'
-                  ? h.days.split(',').map((d: string) => d.trim()).filter(Boolean)
+                  ? h.days
+                      .split(',')
+                      .map((d: string) => d.trim())
+                      .filter(Boolean)
                   : [];
               openingHours.push({
                 dayOfWeek: days,
                 opens: String(h.opens).trim(),
-                closes: String(h.closes).trim()
+                closes: String(h.closes).trim(),
               });
             }
           }
@@ -118,7 +125,7 @@ export function extractSeo(
 
         const localBusiness: LocalBusinessJsonLd = {
           '@type': 'ExerciseGym',
-          name: businessName
+          name: businessName,
         };
 
         if (typeof c.address === 'string' && c.address.trim()) {
@@ -141,8 +148,8 @@ export function extractSeo(
     description: pageDescription,
     og: {
       title: pageTitle,
-      description: pageDescription
+      description: pageDescription,
     },
-    jsonLd
+    jsonLd,
   };
 }

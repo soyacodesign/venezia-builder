@@ -34,20 +34,20 @@ const minimalPkg = {
   type: 'module',
   scripts: {
     check: 'svelte-check --tsconfig ./tsconfig.json',
-    build: 'vite build'
+    build: 'vite build',
   },
   devDependencies: {
     '@sveltejs/kit': '2.70.3',
     '@sveltejs/vite-plugin-svelte': '7.3.0',
     '@sveltejs/adapter-static': '3.0.10',
-    'svelte': '5.57.0',
+    svelte: '5.57.0',
     'svelte-check': '4.7.6',
-    'typescript': '5.9.3',
-    'vite': '8.3.0'
+    typescript: '5.9.3',
+    vite: '8.3.0',
   },
   dependencies: {
-    'venezia-builder': `file:${tgzPath}`
-  }
+    'venezia-builder': `file:${tgzPath}`,
+  },
 };
 
 fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify(minimalPkg, null, 2), 'utf8');
@@ -64,7 +64,7 @@ export default {
   }
 };
 `,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(
@@ -76,26 +76,30 @@ export default defineConfig({
   plugins: [sveltekit()]
 });
 `,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(
   path.join(tmpDir, 'tsconfig.json'),
-  JSON.stringify({
-    extends: './.svelte-kit/tsconfig.json',
-    compilerOptions: {
-      allowJs: true,
-      checkJs: true,
-      esModuleInterop: true,
-      forceConsistentCasingInFileNames: true,
-      resolveJsonModule: true,
-      skipLibCheck: true,
-      sourceMap: true,
-      strict: true,
-      moduleResolution: 'bundler'
-    }
-  }, null, 2),
-  'utf8'
+  JSON.stringify(
+    {
+      extends: './.svelte-kit/tsconfig.json',
+      compilerOptions: {
+        allowJs: true,
+        checkJs: true,
+        esModuleInterop: true,
+        forceConsistentCasingInFileNames: true,
+        resolveJsonModule: true,
+        skipLibCheck: true,
+        sourceMap: true,
+        strict: true,
+        moduleResolution: 'bundler',
+      },
+    },
+    null,
+    2,
+  ),
+  'utf8',
 );
 
 fs.mkdirSync(path.join(tmpDir, 'src', 'routes'), { recursive: true });
@@ -114,7 +118,7 @@ fs.writeFileSync(
   </body>
 </html>
 `,
-  'utf8'
+  'utf8',
 );
 
 fs.writeFileSync(
@@ -128,7 +132,7 @@ fs.writeFileSync(
 <h1>Clean Spike Test</h1>
 <EditorApp />
 `,
-  'utf8'
+  'utf8',
 );
 
 console.log('Installing dependencies in clean project...');

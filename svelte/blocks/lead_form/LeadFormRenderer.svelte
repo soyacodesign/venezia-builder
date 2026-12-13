@@ -28,13 +28,14 @@
 
   let { id, content, styles: _styles, advanced }: Props = $props();
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
-  const actionUrl = $derived(content.action && content.action.startsWith('https://') ? content.action : 'https://example.com/api/contact');
+  const actionUrl = $derived(
+    content.action && content.action.startsWith('https://')
+      ? content.action
+      : 'https://example.com/api/contact',
+  );
 </script>
 
-<section
-  id={id}
-  class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
->
+<section {id} class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-lead_form-container">
     {#if content.title}
       {#if level === 1}
@@ -78,8 +79,7 @@
                 name={field.name}
                 required={field.required}
                 rows={4}
-                class="sb-lead_form-textarea"
-              ></textarea>
+                class="sb-lead_form-textarea"></textarea>
             {:else}
               <input
                 id={`field-${id ?? 'f'}-${field.name}`}

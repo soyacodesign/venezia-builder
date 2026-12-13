@@ -108,7 +108,7 @@ export class EditorStore {
       type,
       content: defaults,
       styles: {},
-      advanced: {}
+      advanced: {},
     };
 
     this.currentPage.blocks = [...this.currentPage.blocks, newBlock];
@@ -133,7 +133,7 @@ export class EditorStore {
     const current = this.currentPage.blocks[idx]!;
     const updated = {
       ...current,
-      content: { ...current.content, ...patch }
+      content: { ...current.content, ...patch },
     };
     const nextBlocks = [...this.currentPage.blocks];
     nextBlocks[idx] = updated;
@@ -148,7 +148,7 @@ export class EditorStore {
     const current = this.currentPage.blocks[idx]!;
     const updated = {
       ...current,
-      styles: { ...current.styles, ...patch }
+      styles: { ...current.styles, ...patch },
     };
     const nextBlocks = [...this.currentPage.blocks];
     nextBlocks[idx] = updated;
@@ -163,7 +163,7 @@ export class EditorStore {
     const current = this.currentPage.blocks[idx]!;
     const updated = {
       ...current,
-      advanced: { ...current.advanced, ...patch }
+      advanced: { ...current.advanced, ...patch },
     };
     const nextBlocks = [...this.currentPage.blocks];
     nextBlocks[idx] = updated;
@@ -173,7 +173,13 @@ export class EditorStore {
   }
 
   moveBlocks(from: number, to: number): void {
-    if (from < 0 || from >= this.currentPage.blocks.length || to < 0 || to >= this.currentPage.blocks.length) return;
+    if (
+      from < 0 ||
+      from >= this.currentPage.blocks.length ||
+      to < 0 ||
+      to >= this.currentPage.blocks.length
+    )
+      return;
     const nextBlocks = [...this.currentPage.blocks];
     const item = nextBlocks.splice(from, 1)[0];
     if (!item) return;

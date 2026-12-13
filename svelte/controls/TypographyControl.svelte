@@ -16,21 +16,21 @@
   function updateFontToken(tokenId: string): void {
     onchange({
       ...current,
-      font: { source: 'global', tokenId }
+      font: { source: 'global', tokenId },
     });
   }
 
   function updateSize(desktopSize: string): void {
     onchange({
       ...current,
-      size: { ...current.size, desktop: desktopSize as CssLength }
+      size: { ...current.size, desktop: desktopSize as CssLength },
     });
   }
 
   function updateWeight(weightVal: number): void {
     onchange({
       ...current,
-      weight: weightVal as FontWeight
+      weight: weightVal as FontWeight,
     });
   }
 </script>
@@ -121,7 +121,8 @@
     box-sizing: border-box;
   }
 
-  .form-select, .form-input {
+  .form-select,
+  .form-input {
     width: 100%;
     padding: 0.5rem;
     border: 1px solid #cbd5e1;

@@ -17,7 +17,7 @@ describe('svelte/blocks/plans/PlansRenderer (SSR)', () => {
         features: ['Gym Floor Access', 'Locker Room'],
         ctaText: 'Sign Up',
         ctaUrl: 'https://example.com/checkout/essential',
-        highlighted: false
+        highlighted: false,
       },
       {
         id: 'plan-vip',
@@ -27,9 +27,9 @@ describe('svelte/blocks/plans/PlansRenderer (SSR)', () => {
         features: ['All Classes Included', 'Personal Trainer Consult'],
         ctaText: 'Join VIP',
         ctaUrl: 'https://example.com/checkout/vip',
-        highlighted: true
-      }
-    ]
+        highlighted: true,
+      },
+    ],
   };
 
   it('renders semantic ul, li, h2, h3 and secure cta links without JS', () => {
@@ -38,8 +38,8 @@ describe('svelte/blocks/plans/PlansRenderer (SSR)', () => {
         id: 'test-plans',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

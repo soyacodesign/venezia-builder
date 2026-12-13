@@ -8,15 +8,49 @@
       { "id": "text", "name": "Text", "value": "#18181b" }
     ],
     "fonts": [
-      { "id": "heading", "name": "Heading Font", "family": "system-ui", "fallback": "sans-serif", "weights": [700] },
-      { "id": "body", "name": "Body Font", "family": "system-ui", "fallback": "sans-serif", "weights": [400] }
+      {
+        "id": "heading",
+        "name": "Heading Font",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [700]
+      },
+      {
+        "id": "body",
+        "name": "Body Font",
+        "family": "system-ui",
+        "fallback": "sans-serif",
+        "weights": [400]
+      }
     ],
     "typographyPresets": {
-      "heading": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "2.5rem" }, "weight": 700, "lineHeight": "1.2", "letterSpacing": "0" },
-      "body": { "font": { "source": "global", "tokenId": "body" }, "size": { "desktop": "1rem" }, "weight": 400, "lineHeight": "1.5", "letterSpacing": "0" },
-      "accent": { "font": { "source": "global", "tokenId": "heading" }, "size": { "desktop": "1rem" }, "weight": 700, "lineHeight": "1.2", "letterSpacing": "0" }
+      "heading": {
+        "font": { "source": "global", "tokenId": "heading" },
+        "size": { "desktop": "2.5rem" },
+        "weight": 700,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      },
+      "body": {
+        "font": { "source": "global", "tokenId": "body" },
+        "size": { "desktop": "1rem" },
+        "weight": 400,
+        "lineHeight": "1.5",
+        "letterSpacing": "0"
+      },
+      "accent": {
+        "font": { "source": "global", "tokenId": "heading" },
+        "size": { "desktop": "1rem" },
+        "weight": 700,
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      }
     },
-    "layout": { "containerWidth": 1200, "sectionGap": "4rem", "breakpoints": { "tablet": 768, "mobile": 480 } },
+    "layout": {
+      "containerWidth": 1200,
+      "sectionGap": "4rem",
+      "breakpoints": { "tablet": 768, "mobile": 480 }
+    },
     "borderRadius": "0.25rem"
   },
   "blocks": [
@@ -41,9 +75,24 @@
         "headingLevel": 2,
         "subtitle": "Drop in or join our regular member heats.",
         "items": [
-          { "id": "w1", "label": "Morning WOD", "time": "06:00 AM - 07:00 AM", "instructor": "Coach Dave" },
-          { "id": "w2", "label": "Midday Conditioning", "time": "12:00 PM - 01:00 PM", "instructor": "Coach Sarah" },
-          { "id": "w3", "label": "Evening Strength & WOD", "time": "06:00 PM - 07:15 PM", "instructor": "Coach Dave" }
+          {
+            "id": "w1",
+            "label": "Morning WOD",
+            "time": "06:00 AM - 07:00 AM",
+            "instructor": "Coach Dave"
+          },
+          {
+            "id": "w2",
+            "label": "Midday Conditioning",
+            "time": "12:00 PM - 01:00 PM",
+            "instructor": "Coach Sarah"
+          },
+          {
+            "id": "w3",
+            "label": "Evening Strength & WOD",
+            "time": "06:00 PM - 07:15 PM",
+            "instructor": "Coach Dave"
+          }
         ]
       },
       "styles": {},
@@ -60,7 +109,13 @@
         "submitLabel": "Claim Free Class",
         "fields": [
           { "id": "f1", "name": "name", "label": "Full Name", "type": "text", "required": true },
-          { "id": "f2", "name": "email", "label": "Email Address", "type": "email", "required": true },
+          {
+            "id": "f2",
+            "name": "email",
+            "label": "Email Address",
+            "type": "email",
+            "required": true
+          },
           { "id": "f3", "name": "phone", "label": "Phone Number", "type": "tel", "required": false }
         ]
       },

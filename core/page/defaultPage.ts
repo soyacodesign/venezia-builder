@@ -12,9 +12,9 @@ export function createDefaultPage(settings: GlobalSettings): SavedPage {
       description: '',
       og: {
         title: '',
-        description: ''
+        description: '',
       },
-      jsonLd: []
-    }
+      jsonLd: [],
+    },
   };
 }

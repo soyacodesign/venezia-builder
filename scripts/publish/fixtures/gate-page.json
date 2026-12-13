@@ -29,18 +29,14 @@
         "name": "Heading",
         "family": "system-ui",
         "fallback": "sans-serif",
-        "weights": [
-          700
-        ]
+        "weights": [700]
       },
       {
         "id": "body",
         "name": "Body",
         "family": "system-ui",
         "fallback": "sans-serif",
-        "weights": [
-          400
-        ]
+        "weights": [400]
       }
     ],
     "typographyPresets": {
@@ -192,9 +188,7 @@
             "name": "Standard Access",
             "price": "$45",
             "period": "/month",
-            "features": [
-              "F"
-            ],
+            "features": ["F"],
             "ctaText": "Select",
             "ctaUrl": "https://example.com/join",
             "highlighted": false
@@ -257,9 +251,7 @@
         "hours": [
           {
             "id": "h1",
-            "days": [
-              "Mon"
-            ],
+            "days": ["Mon"],
             "opens": "07:00",
             "closes": "21:00"
           }

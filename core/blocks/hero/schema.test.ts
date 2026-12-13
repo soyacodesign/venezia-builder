@@ -28,7 +28,7 @@ describe('core/blocks/hero/schema', () => {
       type: 'hero',
       content: { ...heroSchema.defaults },
       styles: {},
-      advanced: {}
+      advanced: {},
     });
 
     const validated = validatePage(page);

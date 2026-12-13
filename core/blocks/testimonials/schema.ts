@@ -11,19 +11,19 @@ export const testimonialsSchema: BlockSchema = {
       name: 'title',
       label: 'Section Title',
       type: 'text',
-      defaultValue: 'What Our Members Say'
+      defaultValue: 'What Our Members Say',
     },
     {
       name: 'headingLevel',
       label: 'Heading Level',
       type: 'number',
-      defaultValue: 2
+      defaultValue: 2,
     },
     {
       name: 'subtitle',
       label: 'Section Subtitle',
       type: 'textarea',
-      defaultValue: 'Real results from real people in our community.'
+      defaultValue: 'Real results from real people in our community.',
     },
     {
       name: 'items',
@@ -34,22 +34,22 @@ export const testimonialsSchema: BlockSchema = {
           name: 'quote',
           label: 'Quote',
           type: 'textarea',
-          defaultValue: 'Joining this community completely changed my fitness journey.'
+          defaultValue: 'Joining this community completely changed my fitness journey.',
         },
         {
           name: 'author',
           label: 'Author Name',
           type: 'text',
-          defaultValue: 'Alex Morgan'
+          defaultValue: 'Alex Morgan',
         },
         {
           name: 'role',
           label: 'Role / Subtitle',
           type: 'text',
-          defaultValue: 'Member for 2 years'
-        }
-      ]
-    }
+          defaultValue: 'Member for 2 years',
+        },
+      ],
+    },
   ],
   defaults: {
     title: 'What Our Members Say',
@@ -58,16 +58,18 @@ export const testimonialsSchema: BlockSchema = {
     items: [
       {
         id: 't1',
-        quote: 'Joining this community completely changed my fitness journey. The coaches care about real progress.',
+        quote:
+          'Joining this community completely changed my fitness journey. The coaches care about real progress.',
         author: 'Alex Morgan',
-        role: 'Member for 2 years'
+        role: 'Member for 2 years',
       },
       {
         id: 't2',
-        quote: 'The facility is immaculate, modern, and has everything you need for serious strength training.',
+        quote:
+          'The facility is immaculate, modern, and has everything you need for serious strength training.',
         author: 'David Chen',
-        role: 'Competitive Athlete'
-      }
-    ]
-  }
+        role: 'Competitive Athlete',
+      },
+    ],
+  },
 };

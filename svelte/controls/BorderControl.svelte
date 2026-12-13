@@ -23,28 +23,28 @@
     value ?? {
       width: '1px',
       style: 'solid',
-      color: { source: 'global', tokenId: defaultColorToken }
-    }
+      color: { source: 'global', tokenId: defaultColorToken },
+    },
   );
 
   function updateWidth(w: string): void {
     onchange({
       ...current,
-      width: w as CssLength
+      width: w as CssLength,
     });
   }
 
   function updateStyle(s: string): void {
     onchange({
       ...current,
-      style: s as BorderStyle
+      style: s as BorderStyle,
     });
   }
 
   function updateColorToken(tokenId: string): void {
     onchange({
       ...current,
-      color: { source: 'global', tokenId }
+      color: { source: 'global', tokenId },
     });
   }
 </script>
@@ -132,7 +132,8 @@
     box-sizing: border-box;
   }
 
-  .form-input, .form-select {
+  .form-input,
+  .form-select {
     width: 100%;
     padding: 0.4rem;
     border: 1px solid #cbd5e1;

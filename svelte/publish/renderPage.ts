@@ -5,58 +5,67 @@ import { compileGlobalCss, compileBlockCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
 
 export interface RenderResult {
-	html: string;
-	css: string;
+  html: string;
+  css: string;
 }
 
-export function renderPublishedPage(page: SavedPage, settings: GlobalSettings, blockCss: string): RenderResult {
-	const globalCss = compileGlobalCss(settings);
+export function renderPublishedPage(
+  page: SavedPage,
+  settings: GlobalSettings,
+  blockCss: string,
+): RenderResult {
+  const globalCss = compileGlobalCss(settings);
 
-	let compiledBlocksCss = '';
-	let blocksHtml = '';
+  let compiledBlocksCss = '';
+  let blocksHtml = '';
 
-	for (const block of page.blocks) {
-		if (block.styles) {
-			const blockCssRule = compileBlockCss(block.id, block.styles, settings.layout.breakpoints, settings);
-			if (blockCssRule.trim()) {
-				compiledBlocksCss += '\n' + blockCssRule;
-			}
-		}
+  for (const block of page.blocks) {
+    if (block.styles) {
+      const blockCssRule = compileBlockCss(
+        block.id,
+        block.styles,
+        settings.layout.breakpoints,
+        settings,
+      );
+      if (blockCssRule.trim()) {
+        compiledBlocksCss += '\n' + blockCssRule;
+      }
+    }
 
-		const Renderer = getBlockRenderer(block.type);
-		if (Renderer) {
-			const rendered = render(Renderer, {
-				props: {
-					id: block.id,
-					content: block.content,
-					styles: block.styles,
-					advanced: block.advanced
-				}
-			});
+    const Renderer = getBlockRenderer(block.type);
+    if (Renderer) {
+      const rendered = render(Renderer, {
+        props: {
+          id: block.id,
+          content: block.content,
+          styles: block.styles,
+          advanced: block.advanced,
+        },
+      });
 
-			// Eliminar delimitadores de comentarios de hidratación Svelte (solo patrones exactos)
-			const cleanBody = rendered.body
-				.replace(/<!--\[-?\d*-->/g, '')
-				.replace(/<!--\[-->/g, '')
-				.replace(/<!--\]-->/g, '')
-				.replace(/<!---->/g, '');
-			blocksHtml += '\n' + cleanBody;
-		}
-	}
+      // Eliminar delimitadores de comentarios de hidratación Svelte (solo patrones exactos)
+      const cleanBody = rendered.body
+        .replace(/<!--\[-?\d*-->/g, '')
+        .replace(/<!--\[-->/g, '')
+        .replace(/<!--\]-->/g, '')
+        .replace(/<!---->/g, '');
+      blocksHtml += '\n' + cleanBody;
+    }
+  }
 
-	// Orden: :root global -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>)
-	const totalCss = [globalCss, blockCss.trim(), compiledBlocksCss.trim()]
-		.filter((part) => part.length > 0)
-		.join('\n\n');
+  // Orden: :root global -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>)
+  const totalCss = [globalCss, blockCss.trim(), compiledBlocksCss.trim()]
+    .filter((part) => part.length > 0)
+    .join('\n\n');
 
-	// Generar marcado JSON-LD si existe
-	let jsonLdScript = '';
-	if (page.seo && page.seo.jsonLd && page.seo.jsonLd.length > 0) {
-		const jsonString = JSON.stringify(page.seo.jsonLd).replace(/</g, '\\u003c');
-		jsonLdScript = `\n  <script type="application/ld+json">${jsonString}</script>`;
-	}
+  // Generar marcado JSON-LD si existe
+  let jsonLdScript = '';
+  if (page.seo && page.seo.jsonLd && page.seo.jsonLd.length > 0) {
+    const jsonString = JSON.stringify(page.seo.jsonLd).replace(/</g, '\\u003c');
+    jsonLdScript = `\n  <script type="application/ld+json">${jsonString}</script>`;
+  }
 
-	const rawHtml = `<!doctype html>
+  const rawHtml = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -71,12 +80,10 @@ ${blocksHtml}
 </body>
 </html>`;
 
-	const html = rawHtml
-		.replace(/>\s+</g, '><')
-		.trim();
+  const html = rawHtml.replace(/>\s+</g, '><').trim();
 
-	return {
-		html,
-		css: totalCss
-	};
+  return {
+    html,
+    css: totalCss,
+  };
 }

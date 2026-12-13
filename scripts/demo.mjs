@@ -13,9 +13,9 @@ const action = process.argv[2] ?? 'build';
 const extraArgs = process.argv.slice(3);
 
 const result = spawnSync(bin('vite'), [action, ...extraArgs], {
-	cwd: demoDir,
-	stdio: 'inherit',
-	shell: isWindows
+  cwd: demoDir,
+  stdio: 'inherit',
+  shell: isWindows,
 });
 
 process.exit(result.status ?? 0);

@@ -15,14 +15,20 @@ export class SupabaseAdapterError extends Error {
  * Utiliza estrictamente la sesión del cliente autenticado con RLS.
  */
 export interface SupabaseQueryFilter {
-  eq(column: string, value: string | number): {
+  eq(
+    column: string,
+    value: string | number,
+  ): {
     maybeSingle(): Promise<{ data: unknown; error: unknown }>;
   };
 }
 
 export interface SupabaseTableQuery {
   select(columns: string): SupabaseQueryFilter;
-  upsert(payload: Record<string, unknown>, options?: { onConflict?: string }): Promise<{ error: unknown }>;
+  upsert(
+    payload: Record<string, unknown>,
+    options?: { onConflict?: string },
+  ): Promise<{ error: unknown }>;
 }
 
 export interface SupabaseLike {
@@ -46,7 +52,9 @@ export class SupabaseAdapter implements StorageAdapter {
 
   constructor(options: SupabaseAdapterOptions) {
     if (!options || !options.client) {
-      throw new SupabaseAdapterError('A Supabase client instance is required (authenticated user session via RLS)');
+      throw new SupabaseAdapterError(
+        'A Supabase client instance is required (authenticated user session via RLS)',
+      );
     }
     this.client = options.client;
     this.table = options.table ?? 'gym_landing_pages';
@@ -64,7 +72,7 @@ export class SupabaseAdapter implements StorageAdapter {
 
     if (error) {
       throw new SupabaseAdapterError(
-        `Failed to load page from Supabase: ${typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message) : String(error)}`
+        `Failed to load page from Supabase: ${typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message) : String(error)}`,
       );
     }
 
@@ -72,7 +80,10 @@ export class SupabaseAdapter implements StorageAdapter {
       return null;
     }
 
-    const rawPayload = typeof data === 'object' && this.dataColumn in data ? (data as Record<string, unknown>)[this.dataColumn] : data;
+    const rawPayload =
+      typeof data === 'object' && this.dataColumn in data
+        ? (data as Record<string, unknown>)[this.dataColumn]
+        : data;
 
     if (rawPayload === null || rawPayload === undefined) {
       return null;
@@ -97,7 +108,7 @@ export class SupabaseAdapter implements StorageAdapter {
     const payload: Record<string, unknown> = {
       [this.pageIdColumn]: this.pageId,
       [this.dataColumn]: validated,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     };
 
     const { error } = await this.client
@@ -106,7 +117,7 @@ export class SupabaseAdapter implements StorageAdapter {
 
     if (error) {
       throw new SupabaseAdapterError(
-        `Failed to save page to Supabase: ${typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message) : String(error)}`
+        `Failed to save page to Supabase: ${typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message) : String(error)}`,
       );
     }
   }

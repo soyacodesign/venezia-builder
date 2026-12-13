@@ -17,9 +17,9 @@ describe('svelte/blocks/contact_info/ContactInfoRenderer (SSR)', () => {
         id: 'h-1',
         days: ['Monday', 'Tuesday', 'Wednesday'],
         opens: '06:00',
-        closes: '22:00'
-      }
-    ]
+        closes: '22:00',
+      },
+    ],
   };
 
   it('renders semantic address, tel, mailto and hours without JS', () => {
@@ -28,8 +28,8 @@ describe('svelte/blocks/contact_info/ContactInfoRenderer (SSR)', () => {
         id: 'test-contact',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;
@@ -39,7 +39,9 @@ describe('svelte/blocks/contact_info/ContactInfoRenderer (SSR)', () => {
     expect(body).toContain('class="sb-contact_info sb-test-contact"');
     expect(body).toMatch(/<h2[^>]*>Visit Our Club<\/h2>/);
     expect(body).toContain('Metropolis Fitness');
-    expect(body).toContain('<address class="sb-contact_info-address">456 Main St, Metropolis, NY</address>');
+    expect(body).toContain(
+      '<address class="sb-contact_info-address">456 Main St, Metropolis, NY</address>',
+    );
     expect(body).toContain('href="tel:+15550192834"');
     expect(body).toContain('href="mailto:contact@metropolisfit.com"');
     expect(body).toContain('06:00 - 22:00');

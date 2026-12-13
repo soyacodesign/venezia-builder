@@ -16,7 +16,7 @@
     if (!current) return;
     nextColors[index] = {
       ...current,
-      [key]: val as CssColor
+      [key]: val as CssColor,
     };
     onchange({ ...settings, colors: nextColors });
   }
@@ -25,7 +25,7 @@
     const id = `c_${Date.now()}`;
     const nextColors = [
       ...settings.colors,
-      { id, name: 'New Color', value: '#000000' as CssColor }
+      { id, name: 'New Color', value: '#000000' as CssColor },
     ];
     onchange({ ...settings, colors: nextColors });
   }
@@ -41,7 +41,7 @@
     if (!current) return;
     nextFonts[index] = {
       ...current,
-      [key]: val as CssFontFamily
+      [key]: val as CssFontFamily,
     };
     onchange({ ...settings, fonts: nextFonts });
   }
@@ -55,8 +55,8 @@
         name: 'New Font',
         family: 'sans-serif' as CssFontFamily,
         fallback: 'sans-serif' as CssFontFamily,
-        weights: [400] as FontWeight[]
-      }
+        weights: [400] as FontWeight[],
+      },
     ];
     onchange({ ...settings, fonts: nextFonts });
   }
@@ -71,15 +71,15 @@
       ...settings,
       layout: {
         ...settings.layout,
-        containerWidth: val
-      }
+        containerWidth: val,
+      },
     });
   }
 
   function updateBorderRadius(val: string): void {
     onchange({
       ...settings,
-      borderRadius: val
+      borderRadius: val,
     });
   }
 </script>
@@ -229,13 +229,15 @@
     border-bottom: 1px solid #e2e8f0;
   }
 
-  .color-list, .font-list {
+  .color-list,
+  .font-list {
     list-style: none;
     padding: 0;
     margin: 0 0 1rem 0;
   }
 
-  .color-row, .font-row {
+  .color-row,
+  .font-row {
     display: flex;
     gap: 0.5rem;
     align-items: center;

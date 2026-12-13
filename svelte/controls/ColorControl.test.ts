@@ -12,7 +12,7 @@ describe('svelte/controls/ColorControl', () => {
       label: 'Background Color',
       value: { source: 'global', tokenId: 'primary' },
       settings,
-      onchange: vi.fn()
+      onchange: vi.fn(),
     });
 
     const select = screen.getByLabelText(/Select Global Color Token/i) as HTMLSelectElement;
@@ -25,7 +25,7 @@ describe('svelte/controls/ColorControl', () => {
       label: 'Text Color',
       value: { source: 'global', tokenId: 'primary' },
       settings,
-      onchange
+      onchange,
     });
 
     const customBtn = screen.getByText('Custom');
@@ -33,7 +33,7 @@ describe('svelte/controls/ColorControl', () => {
 
     expect(onchange).toHaveBeenCalledWith({
       source: 'custom',
-      value: '#000000'
+      value: '#000000',
     });
   });
 });

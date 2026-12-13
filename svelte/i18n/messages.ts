@@ -71,7 +71,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.undo': 'Undo',
     'editor.redo': 'Redo',
     'editor.canvas.empty': 'Start designing by adding blocks',
-    'editor.canvas.label': 'Page canvas'
+    'editor.canvas.label': 'Page canvas',
   },
   es: {
     'settings.title': 'Configuración Global del Sitio',
@@ -106,6 +106,6 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.undo': 'Deshacer',
     'editor.redo': 'Rehacer',
     'editor.canvas.empty': 'Comienza a diseñar agregando bloques',
-    'editor.canvas.label': 'Lienzo de página'
-  }
+    'editor.canvas.label': 'Lienzo de página',
+  },
 };

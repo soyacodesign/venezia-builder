@@ -6,7 +6,7 @@ import {
   SupabaseAdapter,
   createSupabaseAdapter,
   SupabaseAdapterError,
-  type SupabaseLike
+  type SupabaseLike,
 } from './supabaseAdapter';
 import type { ValidatedPage } from '../core/types/page';
 
@@ -19,20 +19,42 @@ describe('adapters/supabaseAdapter', () => {
       colors: [],
       fonts: [],
       typographyPresets: {
-        heading: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '2rem' }, weight: 700, lineHeight: '1.2', letterSpacing: '0' },
-        body: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 400, lineHeight: '1.5', letterSpacing: '0' },
-        accent: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 600, lineHeight: '1.4', letterSpacing: '0' }
+        heading: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '2rem' },
+          weight: 700,
+          lineHeight: '1.2',
+          letterSpacing: '0',
+        },
+        body: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '1rem' },
+          weight: 400,
+          lineHeight: '1.5',
+          letterSpacing: '0',
+        },
+        accent: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '1rem' },
+          weight: 600,
+          lineHeight: '1.4',
+          letterSpacing: '0',
+        },
       },
-      layout: { containerWidth: 1200, sectionGap: '2rem', breakpoints: { tablet: 768, mobile: 480 } },
-      borderRadius: '4px'
+      layout: {
+        containerWidth: 1200,
+        sectionGap: '2rem',
+        breakpoints: { tablet: 768, mobile: 480 },
+      },
+      borderRadius: '4px',
     },
     blocks: [],
     seo: {
       title: 'Gym',
       description: 'Desc',
       og: { title: 'Gym', description: 'Desc' },
-      jsonLd: []
-    }
+      jsonLd: [],
+    },
   });
 
   it('throws error if instantiated without client', () => {
@@ -45,10 +67,10 @@ describe('adapters/supabaseAdapter', () => {
       from: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null })
-          })
-        })
-      })
+            maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          }),
+        }),
+      }),
     };
 
     const adapter = createSupabaseAdapter({ client: mockClient });
@@ -63,11 +85,11 @@ describe('adapters/supabaseAdapter', () => {
           eq: vi.fn().mockReturnValue({
             maybeSingle: vi.fn().mockResolvedValue({
               data: { data: dummyValidatedPage },
-              error: null
-            })
-          })
-        })
-      })
+              error: null,
+            }),
+          }),
+        }),
+      }),
     };
 
     const adapter = createSupabaseAdapter({ client: mockClient });
@@ -79,15 +101,18 @@ describe('adapters/supabaseAdapter', () => {
     const upsertSpy = vi.fn().mockResolvedValue({ error: null });
     const mockClient: SupabaseLike = {
       from: vi.fn().mockReturnValue({
-        upsert: upsertSpy
-      })
+        upsert: upsertSpy,
+      }),
     };
 
     const adapter = createSupabaseAdapter({ client: mockClient, pageId: 'page-123' });
     await adapter.save(dummyValidatedPage);
 
     expect(upsertSpy).toHaveBeenCalledTimes(1);
-    const [payload, options] = upsertSpy.mock.calls[0] as [Record<string, unknown>, { onConflict?: string }];
+    const [payload, options] = upsertSpy.mock.calls[0] as [
+      Record<string, unknown>,
+      { onConflict?: string },
+    ];
     expect(payload.id).toBe('page-123');
     expect(payload.data).toEqual(dummyValidatedPage);
     expect(options).toEqual({ onConflict: 'id' });

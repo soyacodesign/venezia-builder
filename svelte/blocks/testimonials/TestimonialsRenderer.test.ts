@@ -13,9 +13,9 @@ describe('svelte/blocks/testimonials/TestimonialsRenderer (SSR)', () => {
         id: 't-1',
         quote: 'Lost 20 lbs and gained real strength within 6 months.',
         author: 'Sarah Jenkins',
-        role: 'Morning Cohort'
-      }
-    ]
+        role: 'Morning Cohort',
+      },
+    ],
   };
 
   it('renders semantic figure, blockquote, figcaption and cite without JS or handlers', () => {
@@ -24,8 +24,8 @@ describe('svelte/blocks/testimonials/TestimonialsRenderer (SSR)', () => {
         id: 'test-testimonials',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

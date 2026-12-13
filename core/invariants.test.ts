@@ -134,19 +134,14 @@ describe('Invariants Enforcement (I1 & I2)', () => {
     /from\s+['"]node:.*['"]/,
     /\b(window|document|localStorage|navigator)\s*\./,
     /\bglobalThis\s*\[\s*['"](window|document|localStorage|navigator)['"]\s*\]/,
-    /\bfetch\s*\(/
+    /\bfetch\s*\(/,
   ];
 
   // {@html} prohibido en todo core/ y svelte/ sin excepción
-  const htmlPatterns = [
-    /\{@html\b/
-  ];
+  const htmlPatterns = [/\{@html\b/];
 
   // Handlers inline de evento prohibidos solo en output publicado (core/** y svelte/blocks/**)
-  const inlineHandlerPatterns = [
-    /<[^>]+\son[a-z]+\s*=/i,
-    /\son[a-z]+\s*=\s*['"{]/i
-  ];
+  const inlineHandlerPatterns = [/<[^>]+\son[a-z]+\s*=/i, /\son[a-z]+\s*=\s*['"{]/i];
 
   // El contenido de <style> es CSS crudo: una interpolación se descarta en silencio en vez de renderizarse
   const styleInterpolationPatterns = [/<style\b[^>]*>\s*\{/];
@@ -164,11 +159,13 @@ describe('Invariants Enforcement (I1 & I2)', () => {
     path.resolve(svelteDir, 'settings'),
     path.resolve(svelteDir, 'controls'),
     path.resolve(svelteDir, 'stores'),
-    path.resolve(svelteDir, 'i18n')
+    path.resolve(svelteDir, 'i18n'),
   ];
 
   // Exención I8-11: svelte/blocks/<type>/editor/**
-  const blockEditorPattern = new RegExp(`\\${path.sep}blocks\\${path.sep}[^\\${path.sep}]+\\${path.sep}editor\\${path.sep}`);
+  const blockEditorPattern = new RegExp(
+    `\\${path.sep}blocks\\${path.sep}[^\\${path.sep}]+\\${path.sep}editor\\${path.sep}`,
+  );
 
   function isExemptFromHandlers(filePath: string): boolean {
     if (exemptClientDirs.some((exemptDir) => filePath.startsWith(exemptDir))) return true;
@@ -186,7 +183,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
         const match = pattern.exec(content);
         expect(
           match,
-          `File ${path.relative(rootDir, file)} violates I1 with pattern ${pattern.toString()}`
+          `File ${path.relative(rootDir, file)} violates I1 with pattern ${pattern.toString()}`,
         ).toBeNull();
       }
     }
@@ -195,7 +192,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
   it('I2 ({@html}): core/ y svelte/ NUNCA contienen {@html}', () => {
     const allFiles = [
       ...getFilesRecursively(coreDir, true),
-      ...getFilesRecursively(svelteDir, true)
+      ...getFilesRecursively(svelteDir, true),
     ];
 
     for (const file of allFiles) {
@@ -205,7 +202,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
         const match = pattern.exec(content);
         expect(
           match,
-          `File ${path.relative(rootDir, file)} violates I2 ({@html}) with pattern ${pattern.toString()}`
+          `File ${path.relative(rootDir, file)} violates I2 ({@html}) with pattern ${pattern.toString()}`,
         ).toBeNull();
       }
     }
@@ -214,7 +211,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
   it('I2 (handlers inline): core/ y código de output publicado NUNCA contienen on*=', () => {
     const publishedOutputFiles = [
       ...getFilesRecursively(coreDir, true),
-      ...getFilesRecursively(svelteDir, true).filter((f) => !isExemptFromHandlers(f))
+      ...getFilesRecursively(svelteDir, true).filter((f) => !isExemptFromHandlers(f)),
     ];
 
     for (const file of publishedOutputFiles) {
@@ -224,7 +221,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
         const match = pattern.exec(content);
         expect(
           match,
-          `File ${path.relative(rootDir, file)} violates I2 (inline handlers) with pattern ${pattern.toString()}`
+          `File ${path.relative(rootDir, file)} violates I2 (inline handlers) with pattern ${pattern.toString()}`,
         ).toBeNull();
       }
     }
@@ -256,7 +253,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
       'const d = document.body;',
       "const s = globalThis['document'];",
       "const l = globalThis['localStorage'];",
-      'fetch("https://api.example.com")'
+      'fetch("https://api.example.com")',
     ];
 
     for (const fixture of positiveFixtures) {
@@ -270,7 +267,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
       'const windowSize = 100;',
       'const documentTitle = "hello";',
       'const myFetchFunction = () => {};',
-      'const R = /["\']/; // no uses window.location aquí'
+      'const R = /["\']/; // no uses window.location aquí',
     ];
 
     for (const fixture of negativeFixtures) {
@@ -283,14 +280,14 @@ describe('Invariants Enforcement (I1 & I2)', () => {
   it('I2 (style): ningún <style> contiene interpolación; usar bind:this + textContent', () => {
     const allFiles = [
       ...getFilesRecursively(coreDir, true),
-      ...getFilesRecursively(svelteDir, true)
+      ...getFilesRecursively(svelteDir, true),
     ];
     for (const file of allFiles) {
       const content = stripComments(fs.readFileSync(file, 'utf-8'));
       for (const pattern of styleInterpolationPatterns) {
         expect(
           pattern.exec(content),
-          `File ${path.relative(rootDir, file)} interpola dentro de <style>`
+          `File ${path.relative(rootDir, file)} interpola dentro de <style>`,
         ).toBeNull();
       }
     }
@@ -342,7 +339,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
         const match = pattern.exec(content);
         expect(
           match,
-          `File ${path.relative(rootDir, file)} violates I6 (deferred CSS functions) with pattern ${pattern.toString()}`
+          `File ${path.relative(rootDir, file)} violates I6 (deferred CSS functions) with pattern ${pattern.toString()}`,
         ).toBeNull();
       }
     }
@@ -364,7 +361,9 @@ describe('Invariants Enforcement (I1 & I2)', () => {
     expect(blockCssFunctionPatterns.some((p) => p.test(validVar))).toBe(false);
 
     // Helper isBlockPath test
-    expect(isBlockPath(path.resolve(svelteDir, 'blocks', 'hero', 'HeroRenderer.svelte'))).toBe(true);
+    expect(isBlockPath(path.resolve(svelteDir, 'blocks', 'hero', 'HeroRenderer.svelte'))).toBe(
+      true,
+    );
     expect(isBlockPath(path.resolve(svelteDir, 'editor', 'Canvas.svelte'))).toBe(false);
   });
 });

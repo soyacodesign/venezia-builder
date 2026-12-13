@@ -48,7 +48,8 @@ function skip(label, reason) {
 
 const sourceDirs = ['core', 'adapters', 'svelte', 'examples'];
 const configFiles = readdirSync(root).filter((name) => name.endsWith('.config.ts'));
-const hasTsInputs = configFiles.length > 0 || sourceDirs.some((dir) => collect(join(root, dir), '.ts').length > 0);
+const hasTsInputs =
+  configFiles.length > 0 || sourceDirs.some((dir) => collect(join(root, dir), '.ts').length > 0);
 
 if (hasTsInputs) {
   if (!run('tsc --noEmit', bin('tsc'), ['--noEmit', '--pretty', 'false'])) process.exitCode = 1;
@@ -58,10 +59,14 @@ if (hasTsInputs) {
 
 if (!run('eslint .', bin('eslint'), ['.'])) process.exitCode = 1;
 
+if (!run('prettier --check .', bin('prettier'), ['--check', '.'])) process.exitCode = 1;
+
 const pnpmCommand = isWindows ? 'pnpm.cmd' : 'pnpm';
 if (!run('pnpm audit --prod', pnpmCommand, ['audit', '--prod'])) process.exitCode = 1;
 
-const testFiles = sourceDirs.flatMap((dir) => collect(join(root, dir), '.ts')).filter((file) => file.endsWith('.test.ts'));
+const testFiles = sourceDirs
+  .flatMap((dir) => collect(join(root, dir), '.ts'))
+  .filter((file) => file.endsWith('.test.ts'));
 
 if (testFiles.length > 0) {
   if (!run('vitest run', bin('vitest'), ['run'])) process.exitCode = 1;
@@ -73,8 +78,18 @@ const demoDir = join(root, 'examples', 'sveltekit-demo');
 const demoTsconfig = join(demoDir, 'tsconfig.json');
 if (existsSync(demoTsconfig)) {
   if (!run('svelte-kit sync (demo)', bin('svelte-kit'), ['sync'], demoDir)) process.exitCode = 1;
-  const checkLib = run('svelte-check lib', bin('svelte-check'), ['--tsconfig', './tsconfig.json', '--threshold', 'error']);
-  const checkDemo = run('svelte-check demo', bin('svelte-check'), ['--tsconfig', 'examples/sveltekit-demo/tsconfig.json', '--threshold', 'error']);
+  const checkLib = run('svelte-check lib', bin('svelte-check'), [
+    '--tsconfig',
+    './tsconfig.json',
+    '--threshold',
+    'error',
+  ]);
+  const checkDemo = run('svelte-check demo', bin('svelte-check'), [
+    '--tsconfig',
+    'examples/sveltekit-demo/tsconfig.json',
+    '--threshold',
+    'error',
+  ]);
   if (!checkLib || !checkDemo) process.exitCode = 1;
 } else {
   skip('svelte-check', 'demo tsconfig not found');
@@ -82,7 +97,9 @@ if (existsSync(demoTsconfig)) {
 
 const packStarted = Date.now();
 const packCmd = isWindows ? 'cmd.exe' : 'npm';
-const packArgs = isWindows ? ['/c', 'npm', 'pack', '--dry-run', '--json'] : ['pack', '--dry-run', '--json'];
+const packArgs = isWindows
+  ? ['/c', 'npm', 'pack', '--dry-run', '--json']
+  : ['pack', '--dry-run', '--json'];
 const packResult = spawnSync(packCmd, packArgs, { cwd: root, encoding: 'utf-8' });
 const packSec = ((Date.now() - packStarted) / 1000).toFixed(1);
 
@@ -94,11 +111,12 @@ if (packResult.status !== 0) {
     const rawJson = packResult.stdout.slice(packResult.stdout.indexOf('['));
     const packData = JSON.parse(rawJson);
     const files = packData[0]?.files?.map((f) => f.path) ?? [];
-    const forbidden = files.filter((f) =>
-      f.endsWith('.test.ts') ||
-      f.startsWith('examples/') ||
-      f.startsWith('scripts/') ||
-      f.startsWith('specs/')
+    const forbidden = files.filter(
+      (f) =>
+        f.endsWith('.test.ts') ||
+        f.startsWith('examples/') ||
+        f.startsWith('scripts/') ||
+        f.startsWith('specs/'),
     );
     if (forbidden.length > 0) {
       record('pack check', false, `forbidden files in pack: ${forbidden.slice(0, 3).join(', ')}`);
@@ -137,6 +155,8 @@ if (existsSync(checkOutputScript)) {
 const width = Math.max(...results.map((item) => item.label.length));
 process.stdout.write('\nverify.mjs summary\n');
 for (const item of results) {
-  process.stdout.write(`  ${item.ok ? 'PASS' : 'FAIL'}  ${item.label.padEnd(width)}  ${item.detail}\n`);
+  process.stdout.write(
+    `  ${item.ok ? 'PASS' : 'FAIL'}  ${item.label.padEnd(width)}  ${item.detail}\n`,
+  );
 }
 process.stdout.write(`\nexit ${process.exitCode ?? 0}\n`);

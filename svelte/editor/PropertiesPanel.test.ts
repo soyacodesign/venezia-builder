@@ -5,73 +5,75 @@ import PropertiesPanel from './PropertiesPanel.svelte';
 import { EditorStore } from '../stores/editorStore.svelte';
 
 describe('svelte/editor/PropertiesPanel', () => {
-	it('renders empty message when no block is selected', () => {
-		const store = new EditorStore();
-		const { getByText } = render(PropertiesPanel, { props: { store } });
+  it('renders empty message when no block is selected', () => {
+    const store = new EditorStore();
+    const { getByText } = render(PropertiesPanel, { props: { store } });
 
-		expect(getByText('Select a block to edit its properties')).toBeTruthy();
-	});
+    expect(getByText('Select a block to edit its properties')).toBeTruthy();
+  });
 
-	it('shows 3 tabs and content tab active by default with hero fields', () => {
-		const store = new EditorStore();
-		store.addBlock('hero');
-		const block = store.blocks[0]!;
-		store.selectBlock(block.id);
+  it('shows 3 tabs and content tab active by default with hero fields', () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+    const block = store.blocks[0]!;
+    store.selectBlock(block.id);
 
-		const { getAllByRole, getByRole } = render(PropertiesPanel, { props: { store } });
+    const { getAllByRole, getByRole } = render(PropertiesPanel, { props: { store } });
 
-		const tabs = getAllByRole('tab');
-		expect(tabs.length).toBe(3);
+    const tabs = getAllByRole('tab');
+    expect(tabs.length).toBe(3);
 
-		const titleInput = getByRole('textbox', { name: /^Title$/ }) as HTMLInputElement;
-		expect(titleInput).toBeTruthy();
-		expect(titleInput.value).toBe('Build Beautiful High-Performance Pages');
-	});
+    const titleInput = getByRole('textbox', { name: /^Title$/ }) as HTMLInputElement;
+    expect(titleInput).toBeTruthy();
+    expect(titleInput.value).toBe('Build Beautiful High-Performance Pages');
+  });
 
-	it('switches to Style tab and displays style controls', async () => {
-		const store = new EditorStore();
-		store.addBlock('hero');
-		const block = store.blocks[0]!;
-		store.selectBlock(block.id);
+  it('switches to Style tab and displays style controls', async () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+    const block = store.blocks[0]!;
+    store.selectBlock(block.id);
 
-		const { getByRole, queryByRole, getByText } = render(PropertiesPanel, { props: { store } });
+    const { getByRole, queryByRole, getByText } = render(PropertiesPanel, { props: { store } });
 
-		const styleTab = getByRole('tab', { name: 'Style' });
-		await fireEvent.click(styleTab);
+    const styleTab = getByRole('tab', { name: 'Style' });
+    await fireEvent.click(styleTab);
 
-		expect(queryByRole('textbox', { name: /^Title$/ })).toBeNull();
-		expect(getByText('Background Color')).toBeTruthy();
-		expect(getByText('Text Color')).toBeTruthy();
-		expect(getByText('Padding')).toBeTruthy();
-	});
+    expect(queryByRole('textbox', { name: /^Title$/ })).toBeNull();
+    expect(getByText('Background Color')).toBeTruthy();
+    expect(getByText('Text Color')).toBeTruthy();
+    expect(getByText('Padding')).toBeTruthy();
+  });
 
-	it('switches to Advanced tab and displays anchorId and customClass fields', async () => {
-		const store = new EditorStore();
-		store.addBlock('hero');
-		const block = store.blocks[0]!;
-		store.selectBlock(block.id);
+  it('switches to Advanced tab and displays anchorId and customClass fields', async () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+    const block = store.blocks[0]!;
+    store.selectBlock(block.id);
 
-		const { getByRole, queryByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+    const { getByRole, queryByRole, getByLabelText } = render(PropertiesPanel, {
+      props: { store },
+    });
 
-		const advancedTab = getByRole('tab', { name: 'Advanced' });
-		await fireEvent.click(advancedTab);
+    const advancedTab = getByRole('tab', { name: 'Advanced' });
+    await fireEvent.click(advancedTab);
 
-		expect(queryByRole('textbox', { name: /^Title$/ })).toBeNull();
-		expect(getByLabelText('Anchor ID')).toBeTruthy();
-		expect(getByLabelText('Custom CSS Classes')).toBeTruthy();
-	});
+    expect(queryByRole('textbox', { name: /^Title$/ })).toBeNull();
+    expect(getByLabelText('Anchor ID')).toBeTruthy();
+    expect(getByLabelText('Custom CSS Classes')).toBeTruthy();
+  });
 
-	it('editing title updates block content in editorStore', async () => {
-		const store = new EditorStore();
-		store.addBlock('hero');
-		const block = store.blocks[0]!;
-		store.selectBlock(block.id);
+  it('editing title updates block content in editorStore', async () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+    const block = store.blocks[0]!;
+    store.selectBlock(block.id);
 
-		const { getByRole } = render(PropertiesPanel, { props: { store } });
+    const { getByRole } = render(PropertiesPanel, { props: { store } });
 
-		const titleInput = getByRole('textbox', { name: /^Title$/ });
-		await fireEvent.input(titleInput, { target: { value: 'Updated Hero Title' } });
+    const titleInput = getByRole('textbox', { name: /^Title$/ });
+    await fireEvent.input(titleInput, { target: { value: 'Updated Hero Title' } });
 
-		expect(store.selectedBlock?.content.title).toBe('Updated Hero Title');
-	});
+    expect(store.selectedBlock?.content.title).toBe('Updated Hero Title');
+  });
 });

@@ -12,7 +12,9 @@
   let { label, value, settings, onchange }: Props = $props();
 
   let mode = $derived(value?.source ?? 'global');
-  let currentTokenId = $derived(value?.source === 'global' ? value.tokenId : (settings.colors[0]?.id ?? ''));
+  let currentTokenId = $derived(
+    value?.source === 'global' ? value.tokenId : (settings.colors[0]?.id ?? ''),
+  );
   let currentCustomVal = $derived(value?.source === 'custom' ? value.value : '#000000');
 
   function handleModeChange(newMode: 'global' | 'custom'): void {
@@ -138,7 +140,8 @@
     box-sizing: border-box;
   }
 
-  .form-select, .form-input {
+  .form-select,
+  .form-input {
     width: 100%;
     padding: 0.5rem;
     border: 1px solid #cbd5e1;

@@ -14,14 +14,14 @@
       top: '0px',
       right: '0px',
       bottom: '0px',
-      left: '0px'
-    }
+      left: '0px',
+    },
   );
 
   function updateSide(side: keyof SpacingValue, val: string): void {
     onchange({
       ...current,
-      [side]: val as CssLength
+      [side]: val as CssLength,
     });
   }
 </script>

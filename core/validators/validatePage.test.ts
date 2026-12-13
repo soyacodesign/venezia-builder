@@ -10,11 +10,11 @@ describe('core/validators/validatePage', () => {
   const validSettings: GlobalSettings = {
     colors: [
       { id: 'primary', name: 'Primary', value: '#ff5500' },
-      { id: 'secondary', name: 'Secondary', value: 'rgb(0, 0, 0)' }
+      { id: 'secondary', name: 'Secondary', value: 'rgb(0, 0, 0)' },
     ],
     fonts: [
       { id: 'heading', name: 'Heading', family: 'Inter', fallback: 'sans-serif', weights: [700] },
-      { id: 'body', name: 'Body', family: 'Roboto', fallback: 'sans-serif', weights: [400] }
+      { id: 'body', name: 'Body', family: 'Roboto', fallback: 'sans-serif', weights: [400] },
     ],
     typographyPresets: {
       heading: {
@@ -22,29 +22,29 @@ describe('core/validators/validatePage', () => {
         size: { desktop: '2rem' },
         weight: 700,
         lineHeight: '1.2',
-        letterSpacing: '0'
+        letterSpacing: '0',
       },
       body: {
         font: { source: 'global', tokenId: 'body' },
         size: { desktop: '1rem' },
         weight: 400,
         lineHeight: '1.5',
-        letterSpacing: '0'
+        letterSpacing: '0',
       },
       accent: {
         font: { source: 'global', tokenId: 'heading' },
         size: { desktop: '1rem' },
         weight: 700,
         lineHeight: '1.2',
-        letterSpacing: '0'
-      }
+        letterSpacing: '0',
+      },
     },
     layout: {
       containerWidth: 1200,
       sectionGap: '2rem',
-      breakpoints: { tablet: 768, mobile: 480 }
+      breakpoints: { tablet: 768, mobile: 480 },
     },
-    borderRadius: '4px'
+    borderRadius: '4px',
   };
 
   it('validatePage produce ValidatedPage para un defaultPage válido', () => {
@@ -83,7 +83,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'block_1',
       type: 'carousel', // diferido, no en BLOCK_TYPES
-      content: {}
+      content: {},
     });
 
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -104,8 +104,8 @@ describe('core/validators/validatePage', () => {
         badUrl1: 'javascript:alert(1)',
         badUrl2: 'data:text/html;base64,PHNjcmlwdD4=',
         badUrl3: 'http://insecure.com',
-        badUrl4: 'https://'
-      }
+        badUrl4: 'https://',
+      },
     });
 
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -118,8 +118,8 @@ describe('core/validators/validatePage', () => {
         url1: 'https://example.com/path?q=1#x',
         url2: 'mailto:test@example.com',
         url3: 'tel:+123456789',
-        url4: '#anchor-section'
-      }
+        url4: '#anchor-section',
+      },
     });
     expect(() => validatePage(validPage)).not.toThrow();
   });
@@ -134,9 +134,9 @@ describe('core/validators/validatePage', () => {
           src: 'http://insecure.com/pic.jpg',
           alt: '',
           width: -10,
-          height: 0
-        }
-      }
+          height: 0,
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
   });
@@ -151,9 +151,9 @@ describe('core/validators/validatePage', () => {
           src: 'https://cdn.example.com/hero.jpg',
           alt: 'Gym Banner',
           width: 1200,
-          height: 600
-        }
-      }
+          height: 600,
+        },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -164,7 +164,7 @@ describe('core/validators/validatePage', () => {
       id: 'feat_1',
       type: 'features',
       content: {},
-      advanced: { customClass: 'valid-class _another-one col-12' }
+      advanced: { customClass: 'valid-class _another-one col-12' },
     });
     expect(() => validatePage(page)).not.toThrow();
 
@@ -179,7 +179,7 @@ describe('core/validators/validatePage', () => {
       id: 'b_opacity',
       type: 'hero',
       content: {},
-      styles: { opacity: 1.5 }
+      styles: { opacity: 1.5 },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -200,9 +200,9 @@ describe('core/validators/validatePage', () => {
         gradient: {
           from: { source: 'global', tokenId: 'primary' },
           to: { source: 'global', tokenId: 'secondary' },
-          angle: 400
-        }
-      }
+          angle: 400,
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -223,9 +223,9 @@ describe('core/validators/validatePage', () => {
         border: {
           width: '2px',
           style: 'wavy' as unknown as BorderStyle,
-          color: { source: 'global', tokenId: 'primary' }
-        }
-      }
+          color: { source: 'global', tokenId: 'primary' },
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -248,9 +248,9 @@ describe('core/validators/validatePage', () => {
           size: { desktop: '1rem' },
           weight: 450 as unknown as FontWeight,
           lineHeight: '1.5',
-          letterSpacing: '0'
-        }
-      }
+          letterSpacing: '0',
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -274,9 +274,9 @@ describe('core/validators/validatePage', () => {
           size: { desktop: '1rem' },
           weight: 400,
           lineHeight: '1.5',
-          letterSpacing: '0'
-        }
-      }
+          letterSpacing: '0',
+        },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
 
@@ -301,8 +301,8 @@ describe('core/validators/validatePage', () => {
       content: {},
       styles: {
         borderRadius: '0',
-        padding: { top: '-0.5rem', right: '.5rem', bottom: '1.5em', left: '100%' }
-      }
+        padding: { top: '-0.5rem', right: '.5rem', bottom: '1.5em', left: '100%' },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
 
@@ -323,8 +323,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'custom', value: '@import "evil.css"' }
-      }
+        color: { source: 'custom', value: '@import "evil.css"' },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
 
@@ -343,7 +343,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'a b',
       type: 'hero',
-      content: {}
+      content: {},
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
 
@@ -366,8 +366,8 @@ describe('core/validators/validatePage', () => {
       content: {
         s1: 'vbscript:msgbox(1)',
         s2: 'ftp://files.example.com/doc.pdf',
-        s3: 'file:///C:/secrets.txt'
-      }
+        s3: 'file:///C:/secrets.txt',
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
   });
@@ -379,8 +379,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        margin: { top: 'auto', right: '1rem', bottom: '0', left: 'auto' }
-      }
+        margin: { top: 'auto', right: '1rem', bottom: '0', left: 'auto' },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
 
@@ -390,8 +390,13 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        padding: { top: 'auto', right: '1rem', bottom: '0', left: '1rem' } as unknown as SpacingValue
-      }
+        padding: {
+          top: 'auto',
+          right: '1rem',
+          bottom: '0',
+          left: '1rem',
+        } as unknown as SpacingValue,
+      },
     });
     expect(() => validatePage(badPaddingPage)).toThrow(PageValidationError);
   });
@@ -403,8 +408,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'global', tokenId: 'non_existent_color_id' }
-      }
+        color: { source: 'global', tokenId: 'non_existent_color_id' },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -438,9 +443,9 @@ describe('core/validators/validatePage', () => {
           name: 'Heading',
           family: 'Inter',
           fallback: 'sans-serif; } body{color:red}',
-          weights: [700]
-        }
-      ]
+          weights: [700],
+        },
+      ],
     });
     expectIssue(page, 'invalid_font_family');
   });
@@ -454,9 +459,9 @@ describe('core/validators/validatePage', () => {
           name: 'Heading',
           family: 'x} body{background:red}',
           fallback: 'sans-serif',
-          weights: [700]
-        }
-      ]
+          weights: [700],
+        },
+      ],
     });
     expectIssue(page, 'invalid_font_family');
   });
@@ -468,8 +473,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'custom', value: 'rgb(0,0,0); } body{color:red} /*' }
-      }
+        color: { source: 'custom', value: 'rgb(0,0,0); } body{color:red} /*' },
+      },
     });
     expectIssue(page, 'invalid_color');
   });
@@ -481,8 +486,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'custom', value: 'rgb(999, 0, 0)' }
-      }
+        color: { source: 'custom', value: 'rgb(999, 0, 0)' },
+      },
     });
     expectIssue(page, 'invalid_color');
   });
@@ -494,8 +499,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'custom', value: 'hsl(120, 100%, 150%)' }
-      }
+        color: { source: 'custom', value: 'hsl(120, 100%, 150%)' },
+      },
     });
     expectIssue(page, 'invalid_color');
   });
@@ -507,8 +512,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {},
       styles: {
-        color: { source: 'custom', value: 'rgba(0, 0, 0, 2)' }
-      }
+        color: { source: 'custom', value: 'rgba(0, 0, 0, 2)' },
+      },
     });
     expectIssue(page, 'invalid_color');
   });
@@ -525,9 +530,9 @@ describe('core/validators/validatePage', () => {
           size: { desktop: '1rem' },
           weight: 400,
           lineHeight: '1.5',
-          letterSpacing: '0'
-        }
-      }
+          letterSpacing: '0',
+        },
+      },
     });
     expectIssue(page, 'invalid_font_family');
   });
@@ -537,7 +542,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'b1',
       type: 'hero',
-      content: { link: 'javascript:alert(1)' }
+      content: { link: 'javascript:alert(1)' },
     });
     expectIssue(page, 'invalid_scheme');
   });
@@ -547,7 +552,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'b1',
       type: 'hero',
-      content: { anything: '//evil.example/x' }
+      content: { anything: '//evil.example/x' },
     });
     expectIssue(page, 'invalid_scheme');
   });
@@ -557,7 +562,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'b1',
       type: 'hero',
-      content: { x: '\tjavascript:alert(1)' }
+      content: { x: '\tjavascript:alert(1)' },
     });
     expectIssue(page, 'invalid_scheme');
   });
@@ -567,7 +572,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'b1',
       type: 'hero',
-      content: { partialImg: { src: 'https://example.com/test.jpg' } }
+      content: { partialImg: { src: 'https://example.com/test.jpg' } },
     });
     expectIssue(page, 'invalid_image');
   });
@@ -580,9 +585,9 @@ describe('core/validators/validatePage', () => {
         {
           '@type': 'Question',
           name: '</script><script>alert(1)</script>',
-          acceptedAnswer: { '@type': 'Answer', text: 'Safe answer' }
-        }
-      ]
+          acceptedAnswer: { '@type': 'Answer', text: 'Safe answer' },
+        },
+      ],
     });
     expectIssue(page, 'invalid_json_ld');
   });
@@ -592,7 +597,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'b1',
       type: 'hero',
-      content: { contact: 'mailto:x" onmouseover="alert(1)' }
+      content: { contact: 'mailto:x" onmouseover="alert(1)' },
     });
     expectIssue(page, 'invalid_scheme');
   });
@@ -607,7 +612,7 @@ describe('core/validators/validatePage', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push(
       { id: 'dup', type: 'hero', content: {} },
-      { id: 'dup', type: 'features', content: {} }
+      { id: 'dup', type: 'features', content: {} },
     );
     expectIssue(page, 'duplicate_block_id');
   });
@@ -620,8 +625,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: {
         subtitle: 'Horario: 08:00 a 20:00',
-        note: 'Sin URL'
-      }
+        note: 'Sin URL',
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -634,9 +639,9 @@ describe('core/validators/validatePage', () => {
         {
           '@type': 'Question',
           name: 'What are the opening hours?',
-          acceptedAnswer: { '@type': 'Answer', text: 'We are open from 8am to 8pm.' }
-        }
-      ]
+          acceptedAnswer: { '@type': 'Answer', text: 'We are open from 8am to 8pm.' },
+        },
+      ],
     });
     page.seo.jsonLd.push({
       '@type': 'ExerciseGym',
@@ -647,9 +652,9 @@ describe('core/validators/validatePage', () => {
         {
           dayOfWeek: ['Monday', 'Tuesday'],
           opens: '08:00',
-          closes: '20:00'
-        }
-      ]
+          closes: '20:00',
+        },
+      ],
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -666,14 +671,14 @@ describe('core/validators/validatePage', () => {
         border: {
           width: '1px',
           style: 'solid',
-          color: { source: 'custom', value: '#ff5500' }
+          color: { source: 'custom', value: '#ff5500' },
         },
         gradient: {
           from: { source: 'custom', value: 'var(--sb-c-primary)' },
           to: { source: 'custom', value: '#000000' },
-          angle: 90
-        }
-      }
+          angle: 90,
+        },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -687,8 +692,8 @@ describe('core/validators/validatePage', () => {
         website: 'https://example.com/path?q=1#x',
         email: 'mailto:info@gym.com',
         phone: 'tel:+584121234567',
-        section: '#seccion-contacto'
-      }
+        section: '#seccion-contacto',
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -699,7 +704,7 @@ describe('core/validators/validatePage', () => {
     page.blocks.push({
       id: 'p1',
       type: 'hero',
-      content: { actionUrl: maliciousPayload }
+      content: { actionUrl: maliciousPayload },
     });
 
     expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -728,11 +733,11 @@ describe('core/validators/validatePage', () => {
             {
               type: 'link',
               href: 'https://example.com/terms',
-              children: [{ text: 'Terms', italic: true }]
-            }
-          ]
-        }
-      }
+              children: [{ text: 'Terms', italic: true }],
+            },
+          ],
+        },
+      },
     });
     expect(() => validatePage(page)).not.toThrow();
   });
@@ -745,11 +750,9 @@ describe('core/validators/validatePage', () => {
       content: {
         answer: {
           type: 'paragraph',
-          children: [
-            { type: 'raw_html', html: '<script>' }
-          ]
-        }
-      }
+          children: [{ type: 'raw_html', html: '<script>' }],
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -772,11 +775,11 @@ describe('core/validators/validatePage', () => {
             {
               type: 'link',
               href: 'javascript:alert(1)',
-              children: [{ text: 'Click' }]
-            }
-          ]
-        }
-      }
+              children: [{ text: 'Click' }],
+            },
+          ],
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -795,11 +798,9 @@ describe('core/validators/validatePage', () => {
       content: {
         answer: {
           type: 'paragraph',
-          children: [
-            { text: 'Dangerous <img src="x"> markup' }
-          ]
-        }
-      }
+          children: [{ text: 'Dangerous <img src="x"> markup' }],
+        },
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -817,8 +818,8 @@ describe('core/validators/validatePage', () => {
       type: 'hero',
       content: { title: 'Test' },
       advanced: {
-        customClass: 'my-class sb-fake-token'
-      }
+        customClass: 'my-class sb-fake-token',
+      },
     });
     expect(() => validatePage(page)).toThrow(PageValidationError);
     try {
@@ -834,7 +835,7 @@ describe('core/validators/validatePage', () => {
     validPage.blocks.push({
       id: 'h1',
       type: 'hero',
-      content: { title: 'Valid Title', headingLevel: 1 }
+      content: { title: 'Valid Title', headingLevel: 1 },
     });
     expect(() => validatePage(validPage)).not.toThrow();
 
@@ -844,7 +845,7 @@ describe('core/validators/validatePage', () => {
       page.blocks.push({
         id: 'h1',
         type: 'hero',
-        content: { title: 'Test', headingLevel: bad as unknown as number }
+        content: { title: 'Test', headingLevel: bad as unknown as number },
       });
       expect(() => validatePage(page)).toThrow(PageValidationError);
       try {
@@ -905,7 +906,7 @@ describe('core/validators/validatePage', () => {
       page.blocks = Array.from({ length: 101 }, (_, i) => ({
         id: `b_${i}`,
         type: 'hero',
-        content: {}
+        content: {},
       }));
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -916,7 +917,7 @@ describe('core/validators/validatePage', () => {
       page.globalSettings.colors = Array.from({ length: 33 }, (_, i) => ({
         id: `c_${i}`,
         name: `Color ${i}`,
-        value: '#000000'
+        value: '#000000',
       }));
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -931,8 +932,8 @@ describe('core/validators/validatePage', () => {
           name: `Font ${i}`,
           family: 'Inter',
           fallback: 'sans-serif',
-          weights: [400] as FontWeight[]
-        }))
+          weights: [400] as FontWeight[],
+        })),
       ];
       const page = createDefaultPage(settings);
 
@@ -957,7 +958,7 @@ describe('core/validators/validatePage', () => {
       const page = createDefaultPage(structuredClone(validSettings));
       page.seo.jsonLd = Array.from({ length: 51 }, () => ({
         '@type': 'ExerciseGym' as const,
-        name: 'Gym'
+        name: 'Gym',
       }));
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -968,9 +969,7 @@ describe('core/validators/validatePage', () => {
       page.blocks.push({
         id: 'b_content',
         type: 'hero',
-        content: Object.fromEntries(
-          Array.from({ length: 201 }, (_, i) => [`k${i}`, 'x'])
-        )
+        content: Object.fromEntries(Array.from({ length: 201 }, (_, i) => [`k${i}`, 'x'])),
       });
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -986,9 +985,9 @@ describe('core/validators/validatePage', () => {
             src: 'https://example.com/a.jpg',
             alt: 'a'.repeat(501),
             width: 100,
-            height: 100
-          }
-        }
+            height: 100,
+          },
+        },
       });
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
@@ -1001,12 +1000,11 @@ describe('core/validators/validatePage', () => {
         type: 'hero',
         content: {},
         advanced: {
-          customClass: Array.from({ length: 21 }, (_, i) => `c${i}`).join(' ')
-        }
+          customClass: Array.from({ length: 21 }, (_, i) => `c${i}`).join(' '),
+        },
       });
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
     });
   });
 });
-

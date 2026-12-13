@@ -18,23 +18,23 @@ describe('svelte/blocks/lead_form/LeadFormRenderer (SSR)', () => {
         name: 'fullName',
         label: 'Full Name',
         type: 'text',
-        required: true
+        required: true,
       },
       {
         id: 'f-email',
         name: 'email',
         label: 'Email Address',
         type: 'email',
-        required: true
+        required: true,
       },
       {
         id: 'f-msg',
         name: 'notes',
         label: 'Additional Notes',
         type: 'textarea',
-        required: false
-      }
-    ]
+        required: false,
+      },
+    ],
   };
 
   it('renders semantic form, method POST, https action, label for and inputs without JS', () => {
@@ -43,8 +43,8 @@ describe('svelte/blocks/lead_form/LeadFormRenderer (SSR)', () => {
         id: 'test-form',
         content,
         styles: {},
-        advanced: {}
-      }
+        advanced: {},
+      },
     });
 
     const body = result.body;

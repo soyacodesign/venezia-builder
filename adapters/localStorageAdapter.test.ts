@@ -4,7 +4,7 @@ import {
   LocalStorageAdapter,
   StorageReadError,
   StorageUnavailableError,
-  type StorageLike
+  type StorageLike,
 } from './localStorageAdapter';
 import type { ValidatedPage } from '../core/types/page';
 
@@ -34,15 +34,42 @@ describe('adapters/localStorageAdapter', () => {
       colors: [],
       fonts: [],
       typographyPresets: {
-        heading: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '2rem' }, weight: 700, lineHeight: '1.2', letterSpacing: '0' },
-        body: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 400, lineHeight: '1.5', letterSpacing: '0' },
-        accent: { font: { source: 'custom', value: 'sans-serif' }, size: { desktop: '1rem' }, weight: 600, lineHeight: '1.4', letterSpacing: '0' }
+        heading: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '2rem' },
+          weight: 700,
+          lineHeight: '1.2',
+          letterSpacing: '0',
+        },
+        body: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '1rem' },
+          weight: 400,
+          lineHeight: '1.5',
+          letterSpacing: '0',
+        },
+        accent: {
+          font: { source: 'custom', value: 'sans-serif' },
+          size: { desktop: '1rem' },
+          weight: 600,
+          lineHeight: '1.4',
+          letterSpacing: '0',
+        },
       },
-      layout: { containerWidth: 1200, sectionGap: '2rem', breakpoints: { tablet: 768, mobile: 480 } },
-      borderRadius: '4px'
+      layout: {
+        containerWidth: 1200,
+        sectionGap: '2rem',
+        breakpoints: { tablet: 768, mobile: 480 },
+      },
+      borderRadius: '4px',
     },
     blocks: [],
-    seo: { title: 'Test', description: 'Desc', og: { title: 'Test', description: 'Desc' }, jsonLd: [] }
+    seo: {
+      title: 'Test',
+      description: 'Desc',
+      og: { title: 'Test', description: 'Desc' },
+      jsonLd: [],
+    },
   } as unknown as ValidatedPage;
 
   it('load devuelve null si la clave no existe o está vacía', async () => {

@@ -19,7 +19,7 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   testimonials: testimonialsSchema,
   lead_form: leadFormSchema,
   contact_info: contactInfoSchema,
-  faq: faqSchema
+  faq: faqSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {
