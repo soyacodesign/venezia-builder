@@ -33,7 +33,19 @@ export type MessageKey =
   | 'editor.undo'
   | 'editor.redo'
   | 'editor.canvas.empty'
-  | 'editor.canvas.label';
+  | 'editor.canvas.label'
+  | 'properties.panelLabel'
+  | 'properties.selectBlock'
+  | 'properties.tabs.content'
+  | 'properties.tabs.style'
+  | 'properties.tabs.advanced'
+  | 'properties.noEditor'
+  | 'properties.backgroundColor'
+  | 'properties.textColor'
+  | 'properties.padding'
+  | 'properties.anchorId'
+  | 'properties.customClass'
+  | 'properties.deleteBlock';
 
 export type Locale = 'en' | 'es';
 
@@ -72,6 +84,18 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.redo': 'Redo',
     'editor.canvas.empty': 'Start designing by adding blocks',
     'editor.canvas.label': 'Page canvas',
+    'properties.panelLabel': 'Properties Panel',
+    'properties.selectBlock': 'Select a block to edit its properties',
+    'properties.tabs.content': 'Content',
+    'properties.tabs.style': 'Style',
+    'properties.tabs.advanced': 'Advanced',
+    'properties.noEditor': 'No editor available for this block type.',
+    'properties.backgroundColor': 'Background Color',
+    'properties.textColor': 'Text Color',
+    'properties.padding': 'Padding',
+    'properties.anchorId': 'Anchor ID',
+    'properties.customClass': 'Custom CSS Classes',
+    'properties.deleteBlock': 'Delete Block',
   },
   es: {
     'settings.title': 'Configuración Global del Sitio',
@@ -107,5 +131,17 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.redo': 'Rehacer',
     'editor.canvas.empty': 'Comienza a diseñar agregando bloques',
     'editor.canvas.label': 'Lienzo de página',
+    'properties.panelLabel': 'Panel de Propiedades',
+    'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
+    'properties.tabs.content': 'Contenido',
+    'properties.tabs.style': 'Estilo',
+    'properties.tabs.advanced': 'Avanzado',
+    'properties.noEditor': 'No hay editor disponible para este tipo de bloque.',
+    'properties.backgroundColor': 'Color de Fondo',
+    'properties.textColor': 'Color de Texto',
+    'properties.padding': 'Relleno',
+    'properties.anchorId': 'ID de Ancla',
+    'properties.customClass': 'Clases CSS Personalizadas',
+    'properties.deleteBlock': 'Eliminar Bloque',
   },
 };

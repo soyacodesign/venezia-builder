@@ -9,6 +9,8 @@
   }
 
   const { label, value, onchange }: Props = $props();
+  const uid = $props.id();
+  const selectId = `icon-select-${uid}`;
 
   // Static lookup map for common icons to ensure safe rendering without dynamic evaluation
   const iconMap: Record<string, Component> = {
@@ -34,9 +36,9 @@
 </script>
 
 <div class="icon-control">
-  <label for="icon-select" class="icon-control__label">{label}</label>
+  <label for={selectId} class="icon-control__label">{label}</label>
   <div class="icon-control__input-group">
-    <select id="icon-select" class="icon-control__select" {value} onchange={handleChange}>
+    <select id={selectId} class="icon-control__select" {value} onchange={handleChange}>
       <option value="">(None)</option>
       {#each availableIcons as iconKey (iconKey)}
         <option value={iconKey}>{iconKey}</option>

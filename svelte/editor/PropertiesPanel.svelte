@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { EditorStore } from '../stores/editorStore.svelte';
   import type { SpacingValue, CssColor, TokenOrValue } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
+  import { t } from '../i18n';
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
@@ -16,10 +18,34 @@
   const { store }: Props = $props();
 
   type Tab = 'content' | 'style' | 'advanced';
+  const TAB_ORDER: Tab[] = ['content', 'style', 'advanced'];
+  const TAB_LABELS = {
+    content: 'properties.tabs.content',
+    style: 'properties.tabs.style',
+    advanced: 'properties.tabs.advanced',
+  } as const;
   let currentTab: Tab = $state('content');
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
+
+  async function handleTabKeydown(event: KeyboardEvent, tab: Tab): Promise<void> {
+    const index = TAB_ORDER.indexOf(tab);
+    let nextIndex: number;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TAB_ORDER.length;
+    else if (event.key === 'ArrowLeft')
+      nextIndex = (index - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TAB_ORDER.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextTab = TAB_ORDER[nextIndex];
+    if (!nextTab) return;
+    currentTab = nextTab;
+    await tick();
+    document.getElementById(`properties-tab-${nextTab}`)?.focus();
+  }
 
   function updateContent(newContent: Record<string, unknown>) {
     if (!selectedBlock) return;
@@ -37,46 +63,38 @@
   }
 </script>
 
-<aside class="properties-panel" aria-label="Properties Panel">
+<aside class="properties-panel" aria-label={t('properties.panelLabel')}>
   {#if !selectedBlock}
     <div class="properties-panel__empty">
-      <p>Select a block to edit its properties</p>
+      <p>{t('properties.selectBlock')}</p>
     </div>
   {:else}
-    <div class="properties-panel__tabs" role="tablist">
-      <button
-        type="button"
-        role="tab"
-        class="properties-panel__tab"
-        class:is-active={currentTab === 'content'}
-        aria-selected={currentTab === 'content'}
-        onclick={() => (currentTab = 'content')}
-      >
-        Content
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="properties-panel__tab"
-        class:is-active={currentTab === 'style'}
-        aria-selected={currentTab === 'style'}
-        onclick={() => (currentTab = 'style')}
-      >
-        Style
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="properties-panel__tab"
-        class:is-active={currentTab === 'advanced'}
-        aria-selected={currentTab === 'advanced'}
-        onclick={() => (currentTab = 'advanced')}
-      >
-        Advanced
-      </button>
+    <div class="properties-panel__tabs" role="tablist" aria-label={t('properties.panelLabel')}>
+      {#each TAB_ORDER as tab (tab)}
+        <button
+          type="button"
+          role="tab"
+          id={`properties-tab-${tab}`}
+          class="properties-panel__tab"
+          class:is-active={currentTab === tab}
+          aria-selected={currentTab === tab}
+          aria-controls={`properties-panel-${tab}`}
+          tabindex={currentTab === tab ? 0 : -1}
+          onclick={() => (currentTab = tab)}
+          onkeydown={(event) => handleTabKeydown(event, tab)}
+        >
+          {t(TAB_LABELS[tab])}
+        </button>
+      {/each}
     </div>
 
-    <div class="properties-panel__body">
+    <div
+      class="properties-panel__body"
+      role="tabpanel"
+      id={`properties-panel-${currentTab}`}
+      aria-labelledby={`properties-tab-${currentTab}`}
+      tabindex="0"
+    >
       {#if currentTab === 'content'}
         <div class="properties-panel__section">
           {#if selectedBlock.type === 'hero'}
@@ -103,13 +121,13 @@
               {/if}
             {/each}
           {:else}
-            <p>No editor available for this block type.</p>
+            <p>{t('properties.noEditor')}</p>
           {/if}
         </div>
       {:else if currentTab === 'style'}
         <div class="properties-panel__section">
           <ColorControl
-            label="Background Color"
+            label={t('properties.backgroundColor')}
             {...selectedBlock.styles?.backgroundColor
               ? { value: selectedBlock.styles.backgroundColor }
               : {}}
@@ -118,14 +136,14 @@
               updateStyles({ ...selectedBlock.styles, backgroundColor: val })}
           />
           <ColorControl
-            label="Text Color"
+            label={t('properties.textColor')}
             {...selectedBlock.styles?.color ? { value: selectedBlock.styles.color } : {}}
             settings={store.settings}
             onchange={(val: TokenOrValue<CssColor>) =>
               updateStyles({ ...selectedBlock.styles, color: val })}
           />
           <SpacingControl
-            label="Padding"
+            label={t('properties.padding')}
             {...selectedBlock.styles?.padding ? { value: selectedBlock.styles.padding } : {}}
             onchange={(val: SpacingValue) =>
               updateStyles({ ...selectedBlock.styles, padding: val })}
@@ -134,7 +152,7 @@
       {:else if currentTab === 'advanced'}
         <div class="properties-panel__section">
           <div class="form-group">
-            <label for="block-anchor-id" class="form-label">Anchor ID</label>
+            <label for="block-anchor-id" class="form-label">{t('properties.anchorId')}</label>
             <input
               id="block-anchor-id"
               type="text"
@@ -148,7 +166,7 @@
             />
           </div>
           <div class="form-group">
-            <label for="block-custom-class" class="form-label">Custom CSS Classes</label>
+            <label for="block-custom-class" class="form-label">{t('properties.customClass')}</label>
             <input
               id="block-custom-class"
               type="text"
@@ -166,7 +184,7 @@
             class="properties-panel__btn-delete"
             onclick={() => store.removeBlock(selectedBlock.id)}
           >
-            Delete Block
+            {t('properties.deleteBlock')}
           </button>
         </div>
       {/if}
