@@ -17,4 +17,5 @@ export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';
 export { validatePage } from '../core/validators/validatePage';
+export { extractSeo } from '../core/seo/extractSeo';
 export * from '../core/types';

@@ -7,6 +7,7 @@ import { validatePage } from '../../core/validators/validatePage';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
+import { extractSeo } from '../../core/seo/extractSeo';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 
@@ -249,8 +250,28 @@ export class EditorStore {
     this.isSaving = true;
     this.lastError = null;
     try {
+      const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
+      const currentSeo = this.currentPage.seo;
+      const og = {
+        title: currentSeo.og.title || extracted.og.title,
+        description: currentSeo.og.description || extracted.og.description,
+        ...(currentSeo.og.image
+          ? { image: currentSeo.og.image }
+          : extracted.og.image
+            ? { image: extracted.og.image }
+            : {}),
+      };
+      const nextSeo = {
+        ...currentSeo,
+        title: currentSeo.title || extracted.title,
+        description: currentSeo.description || extracted.description,
+        og,
+        jsonLd: extracted.jsonLd.length > 0 ? extracted.jsonLd : currentSeo.jsonLd,
+      };
+
       // Validate page before saving to produce a ValidatedPage (I3 / I4)
-      const validated: ValidatedPage = validatePage(this.currentPage);
+      const validated: ValidatedPage = validatePage({ ...this.currentPage, seo: nextSeo });
+      this.currentPage = validated;
       await adapter.save(validated);
       this.isDirty = false;
       return true;

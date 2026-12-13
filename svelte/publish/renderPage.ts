@@ -76,12 +76,26 @@ export function renderPublishedPage(
     jsonLdScript = `\n  <script type="application/ld+json">${jsonString}</script>`;
   }
 
+  const description = page.seo.description
+    ? `\n  <meta name="description" content="${escapeHtml(page.seo.description)}" />`
+    : '';
+  const ogTitle = escapeHtml(page.seo.og.title || page.seo.title);
+  const ogDescription = escapeHtml(page.seo.og.description || page.seo.description);
+  const ogImage = page.seo.og.image
+    ? `\n  <meta property="og:image" content="${escapeHtml(page.seo.og.image)}" />`
+    : '';
+  const canonical = page.seo.canonical
+    ? `\n  <link rel="canonical" href="${escapeHtml(page.seo.canonical)}" />`
+    : '';
+
   const rawHtml = `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(page.seo.language ?? 'en')}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${escapeHtml(page.seo.title || 'Published Page')}</title>
+  <title>${escapeHtml(page.seo.title || 'Published Page')}</title>${description}
+  <meta property="og:title" content="${ogTitle}" />
+  <meta property="og:description" content="${ogDescription}" />${ogImage}${canonical}
   <link rel="stylesheet" href="styles.css" />${jsonLdScript}
 </head>
 <body>
