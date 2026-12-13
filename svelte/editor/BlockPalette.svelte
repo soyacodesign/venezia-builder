@@ -1,6 +1,7 @@
 <script lang="ts">
   import { getBlockSchema } from '../../core/blocks/registry';
   import { BLOCK_TYPES, type BlockSchema } from '../../core/types/schema';
+  import { t } from '../i18n';
 
   interface Props {
     onadd: (type: string) => void;
@@ -13,24 +14,27 @@
   );
 </script>
 
-<aside class="block-palette" aria-label="Block Palette">
-  <h3 class="block-palette__title">Blocks</h3>
+<aside class="block-palette" aria-label={t('blockPalette.title')}>
+  <h3 class="block-palette__title">{t('blockPalette.title')}</h3>
   <div class="block-palette__list">
     {#each availableBlocks as block (block.type)}
       <div class="block-palette__item">
         <div class="block-palette__info">
           <span class="block-palette__item-title">{block.label}</span>
           <span class="block-palette__item-desc">
-            {block.category} · {block.properties.length} fields
+            {t('blockPalette.meta', {
+              category: block.category,
+              count: block.properties.length,
+            })}
           </span>
         </div>
         <button
           type="button"
           class="block-palette__btn-add"
           onclick={() => onadd(block.type)}
-          aria-label={`Add ${block.label} block`}
+          aria-label={t('blockPalette.addBlock', { name: block.label })}
         >
-          + Add
+          {t('blockPalette.add')}
         </button>
       </div>
     {/each}

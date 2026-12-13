@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { t } from '../i18n';
 
   export interface RepeaterItem {
     id: string;
@@ -46,27 +47,29 @@
       type="button"
       class="repeater-control__btn-add"
       onclick={handleAdd}
-      aria-label="Add item"
+      aria-label={t('repeater.add')}
     >
-      + Add
+      {t('repeater.addShort')}
     </button>
   </div>
 
   <div class="repeater-control__list">
     {#if items.length === 0}
-      <p class="repeater-control__empty">No items</p>
+      <p class="repeater-control__empty">{t('repeater.empty')}</p>
     {:else}
       {#each items as item, index (item.id)}
         <div class="repeater-control__item" data-testid="repeater-item">
           <div class="repeater-control__item-header">
-            <span class="repeater-control__item-title">Item {index + 1}</span>
+            <span class="repeater-control__item-title"
+              >{t('repeater.item', { index: index + 1 })}</span
+            >
             <div class="repeater-control__item-actions">
               <button
                 type="button"
                 class="repeater-control__btn-action"
                 disabled={index === 0}
                 onclick={() => handleMove(index, -1)}
-                aria-label={`Move item ${index + 1} up`}
+                aria-label={t('repeater.moveUp', { index: index + 1 })}
               >
                 ↑
               </button>
@@ -75,7 +78,7 @@
                 class="repeater-control__btn-action"
                 disabled={index === items.length - 1}
                 onclick={() => handleMove(index, 1)}
-                aria-label={`Move item ${index + 1} down`}
+                aria-label={t('repeater.moveDown', { index: index + 1 })}
               >
                 ↓
               </button>
@@ -83,7 +86,7 @@
                 type="button"
                 class="repeater-control__btn-action repeater-control__btn-action--danger"
                 onclick={() => handleRemove(index)}
-                aria-label={`Remove item ${index + 1}`}
+                aria-label={t('repeater.remove', { index: index + 1 })}
               >
                 ✕
               </button>
