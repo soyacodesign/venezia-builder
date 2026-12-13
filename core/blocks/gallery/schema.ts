@@ -31,10 +31,28 @@ export const gallerySchema: BlockSchema = {
       type: 'repeater',
       itemFields: [
         {
-          name: 'image',
-          label: 'Image',
-          type: 'image',
-          defaultValue: null,
+          name: 'src',
+          label: 'Image URL',
+          type: 'url',
+          defaultValue: '',
+        },
+        {
+          name: 'alt',
+          label: 'Alt Text',
+          type: 'text',
+          defaultValue: '',
+        },
+        {
+          name: 'width',
+          label: 'Width',
+          type: 'number',
+          defaultValue: 800,
+        },
+        {
+          name: 'height',
+          label: 'Height',
+          type: 'number',
+          defaultValue: 600,
         },
       ],
     },

@@ -900,6 +900,61 @@ describe('core/validators/validatePage', () => {
     });
   });
 
+  describe('validación por bloque (AUD-007)', () => {
+    it('rechaza contenido con tipos incorrectos', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_hero_bad',
+        type: 'hero',
+        content: { title: 123 },
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza action no HTTPS y tipos de campo no permitidos en lead_form', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_lead_bad',
+        type: 'lead_form',
+        content: {
+          action: 'http://insecure.example/contact',
+          fields: [{ id: 'f1', name: 'file', label: 'File', type: 'file', required: false }],
+        },
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (error) {
+        const issues = (error as PageValidationError).issues;
+        expect(issues.some((issue) => issue.code === 'invalid_scheme')).toBe(true);
+        expect(issues.some((issue) => issue.code === 'unknown_property')).toBe(true);
+      }
+    });
+
+    it('acepta una galería con ImageValue plano', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_gallery_ok',
+        type: 'gallery',
+        content: {
+          images: [
+            {
+              id: 'g1',
+              src: 'https://example.com/a.jpg',
+              alt: 'Gym floor',
+              width: 800,
+              height: 600,
+            },
+          ],
+        },
+      });
+
+      expect(() => validatePage(page)).not.toThrow();
+    });
+  });
+
   describe('límites de tamaño', () => {
     it('rechaza más de 100 bloques', () => {
       const page = createDefaultPage(structuredClone(validSettings));

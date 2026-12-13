@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { BLOCK_TYPES } from '../types/schema';
+import { getBlockSchema } from '../blocks/registry';
+import { BLOCK_TYPES, type PropertySchema } from '../types/schema';
 import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page';
 import type {
   GlobalSettings,
@@ -147,6 +148,17 @@ const PlainTextSchema = z
   .string()
   .max(2000)
   .refine(isSafePlainText, {
+    params: { code: 'invalid_custom_property' },
+  });
+
+function isSafeMultilineText(value: string): boolean {
+  return isSafePlainText(value.replace(/[\r\n\t]/g, ' '));
+}
+
+const ContentTextSchema = z
+  .string()
+  .max(2000)
+  .refine(isSafeMultilineText, {
     params: { code: 'invalid_custom_property' },
   });
 
@@ -312,6 +324,75 @@ const BlockSchema = z.object({
   advanced: AdvancedPropsSchema.optional(),
 });
 
+const BLOCK_CONTENT_SCHEMA_CACHE = new Map<string, z.ZodTypeAny>();
+
+function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
+  switch (property.type) {
+    case 'text':
+    case 'textarea':
+      return z.union([ContentTextSchema, z.array(ContentTextSchema).max(50)]).optional();
+    case 'url':
+      return z
+        .string()
+        .refine(isSafeUrl, { params: { code: 'invalid_scheme' } })
+        .optional();
+    case 'number': {
+      const schema =
+        property.name === 'headingLevel'
+          ? z.number().int().min(1).max(6)
+          : z.number().int().min(0).max(20000);
+      return schema.optional();
+    }
+    case 'boolean':
+      return z.boolean().optional();
+    case 'select':
+      return z
+        .string()
+        .max(200)
+        .refine((value) => (property.options ?? []).includes(value), {
+          params: { code: 'out_of_range' },
+        })
+        .optional();
+    case 'icon':
+      return z
+        .string()
+        .max(64)
+        .refine(isCssIdentifier, { params: { code: 'invalid_identifier' } })
+        .optional();
+    case 'image':
+      return z.union([ImageValueSchema, z.null()]).optional();
+    case 'richtext':
+      return z.unknown().optional();
+    case 'repeater': {
+      const itemShape: Record<string, z.ZodTypeAny> = {
+        id: CssIdentifierSchema.optional(),
+      };
+      for (const field of property.itemFields ?? []) {
+        itemShape[field.name] = buildPropertySchema(field);
+      }
+      return z.array(z.object(itemShape).passthrough()).max(50).optional();
+    }
+    default:
+      return z.unknown().optional();
+  }
+}
+
+function buildContentSchema(type: string): z.ZodTypeAny {
+  const cached = BLOCK_CONTENT_SCHEMA_CACHE.get(type);
+  if (cached) return cached;
+
+  const schema = getBlockSchema(type);
+  if (!schema) return z.record(z.string(), z.unknown());
+
+  const shape: Record<string, z.ZodTypeAny> = {};
+  for (const property of schema.properties) {
+    shape[property.name] = buildPropertySchema(property);
+  }
+  const built = z.object(shape).passthrough();
+  BLOCK_CONTENT_SCHEMA_CACHE.set(type, built);
+  return built;
+}
+
 const GlobalSettingsSchema = z.object({
   colors: z.array(GlobalColorItemSchema).max(32),
   fonts: z.array(GlobalFontItemSchema).max(16),
@@ -339,7 +420,7 @@ const JsonLdTextSchema = z
   .string()
   .min(1)
   .max(2000)
-  .refine(isSafePlainText, { params: { code: 'invalid_json_ld' } });
+  .refine(isSafeMultilineText, { params: { code: 'invalid_json_ld' } });
 
 const DayOfWeekSchema = z.enum([
   'Monday',
@@ -996,6 +1077,45 @@ export function validatePage(input: unknown): ValidatedPage {
       });
     } else {
       seenBlockIds.add(parsedBlock.id);
+    }
+
+    const contentResult = buildContentSchema(parsedBlock.type).safeParse(parsedBlock.content);
+    if (!contentResult.success) {
+      for (const issue of contentResult.error.issues) {
+        issues.push({
+          code: 'invalid_page',
+          path: `${basePath}.content.${issue.path.join('.')}`,
+          message: 'Invalid block content',
+        });
+      }
+    }
+
+    if (parsedBlock.type === 'lead_form') {
+      const action = parsedBlock.content['action'];
+      if (typeof action === 'string' && !isSafeHttpsUrl(action)) {
+        issues.push({
+          code: 'invalid_scheme',
+          path: `${basePath}.content.action`,
+          message: 'lead_form action must be an HTTPS URL',
+        });
+      }
+      const fields = parsedBlock.content['fields'];
+      if (Array.isArray(fields)) {
+        fields.forEach((field, fieldIndex) => {
+          if (!isRecord(field)) return;
+          const fieldType = field['type'];
+          if (
+            typeof fieldType === 'string' &&
+            !['text', 'email', 'tel', 'textarea'].includes(fieldType)
+          ) {
+            issues.push({
+              code: 'unknown_property',
+              path: `${basePath}.content.fields[${fieldIndex}].type`,
+              message: 'Unsupported lead form field type',
+            });
+          }
+        });
+      }
     }
 
     if (parsedBlock.styles !== undefined) {
