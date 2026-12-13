@@ -21,7 +21,7 @@ This guide describes how to add a block inside a Venezia Builder checkout.
 `BlockSchemaDefinition`:
 
 ```ts
-import type { BlockSchema } from '../../types/schema';
+import type { BlockSchema } from '../../types/schema.js';
 
 export const bannerSchema: BlockSchema = {
   type: 'banner',
@@ -49,9 +49,10 @@ export const bannerSchema: BlockSchema = {
 };
 ```
 
-`properties` drives the future schema-driven editor. Today, block content is
-validated by `validatePage` with the generic content scan; per-block Zod schemas
-are an F1 item.
+`properties` drives the schema-driven editor and `validatePage` builds a strict
+Zod schema from it. Any content key not declared in `properties` (or in a
+repeater's `itemFields`) fails with `unknown_property`, so keep defaults,
+templates and fixtures aligned with the schema.
 
 ## 2. Implement the SSR renderer
 
