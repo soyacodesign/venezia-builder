@@ -1,6 +1,7 @@
 <script lang="ts">
   import RepeaterControl, { type RepeaterItem } from '../../../controls/RepeaterControl.svelte';
   import IconControl from '../../../controls/IconControl.svelte';
+  import { t } from '../../../i18n';
 
   export interface FeatureItemContent extends RepeaterItem {
     id: string;
@@ -54,31 +55,31 @@
 
 <div class="features-editor">
   <div class="form-group">
-    <label class="form-label" for="features-title-input">Section Title</label>
+    <label class="form-label" for="features-title-input">{t('blocks.features.title')}</label>
     <input
       id="features-title-input"
       type="text"
       class="form-control"
       value={content.title ?? ''}
       oninput={(e) => updateField('title', e.currentTarget.value)}
-      placeholder="e.g. Why Train With Us"
+      placeholder={t('blocks.features.titlePlaceholder')}
     />
   </div>
 
   <div class="form-group">
-    <label class="form-label" for="features-subtitle-input">Subtitle</label>
+    <label class="form-label" for="features-subtitle-input">{t('blocks.features.subtitle')}</label>
     <textarea
       id="features-subtitle-input"
       class="form-control form-textarea"
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
-      placeholder="e.g. Top-tier coaching and modern facilities..."
+      placeholder={t('blocks.features.subtitlePlaceholder')}
       rows="2"></textarea>
   </div>
 
   <div class="form-group">
     <RepeaterControl
-      label="Features List"
+      label={t('blocks.features.items')}
       items={content.items ?? []}
       onchange={handleItemsChange}
       newItemFactory={createNewFeature}
@@ -87,7 +88,9 @@
         {@const feature = item as FeatureItemContent}
         <div class="feature-item-fields">
           <div class="form-group">
-            <label class="form-label" for="feat-title-{feature.id}">Title</label>
+            <label class="form-label" for="feat-title-{feature.id}"
+              >{t('blocks.features.itemTitle')}</label
+            >
             <input
               id="feat-title-{feature.id}"
               type="text"
@@ -97,7 +100,9 @@
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="feat-desc-{feature.id}">Description</label>
+            <label class="form-label" for="feat-desc-{feature.id}"
+              >{t('blocks.features.itemDescription')}</label
+            >
             <textarea
               id="feat-desc-{feature.id}"
               class="form-control form-textarea"
@@ -107,7 +112,7 @@
           </div>
           <div class="form-group">
             <IconControl
-              label="Icon"
+              label={t('blocks.features.itemIcon')}
               value={feature.icon}
               onchange={(val) => updateItemField(index, 'icon', val)}
             />

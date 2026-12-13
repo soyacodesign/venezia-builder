@@ -45,7 +45,41 @@ export type MessageKey =
   | 'properties.padding'
   | 'properties.anchorId'
   | 'properties.customClass'
-  | 'properties.deleteBlock';
+  | 'properties.deleteBlock'
+  | 'blocks.hero.title'
+  | 'blocks.hero.titlePlaceholder'
+  | 'blocks.hero.subtitle'
+  | 'blocks.hero.subtitlePlaceholder'
+  | 'blocks.hero.ctaText'
+  | 'blocks.hero.ctaTextPlaceholder'
+  | 'blocks.hero.ctaUrl'
+  | 'blocks.hero.ctaUrlPlaceholder'
+  | 'blocks.features.title'
+  | 'blocks.features.titlePlaceholder'
+  | 'blocks.features.subtitle'
+  | 'blocks.features.subtitlePlaceholder'
+  | 'blocks.features.items'
+  | 'blocks.features.itemTitle'
+  | 'blocks.features.itemDescription'
+  | 'blocks.features.itemIcon'
+  | 'blockPalette.title'
+  | 'blockPalette.add'
+  | 'blockPalette.addBlock'
+  | 'blockPalette.meta'
+  | 'repeater.add'
+  | 'repeater.addShort'
+  | 'repeater.empty'
+  | 'repeater.item'
+  | 'repeater.moveUp'
+  | 'repeater.moveDown'
+  | 'repeater.remove'
+  | 'schema.urlPlaceholder'
+  | 'schema.richtextPlaceholder'
+  | 'schema.imageUrl'
+  | 'schema.imageAlt'
+  | 'schema.imageWidth'
+  | 'schema.imageHeight'
+  | 'icon.none';
 
 export type Locale = 'en' | 'es';
 
@@ -96,6 +130,40 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.anchorId': 'Anchor ID',
     'properties.customClass': 'Custom CSS Classes',
     'properties.deleteBlock': 'Delete Block',
+    'blocks.hero.title': 'Title',
+    'blocks.hero.titlePlaceholder': 'Enter headline...',
+    'blocks.hero.subtitle': 'Subtitle',
+    'blocks.hero.subtitlePlaceholder': 'Enter supporting text...',
+    'blocks.hero.ctaText': 'Button Text',
+    'blocks.hero.ctaTextPlaceholder': 'e.g. Get Started',
+    'blocks.hero.ctaUrl': 'Button URL',
+    'blocks.hero.ctaUrlPlaceholder': 'https://... or #anchor',
+    'blocks.features.title': 'Section Title',
+    'blocks.features.titlePlaceholder': 'e.g. Why Train With Us',
+    'blocks.features.subtitle': 'Subtitle',
+    'blocks.features.subtitlePlaceholder': 'e.g. Top-tier coaching and modern facilities...',
+    'blocks.features.items': 'Features List',
+    'blocks.features.itemTitle': 'Title',
+    'blocks.features.itemDescription': 'Description',
+    'blocks.features.itemIcon': 'Icon',
+    'blockPalette.title': 'Blocks',
+    'blockPalette.add': 'Add',
+    'blockPalette.addBlock': 'Add {name} block',
+    'blockPalette.meta': '{category} · {count} fields',
+    'repeater.add': 'Add item',
+    'repeater.addShort': '+ Add',
+    'repeater.empty': 'No items',
+    'repeater.item': 'Item {index}',
+    'repeater.moveUp': 'Move item {index} up',
+    'repeater.moveDown': 'Move item {index} down',
+    'repeater.remove': 'Remove item {index}',
+    'schema.urlPlaceholder': 'https://...',
+    'schema.richtextPlaceholder': 'Plain text; rich formatting is preserved only when untouched',
+    'schema.imageUrl': 'URL',
+    'schema.imageAlt': 'Alt',
+    'schema.imageWidth': 'Width',
+    'schema.imageHeight': 'Height',
+    'icon.none': '(None)',
   },
   es: {
     'settings.title': 'Configuración Global del Sitio',
@@ -143,5 +211,41 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.anchorId': 'ID de Ancla',
     'properties.customClass': 'Clases CSS Personalizadas',
     'properties.deleteBlock': 'Eliminar Bloque',
+    'blocks.hero.title': 'Título',
+    'blocks.hero.titlePlaceholder': 'Escribe el titular...',
+    'blocks.hero.subtitle': 'Subtítulo',
+    'blocks.hero.subtitlePlaceholder': 'Escribe el texto de apoyo...',
+    'blocks.hero.ctaText': 'Texto del Botón',
+    'blocks.hero.ctaTextPlaceholder': 'Ej. Comenzar',
+    'blocks.hero.ctaUrl': 'URL del Botón',
+    'blocks.hero.ctaUrlPlaceholder': 'https://... o #ancla',
+    'blocks.features.title': 'Título de Sección',
+    'blocks.features.titlePlaceholder': 'Ej. Por qué entrenar con nosotros',
+    'blocks.features.subtitle': 'Subtítulo',
+    'blocks.features.subtitlePlaceholder':
+      'Ej. Entrenadores de primer nivel e instalaciones modernas...',
+    'blocks.features.items': 'Lista de Características',
+    'blocks.features.itemTitle': 'Título',
+    'blocks.features.itemDescription': 'Descripción',
+    'blocks.features.itemIcon': 'Icono',
+    'blockPalette.title': 'Bloques',
+    'blockPalette.add': 'Añadir',
+    'blockPalette.addBlock': 'Añadir bloque {name}',
+    'blockPalette.meta': '{category} · {count} campos',
+    'repeater.add': 'Añadir elemento',
+    'repeater.addShort': '+ Añadir',
+    'repeater.empty': 'Sin elementos',
+    'repeater.item': 'Elemento {index}',
+    'repeater.moveUp': 'Mover elemento {index} arriba',
+    'repeater.moveDown': 'Mover elemento {index} abajo',
+    'repeater.remove': 'Eliminar elemento {index}',
+    'schema.urlPlaceholder': 'https://...',
+    'schema.richtextPlaceholder':
+      'Texto plano; el formato enriquecido solo se conserva si no se edita',
+    'schema.imageUrl': 'URL',
+    'schema.imageAlt': 'Texto alternativo',
+    'schema.imageWidth': 'Ancho',
+    'schema.imageHeight': 'Alto',
+    'icon.none': '(Ninguno)',
   },
 };

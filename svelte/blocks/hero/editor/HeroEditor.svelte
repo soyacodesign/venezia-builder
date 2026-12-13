@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../../../i18n';
+
   export interface HeroContent {
     title?: string;
     subtitle?: string;
@@ -24,49 +26,49 @@
 
 <div class="hero-editor">
   <div class="form-group">
-    <label class="form-label" for="hero-title-input">Title</label>
+    <label class="form-label" for="hero-title-input">{t('blocks.hero.title')}</label>
     <input
       id="hero-title-input"
       type="text"
       class="form-control"
       value={content.title ?? ''}
       oninput={(e) => updateField('title', e.currentTarget.value)}
-      placeholder="Enter headline..."
+      placeholder={t('blocks.hero.titlePlaceholder')}
     />
   </div>
 
   <div class="form-group">
-    <label class="form-label" for="hero-subtitle-input">Subtitle</label>
+    <label class="form-label" for="hero-subtitle-input">{t('blocks.hero.subtitle')}</label>
     <textarea
       id="hero-subtitle-input"
       class="form-control form-textarea"
       value={content.subtitle ?? ''}
       oninput={(e) => updateField('subtitle', e.currentTarget.value)}
-      placeholder="Enter supporting text..."
+      placeholder={t('blocks.hero.subtitlePlaceholder')}
       rows="3"></textarea>
   </div>
 
   <div class="form-group">
-    <label class="form-label" for="hero-cta-text-input">Button Text</label>
+    <label class="form-label" for="hero-cta-text-input">{t('blocks.hero.ctaText')}</label>
     <input
       id="hero-cta-text-input"
       type="text"
       class="form-control"
       value={content.ctaText ?? ''}
       oninput={(e) => updateField('ctaText', e.currentTarget.value)}
-      placeholder="e.g. Get Started"
+      placeholder={t('blocks.hero.ctaTextPlaceholder')}
     />
   </div>
 
   <div class="form-group">
-    <label class="form-label" for="hero-cta-url-input">Button URL</label>
+    <label class="form-label" for="hero-cta-url-input">{t('blocks.hero.ctaUrl')}</label>
     <input
       id="hero-cta-url-input"
       type="text"
       class="form-control"
       value={content.ctaUrl ?? ''}
       oninput={(e) => updateField('ctaUrl', e.currentTarget.value)}
-      placeholder="https://... or #anchor"
+      placeholder={t('blocks.hero.ctaUrlPlaceholder')}
     />
   </div>
 </div>
