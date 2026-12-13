@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validatePage } from '../../core/validators/validatePage';
 import { renderPublishedPage } from '../../svelte/publish/renderPage';
+import { getPageBlockCss } from '../../svelte/publish/blockCss';
 
 describe('scripts/publish/fixture.test.ts (Publish Contract)', () => {
   const rootDir = process.cwd();
   const fixturePath = path.resolve(rootDir, 'scripts/publish/fixtures/gate-page.json');
-  const svelteBlocksDir = path.resolve(rootDir, 'svelte/blocks');
 
   it('gate-page.json passes validatePage without errors', () => {
     expect(fs.existsSync(fixturePath)).toBe(true);
@@ -19,17 +19,7 @@ describe('scripts/publish/fixture.test.ts (Publish Contract)', () => {
     const raw = JSON.parse(fs.readFileSync(fixturePath, 'utf-8'));
     const page = validatePage(raw);
 
-    // Cargar CSS de bloques presentes
-    let blockCss = '';
-    const loaded = new Set<string>();
-    for (const b of page.blocks) {
-      if (loaded.has(b.type)) continue;
-      loaded.add(b.type);
-      const cssPath = path.join(svelteBlocksDir, b.type, `${b.type}.styles.css`);
-      blockCss += '\n' + fs.readFileSync(cssPath, 'utf-8');
-    }
-
-    const result = renderPublishedPage(page, page.globalSettings, blockCss);
+    const result = renderPublishedPage(page, page.globalSettings, getPageBlockCss(page));
 
     // Verificación de CSS
     expect(result.css).toContain('.sb-hero-1 {');
@@ -53,16 +43,7 @@ describe('scripts/publish/fixture.test.ts (Publish Contract)', () => {
     page.seo.language = 'es';
     page.seo.canonical = 'https://example.com/pagina';
 
-    let blockCss = '';
-    const loaded = new Set<string>();
-    for (const b of page.blocks) {
-      if (loaded.has(b.type)) continue;
-      loaded.add(b.type);
-      blockCss +=
-        '\n' + fs.readFileSync(path.join(svelteBlocksDir, b.type, `${b.type}.styles.css`), 'utf-8');
-    }
-
-    const result = renderPublishedPage(page, page.globalSettings, blockCss);
+    const result = renderPublishedPage(page, page.globalSettings, getPageBlockCss(page));
 
     expect(result.html).toContain('<html lang="es">');
     expect(result.html).toContain('<meta name="description" content="Descripción publicada" />');
@@ -76,16 +57,7 @@ describe('scripts/publish/fixture.test.ts (Publish Contract)', () => {
     const page = validatePage(raw);
     page.seo.title = 'A & B <C>';
 
-    let blockCss = '';
-    const loaded = new Set<string>();
-    for (const b of page.blocks) {
-      if (loaded.has(b.type)) continue;
-      loaded.add(b.type);
-      blockCss +=
-        '\n' + fs.readFileSync(path.join(svelteBlocksDir, b.type, `${b.type}.styles.css`), 'utf-8');
-    }
-
-    const result = renderPublishedPage(page, page.globalSettings, blockCss);
+    const result = renderPublishedPage(page, page.globalSettings, getPageBlockCss(page));
 
     expect(result.html).toContain('<title>A &amp; B &lt;C&gt;</title>');
     expect(result.html).toContain('<div id="hero-anchor">');

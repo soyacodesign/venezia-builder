@@ -43,6 +43,11 @@
       "types": "./adapters/localStorageAdapter.ts",
       "default": "./adapters/localStorageAdapter.ts"
     },
+    "./adapters/supabase": {
+      "types": "./adapters/supabaseAdapter.ts",
+      "default": "./adapters/supabaseAdapter.ts"
+    },
+    "./templates/*.json": "./templates/*.json",
     "./styles.css": "./svelte/blocks/blocks.css"
   },
   "scripts": {
@@ -65,6 +70,9 @@
     "clsx": "2.1.1",
     "svelte-dnd-action": "0.9.79",
     "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

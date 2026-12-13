@@ -22,9 +22,27 @@ Map of block type to Svelte renderer component. Renderers accept `id`, `content`
 
 Returns the renderer for a block type, or `undefined` for an unknown type.
 
-### `renderPublishedPage(page: ValidatedPage, settings: GlobalSettings, blockCss: string)`
+### `renderPublishedPage(page: ValidatedPage, settings: GlobalSettings, blockCss?: string): { html, css }`
 
-Advanced API for the publish flow. Produces a standalone HTML string and the CSS for the page. The caller must aggregate the block stylesheets; use `scripts/publish.mjs` as the reference implementation.
+Produces a standalone HTML string and the CSS for the page. `blockCss` is
+optional: when omitted, the shared and per-block stylesheets for the page are
+added automatically through `getPageBlockCss()`. Pass a string only to replace
+that default (for example, to add custom block CSS).
+
+### `getPageBlockCss(page: Pick<ValidatedPage, 'blocks'>): string`
+
+Returns the shared CSS plus the CSS of every block type used on the page, each
+type deduplicated once.
+
+### `getBlockCss(types: Iterable<string>): string`
+
+Lower-level helper: returns shared CSS plus the CSS for the given block types.
+Unknown types are ignored.
+
+### `blockCssByType`
+
+Map of `BlockType` to its raw stylesheet. Use it only if you need to assemble
+CSS yourself.
 
 ---
 
@@ -76,9 +94,39 @@ import { LocalStorageAdapter } from 'venezia-builder/adapters/localStorage';
 const adapter = new LocalStorageAdapter({ key: 'storage_key' });
 ```
 
-### `SupabaseAdapter`
+### `SupabaseAdapter` (`venezia-builder/adapters/supabase`)
 
-The Supabase adapter source exists in `adapters/supabaseAdapter.ts`, but it is **not exported by the package yet** in 0.1.0. Do not import `venezia-builder/adapters/supabaseAdapter` until it is added to `exports`. Track this in `STATUS.md`.
+Structural adapter for an authenticated Supabase client. It does **not** import
+`@supabase/supabase-js`; you pass a client that implements `from(table).select().eq().maybeSingle()`
+and `from(table).upsert()`. RLS and the user session stay under your control.
+
+```ts
+import { createSupabaseAdapter } from 'venezia-builder/adapters/supabase';
+
+const adapter = createSupabaseAdapter({
+  client: supabase,
+  table: 'gym_landing_pages',
+  pageId: 'home',
+});
+```
+
+Use `SupabaseAdapter` directly if you prefer `new SupabaseAdapter(options)`.
+
+---
+
+## Templates (`venezia-builder/templates/*.json`)
+
+The four starter pages ship with the package and can be imported directly:
+
+```ts
+import traditionalGym from 'venezia-builder/templates/traditional_gym.json';
+import { validatePage } from 'venezia-builder';
+
+const page = validatePage(traditionalGym);
+```
+
+Always run imported JSON through `validatePage()` before saving it. Templates
+are data, not trusted code, and may lag behind schema changes.
 
 ---
 

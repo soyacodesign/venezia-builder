@@ -4,7 +4,7 @@ This guide explains how to install and integrate `venezia-builder` in a SvelteKi
 
 ## 1. Installation
 
-Ensure your project uses Node 22+ and Svelte 5:
+Ensure your project uses Node 22+ and Svelte 5 (`svelte` is a peer dependency, not bundled):
 
 ```bash
 pnpm add venezia-builder
@@ -73,7 +73,7 @@ In your public route `src/routes/[slug]/+page.svelte`:
 </main>
 ```
 
-This route renders the Svelte components. For a fully static HTML + CSS artifact, use the publish script. `renderPublishedPage()` is available but requires aggregated block CSS.
+This route renders the Svelte components. For a fully static HTML + CSS artifact, use the publish script. `renderPublishedPage()` is available and pulls the block CSS automatically; pass a third argument only to override it.
 
 ### JSON-LD
 

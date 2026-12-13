@@ -5,6 +5,7 @@ export { EditorStore } from './stores/editorStore.svelte';
 export { getLocale, setLocale, t } from './i18n';
 export type { Locale, MessageKey } from './i18n';
 export { renderPublishedPage } from './publish/renderPage';
+export { blockCssByType, getBlockCss, getPageBlockCss } from './publish/blockCss';
 export { blockRenderers, getBlockRenderer } from './blocks/registry';
 export { default as HeroRenderer } from './blocks/hero/HeroRenderer.svelte';
 export { default as FeaturesRenderer } from './blocks/features/FeaturesRenderer.svelte';

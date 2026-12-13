@@ -3,6 +3,7 @@ import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import { compileGlobalCss, compileBlockCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
+import { getPageBlockCss } from './blockCss';
 
 export interface RenderResult {
   html: string;
@@ -21,7 +22,7 @@ function escapeHtml(value: string): string {
 export function renderPublishedPage(
   page: ValidatedPage,
   settings: GlobalSettings,
-  blockCss: string,
+  blockCss: string = getPageBlockCss(page),
 ): RenderResult {
   const globalCss = compileGlobalCss(settings);
 

@@ -1,0 +1,50 @@
+// svelte/publish/blockCss.ts
+//
+// Public helper for the publish flow: returns the plain CSS required by a page
+// without reading files from disk. Vite consumers get the stylesheets inlined
+// at build time through `?raw` imports.
+import type { ValidatedPage } from '../../core/types/page';
+import type { BlockType } from '../../core/types/schema';
+import sharedCss from '../blocks/shared.styles.css?raw';
+import contactInfoCss from '../blocks/contact_info/contact_info.styles.css?raw';
+import faqCss from '../blocks/faq/faq.styles.css?raw';
+import featuresCss from '../blocks/features/features.styles.css?raw';
+import galleryCss from '../blocks/gallery/gallery.styles.css?raw';
+import heroCss from '../blocks/hero/hero.styles.css?raw';
+import leadFormCss from '../blocks/lead_form/lead_form.styles.css?raw';
+import plansCss from '../blocks/plans/plans.styles.css?raw';
+import schedulesCss from '../blocks/schedules/schedules.styles.css?raw';
+import testimonialsCss from '../blocks/testimonials/testimonials.styles.css?raw';
+
+export const blockCssByType: Record<BlockType, string> = {
+  hero: heroCss,
+  features: featuresCss,
+  faq: faqCss,
+  testimonials: testimonialsCss,
+  plans: plansCss,
+  schedules: schedulesCss,
+  gallery: galleryCss,
+  contact_info: contactInfoCss,
+  lead_form: leadFormCss,
+};
+
+export function getBlockCss(types: Iterable<string>): string {
+  const parts: string[] = [];
+  const shared = sharedCss.trim();
+  if (shared) parts.push(shared);
+
+  const seen = new Set<string>();
+  for (const type of types) {
+    if (seen.has(type)) continue;
+    seen.add(type);
+
+    const css = blockCssByType[type as BlockType];
+    if (css && css.trim()) parts.push(css.trim());
+  }
+
+  return parts.join('\n\n');
+}
+
+export function getPageBlockCss(page: Pick<ValidatedPage, 'blocks'>): string {
+  return getBlockCss(page.blocks.map((block) => block.type));
+}

@@ -16,6 +16,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    css: true,
     deps: {
       optimizer: {
         ssr: {

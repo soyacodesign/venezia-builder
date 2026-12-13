@@ -32,31 +32,7 @@ const rawJson = JSON.parse(fs.readFileSync(pageJsonPath, 'utf-8'));
 const page: ValidatedPage = validatePage(rawJson);
 const settings = page.globalSettings;
 
-// Cargar CSS plano de los bloques presentes en la página
-const svelteBlocksDir = path.resolve(process.cwd(), 'svelte/blocks');
-const loadedTypes = new Set<string>();
-
-// Shared cross-block utilities (deduped containers, titles, subtitles, section padding)
-const sharedCssPath = path.join(svelteBlocksDir, 'shared.styles.css');
-let aggregatedBlockCss = fs.existsSync(sharedCssPath)
-  ? fs.readFileSync(sharedCssPath, 'utf-8').trim()
-  : '';
-
-for (const block of page.blocks) {
-  if (loadedTypes.has(block.type)) continue;
-  loadedTypes.add(block.type);
-
-  const cssFilePath = path.join(svelteBlocksDir, block.type, `${block.type}.styles.css`);
-  if (!fs.existsSync(cssFilePath)) {
-    process.stderr.write(`Error: missing styles file for block "${block.type}": ${cssFilePath}\n`);
-    process.exit(1);
-  }
-
-  const content = fs.readFileSync(cssFilePath, 'utf-8').trim();
-  aggregatedBlockCss += '\n' + content;
-}
-
-const result = renderPublishedPage(page, settings, aggregatedBlockCss);
+const result = renderPublishedPage(page, settings);
 
 const minified = result.css
   .replace(/\/\*[\s\S]*?\*\//g, '')

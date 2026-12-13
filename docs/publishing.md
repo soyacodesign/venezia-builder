@@ -11,8 +11,12 @@ The publish flow turns a `ValidatedPage` into standalone HTML + CSS:
 2. **SSR rendering:** `render()` from `svelte/server` renders each block; Svelte hydration markers are stripped.
 3. **CSS aggregation:**
    - `:root` variables from `compileGlobalCss()`.
-   - Plain block styles from `svelte/blocks/<type>/<type>.styles.css`.
+   - Plain block styles from `svelte/blocks/shared.styles.css` and
+     `svelte/blocks/<type>/<type>.styles.css`.
    - `.sb-<id>` overrides from `compileBlockCss()`.
+   - `getPageBlockCss(page)` returns shared + per-block CSS, so
+     `renderPublishedPage(page, settings)` works without reading files. Pass a
+     third argument only to override that CSS.
 4. **Anchors:** a block with `advanced.anchorId` is wrapped with that id.
 5. **SEO:** the title is escaped and `page.seo.jsonLd` is serialized into
    `<script type="application/ld+json">` with `<` escaped as `\u003c`.
