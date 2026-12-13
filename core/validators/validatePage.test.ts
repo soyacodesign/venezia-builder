@@ -898,5 +898,115 @@ describe('core/validators/validatePage', () => {
       }
     });
   });
+
+  describe('límites de tamaño', () => {
+    it('rechaza más de 100 bloques', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks = Array.from({ length: 101 }, (_, i) => ({
+        id: `b_${i}`,
+        type: 'hero',
+        content: {}
+      }));
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza más de 32 colores globales', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.globalSettings.colors = Array.from({ length: 33 }, (_, i) => ({
+        id: `c_${i}`,
+        name: `Color ${i}`,
+        value: '#000000'
+      }));
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza más de 16 fuentes globales', () => {
+      const settings = structuredClone(validSettings);
+      settings.fonts = [
+        ...settings.fonts,
+        ...Array.from({ length: 15 }, (_, i) => ({
+          id: `f_${i}`,
+          name: `Font ${i}`,
+          family: 'Inter',
+          fallback: 'sans-serif',
+          weights: [400] as FontWeight[]
+        }))
+      ];
+      const page = createDefaultPage(settings);
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza más de 9 pesos por fuente', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.globalSettings.fonts[0]!.weights = [100, 200, 300, 400, 500, 600, 700, 800, 900, 400];
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza SEO title de más de 2000 caracteres', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.seo.title = 'a'.repeat(2001);
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza más de 50 nodos JSON-LD', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.seo.jsonLd = Array.from({ length: 51 }, () => ({
+        '@type': 'ExerciseGym' as const,
+        name: 'Gym'
+      }));
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza content con más de 200 claves', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_content',
+        type: 'hero',
+        content: Object.fromEntries(
+          Array.from({ length: 201 }, (_, i) => [`k${i}`, 'x'])
+        )
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza alt de imagen de más de 500 caracteres', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_image',
+        type: 'hero',
+        content: {
+          image: {
+            src: 'https://example.com/a.jpg',
+            alt: 'a'.repeat(501),
+            width: 100,
+            height: 100
+          }
+        }
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
+    it('rechaza customClass con más de 20 tokens', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_class',
+        type: 'hero',
+        content: {},
+        advanced: {
+          customClass: Array.from({ length: 21 }, (_, i) => `c${i}`).join(' ')
+        }
+      });
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+  });
 });
 

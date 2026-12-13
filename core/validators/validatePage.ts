@@ -101,31 +101,31 @@ function isValidationCode(value: unknown): value is ValidationCode {
   return typeof value === 'string' && VALIDATION_CODES.includes(value);
 }
 
-const CssIdentifierSchema = z.string().refine(isCssIdentifier, {
+const CssIdentifierSchema = z.string().max(64).refine(isCssIdentifier, {
   params: { code: 'invalid_identifier' }
 });
 
-const CssLengthSchema = z.string().refine(isCssLength, {
+const CssLengthSchema = z.string().max(32).refine(isCssLength, {
   params: { code: 'invalid_length' }
 });
 
-const CssLengthOrAutoSchema = z.string().refine(isCssLengthOrAuto, {
+const CssLengthOrAutoSchema = z.string().max(32).refine(isCssLengthOrAuto, {
   params: { code: 'invalid_length' }
 });
 
-const CssUnitlessOrLengthSchema = z.string().refine(isCssUnitlessOrLength, {
+const CssUnitlessOrLengthSchema = z.string().max(32).refine(isCssUnitlessOrLength, {
   params: { code: 'invalid_length' }
 });
 
-const SafeColorSchema = z.string().refine(isSafeColorValue, {
+const SafeColorSchema = z.string().max(64).refine(isSafeColorValue, {
   params: { code: 'invalid_color' }
 });
 
-const SafeFontFamilySchema = z.string().refine(isSafeFontFamily, {
+const SafeFontFamilySchema = z.string().max(160).refine(isSafeFontFamily, {
   params: { code: 'invalid_font_family' }
 });
 
-const PlainTextSchema = z.string().refine(isSafePlainText, {
+const PlainTextSchema = z.string().max(2000).refine(isSafePlainText, {
   params: { code: 'invalid_custom_property' }
 });
 
@@ -226,10 +226,14 @@ const StylePropsSchema = z.object({
 const AdvancedPropsSchema = z.object({
   customClass: z
     .string()
+    .max(200)
     .refine(
       (val) => {
         const tokens = val.trim().split(/\s+/).filter((t) => t.length > 0);
-        return tokens.every((token) => isCssIdentifier(token) && !token.startsWith('sb-'));
+        return (
+          tokens.length <= 20 &&
+          tokens.every((token) => isCssIdentifier(token) && !token.startsWith('sb-'))
+        );
       },
       {
         params: { code: 'invalid_custom_class' }
@@ -248,9 +252,13 @@ const AdvancedPropsSchema = z.object({
 
 const ImageValueSchema = z.object({
   src: z.string().refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } }),
-  alt: z.string().min(1).refine(isSafePlainText, { params: { code: 'invalid_image' } }),
-  width: z.number().positive(),
-  height: z.number().positive()
+  alt: z
+    .string()
+    .min(1)
+    .max(500)
+    .refine(isSafePlainText, { params: { code: 'invalid_image' } }),
+  width: z.number().positive().max(20000),
+  height: z.number().positive().max(20000)
 });
 
 const GlobalColorItemSchema = z.object({
@@ -264,24 +272,29 @@ const GlobalFontItemSchema = z.object({
   name: PlainTextSchema,
   family: SafeFontFamilySchema,
   fallback: SafeFontFamilySchema,
-  weights: z.array(FontWeightSchema)
+  weights: z.array(FontWeightSchema).max(9)
 });
 
 const BlockSchema = z.object({
   id: CssIdentifierSchema,
   type: z
     .string()
+    .max(64)
     .refine((value) => BLOCK_TYPE_SET.has(value), {
       params: { code: 'unknown_block_type' }
     }),
-  content: z.record(z.string(), z.unknown()),
+  content: z
+    .record(z.string(), z.unknown())
+    .refine((value) => Object.keys(value).length <= 200, {
+      params: { code: 'out_of_range' }
+    }),
   styles: StylePropsSchema.optional(),
   advanced: AdvancedPropsSchema.optional()
 });
 
 const GlobalSettingsSchema = z.object({
-  colors: z.array(GlobalColorItemSchema),
-  fonts: z.array(GlobalFontItemSchema),
+  colors: z.array(GlobalColorItemSchema).max(32),
+  fonts: z.array(GlobalFontItemSchema).max(16),
   typographyPresets: z.object({
     heading: TypographyValueSchema,
     body: TypographyValueSchema,
@@ -323,7 +336,7 @@ const TimeOfDaySchema = z.string().refine((value) => TIME_OF_DAY_REGEX.test(valu
 });
 
 const OpeningHoursSchema = z.object({
-  dayOfWeek: z.array(DayOfWeekSchema).min(1),
+  dayOfWeek: z.array(DayOfWeekSchema).min(1).max(7),
   opens: TimeOfDaySchema,
   closes: TimeOfDaySchema
 });
@@ -339,7 +352,7 @@ const FaqQuestionSchema = z.object({
 
 const FaqPageSchema = z.object({
   '@type': z.literal('FAQPage'),
-  mainEntity: z.array(FaqQuestionSchema)
+  mainEntity: z.array(FaqQuestionSchema).max(100)
 });
 
 const LocalBusinessSchema = z.object({
@@ -347,7 +360,7 @@ const LocalBusinessSchema = z.object({
   name: JsonLdTextSchema,
   address: JsonLdTextSchema.optional(),
   telephone: JsonLdTextSchema.optional(),
-  openingHoursSpecification: z.array(OpeningHoursSchema).optional()
+  openingHoursSpecification: z.array(OpeningHoursSchema).max(14).optional()
 });
 
 const JsonLdNodeSchema = z.union([FaqPageSchema, LocalBusinessSchema]);
@@ -360,7 +373,7 @@ const SeoSchema = z.object({
     description: PlainTextSchema,
     image: z.string().refine(isSafeHttpsUrl, { params: { code: 'invalid_image' } }).optional()
   }),
-  jsonLd: z.array(JsonLdNodeSchema)
+  jsonLd: z.array(JsonLdNodeSchema).max(50)
 });
 
 const PageSchema = z.object({
@@ -370,7 +383,7 @@ const PageSchema = z.object({
       params: { code: 'unsupported_schema_version' }
     }),
   globalSettings: GlobalSettingsSchema,
-  blocks: z.array(BlockSchema),
+  blocks: z.array(BlockSchema).max(100),
   seo: SeoSchema
 });
 
