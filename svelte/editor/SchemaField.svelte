@@ -1,0 +1,256 @@
+<script lang="ts">
+  import type { PropertySchema } from '../../core/types/schema';
+  import IconControl from '../controls/IconControl.svelte';
+
+  interface Props {
+    property: PropertySchema;
+    value: unknown;
+    onchange: (value: unknown) => void;
+  }
+
+  const { property, value, onchange }: Props = $props();
+  const uid = $props.id();
+  const fieldId = `schema-${uid}`;
+
+  function isRecord(input: unknown): input is Record<string, unknown> {
+    return typeof input === 'object' && input !== null && !Array.isArray(input);
+  }
+
+  function toText(input: unknown): string {
+    if (typeof input === 'string') return input;
+    if (Array.isArray(input)) return input.map((item) => String(item)).join('\n');
+    if (input === null || input === undefined) return '';
+    return String(input);
+  }
+
+  function toNumber(input: unknown): number {
+    const parsed = typeof input === 'number' ? input : Number(input);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function toImage(input: unknown): {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  } {
+    const record = isRecord(input) ? input : {};
+    return {
+      src: typeof record['src'] === 'string' ? record['src'] : '',
+      alt: typeof record['alt'] === 'string' ? record['alt'] : '',
+      width: typeof record['width'] === 'number' ? record['width'] : 1,
+      height: typeof record['height'] === 'number' ? record['height'] : 1,
+    };
+  }
+
+  function toPlainText(input: unknown): string {
+    if (typeof input === 'string') return input;
+    if (Array.isArray(input)) return input.map(toPlainText).join('\n');
+    if (isRecord(input)) {
+      if (typeof input['text'] === 'string') return input['text'];
+      if (Array.isArray(input['children'])) {
+        return input['children'].map(toPlainText).join('');
+      }
+    }
+    return '';
+  }
+
+  const textValue = $derived(toText(value));
+  const numberValue = $derived(toNumber(value));
+  const booleanValue = $derived(value === true);
+  const selectValue = $derived(typeof value === 'string' ? value : '');
+  const imageValue = $derived(toImage(value));
+  const richTextValue = $derived(toPlainText(value));
+
+  function updateText(event: Event): void {
+    onchange((event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value);
+  }
+
+  function updateNumber(event: Event): void {
+    onchange(Number((event.currentTarget as HTMLInputElement).value));
+  }
+
+  function updateBoolean(event: Event): void {
+    onchange((event.currentTarget as HTMLInputElement).checked);
+  }
+
+  function updateImage(patch: Partial<ReturnType<typeof toImage>>): void {
+    onchange({ ...imageValue, ...patch });
+  }
+</script>
+
+{#if property.type === 'boolean'}
+  <label class="schema-check" for={fieldId}>
+    <input id={fieldId} type="checkbox" checked={booleanValue} onchange={updateBoolean} />
+    <span>{property.label}</span>
+  </label>
+{:else}
+  <div class="schema-field">
+    <label class="schema-label" for={fieldId}>{property.label}</label>
+
+    {#if property.type === 'textarea'}
+      <textarea
+        id={fieldId}
+        class="schema-input schema-textarea"
+        rows="3"
+        value={textValue}
+        oninput={updateText}></textarea>
+    {:else if property.type === 'richtext'}
+      <textarea
+        id={fieldId}
+        class="schema-input schema-textarea"
+        rows="3"
+        value={richTextValue}
+        oninput={updateText}
+        placeholder="Plain text; rich formatting is preserved only when untouched"></textarea>
+    {:else if property.type === 'number'}
+      <input
+        id={fieldId}
+        class="schema-input"
+        type="number"
+        value={numberValue}
+        oninput={updateNumber}
+      />
+    {:else if property.type === 'url'}
+      <input
+        id={fieldId}
+        class="schema-input"
+        type="url"
+        value={textValue}
+        oninput={updateText}
+        placeholder="https://..."
+      />
+    {:else if property.type === 'icon'}
+      <IconControl label={property.label} value={textValue} onchange={(value) => onchange(value)} />
+    {:else if property.type === 'image'}
+      <div class="schema-image">
+        <label class="schema-sublabel" for={`${fieldId}-src`}>
+          URL
+          <input
+            id={`${fieldId}-src`}
+            class="schema-input"
+            type="url"
+            value={imageValue.src}
+            oninput={(event) => updateImage({ src: event.currentTarget.value })}
+            placeholder="https://..."
+          />
+        </label>
+        <label class="schema-sublabel" for={`${fieldId}-alt`}>
+          Alt
+          <input
+            id={`${fieldId}-alt`}
+            class="schema-input"
+            type="text"
+            value={imageValue.alt}
+            oninput={(event) => updateImage({ alt: event.currentTarget.value })}
+          />
+        </label>
+        <div class="schema-image-size">
+          <label class="schema-sublabel" for={`${fieldId}-width`}>
+            Width
+            <input
+              id={`${fieldId}-width`}
+              class="schema-input"
+              type="number"
+              min="1"
+              value={imageValue.width}
+              oninput={(event) => updateImage({ width: Number(event.currentTarget.value) })}
+            />
+          </label>
+          <label class="schema-sublabel" for={`${fieldId}-height`}>
+            Height
+            <input
+              id={`${fieldId}-height`}
+              class="schema-input"
+              type="number"
+              min="1"
+              value={imageValue.height}
+              oninput={(event) => updateImage({ height: Number(event.currentTarget.value) })}
+            />
+          </label>
+        </div>
+      </div>
+    {:else if property.type === 'select'}
+      <select
+        id={fieldId}
+        class="schema-input"
+        value={selectValue}
+        onchange={(event) => onchange(event.currentTarget.value)}
+      >
+        {#each property.options ?? [] as option (option)}
+          <option value={option}>{option}</option>
+        {/each}
+      </select>
+    {:else}
+      <input id={fieldId} class="schema-input" type="text" value={textValue} oninput={updateText} />
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .schema-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .schema-label,
+  .schema-sublabel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .schema-sublabel {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .schema-input {
+    min-height: 44px;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.25rem;
+    box-sizing: border-box;
+  }
+
+  .schema-textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
+  .schema-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .schema-check input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .schema-image {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+  }
+
+  .schema-image-size {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+</style>

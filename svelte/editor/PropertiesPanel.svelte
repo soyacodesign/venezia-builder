@@ -1,10 +1,13 @@
 <script lang="ts">
   import type { EditorStore } from '../stores/editorStore.svelte';
   import type { SpacingValue, CssColor, TokenOrValue } from '../../core/types/styles';
+  import { getBlockSchema } from '../../core/blocks/registry';
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
   import SpacingControl from '../controls/SpacingControl.svelte';
+  import SchemaField from './SchemaField.svelte';
+  import SchemaRepeater from './SchemaRepeater.svelte';
 
   interface Props {
     store: EditorStore;
@@ -16,6 +19,7 @@
   let currentTab: Tab = $state('content');
 
   const selectedBlock = $derived(store.selectedBlock);
+  const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
 
   function updateContent(newContent: Record<string, unknown>) {
     if (!selectedBlock) return;
@@ -79,6 +83,25 @@
             <HeroEditor content={selectedBlock.content} onchange={updateContent} />
           {:else if selectedBlock.type === 'features'}
             <FeaturesEditor content={selectedBlock.content} onchange={updateContent} />
+          {:else if blockSchema}
+            {#each blockSchema.properties as property (property.name)}
+              {@const rawValue = selectedBlock.content[property.name]}
+              {#if property.type === 'repeater'}
+                <SchemaRepeater
+                  {property}
+                  items={Array.isArray(rawValue)
+                    ? (rawValue as Array<Record<string, unknown>>)
+                    : []}
+                  onchange={(items) => updateContent({ [property.name]: items })}
+                />
+              {:else}
+                <SchemaField
+                  {property}
+                  value={rawValue}
+                  onchange={(value) => updateContent({ [property.name]: value })}
+                />
+              {/if}
+            {/each}
           {:else}
             <p>No editor available for this block type.</p>
           {/if}
