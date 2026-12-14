@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 — 2026-12-14
+
+### Patch Changes
+
+- Barra de widgets rediseñada tipo Elementor: buscador, cuadrícula compacta de
+  2 columnas con icono y nombre, y categorías plegables.
+- Site Settings colapsado por defecto y alternancia con la paleta para liberar
+  espacio del canvas; eliminado el overflow horizontal del editor.
+- Historial de versiones más claro: oculta el borrador vacío y distingue el
+  estado de cada versión publicada.
+
 ## 0.1.1 — 2026-12-14
 
 Versión incremental. La API sigue siendo pre-release y 1.0 queda aparcado hasta
