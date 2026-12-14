@@ -24,6 +24,7 @@ export { default as DividerRenderer } from './blocks/divider/DividerRenderer.sve
 export { default as SpacerRenderer } from './blocks/spacer/SpacerRenderer.svelte';
 export { default as NavbarRenderer } from './blocks/navbar/NavbarRenderer.svelte';
 export { default as ColumnsRenderer } from './blocks/columns/ColumnsRenderer.svelte';
+export { default as ContainerRenderer } from './blocks/container/ContainerRenderer.svelte';
 export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';

@@ -17,6 +17,7 @@ import { dividerSchema } from './divider/schema.js';
 import { spacerSchema } from './spacer/schema.js';
 import { navbarSchema } from './navbar/schema.js';
 import { columnsSchema } from './columns/schema.js';
+import { containerSchema } from './container/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
@@ -36,6 +37,7 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   spacer: spacerSchema,
   navbar: navbarSchema,
   columns: columnsSchema,
+  container: containerSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {

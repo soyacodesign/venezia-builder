@@ -9,6 +9,7 @@ import type {
   OpeningHoursSpecification,
 } from '../types/seo.js';
 import type { RichTextDocument } from '../types/richtext.js';
+import { flattenBlocks } from '../page/flattenBlocks.js';
 
 function extractPlainText(doc: unknown): string {
   if (!doc) return '';
@@ -49,8 +50,9 @@ function extractPlainText(doc: unknown): string {
 export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResult {
   let pageTitle = '';
   let pageDescription = '';
+  const allBlocks = flattenBlocks(blocks);
 
-  const heroBlock = blocks.find((b) => b.type === 'hero');
+  const heroBlock = allBlocks.find((b) => b.type === 'hero');
   if (heroBlock && heroBlock.content) {
     if (typeof heroBlock.content.title === 'string' && heroBlock.content.title.trim()) {
       pageTitle = heroBlock.content.title.trim();
@@ -64,7 +66,7 @@ export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResul
 
   // 1. Extraer FAQ -> FAQPage (Question + acceptedAnswer)
   const faqQuestions: FaqQuestionJsonLd[] = [];
-  for (const block of blocks) {
+  for (const block of allBlocks) {
     if (block.type === 'faq' && block.content && Array.isArray(block.content.items)) {
       for (const item of block.content.items) {
         if (
@@ -98,7 +100,7 @@ export function extractSeo(blocks: Block[], _settings: GlobalSettings): SeoResul
   }
 
   // 2. Extraer contact_info -> LocalBusiness (ExerciseGym) + OpeningHoursSpecification
-  for (const block of blocks) {
+  for (const block of allBlocks) {
     if (block.type === 'contact_info' && block.content) {
       const c = block.content;
       const businessName = typeof c.name === 'string' && c.name.trim() ? c.name.trim() : '';

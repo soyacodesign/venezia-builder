@@ -3,6 +3,7 @@ import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import { compileGlobalCss, compileBlockCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
+import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { getPageBlockCss } from './blockCss';
 
 export interface RenderResult {
@@ -29,7 +30,7 @@ export function renderPublishedPage(
   let compiledBlocksCss = '';
   let blocksHtml = '';
 
-  for (const block of page.blocks) {
+  for (const block of flattenBlocks(page.blocks)) {
     if (block.styles) {
       const blockCssRule = compileBlockCss(
         block.id,
@@ -42,7 +43,9 @@ export function renderPublishedPage(
         compiledBlocksCss += '\n' + blockCssRule;
       }
     }
+  }
 
+  for (const block of page.blocks) {
     const Renderer = getBlockRenderer(block.type);
     if (Renderer) {
       const rendered = render(Renderer, {
@@ -51,6 +54,7 @@ export function renderPublishedPage(
           content: block.content,
           styles: block.styles,
           advanced: block.advanced,
+          children: block.children,
         },
       });
 

@@ -7,7 +7,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **0 KB client JS**: the publish flow emits semantic HTML and CSS with no JavaScript runtime, inline handlers or third-party scripts.
 - **Validated content**: strict `validatePage()` with scheme allowlists, CSS value validation, size limits and branded `ValidatedPage`.
 - **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS, one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets on the generated fixture.
-- **17 block renderers**: Hero, Features, FAQ, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar and Columns.
+- **18 block renderers**: Hero, Features, FAQ, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns and Container.
 - **Svelte 5 editor**: runes-based store with undo/redo, block previews and CSS variable compilation.
 - **CSS budget**: the generated CSS is enforced at ≤10 KB gzip and ≤14 KB raw in the current gate.
 

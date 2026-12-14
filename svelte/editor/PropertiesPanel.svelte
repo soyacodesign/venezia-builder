@@ -124,7 +124,9 @@
               {t('validation.summary', { count: fieldErrorCount })}
             </p>
           {/if}
-          {#if selectedBlock.type === 'hero'}
+          {#if selectedBlock.type === 'container'}
+            <p class="properties-panel__hint">{t('properties.containerHint')}</p>
+          {:else if selectedBlock.type === 'hero'}
             <HeroEditor
               content={selectedBlock.content}
               onchange={updateContent}
@@ -328,6 +330,13 @@
     color: #b91c1c;
     font-size: 0.8125rem;
     font-weight: 500;
+  }
+
+  .properties-panel__hint {
+    margin: 0;
+    color: #475569;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 
   .properties-panel__tab:focus-visible {

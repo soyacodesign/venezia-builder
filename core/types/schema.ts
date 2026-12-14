@@ -38,6 +38,7 @@ export interface BlockSchema {
   category: 'layout' | 'content' | 'media' | 'form';
   properties: PropertySchema[];
   defaults: Record<string, unknown>;
+  allowsChildren?: boolean;
 }
 
 export const BLOCK_TYPES = [
@@ -58,6 +59,7 @@ export const BLOCK_TYPES = [
   'spacer',
   'navbar',
   'columns',
+  'container',
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];

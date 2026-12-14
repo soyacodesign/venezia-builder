@@ -91,7 +91,7 @@ Svelte 5 runes-powered store:
 - `effectiveStyles(block)` — styles combined for the active device.
 - `updateBlockStyles()` writes `styles` on desktop and `block.responsive[device]` on tablet/mobile.
 - `validationIssues` — issues from the last failed `save()`/`load()`, with `code`, `path` and `message`. The properties panel maps paths such as `blocks[0].content.ctaUrl` to inline field errors.
-- `addBlock(type)`, `removeBlock(id)`, `moveBlocks(from, to)`, `reorderBlocks(blocks)`.
+- `addBlock(type, parentId?)` — appends at root or inside a container; `removeBlock(id)`, `moveBlocks(from, to)`, `reorderBlocks(blocks)` work on the tree.
 - `previewReorderBlocks(blocks)` — updates visual order without committing a history snapshot.
 - `globalCss` — compiled `:root` variables.
 - `previewCss` — global CSS plus `.sb-<id>` block overrides.

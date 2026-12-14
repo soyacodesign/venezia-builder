@@ -1022,6 +1022,89 @@ describe('core/validators/validatePage', () => {
       expect(() => validatePage(page)).toThrow(PageValidationError);
     });
 
+    it('acepta containers con hijos y valida el árbol', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'container_1',
+          type: 'container',
+          content: {},
+          children: [
+            { id: 'child_heading', type: 'heading', content: { headingLevel: 2, text: 'Child' } },
+          ],
+        },
+      );
+
+      expect(() => validatePage(page)).not.toThrow();
+
+      const duplicate = structuredClone(page);
+      duplicate.blocks[1]!.children!.push({
+        id: 'hero_root',
+        type: 'text',
+        content: {},
+      });
+      expect(() => validatePage(duplicate)).toThrow(PageValidationError);
+
+      const skipped = createDefaultPage(structuredClone(validSettings));
+      skipped.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'container_1',
+          type: 'container',
+          content: {},
+          children: [
+            { id: 'child_heading', type: 'heading', content: { headingLevel: 3, text: 'Skip' } },
+          ],
+        },
+      );
+      expect(() => validatePage(skipped)).toThrow(PageValidationError);
+    });
+
+    it('rechaza hijos en bloques que no son container y profundidad excesiva', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'hero_root',
+        type: 'hero',
+        content: { headingLevel: 1 },
+        children: [{ id: 'child', type: 'text', content: {} }],
+      });
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+
+      const deep = createDefaultPage(structuredClone(validSettings));
+      deep.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'c1',
+          type: 'container',
+          content: {},
+          children: [
+            {
+              id: 'c2',
+              type: 'container',
+              content: {},
+              children: [
+                {
+                  id: 'c3',
+                  type: 'container',
+                  content: {},
+                  children: [
+                    {
+                      id: 'c4',
+                      type: 'container',
+                      content: {},
+                      children: [{ id: 'c5', type: 'text', content: {} }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      );
+      expect(() => validatePage(deep)).toThrow(PageValidationError);
+    });
+
     it('conserva el código del schema y marca campos desconocidos', () => {
       const page = createDefaultPage(structuredClone(validSettings));
       page.blocks.push({

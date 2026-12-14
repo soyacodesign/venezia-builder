@@ -5,6 +5,7 @@
 // at build time through `?raw` imports.
 import type { ValidatedPage } from '../../core/types/page';
 import type { BlockType } from '../../core/types/schema';
+import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import sharedCss from '../blocks/shared.styles.css?raw';
 import contactInfoCss from '../blocks/contact_info/contact_info.styles.css?raw';
 import faqCss from '../blocks/faq/faq.styles.css?raw';
@@ -23,6 +24,7 @@ import dividerCss from '../blocks/divider/divider.styles.css?raw';
 import spacerCss from '../blocks/spacer/spacer.styles.css?raw';
 import navbarCss from '../blocks/navbar/navbar.styles.css?raw';
 import columnsCss from '../blocks/columns/columns.styles.css?raw';
+import containerCss from '../blocks/container/container.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
   hero: heroCss,
@@ -42,6 +44,7 @@ export const blockCssByType: Record<BlockType, string> = {
   spacer: spacerCss,
   navbar: navbarCss,
   columns: columnsCss,
+  container: containerCss,
 };
 
 export function getBlockCss(types: Iterable<string>): string {
@@ -62,5 +65,5 @@ export function getBlockCss(types: Iterable<string>): string {
 }
 
 export function getPageBlockCss(page: Pick<ValidatedPage, 'blocks'>): string {
-  return getBlockCss(page.blocks.map((block) => block.type));
+  return getBlockCss(flattenBlocks(page.blocks).map((block) => block.type));
 }

@@ -13,6 +13,7 @@ import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
 import { extractSeo } from '../../core/seo/extractSeo';
+import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 
@@ -145,7 +146,36 @@ export class EditorStore {
 
   get selectedBlock(): Block | null {
     if (!this.selectedBlockId) return null;
-    return this.currentPage.blocks.find((b) => b.id === this.selectedBlockId) ?? null;
+    return this.findBlock(this.selectedBlockId);
+  }
+
+  private findBlock(id: string, blocks: Block[] = this.currentPage.blocks): Block | null {
+    for (const block of blocks) {
+      if (block.id === id) return block;
+      if (block.children) {
+        const found = this.findBlock(id, block.children);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  private updateBlockTree(blocks: Block[], id: string, updater: (block: Block) => Block): Block[] {
+    return blocks.map((block) => {
+      if (block.id === id) return updater(block);
+      if (block.children) {
+        return { ...block, children: this.updateBlockTree(block.children, id, updater) };
+      }
+      return block;
+    });
+  }
+
+  private removeBlockTree(blocks: Block[], id: string): Block[] {
+    return blocks
+      .filter((block) => block.id !== id)
+      .map((block) =>
+        block.children ? { ...block, children: this.removeBlockTree(block.children, id) } : block,
+      );
   }
 
   get globalCss(): string {
@@ -155,7 +185,7 @@ export class EditorStore {
   get previewCss(): string {
     const settings = this.currentPage.globalSettings;
     const globalCss = compileGlobalCss(settings);
-    const blockCss = this.currentPage.blocks
+    const blockCss = flattenBlocks(this.currentPage.blocks)
       .map((block) =>
         compileBlockCss(
           block.id,
@@ -186,7 +216,7 @@ export class EditorStore {
     };
   }
 
-  addBlock(type: string): Block {
+  addBlock(type: string, parentId: string | null = null): Block {
     const schema = getBlockSchema(type);
     const defaults = schema ? structuredClone(schema.defaults) : {};
     const id = `b_${type}_${crypto.randomUUID()}`;
@@ -198,7 +228,20 @@ export class EditorStore {
       advanced: {},
     };
 
-    this.currentPage.blocks = [...this.currentPage.blocks, newBlock];
+    const parent = parentId ? this.findBlock(parentId) : null;
+    if (parent && getBlockSchema(parent.type)?.allowsChildren) {
+      this.currentPage.blocks = this.updateBlockTree(
+        this.currentPage.blocks,
+        parent.id,
+        (block) => ({
+          ...block,
+          children: [...(block.children ?? []), newBlock],
+        }),
+      );
+    } else {
+      this.currentPage.blocks = [...this.currentPage.blocks, newBlock];
+    }
+
     this.selectedBlockId = id;
     this.isDirty = true;
     this.recordSnapshot();
@@ -206,8 +249,8 @@ export class EditorStore {
   }
 
   removeBlock(id: string): void {
-    this.currentPage.blocks = this.currentPage.blocks.filter((b) => b.id !== id);
-    if (this.selectedBlockId === id) {
+    this.currentPage.blocks = this.removeBlockTree(this.currentPage.blocks, id);
+    if (this.selectedBlockId === id || !this.findBlock(id)) {
       this.selectedBlockId = null;
     }
     this.isDirty = true;
@@ -215,25 +258,18 @@ export class EditorStore {
   }
 
   updateBlockContent(id: string, patch: Record<string, unknown>): void {
-    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
-    if (idx === -1) return;
-    const current = this.currentPage.blocks[idx]!;
-    const updated = {
+    if (!this.findBlock(id)) return;
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) => ({
       ...current,
       content: { ...current.content, ...patch },
-    };
-    const nextBlocks = [...this.currentPage.blocks];
-    nextBlocks[idx] = updated;
-    this.currentPage.blocks = nextBlocks;
+    }));
     this.isDirty = true;
     this.recordSnapshot(`content:${id}`);
   }
 
   updateBlockStyles(id: string, patch: Record<string, unknown>): void {
-    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
-    if (idx === -1) return;
-    const current = this.currentPage.blocks[idx]!;
-    const updated =
+    if (!this.findBlock(id)) return;
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) =>
       this.device === 'desktop'
         ? {
             ...current,
@@ -248,25 +284,18 @@ export class EditorStore {
                 ...patch,
               },
             },
-          };
-    const nextBlocks = [...this.currentPage.blocks];
-    nextBlocks[idx] = updated;
-    this.currentPage.blocks = nextBlocks;
+          },
+    );
     this.isDirty = true;
     this.recordSnapshot(`styles:${id}:${this.device}`);
   }
 
   updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {
-    const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
-    if (idx === -1) return;
-    const current = this.currentPage.blocks[idx]!;
-    const updated = {
+    if (!this.findBlock(id)) return;
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) => ({
       ...current,
       advanced: { ...current.advanced, ...patch },
-    };
-    const nextBlocks = [...this.currentPage.blocks];
-    nextBlocks[idx] = updated;
-    this.currentPage.blocks = nextBlocks;
+    }));
     this.isDirty = true;
     this.recordSnapshot(`advanced:${id}`);
   }

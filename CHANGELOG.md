@@ -30,6 +30,8 @@ cerrar el contrato y el split editor/renderer.
   variables `--sb-type-*` con `@media`.
 - Responsive v3: selector Desktop/Tablet/Mobile y estilos por breakpoint
   compilados a `@media`; el canvas cambia de ancho.
+- Container con bloques hijos: validación recursiva, renderer anidado, canvas
+  recursivo y edición de hijos; profundidad máxima 3.
 
 ### Changed
 

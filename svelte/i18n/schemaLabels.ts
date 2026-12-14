@@ -27,6 +27,7 @@ export const blockLabelTranslations: Translations = {
   Spacer: { en: 'Spacer', es: 'Espaciador' },
   Navbar: { en: 'Navbar', es: 'Barra de Navegación' },
   Columns: { en: 'Columns', es: 'Columnas' },
+  Container: { en: 'Container', es: 'Contenedor' },
 };
 
 export const categoryTranslations: Translations = {

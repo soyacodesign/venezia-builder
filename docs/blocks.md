@@ -1,6 +1,6 @@
 # Blocks Documentation — Venezia Builder
 
-Venezia Builder ships **17 semantic renderers** with zero-runtime JavaScript in
+Venezia Builder ships **18 semantic renderers** with zero-runtime JavaScript in
 the published output. All blocks are schema-driven in the editor.
 
 ## Catalog
@@ -24,6 +24,7 @@ the published output. All blocks are schema-driven in the editor.
 | `spacer` | `<div>` | `size` (sm/md/lg) |
 | `navbar` | `<header>`, `<nav>` | `brand`, links repeater, CTA; no JS |
 | `columns` | `<section>`, `<article>` | Section heading + 2–4 column cards |
+| `container` | `<section>` | Nested block tree; max depth 3, 50 children, 200 blocks/page |
 
 ## CSS Architecture
 

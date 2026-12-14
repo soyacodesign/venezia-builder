@@ -120,7 +120,12 @@
   </header>
 
   <div class="editor-workspace">
-    <BlockPalette onadd={(type) => store.addBlock(type)} />
+    <BlockPalette
+      onadd={(type) => {
+        const selected = store.selectedBlock;
+        store.addBlock(type, selected?.type === 'container' ? selected.id : null);
+      }}
+    />
     <SiteSettingsPanel
       settings={store.settings}
       onchange={(updated) => store.updateSettings(updated)}

@@ -258,6 +258,28 @@ describe('svelte/stores/editorStore', () => {
     });
   });
 
+  it('adds, selects, updates and removes nested blocks', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+    const child = store.addBlock('hero', container.id);
+
+    expect(store.blocks).toHaveLength(1);
+    expect(store.blocks[0]?.children?.map((block) => block.id)).toEqual([child.id]);
+    expect(store.selectedBlock?.id).toBe(child.id);
+
+    store.updateBlockContent(child.id, { title: 'Nested' });
+    expect(store.blocks[0]?.children?.[0]?.content.title).toBe('Nested');
+
+    store.removeBlock(child.id);
+    expect(store.blocks[0]?.children).toEqual([]);
+    expect(store.selectedBlock).toBeNull();
+
+    store.addBlock('hero', container.id);
+    store.removeBlock(container.id);
+    expect(store.blocks).toEqual([]);
+    expect(store.selectedBlock).toBeNull();
+  });
+
   it('groups consecutive content edits into one undo step', () => {
     const store = new EditorStore();
     const block = store.addBlock('hero');

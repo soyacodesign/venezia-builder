@@ -45,6 +45,7 @@ export type MessageKey =
   | 'editor.canvas.label'
   | 'editor.canvas.select'
   | 'editor.canvas.selectBlock'
+  | 'editor.canvas.emptyContainer'
   | 'editor.skipToCanvas'
   | 'editor.device.desktop'
   | 'editor.device.tablet'
@@ -62,6 +63,7 @@ export type MessageKey =
   | 'properties.anchorId'
   | 'properties.customClass'
   | 'properties.deleteBlock'
+  | 'properties.containerHint'
   | 'blocks.hero.title'
   | 'blocks.hero.titlePlaceholder'
   | 'blocks.hero.subtitle'
@@ -158,6 +160,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.label': 'Page canvas',
     'editor.canvas.select': 'Select',
     'editor.canvas.selectBlock': 'Select {type} block',
+    'editor.canvas.emptyContainer': 'Select this container and add blocks from the palette',
     'editor.skipToCanvas': 'Skip to canvas',
     'editor.device.desktop': 'Desktop',
     'editor.device.tablet': 'Tablet',
@@ -175,6 +178,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.anchorId': 'Anchor ID',
     'properties.customClass': 'Custom CSS Classes',
     'properties.deleteBlock': 'Delete Block',
+    'properties.containerHint': 'With this container selected, add blocks from the palette.',
     'blocks.hero.title': 'Title',
     'blocks.hero.titlePlaceholder': 'Enter headline...',
     'blocks.hero.subtitle': 'Subtitle',
@@ -269,6 +273,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.label': 'Lienzo de página',
     'editor.canvas.select': 'Seleccionar',
     'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
+    'editor.canvas.emptyContainer': 'Selecciona este contenedor y añade bloques desde la paleta',
     'editor.skipToCanvas': 'Ir al lienzo',
     'editor.device.desktop': 'Escritorio',
     'editor.device.tablet': 'Tablet',
@@ -286,6 +291,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.anchorId': 'ID de Ancla',
     'properties.customClass': 'Clases CSS Personalizadas',
     'properties.deleteBlock': 'Eliminar Bloque',
+    'properties.containerHint': 'Con este contenedor seleccionado, añade bloques desde la paleta.',
     'blocks.hero.title': 'Título',
     'blocks.hero.titlePlaceholder': 'Escribe el titular...',
     'blocks.hero.subtitle': 'Subtítulo',

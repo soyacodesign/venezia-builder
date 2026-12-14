@@ -309,26 +309,44 @@ const GlobalFontItemSchema = z.object({
   weights: z.array(FontWeightSchema).max(9),
 });
 
-const BlockSchema = z.object({
-  id: CssIdentifierSchema,
-  type: z
-    .string()
-    .max(64)
-    .refine((value) => BLOCK_TYPE_SET.has(value), {
-      params: { code: 'unknown_block_type' },
+type ParsedBlock = {
+  id: string;
+  type: string;
+  content: Record<string, unknown>;
+  styles?: StyleProps | undefined;
+  responsive?:
+    | {
+        tablet?: StyleProps | undefined;
+        mobile?: StyleProps | undefined;
+      }
+    | undefined;
+  advanced?: AdvancedProps | undefined;
+  children?: ParsedBlock[] | undefined;
+};
+
+const BlockSchema = z.lazy(() =>
+  z.object({
+    id: CssIdentifierSchema,
+    type: z
+      .string()
+      .max(64)
+      .refine((value) => BLOCK_TYPE_SET.has(value), {
+        params: { code: 'unknown_block_type' },
+      }),
+    content: z.record(z.string(), z.unknown()).refine((value) => Object.keys(value).length <= 200, {
+      params: { code: 'out_of_range' },
     }),
-  content: z.record(z.string(), z.unknown()).refine((value) => Object.keys(value).length <= 200, {
-    params: { code: 'out_of_range' },
+    styles: StylePropsSchema.optional(),
+    responsive: z
+      .object({
+        tablet: StylePropsSchema.optional(),
+        mobile: StylePropsSchema.optional(),
+      })
+      .optional(),
+    advanced: AdvancedPropsSchema.optional(),
+    children: z.array(BlockSchema).max(50).optional(),
   }),
-  styles: StylePropsSchema.optional(),
-  responsive: z
-    .object({
-      tablet: StylePropsSchema.optional(),
-      mobile: StylePropsSchema.optional(),
-    })
-    .optional(),
-  advanced: AdvancedPropsSchema.optional(),
-});
+) as unknown as z.ZodType<ParsedBlock>;
 
 const BLOCK_CONTENT_SCHEMA_CACHE = new Map<string, z.ZodTypeAny>();
 
@@ -528,7 +546,6 @@ const PageSchema = z.object({
 });
 
 type ParsedPage = z.infer<typeof PageSchema>;
-type ParsedBlock = z.infer<typeof BlockSchema>;
 type ParsedTypography = z.infer<typeof TypographyValueSchema>;
 type ParsedStyleProps = z.infer<typeof StylePropsSchema>;
 type ParsedAdvancedProps = z.infer<typeof AdvancedPropsSchema>;
@@ -1068,6 +1085,9 @@ function buildBlock(parsed: ParsedBlock): Block {
     block.responsive = responsive;
   }
   if (parsed.advanced !== undefined) block.advanced = buildAdvancedProps(parsed.advanced);
+  if (parsed.children !== undefined && parsed.children.length > 0) {
+    block.children = parsed.children.map(buildBlock);
+  }
   return block;
 }
 
@@ -1120,10 +1140,32 @@ export function validatePage(input: unknown): ValidatedPage {
 
   const blocks: Block[] = [];
   const seenBlockIds = new Set<string>();
-  const headingSequence: number[] = [];
+  const headingSequence: Array<{ level: number; path: string }> = [];
+  const MAX_BLOCK_DEPTH = 3;
+  const MAX_TOTAL_BLOCKS = 200;
+  let totalBlocks = 0;
 
-  parsed.blocks.forEach((parsedBlock, index) => {
-    const basePath = `blocks[${index}]`;
+  const validateBlock = (parsedBlock: ParsedBlock, basePath: string, depth: number): void => {
+    totalBlocks += 1;
+    if (totalBlocks > MAX_TOTAL_BLOCKS) {
+      if (totalBlocks === MAX_TOTAL_BLOCKS + 1) {
+        issues.push({
+          code: 'out_of_range',
+          path: basePath,
+          message: `Page cannot contain more than ${MAX_TOTAL_BLOCKS} blocks`,
+        });
+      }
+      return;
+    }
+
+    if (depth > MAX_BLOCK_DEPTH) {
+      issues.push({
+        code: 'out_of_range',
+        path: basePath,
+        message: `Block nesting cannot exceed ${MAX_BLOCK_DEPTH} levels`,
+      });
+      return;
+    }
 
     if (seenBlockIds.has(parsedBlock.id)) {
       issues.push({
@@ -1204,18 +1246,35 @@ export function validatePage(input: unknown): ValidatedPage {
       headingLevel >= 1 &&
       headingLevel <= 6
     ) {
-      headingSequence.push(headingLevel);
+      headingSequence.push({ level: headingLevel, path: `${basePath}.content.headingLevel` });
     }
 
     scanContentValue(parsedBlock.content, `${basePath}.content`, issues);
 
-    blocks.push(buildBlock(parsedBlock));
+    const children = parsedBlock.children ?? [];
+    if (children.length > 0 && !blockSchema?.allowsChildren) {
+      issues.push({
+        code: 'invalid_page',
+        path: `${basePath}.children`,
+        message: `Block type "${parsedBlock.type}" cannot contain children`,
+      });
+    }
+
+    children.forEach((child, childIndex) => {
+      validateBlock(child, `${basePath}.children[${childIndex}]`, depth + 1);
+    });
+  };
+
+  parsed.blocks.forEach((parsedBlock, index) => {
+    validateBlock(parsedBlock, `blocks[${index}]`, 0);
   });
+
+  blocks.push(...parsed.blocks.map(buildBlock));
 
   // Page-level hierarchy. Rich-text headings inside FAQ answers are content
   // within a section and are intentionally not part of the page outline.
   if (blocks.length > 0) {
-    const h1Count = headingSequence.filter((level) => level === 1).length;
+    const h1Count = headingSequence.filter((entry) => entry.level === 1).length;
     if (h1Count !== 1) {
       issues.push({
         code: 'invalid_heading_level',
@@ -1223,20 +1282,20 @@ export function validatePage(input: unknown): ValidatedPage {
         message: 'Page must contain exactly one h1',
       });
     }
-    if (headingSequence.length > 0 && headingSequence[0] !== 1) {
+    if (headingSequence.length > 0 && headingSequence[0]!.level !== 1) {
       issues.push({
         code: 'invalid_heading_level',
-        path: 'blocks[0]',
+        path: headingSequence[0]!.path,
         message: 'Page must start with an h1',
       });
     }
     for (let index = 1; index < headingSequence.length; index += 1) {
-      const previous = headingSequence[index - 1]!;
-      const current = headingSequence[index]!;
+      const previous = headingSequence[index - 1]!.level;
+      const current = headingSequence[index]!.level;
       if (current > previous + 1) {
         issues.push({
           code: 'invalid_heading_level',
-          path: `blocks[${index}]`,
+          path: headingSequence[index]!.path,
           message: `Heading level skipped from h${previous} to h${current}`,
         });
       }

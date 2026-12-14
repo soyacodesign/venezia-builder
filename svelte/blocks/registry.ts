@@ -16,6 +16,7 @@ import DividerRenderer from './divider/DividerRenderer.svelte';
 import SpacerRenderer from './spacer/SpacerRenderer.svelte';
 import NavbarRenderer from './navbar/NavbarRenderer.svelte';
 import ColumnsRenderer from './columns/ColumnsRenderer.svelte';
+import ContainerRenderer from './container/ContainerRenderer.svelte';
 
 export const blockRenderers: Record<string, Component<Record<string, unknown>>> = {
   hero: HeroRenderer as unknown as Component<Record<string, unknown>>,
@@ -35,6 +36,7 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
   spacer: SpacerRenderer as unknown as Component<Record<string, unknown>>,
   navbar: NavbarRenderer as unknown as Component<Record<string, unknown>>,
   columns: ColumnsRenderer as unknown as Component<Record<string, unknown>>,
+  container: ContainerRenderer as unknown as Component<Record<string, unknown>>,
 };
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {

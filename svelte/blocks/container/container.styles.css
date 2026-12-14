@@ -1,0 +1,10 @@
+.sb-container {
+  padding: 1rem 1.5rem;
+}
+.sb-container-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-section-gap, 2rem);
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
