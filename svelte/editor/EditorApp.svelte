@@ -6,14 +6,31 @@
   import BlockPalette from './BlockPalette.svelte';
   import PropertiesPanel from './PropertiesPanel.svelte';
   import { t } from '../i18n';
+  import type { MediaAdapter, MediaAsset } from '../media/types';
+  import MediaLibrary from '../media/MediaLibrary.svelte';
+  import { setMediaPicker } from '../media/mediaContext';
   import '../blocks/blocks.css';
 
   interface Props {
     adapter?: StorageAdapter;
     store?: EditorStore;
+    mediaAdapter?: MediaAdapter | undefined;
   }
 
-  let { adapter, store = new EditorStore() }: Props = $props();
+  let { adapter, store = new EditorStore(), mediaAdapter }: Props = $props();
+  let mediaOpen = $state(false);
+  let mediaCallback: ((asset: MediaAsset) => void) | null = null;
+
+  // The picker context is intentionally created once from the initial adapter.
+  // svelte-ignore state_referenced_locally
+  if (mediaAdapter) {
+    setMediaPicker({
+      openPicker: (onSelect) => {
+        mediaCallback = onSelect;
+        mediaOpen = true;
+      },
+    });
+  }
 
   let styleEl: HTMLStyleElement | undefined = $state();
 
@@ -141,6 +158,22 @@
     />
     <PropertiesPanel {store} />
   </div>
+
+  {#if mediaAdapter}
+    <MediaLibrary
+      adapter={mediaAdapter}
+      open={mediaOpen}
+      onclose={() => {
+        mediaOpen = false;
+        mediaCallback = null;
+      }}
+      onselect={(asset) => {
+        mediaCallback?.(asset);
+        mediaOpen = false;
+        mediaCallback = null;
+      }}
+    />
+  {/if}
 </div>
 
 <style>

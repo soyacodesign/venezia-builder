@@ -2,6 +2,7 @@
   import type { PropertySchema } from '../../core/types/schema';
   import { t } from '../i18n';
   import { translatePropertyLabel } from '../i18n/schemaLabels';
+  import { getMediaPicker } from '../media/mediaContext';
   import IconControl from '../controls/IconControl.svelte';
 
   interface Props {
@@ -15,6 +16,7 @@
   const uid = $props.id();
   const fieldId = `schema-${uid}`;
   const errorId = `${fieldId}-error`;
+  const mediaPicker = getMediaPicker();
   const propertyLabel = $derived(translatePropertyLabel(property.label));
 
   function isRecord(input: unknown): input is Record<string, unknown> {
@@ -196,6 +198,23 @@
             />
           </label>
         </div>
+        {#if mediaPicker}
+          <button
+            type="button"
+            class="schema-library"
+            onclick={() =>
+              mediaPicker.openPicker((asset) =>
+                onchange({
+                  src: asset.src,
+                  alt: asset.alt,
+                  width: asset.width,
+                  height: asset.height,
+                }),
+              )}
+          >
+            {t('schema.chooseFromLibrary')}
+          </button>
+        {/if}
       </div>
     {:else if property.type === 'select'}
       <select
@@ -293,6 +312,17 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
+  }
+
+  .schema-library {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    color: #1d4ed8;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   .schema-error {

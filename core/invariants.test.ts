@@ -160,6 +160,7 @@ describe('Invariants Enforcement (I1 & I2)', () => {
     path.resolve(svelteDir, 'controls'),
     path.resolve(svelteDir, 'stores'),
     path.resolve(svelteDir, 'i18n'),
+    path.resolve(svelteDir, 'media'),
   ];
 
   // Exención I8-11: svelte/blocks/<type>/editor/**

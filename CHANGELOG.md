@@ -42,6 +42,8 @@ cerrar el contrato y el split editor/renderer.
   CLS ≤ 0.1, TBT ≤ 200 ms y 0 B de scripts; reportes en `.lighthouseci/`.
 - Navbar: menú móvil sin JS con checkbox/label CSS, opción `sticky` y CTA dentro
   de la navegación.
+- Media library: `MediaAdapter`, `LocalMediaAdapter`, selector de imágenes en
+  campos `image`, alta por URL, alt y dimensiones; upload opcional vía adapter.
 
 ### Changed
 

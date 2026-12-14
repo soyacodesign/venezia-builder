@@ -14,7 +14,8 @@ Documentación pública del proyecto.
 8. `editor.md` — arquitectura del editor.
 9. `limitations.md` — límites conocidos.
 10. `performance.md` — presupuestos y salida estática.
-11. `adr/` — decisiones de arquitectura públicas.
+11. `media.md` — biblioteca de medios y adapters.
+12. `adr/` — decisiones de arquitectura públicas.
 
 ## Reglas
 

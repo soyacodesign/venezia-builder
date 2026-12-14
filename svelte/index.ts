@@ -2,6 +2,8 @@
 export { default as EditorApp } from './editor/EditorApp.svelte';
 export { default as RichText } from './components/RichText.svelte';
 export { EditorStore } from './stores/editorStore.svelte';
+export { LocalMediaAdapter } from './media/localMediaAdapter';
+export type { MediaAdapter, MediaAsset } from './media/types';
 export { getLocale, setLocale, t } from './i18n';
 export type { Locale, MessageKey } from './i18n';
 export { renderPublishedPage } from './publish/renderPage';

@@ -99,6 +99,20 @@ export type MessageKey =
   | 'schema.imageAlt'
   | 'schema.imageWidth'
   | 'schema.imageHeight'
+  | 'schema.chooseFromLibrary'
+  | 'media.title'
+  | 'media.close'
+  | 'media.empty'
+  | 'media.url'
+  | 'media.alt'
+  | 'media.width'
+  | 'media.height'
+  | 'media.add'
+  | 'media.select'
+  | 'media.upload'
+  | 'media.noUpload'
+  | 'media.error'
+  | 'media.remove'
   | 'icon.none'
   | 'validation.summary'
   | 'validation.invalidField'
@@ -215,6 +229,20 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'schema.imageAlt': 'Alt',
     'schema.imageWidth': 'Width',
     'schema.imageHeight': 'Height',
+    'schema.chooseFromLibrary': 'Choose from library',
+    'media.title': 'Media library',
+    'media.close': 'Close',
+    'media.empty': 'No media yet.',
+    'media.url': 'Image URL',
+    'media.alt': 'Alt text',
+    'media.width': 'Width',
+    'media.height': 'Height',
+    'media.add': 'Add image',
+    'media.select': 'Use image',
+    'media.upload': 'Upload image',
+    'media.noUpload': 'Configure a MediaAdapter with upload support to upload files.',
+    'media.error': 'Could not add the image.',
+    'media.remove': 'Remove image',
     'icon.none': '(None)',
     'validation.summary': '{count} field(s) need attention before saving',
     'validation.invalidField': 'Check this field.',
@@ -331,6 +359,20 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'schema.imageAlt': 'Texto alternativo',
     'schema.imageWidth': 'Ancho',
     'schema.imageHeight': 'Alto',
+    'schema.chooseFromLibrary': 'Elegir de la biblioteca',
+    'media.title': 'Biblioteca de medios',
+    'media.close': 'Cerrar',
+    'media.empty': 'Todavía no hay imágenes.',
+    'media.url': 'URL de imagen',
+    'media.alt': 'Texto alternativo',
+    'media.width': 'Ancho',
+    'media.height': 'Alto',
+    'media.add': 'Añadir imagen',
+    'media.select': 'Usar imagen',
+    'media.upload': 'Subir imagen',
+    'media.noUpload': 'Configura un MediaAdapter con subida para subir archivos.',
+    'media.error': 'No se pudo añadir la imagen.',
+    'media.remove': 'Eliminar imagen',
     'icon.none': '(Ninguno)',
     'validation.summary': '{count} campo(s) requieren atención antes de guardar',
     'validation.invalidField': 'Revisa este campo.',

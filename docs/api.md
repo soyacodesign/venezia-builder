@@ -74,10 +74,11 @@ root and require the `svelte` condition (SvelteKit/Vite).
 
 ## Editor API (`venezia-builder`)
 
-### `<EditorApp adapter={adapter} store={store} />`
+### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} />`
 
 - `adapter?: StorageAdapter` — storage implementation for load/save.
 - `store?: EditorStore` — store instance; a new one is created if omitted.
+- `mediaAdapter?: MediaAdapter` — enables the media picker for image fields.
 
 `EditorApp` does not load automatically. Call `store.load(adapter)` from `onMount` in your route.
 
