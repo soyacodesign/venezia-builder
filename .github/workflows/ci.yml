@@ -81,3 +81,7 @@ jobs:
       - name: Dogfood the packed tarball
         if: github.event_name == 'schedule'
         run: pnpm dogfood
+
+      - name: Lighthouse CI (nightly)
+        if: github.event_name == 'schedule'
+        run: pnpm lighthouse

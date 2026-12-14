@@ -46,7 +46,25 @@ pnpm verify
 `pnpm dogfood` installs the packed tarball, publishes the four templates and
 runs axe on the editor and the published pages.
 
+## Lighthouse (nightly)
+
+`pnpm lighthouse` publishes the fixture, runs Lighthouse 3 times (median) with
+mobile settings and fails on:
+
+| Metric | Budget |
+|---|---|
+| Performance | ≥ 0.95 |
+| LCP | ≤ 2.5 s |
+| CLS | ≤ 0.1 |
+| TBT | ≤ 200 ms |
+| Script size | 0 B |
+
+Reports are written to `.lighthouseci/` and uploaded nowhere public. It runs in
+CI nightly, not on every PR, to avoid runner flakiness.
+
+Current representative result: Performance 0.98, LCP 0.8 s, CLS 0, TBT 160 ms,
+Accessibility 100, SEO 100.
+
 ## Pending
 
-- Lighthouse as an automated gate.
 - Media pipeline (WebP/AVIF) when the media library lands.

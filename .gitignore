@@ -29,6 +29,7 @@ blob-report/
 playwright/.cache/
 .package-src/
 .publish/
+.lighthouseci/
 examples/published-output/
 
 *.tsbuildinfo
