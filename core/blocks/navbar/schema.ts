@@ -34,6 +34,12 @@ export const navbarSchema: BlockSchema = {
       type: 'url',
       defaultValue: 'https://example.com/join',
     },
+    {
+      name: 'sticky',
+      label: 'Sticky',
+      type: 'boolean',
+      defaultValue: false,
+    },
   ],
   defaults: {
     brand: 'Venezia Gym',
@@ -44,5 +50,6 @@ export const navbarSchema: BlockSchema = {
     ],
     ctaText: 'Join',
     ctaUrl: 'https://example.com/join',
+    sticky: false,
   },
 };

@@ -22,7 +22,7 @@ the published output. All blocks are schema-driven in the editor.
 | `image` | `<section>`, `<figure>`, `<img>` | Single `ImageValue`, caption, alt, dimensions |
 | `divider` | `<section>`, `<hr>` | `style` (solid/dashed/dotted) |
 | `spacer` | `<div>` | `size` (sm/md/lg) |
-| `navbar` | `<header>`, `<nav>` | `brand`, links repeater, CTA; no JS |
+| `navbar` | `<header>`, `<nav>` | `brand`, links repeater, CTA, `sticky`; no-JS mobile menu |
 | `columns` | `<section>`, `<article>` | Section heading + 2–4 column cards |
 | `container` | `<section>` | Nested block tree; max depth 3, 50 children, 200 blocks/page |
 

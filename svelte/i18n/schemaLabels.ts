@@ -107,6 +107,7 @@ export const propertyLabelTranslations: Translations = {
   Size: { en: 'Size', es: 'Tamaño' },
   Brand: { en: 'Brand', es: 'Marca' },
   Links: { en: 'Links', es: 'Enlaces' },
+  Sticky: { en: 'Sticky', es: 'Fijo' },
   Columns: { en: 'Columns', es: 'Columnas' },
   Image: { en: 'Image', es: 'Imagen' },
   Caption: { en: 'Caption', es: 'Leyenda' },

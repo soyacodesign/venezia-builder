@@ -40,6 +40,8 @@ cerrar el contrato y el split editor/renderer.
   externo. Documentado en `docs/performance.md`.
 - Lighthouse CI nightly: 3 runs, mediana, Performance ≥ 0.95, LCP ≤ 2.5 s,
   CLS ≤ 0.1, TBT ≤ 200 ms y 0 B de scripts; reportes en `.lighthouseci/`.
+- Navbar: menú móvil sin JS con checkbox/label CSS, opción `sticky` y CTA dentro
+  de la navegación.
 
 ### Changed
 

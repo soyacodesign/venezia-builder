@@ -90,13 +90,18 @@ describe('v3 widgets (SSR)', () => {
           links: [{ id: 'n1', label: 'Home', url: 'https://example.com' }],
           ctaText: 'Join',
           ctaUrl: 'https://example.com/join',
+          sticky: true,
         },
       },
     }).body;
     expect(body).toContain('<header');
+    expect(body).toContain('sb-navbar--sticky');
+    expect(body).toContain('type="checkbox"');
+    expect(body).toContain('sb-navbar-toggle');
     expect(body).toContain('Venezia');
     expect(body).toContain('href="https://example.com"');
     expect(body).toContain('Join');
+    expect(body).not.toContain('<script');
   });
 
   it('columns renders section heading and column cards', () => {

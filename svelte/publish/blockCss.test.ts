@@ -26,6 +26,12 @@ describe('svelte/publish/blockCss', () => {
     }
   });
 
+  it('includes the no-JS navbar mobile toggle CSS', () => {
+    const css = getBlockCss(['navbar']);
+    expect(css).toContain('.sb-navbar-toggle-input:checked ~ .sb-navbar-nav');
+    expect(css).toContain('@media (max-width: 768px)');
+  });
+
   it('collects CSS from the blocks of a validated page', () => {
     const page = {
       blocks: [{ type: 'hero' }, { type: 'hero' }, { type: 'faq' }],
