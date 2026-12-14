@@ -1,4 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function expandPaletteGroup(page: Page, label: string): Promise<void> {
+  const toggle = page.locator('.block-palette__group-toggle', { hasText: label });
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+    await toggle.click();
+  }
+}
 
 test.describe('Venezia Builder E2E', () => {
   test('adds hero block, edits text, updates style, and saves to localStorage', async ({
@@ -10,6 +17,7 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('header.editor-topbar')).toBeVisible();
 
     // 2. Add Hero Block from palette
+    await expandPaletteGroup(page, 'Content');
     const addHeroBtn = page.getByRole('button', { name: /Add Hero Block/i });
     await expect(addHeroBtn).toBeVisible();
     await addHeroBtn.click();
@@ -112,6 +120,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('publishes and lists the version in history', async ({ page }) => {
     await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
     await page.getByRole('button', { name: /^Publish$/i }).click();
     await page.getByRole('button', { name: 'History' }).click();

@@ -29,6 +29,7 @@ test.describe('Venezia Builder a11y', () => {
 
     await expectNoViolations(page);
 
+    await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
     await expect(page.locator('.sb-hero-title')).toBeVisible();
     await expectNoViolations(page);
@@ -39,7 +40,16 @@ test.describe('Venezia Builder a11y', () => {
     await page.getByRole('tab', { name: 'Advanced' }).click();
     await expectNoViolations(page);
 
-    const addButtons = page.locator('.block-palette__btn-add');
+    const groupToggles = page.locator('.block-palette__group-toggle');
+    const groupCount = await groupToggles.count();
+    for (let index = 0; index < groupCount; index += 1) {
+      const toggle = groupToggles.nth(index);
+      if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+        await toggle.click();
+      }
+    }
+
+    const addButtons = page.locator('.block-palette__widget');
     const count = await addButtons.count();
     for (let index = 0; index < count; index += 1) {
       await addButtons.nth(index).click();
@@ -49,22 +59,24 @@ test.describe('Venezia Builder a11y', () => {
 
   test('estados de error de validación no introducen violaciones axe', async ({ page }) => {
     await page.goto('/');
+    await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
     await page.getByRole('button', { name: 'Select Hero block' }).click();
 
     await page.getByRole('textbox', { name: 'Button URL' }).fill('javascript:alert(1)');
-    await page.getByRole('button', { name: /Save/i }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
 
     await expect(page.getByText(/need attention/i).first()).toBeVisible();
     await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
     await expectNoViolations(page);
 
+    await page.locator('.block-palette__group-toggle', { hasText: 'Forms' }).click();
     await page.getByRole('button', { name: /Add Lead Form Block/i }).click();
     await page.getByRole('button', { name: 'Select Lead Form block' }).click();
     await page
       .getByRole('textbox', { name: 'Form Action URL (https only)' })
       .fill('http://insecure.example/contact');
-    await page.getByRole('button', { name: /Save/i }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
 
     await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
     await expectNoViolations(page);

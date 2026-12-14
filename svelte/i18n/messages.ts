@@ -135,6 +135,15 @@ export type MessageKey =
   | 'blockPalette.add'
   | 'blockPalette.addBlock'
   | 'blockPalette.meta'
+  | 'blockPalette.search'
+  | 'blockPalette.searchPlaceholder'
+  | 'blockPalette.clearSearch'
+  | 'blockPalette.noResults'
+  | 'blockPalette.group.layout'
+  | 'blockPalette.group.basic'
+  | 'blockPalette.group.content'
+  | 'blockPalette.group.media'
+  | 'blockPalette.group.form'
   | 'repeater.add'
   | 'repeater.addShort'
   | 'repeater.empty'
@@ -316,10 +325,19 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Primary',
     'blocks.navbar.menu': 'Menu',
     'blocks.carousel.region': 'Carousel',
-    'blockPalette.title': 'Blocks',
+    'blockPalette.title': 'Widgets',
     'blockPalette.add': 'Add',
     'blockPalette.addBlock': 'Add {name} block',
     'blockPalette.meta': '{category} · {count} fields',
+    'blockPalette.search': 'Search widgets',
+    'blockPalette.searchPlaceholder': 'Search…',
+    'blockPalette.clearSearch': 'Clear search',
+    'blockPalette.noResults': 'No widgets match your search.',
+    'blockPalette.group.layout': 'Layout',
+    'blockPalette.group.basic': 'Basic',
+    'blockPalette.group.content': 'Content',
+    'blockPalette.group.media': 'Media',
+    'blockPalette.group.form': 'Forms',
     'repeater.add': 'Add item',
     'repeater.addShort': '+ Add',
     'repeater.empty': 'No items',
@@ -500,10 +518,19 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Principal',
     'blocks.navbar.menu': 'Menú',
     'blocks.carousel.region': 'Carrusel',
-    'blockPalette.title': 'Bloques',
+    'blockPalette.title': 'Widgets',
     'blockPalette.add': 'Añadir',
     'blockPalette.addBlock': 'Añadir bloque {name}',
     'blockPalette.meta': '{category} · {count} campos',
+    'blockPalette.search': 'Buscar widgets',
+    'blockPalette.searchPlaceholder': 'Buscar…',
+    'blockPalette.clearSearch': 'Limpiar búsqueda',
+    'blockPalette.noResults': 'Ningún widget coincide con la búsqueda.',
+    'blockPalette.group.layout': 'Diseño',
+    'blockPalette.group.basic': 'Básicos',
+    'blockPalette.group.content': 'Contenido',
+    'blockPalette.group.media': 'Medios',
+    'blockPalette.group.form': 'Formularios',
     'repeater.add': 'Añadir elemento',
     'repeater.addShort': '+ Añadir',
     'repeater.empty': 'Sin elementos',

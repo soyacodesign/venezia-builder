@@ -38,6 +38,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 ## 7. Kit de Controles, Canvas DnD y Flujo E2E
 - **Kit de Controles**: 6 controles reutilizables con targets $\ge 44$px (`ColorControl`, `TypographyControl`, `SpacingControl`, `BorderControl`, `IconControl`, `RepeaterControl`).
 - **Canvas con DnD**: `Canvas.svelte` implementa reordenamiento accesible mediante `svelte-dnd-action` (`use:dndzone`) con `flipDurationMs: 150` y eventos `onconsider`/`onfinalize` vinculados a `editorStore.reorderBlocks`.
+- **Panel de Widgets**: `BlockPalette.svelte` usa una cuadrícula compacta de 2 columnas con icono y nombre, buscador con normalización de acentos y categorías plegables (Diseño, Básicos, Contenido, Medios, Formularios). El clic añade el widget; no hay botón “Add” repetido por tarjeta.
 - **Panel de Propiedades**: `PropertiesPanel.svelte` organiza la edición en 3 pestañas (`Content`, `Style`, `Advanced`), soportando la customización de clases, anchors y atributos del bloque seleccionado.
 - **Pruebas End-to-End (E2E)**: La suite de Playwright (`examples/sveltekit-demo/e2e/editor.spec.ts`) valida el ciclo de vida completo en navegadores de escritorio (Chromium) y móviles (Pixel 7): adición de bloque Hero desde paleta $\to$ edición en vivo de título $\to$ compilación y reflejo reactivo de variables globales CSS en `:root` $\to$ guardado a `LocalStorageAdapter` $\to$ recarga y verificación de persistencia.
 

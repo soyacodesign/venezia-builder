@@ -9,17 +9,21 @@ describe('BlockPalette', () => {
     setLocale('en');
   });
 
-  it('renders available blocks and triggers onadd when button clicked', async () => {
+  it('renders the compact widget grid and triggers onadd', async () => {
     const onadd = vi.fn();
     const { getByLabelText, getByText } = render(BlockPalette, {
       props: { onadd },
     });
 
-    const heroTitle = getByText('Hero');
-    expect(heroTitle.textContent).toBe('Hero');
+    for (const toggle of Array.from(document.querySelectorAll('.block-palette__group-toggle'))) {
+      if (toggle.getAttribute('aria-expanded') === 'false') {
+        await fireEvent.click(toggle);
+      }
+    }
 
-    const buttons = document.querySelectorAll('button');
-    expect(buttons.length).toBe(23);
+    expect(getByText('Hero')).toBeTruthy();
+    const widgets = document.querySelectorAll('.block-palette__widget');
+    expect(widgets.length).toBe(23);
 
     const btn = getByLabelText('Add Hero block') as HTMLButtonElement;
     expect(btn.getAttribute('type')).toBe('button');
@@ -29,11 +33,41 @@ describe('BlockPalette', () => {
     expect(onadd).toHaveBeenCalledWith('hero');
   });
 
-  it('translates block metadata into Spanish', () => {
-    setLocale('es');
-    const { getByLabelText, getByText } = render(BlockPalette, {
+  it('filters widgets as the user searches', async () => {
+    const { getByRole, getByLabelText, queryByLabelText } = render(BlockPalette, {
       props: { onadd: vi.fn() },
     });
+
+    const search = getByRole('searchbox', { name: 'Search widgets' });
+    await fireEvent.input(search, { target: { value: 'faq' } });
+
+    expect(getByLabelText('Add FAQ block')).toBeTruthy();
+    expect(queryByLabelText('Add Hero block')).toBeNull();
+  });
+
+  it('collapses and expands widget categories', async () => {
+    const { getByRole, queryByLabelText } = render(BlockPalette, {
+      props: { onadd: vi.fn() },
+    });
+
+    const contentToggle = getByRole('button', { name: /Content/ });
+    expect(queryByLabelText('Add Hero block')).toBeNull();
+
+    await fireEvent.click(contentToggle);
+    expect(queryByLabelText('Add Hero block')).toBeTruthy();
+
+    await fireEvent.click(contentToggle);
+    expect(queryByLabelText('Add Hero block')).toBeNull();
+  });
+
+  it('translates block metadata into Spanish', async () => {
+    setLocale('es');
+    const { getByRole, getByLabelText, getByText } = render(BlockPalette, {
+      props: { onadd: vi.fn() },
+    });
+
+    await fireEvent.click(getByRole('button', { name: /Contenido/ }));
+    await fireEvent.click(getByRole('button', { name: /Medios/ }));
 
     expect(getByText('Características')).toBeTruthy();
     expect(getByText('Galería')).toBeTruthy();
