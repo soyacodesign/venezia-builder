@@ -24,6 +24,7 @@
 
   let { id, content, styles: _styles, advanced }: Props = $props();
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
+  const itemLevel = $derived(level >= 6 ? 6 : level + 1);
   const items = $derived(content.items ?? []);
 </script>
 
@@ -40,7 +41,9 @@
         {#each items as item (item.id ?? item.title)}
           <article class="sb-columns-item">
             {#if item.title}
-              <h3 class="sb-columns-item-title">{item.title}</h3>
+              <svelte:element this={`h${itemLevel}`} class="sb-columns-item-title">
+                {item.title}
+              </svelte:element>
             {/if}
             {#if item.text}
               <p class="sb-columns-item-text">{item.text}</p>

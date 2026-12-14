@@ -269,6 +269,51 @@ describe('core/compiler/css', () => {
     expect(css).toContain('--sb-section-gap: 4rem;');
   });
 
+  it('compileBlockCss: emite overrides responsive en @media', () => {
+    const css = compileBlockCss(
+      'responsive_1',
+      { color: { source: 'custom', value: '#111111' } },
+      baseSettings.layout.breakpoints,
+      baseSettings,
+      {
+        tablet: {
+          backgroundColor: { source: 'custom', value: '#f8fafc' },
+          padding: { top: '1rem', right: '1rem', bottom: '1rem', left: '1rem' },
+        },
+        mobile: { color: { source: 'custom', value: '#334155' } },
+      },
+    );
+
+    expect(css).toContain('.sb-responsive_1');
+    expect(css).toContain('@media (max-width: 768px)');
+    expect(css).toContain('background-color: #f8fafc;');
+    expect(css).toContain('@media (max-width: 480px)');
+    expect(css).toContain('color: #334155;');
+  });
+
+  it('compileGlobalCss: emite variables y reglas de tipografía global', () => {
+    const settings = {
+      ...baseSettings,
+      typographyPresets: {
+        ...baseSettings.typographyPresets,
+        h1: {
+          ...baseSettings.typographyPresets.body,
+          size: { desktop: '2.5rem', tablet: '2rem', mobile: '1.75rem' },
+        },
+        button: baseSettings.typographyPresets.body,
+      },
+    };
+    const css = compileGlobalCss(settings);
+
+    expect(css).toContain('--sb-type-h1-size: 2.5rem;');
+    expect(css).toContain('@media (max-width: 768px)');
+    expect(css).toContain('--sb-type-h1-size: 2rem;');
+    expect(css).toContain('@media (max-width: 480px)');
+    expect(css).toContain('--sb-type-h1-size: 1.75rem;');
+    expect(css).toContain('h1 {');
+    expect(css).toContain('--sb-type-button-size');
+  });
+
   it('módulo compartido cssValues: tabla de aceptación y rechazo de colores', async () => {
     const { isSafeColorValue } = await import('../security/cssValues');
     // Aceptados

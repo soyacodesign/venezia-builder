@@ -17,7 +17,18 @@ export interface GlobalSettings {
     fallback: CssFontFamily;
     weights: FontWeight[];
   }>;
-  typographyPresets: { heading: TypographyValue; body: TypographyValue; accent: TypographyValue };
+  typographyPresets: {
+    heading: TypographyValue;
+    body: TypographyValue;
+    accent: TypographyValue;
+    h1?: TypographyValue;
+    h2?: TypographyValue;
+    h3?: TypographyValue;
+    h4?: TypographyValue;
+    h5?: TypographyValue;
+    h6?: TypographyValue;
+    button?: TypographyValue;
+  };
   layout: {
     containerWidth: number; // px (unidad implícita documentada); > 0
     sectionGap: CssLength; // longitud CSS (permite rem/em/%)

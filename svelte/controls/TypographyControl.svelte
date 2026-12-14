@@ -27,6 +27,13 @@
     });
   }
 
+  function updateResponsiveSize(target: 'tablet' | 'mobile', value: string): void {
+    onchange({
+      ...current,
+      size: { ...current.size, [target]: value as CssLength },
+    });
+  }
+
   function updateWeight(weightVal: number): void {
     onchange({
       ...current,
@@ -62,6 +69,30 @@
         value={current.size.desktop}
         oninput={(e) => updateSize(e.currentTarget.value)}
         placeholder="1rem"
+      />
+    </div>
+
+    <div class="field-col">
+      <label class="field-sublabel" for={`typo-tablet-${label}`}>Tablet size</label>
+      <input
+        id={`typo-tablet-${label}`}
+        type="text"
+        class="form-input touch-target"
+        value={current.size.tablet ?? ''}
+        oninput={(e) => updateResponsiveSize('tablet', e.currentTarget.value)}
+        placeholder="inherit"
+      />
+    </div>
+
+    <div class="field-col">
+      <label class="field-sublabel" for={`typo-mobile-${label}`}>Mobile size</label>
+      <input
+        id={`typo-mobile-${label}`}
+        type="text"
+        class="form-input touch-target"
+        value={current.size.mobile ?? ''}
+        oninput={(e) => updateResponsiveSize('mobile', e.currentTarget.value)}
+        placeholder="inherit"
       />
     </div>
 

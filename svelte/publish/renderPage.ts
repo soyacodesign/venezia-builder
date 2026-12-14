@@ -36,6 +36,7 @@ export function renderPublishedPage(
         block.styles,
         settings.layout.breakpoints,
         settings,
+        block.responsive,
       );
       if (blockCssRule.trim()) {
         compiledBlocksCss += '\n' + blockCssRule;

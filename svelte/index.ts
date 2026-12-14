@@ -16,6 +16,14 @@ export { default as SchedulesRenderer } from './blocks/schedules/SchedulesRender
 export { default as GalleryRenderer } from './blocks/gallery/GalleryRenderer.svelte';
 export { default as ContactInfoRenderer } from './blocks/contact_info/ContactInfoRenderer.svelte';
 export { default as LeadFormRenderer } from './blocks/lead_form/LeadFormRenderer.svelte';
+export { default as HeadingRenderer } from './blocks/heading/HeadingRenderer.svelte';
+export { default as TextRenderer } from './blocks/text/TextRenderer.svelte';
+export { default as ButtonRenderer } from './blocks/button/ButtonRenderer.svelte';
+export { default as ImageRenderer } from './blocks/image/ImageRenderer.svelte';
+export { default as DividerRenderer } from './blocks/divider/DividerRenderer.svelte';
+export { default as SpacerRenderer } from './blocks/spacer/SpacerRenderer.svelte';
+export { default as NavbarRenderer } from './blocks/navbar/NavbarRenderer.svelte';
+export { default as ColumnsRenderer } from './blocks/columns/ColumnsRenderer.svelte';
 export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';

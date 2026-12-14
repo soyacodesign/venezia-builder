@@ -998,6 +998,30 @@ describe('core/validators/validatePage', () => {
       expect(() => validatePage(page)).not.toThrow();
     });
 
+    it('acepta overrides responsive y rechaza CSS crudo en ellos', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push({
+        id: 'b_responsive',
+        type: 'hero',
+        content: { headingLevel: 1 },
+        responsive: {
+          tablet: {
+            padding: { top: '1rem', right: '1rem', bottom: '1rem', left: '1rem' },
+          },
+          mobile: {
+            backgroundColor: { source: 'custom', value: '#ffffff' },
+          },
+        },
+      });
+
+      expect(() => validatePage(page)).not.toThrow();
+
+      page.blocks[0]!.responsive!.mobile = {
+        backgroundColor: { source: 'custom', value: 'red; } body { color: red' },
+      };
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    });
+
     it('conserva el código del schema y marca campos desconocidos', () => {
       const page = createDefaultPage(structuredClone(validSettings));
       page.blocks.push({

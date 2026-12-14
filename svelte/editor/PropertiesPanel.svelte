@@ -30,6 +30,7 @@
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
+  const activeStyles = $derived(selectedBlock ? store.effectiveStyles(selectedBlock) : {});
   const blockIndex = $derived(
     selectedBlock
       ? store.currentPage.blocks.findIndex((block) => block.id === selectedBlock.id)
@@ -164,25 +165,20 @@
         <div class="properties-panel__section">
           <ColorControl
             label={t('properties.backgroundColor')}
-            {...selectedBlock.styles?.backgroundColor
-              ? { value: selectedBlock.styles.backgroundColor }
-              : {}}
+            {...activeStyles.backgroundColor ? { value: activeStyles.backgroundColor } : {}}
             settings={store.settings}
-            onchange={(val: TokenOrValue<CssColor>) =>
-              updateStyles({ ...selectedBlock.styles, backgroundColor: val })}
+            onchange={(val: TokenOrValue<CssColor>) => updateStyles({ backgroundColor: val })}
           />
           <ColorControl
             label={t('properties.textColor')}
-            {...selectedBlock.styles?.color ? { value: selectedBlock.styles.color } : {}}
+            {...activeStyles.color ? { value: activeStyles.color } : {}}
             settings={store.settings}
-            onchange={(val: TokenOrValue<CssColor>) =>
-              updateStyles({ ...selectedBlock.styles, color: val })}
+            onchange={(val: TokenOrValue<CssColor>) => updateStyles({ color: val })}
           />
           <SpacingControl
             label={t('properties.padding')}
-            {...selectedBlock.styles?.padding ? { value: selectedBlock.styles.padding } : {}}
-            onchange={(val: SpacingValue) =>
-              updateStyles({ ...selectedBlock.styles, padding: val })}
+            {...activeStyles.padding ? { value: activeStyles.padding } : {}}
+            onchange={(val: SpacingValue) => updateStyles({ padding: val })}
           />
         </div>
       {:else if currentTab === 'advanced'}

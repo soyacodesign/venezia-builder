@@ -233,6 +233,31 @@ describe('svelte/stores/editorStore', () => {
     expect(store.canRedo).toBe(false);
   });
 
+  it('routes style edits to the active device', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+
+    store.setDevice('tablet');
+    store.updateBlockStyles(block.id, {
+      padding: { top: '1rem', right: '1rem', bottom: '1rem', left: '1rem' },
+    });
+    expect(store.blocks[0]?.styles?.padding).toBeUndefined();
+    expect(store.blocks[0]?.responsive?.tablet?.padding).toEqual({
+      top: '1rem',
+      right: '1rem',
+      bottom: '1rem',
+      left: '1rem',
+    });
+
+    store.setDevice('desktop');
+    store.updateBlockStyles(block.id, { color: { source: 'custom', value: '#111111' } });
+    expect(store.blocks[0]?.styles?.color).toEqual({ source: 'custom', value: '#111111' });
+    expect(store.effectiveStyles(store.blocks[0]!).color).toEqual({
+      source: 'custom',
+      value: '#111111',
+    });
+  });
+
   it('groups consecutive content edits into one undo step', () => {
     const store = new EditorStore();
     const block = store.addBlock('hero');

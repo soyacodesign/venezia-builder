@@ -1,7 +1,13 @@
 <script lang="ts">
   import type { GlobalSettings } from '../../core/types/global';
-  import type { CssColor, CssFontFamily, FontWeight } from '../../core/types/styles';
+  import type {
+    CssColor,
+    CssFontFamily,
+    FontWeight,
+    TypographyValue,
+  } from '../../core/types/styles';
   import { t } from '../i18n';
+  import TypographyControl from '../controls/TypographyControl.svelte';
 
   interface Props {
     settings: GlobalSettings;
@@ -9,6 +15,23 @@
   }
 
   let { settings, onchange }: Props = $props();
+
+  type TypographyRole = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'button';
+  const TYPOGRAPHY_ROLES: TypographyRole[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body', 'button'];
+  let typographyRole = $state<TypographyRole>('h2');
+  const typographyValue = $derived(
+    settings.typographyPresets[typographyRole] ?? settings.typographyPresets.body,
+  );
+
+  function updateTypography(value: TypographyValue): void {
+    onchange({
+      ...settings,
+      typographyPresets: {
+        ...settings.typographyPresets,
+        [typographyRole]: value,
+      },
+    });
+  }
 
   function updateColor(index: number, key: 'name' | 'value', val: string): void {
     const nextColors = [...settings.colors];
@@ -179,6 +202,30 @@
     <button type="button" class="touch-target btn-primary" onclick={addFont}>
       {t('settings.fonts.add')}
     </button>
+  </section>
+
+  <!-- Typography -->
+  <section class="settings-section">
+    <h3>{t('settings.typography')}</h3>
+    <label class="field-label" for="typography-role">
+      <span class="label-text">{t('settings.typography.role')}</span>
+      <select
+        id="typography-role"
+        class="touch-target text-input"
+        value={typographyRole}
+        onchange={(e) => (typographyRole = e.currentTarget.value as TypographyRole)}
+      >
+        {#each TYPOGRAPHY_ROLES as role (role)}
+          <option value={role}>{t(`settings.typography.role.${role}`)}</option>
+        {/each}
+      </select>
+    </label>
+    <TypographyControl
+      label={t(`settings.typography.role.${typographyRole}`)}
+      value={typographyValue}
+      {settings}
+      onchange={updateTypography}
+    />
   </section>
 
   <!-- Layout & Styling -->

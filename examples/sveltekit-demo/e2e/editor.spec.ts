@@ -19,6 +19,14 @@ test.describe('Venezia Builder E2E', () => {
     await expect(heroTitle).toBeVisible();
     await expect(heroTitle).toContainText('Build Beautiful High-Performance Pages');
 
+    // 3b. Device preview switches the canvas width
+    await page.getByRole('button', { name: 'Tablet' }).click();
+    await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--tablet/);
+    await page.getByRole('button', { name: 'Mobile' }).click();
+    await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--mobile/);
+    await page.getByRole('button', { name: 'Desktop' }).click();
+    await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--desktop/);
+
     // 4. Select the block by clicking it
     const heroBlock = page.locator('.builder-block-hero');
     await heroBlock.click();

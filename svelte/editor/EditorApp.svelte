@@ -66,6 +66,19 @@
       <span class="builder-logo">Venezia Builder</span>
     </div>
     <div class="topbar-actions">
+      <div class="device-switcher" role="group" aria-label={t('editor.device.label')}>
+        {#each ['desktop', 'tablet', 'mobile'] as const as device (device)}
+          <button
+            type="button"
+            class="device-button"
+            class:is-active={store.device === device}
+            aria-pressed={store.device === device}
+            onclick={() => store.setDevice(device)}
+          >
+            {t(`editor.device.${device}`)}
+          </button>
+        {/each}
+      </div>
       {#if store.validationIssues.length > 0}
         <span class="status-error" role="alert">
           {t('validation.summary', { count: store.validationIssues.length })}
@@ -115,6 +128,7 @@
     <Canvas
       blocks={store.blocks}
       selectedId={store.selectedBlockId}
+      device={store.device}
       onselect={(id) => store.selectBlock(id)}
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
@@ -205,6 +219,31 @@
   .save-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+
+  .device-switcher {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.125rem;
+    border: 1px solid #475569;
+    border-radius: 4px;
+  }
+
+  .device-button {
+    min-height: 36px;
+    padding: 0.25rem 0.5rem;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .device-button.is-active {
+    background: #475569;
+    color: #ffffff;
   }
 
   .history-button {

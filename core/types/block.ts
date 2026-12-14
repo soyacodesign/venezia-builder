@@ -6,5 +6,6 @@ export interface Block {
   type: string; // validado contra BLOCK_TYPES
   content: Record<string, unknown>;
   styles?: StyleProps;
+  responsive?: { tablet?: StyleProps; mobile?: StyleProps };
   advanced?: AdvancedProps;
 }

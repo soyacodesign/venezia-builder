@@ -321,6 +321,12 @@ const BlockSchema = z.object({
     params: { code: 'out_of_range' },
   }),
   styles: StylePropsSchema.optional(),
+  responsive: z
+    .object({
+      tablet: StylePropsSchema.optional(),
+      mobile: StylePropsSchema.optional(),
+    })
+    .optional(),
   advanced: AdvancedPropsSchema.optional(),
 });
 
@@ -411,6 +417,13 @@ const GlobalSettingsSchema = z.object({
     heading: TypographyValueSchema,
     body: TypographyValueSchema,
     accent: TypographyValueSchema,
+    h1: TypographyValueSchema.optional(),
+    h2: TypographyValueSchema.optional(),
+    h3: TypographyValueSchema.optional(),
+    h4: TypographyValueSchema.optional(),
+    h5: TypographyValueSchema.optional(),
+    h6: TypographyValueSchema.optional(),
+    button: TypographyValueSchema.optional(),
   }),
   layout: z.object({
     containerWidth: z.number().positive(),
@@ -1015,6 +1028,15 @@ function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
       heading: buildTypography(parsed.typographyPresets.heading),
       body: buildTypography(parsed.typographyPresets.body),
       accent: buildTypography(parsed.typographyPresets.accent),
+      ...(parsed.typographyPresets.h1 ? { h1: buildTypography(parsed.typographyPresets.h1) } : {}),
+      ...(parsed.typographyPresets.h2 ? { h2: buildTypography(parsed.typographyPresets.h2) } : {}),
+      ...(parsed.typographyPresets.h3 ? { h3: buildTypography(parsed.typographyPresets.h3) } : {}),
+      ...(parsed.typographyPresets.h4 ? { h4: buildTypography(parsed.typographyPresets.h4) } : {}),
+      ...(parsed.typographyPresets.h5 ? { h5: buildTypography(parsed.typographyPresets.h5) } : {}),
+      ...(parsed.typographyPresets.h6 ? { h6: buildTypography(parsed.typographyPresets.h6) } : {}),
+      ...(parsed.typographyPresets.button
+        ? { button: buildTypography(parsed.typographyPresets.button) }
+        : {}),
     },
     layout: {
       containerWidth: parsed.layout.containerWidth,
@@ -1035,6 +1057,16 @@ function buildBlock(parsed: ParsedBlock): Block {
     content: { ...parsed.content },
   };
   if (parsed.styles !== undefined) block.styles = buildStyleProps(parsed.styles);
+  if (parsed.responsive !== undefined) {
+    const responsive: Block['responsive'] = {};
+    if (parsed.responsive.tablet !== undefined) {
+      responsive.tablet = buildStyleProps(parsed.responsive.tablet);
+    }
+    if (parsed.responsive.mobile !== undefined) {
+      responsive.mobile = buildStyleProps(parsed.responsive.mobile);
+    }
+    block.responsive = responsive;
+  }
   if (parsed.advanced !== undefined) block.advanced = buildAdvancedProps(parsed.advanced);
   return block;
 }
@@ -1073,6 +1105,18 @@ export function validatePage(input: unknown): ValidatedPage {
     settings,
     issues,
   );
+
+  for (const role of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'button'] as const) {
+    const typography = settings.typographyPresets[role];
+    if (typography) {
+      checkStyleTokens(
+        { typography },
+        `globalSettings.typographyPresets.${role}`,
+        settings,
+        issues,
+      );
+    }
+  }
 
   const blocks: Block[] = [];
   const seenBlockIds = new Set<string>();

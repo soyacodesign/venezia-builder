@@ -18,6 +18,15 @@ export type MessageKey =
   | 'settings.typography.heading'
   | 'settings.typography.body'
   | 'settings.typography.accent'
+  | 'settings.typography.role'
+  | 'settings.typography.role.h1'
+  | 'settings.typography.role.h2'
+  | 'settings.typography.role.h3'
+  | 'settings.typography.role.h4'
+  | 'settings.typography.role.h5'
+  | 'settings.typography.role.h6'
+  | 'settings.typography.role.body'
+  | 'settings.typography.role.button'
   | 'settings.layout'
   | 'settings.layout.containerWidth'
   | 'settings.layout.sectionGap'
@@ -37,6 +46,10 @@ export type MessageKey =
   | 'editor.canvas.select'
   | 'editor.canvas.selectBlock'
   | 'editor.skipToCanvas'
+  | 'editor.device.desktop'
+  | 'editor.device.tablet'
+  | 'editor.device.mobile'
+  | 'editor.device.label'
   | 'properties.panelLabel'
   | 'properties.selectBlock'
   | 'properties.tabs.content'
@@ -65,6 +78,7 @@ export type MessageKey =
   | 'blocks.features.itemTitle'
   | 'blocks.features.itemDescription'
   | 'blocks.features.itemIcon'
+  | 'blocks.navbar.primaryNav'
   | 'blockPalette.title'
   | 'blockPalette.add'
   | 'blockPalette.addBlock'
@@ -117,6 +131,15 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.typography.heading': 'Heading Preset',
     'settings.typography.body': 'Body Preset',
     'settings.typography.accent': 'Accent Preset',
+    'settings.typography.role': 'Global role',
+    'settings.typography.role.h1': 'H1',
+    'settings.typography.role.h2': 'H2',
+    'settings.typography.role.h3': 'H3',
+    'settings.typography.role.h4': 'H4',
+    'settings.typography.role.h5': 'H5',
+    'settings.typography.role.h6': 'H6',
+    'settings.typography.role.body': 'Body',
+    'settings.typography.role.button': 'Button',
     'settings.layout': 'Layout & Spacing',
     'settings.layout.containerWidth': 'Container Max Width (px)',
     'settings.layout.sectionGap': 'Section Gap',
@@ -136,6 +159,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.select': 'Select',
     'editor.canvas.selectBlock': 'Select {type} block',
     'editor.skipToCanvas': 'Skip to canvas',
+    'editor.device.desktop': 'Desktop',
+    'editor.device.tablet': 'Tablet',
+    'editor.device.mobile': 'Mobile',
+    'editor.device.label': 'Device preview',
     'properties.panelLabel': 'Properties Panel',
     'properties.selectBlock': 'Select a block to edit its properties',
     'properties.tabs.content': 'Content',
@@ -164,6 +191,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.features.itemTitle': 'Title',
     'blocks.features.itemDescription': 'Description',
     'blocks.features.itemIcon': 'Icon',
+    'blocks.navbar.primaryNav': 'Primary',
     'blockPalette.title': 'Blocks',
     'blockPalette.add': 'Add',
     'blockPalette.addBlock': 'Add {name} block',
@@ -214,6 +242,15 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.typography.heading': 'Encabezados',
     'settings.typography.body': 'Cuerpo de Texto',
     'settings.typography.accent': 'Texto de Acento',
+    'settings.typography.role': 'Rol global',
+    'settings.typography.role.h1': 'H1',
+    'settings.typography.role.h2': 'H2',
+    'settings.typography.role.h3': 'H3',
+    'settings.typography.role.h4': 'H4',
+    'settings.typography.role.h5': 'H5',
+    'settings.typography.role.h6': 'H6',
+    'settings.typography.role.body': 'Cuerpo',
+    'settings.typography.role.button': 'Botón',
     'settings.layout': 'Diseño y Espaciado',
     'settings.layout.containerWidth': 'Ancho Máximo de Contenedor (px)',
     'settings.layout.sectionGap': 'Separación entre Secciones',
@@ -233,6 +270,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.select': 'Seleccionar',
     'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
     'editor.skipToCanvas': 'Ir al lienzo',
+    'editor.device.desktop': 'Escritorio',
+    'editor.device.tablet': 'Tablet',
+    'editor.device.mobile': 'Móvil',
+    'editor.device.label': 'Vista por dispositivo',
     'properties.panelLabel': 'Panel de Propiedades',
     'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
     'properties.tabs.content': 'Contenido',
@@ -262,6 +303,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.features.itemTitle': 'Título',
     'blocks.features.itemDescription': 'Descripción',
     'blocks.features.itemIcon': 'Icono',
+    'blocks.navbar.primaryNav': 'Principal',
     'blockPalette.title': 'Bloques',
     'blockPalette.add': 'Añadir',
     'blockPalette.addBlock': 'Añadir bloque {name}',

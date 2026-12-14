@@ -9,12 +9,20 @@
   interface Props {
     blocks: Block[];
     selectedId?: string | null;
+    device?: 'desktop' | 'tablet' | 'mobile';
     onselect?: (id: string) => void;
     onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
   }
 
-  let { blocks, selectedId = null, onselect, onpreviewreorder, onreorder }: Props = $props();
+  let {
+    blocks,
+    selectedId = null,
+    device = 'desktop',
+    onselect,
+    onpreviewreorder,
+    onreorder,
+  }: Props = $props();
 
   function handleDndConsider(e: CustomEvent<{ items: Block[] }>) {
     if (onpreviewreorder) {
@@ -36,7 +44,7 @@
   aria-label={t('editor.canvas.label')}
   tabindex="-1"
 >
-  <main class="canvas-container">
+  <main class={`canvas-container canvas-container--${device}`} data-device={device}>
     {#if blocks.length === 0}
       <div class="canvas-empty">
         <p>{t('editor.canvas.empty')}</p>
@@ -123,6 +131,15 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    transition: max-width 0.2s ease;
+  }
+
+  .canvas-container--tablet {
+    max-width: 768px;
+  }
+
+  .canvas-container--mobile {
+    max-width: 390px;
   }
 
   .canvas-empty {

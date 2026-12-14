@@ -26,6 +26,10 @@ cerrar el contrato y el split editor/renderer.
   axe, `h1` único y cero scripts; corre en CI nightly.
 - Base v3: 8 widgets nuevos (Heading, Text, Button, Image, Divider, Spacer,
   Navbar, Columns) con schema, renderer SSR, CSS y tests.
+- Site Settings v3: tipografías globales H1–H6/body/button compiladas a
+  variables `--sb-type-*` con `@media`.
+- Responsive v3: selector Desktop/Tablet/Mobile y estilos por breakpoint
+  compilados a `@media`; el canvas cambia de ancho.
 
 ### Changed
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StyleProps, AdvancedProps } from '../../../core/types';
+  import { t } from '../../i18n';
 
   interface NavLink {
     id?: string;
@@ -29,7 +30,7 @@
       <span class="sb-navbar-brand">{content.brand}</span>
     {/if}
     {#if links.length > 0}
-      <nav class="sb-navbar-nav" aria-label="Primary">
+      <nav class="sb-navbar-nav" aria-label={t('blocks.navbar.primaryNav')}>
         <ul class="sb-navbar-links">
           {#each links as link (link.id ?? link.label)}
             {#if link.label && link.url}

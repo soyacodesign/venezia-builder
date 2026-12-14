@@ -141,8 +141,51 @@ export function compileGlobalCss(settings: GlobalSettings): string {
     vars.push(`  --sb-section-gap: ${settings.layout.sectionGap};`);
   }
 
+  const tabletTypeVars: string[] = [];
+  const mobileTypeVars: string[] = [];
+  const baseRules: string[] = [];
+  const roles = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body', 'button'] as const;
+
+  for (const role of roles) {
+    const typography = settings.typographyPresets[role];
+    if (!typography) continue;
+
+    const font = resolveFont(typography.font, settings);
+    if (font) vars.push(`  --sb-type-${role}-font: ${font};`);
+    vars.push(`  --sb-type-${role}-size: ${typography.size.desktop};`);
+    vars.push(`  --sb-type-${role}-weight: ${typography.weight};`);
+    vars.push(`  --sb-type-${role}-line-height: ${typography.lineHeight};`);
+    vars.push(`  --sb-type-${role}-letter-spacing: ${typography.letterSpacing};`);
+
+    if (typography.size.tablet) {
+      tabletTypeVars.push(`  --sb-type-${role}-size: ${typography.size.tablet};`);
+    }
+    if (typography.size.mobile) {
+      mobileTypeVars.push(`  --sb-type-${role}-size: ${typography.size.mobile};`);
+    }
+
+    if (role !== 'button') {
+      baseRules.push(
+        `${role} {\n  font-family: var(--sb-type-${role}-font, inherit);\n  font-size: var(--sb-type-${role}-size, inherit);\n  font-weight: var(--sb-type-${role}-weight, inherit);\n  line-height: var(--sb-type-${role}-line-height, inherit);\n  letter-spacing: var(--sb-type-${role}-letter-spacing, normal);\n}`,
+      );
+    }
+  }
+
   if (vars.length === 0) return '';
-  return `:root {\n${vars.join('\n')}\n}`;
+
+  const parts = [`:root {\n${vars.join('\n')}\n}`];
+  if (tabletTypeVars.length > 0) {
+    parts.push(
+      `@media (max-width: ${settings.layout.breakpoints.tablet}px) {\n  :root {\n${tabletTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
+    );
+  }
+  if (mobileTypeVars.length > 0) {
+    parts.push(
+      `@media (max-width: ${settings.layout.breakpoints.mobile}px) {\n  :root {\n${mobileTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
+    );
+  }
+  parts.push(...baseRules);
+  return parts.join('\n\n');
 }
 
 interface Declarations {
@@ -202,11 +245,79 @@ function compileMargin(mar: MarginValue, decls: Declarations): void {
   decls.desktop.push(`margin-left: ${mar.left};`);
 }
 
+function compileResponsiveStyles(
+  styles: StyleProps,
+  settings: GlobalSettings,
+  target: 'tablet' | 'mobile',
+  decls: Declarations,
+): void {
+  const bucket = decls[target];
+
+  if (styles.color) {
+    const color = resolveColor(styles.color, settings);
+    if (color) bucket.push(`color: ${color};`);
+  }
+  if (styles.backgroundColor) {
+    const background = resolveColor(styles.backgroundColor, settings);
+    if (background) bucket.push(`background-color: ${background};`);
+  }
+  if (styles.gradient) {
+    const from = resolveColor(styles.gradient.from, settings);
+    const to = resolveColor(styles.gradient.to, settings);
+    if (from && to) {
+      bucket.push(`background: linear-gradient(${styles.gradient.angle}deg, ${from}, ${to});`);
+    }
+  }
+  if (styles.typography) {
+    const typography = styles.typography;
+    const font = resolveFont(typography.font, settings);
+    if (font) bucket.push(`font-family: ${font};`);
+    bucket.push(`font-weight: ${typography.weight};`);
+    bucket.push(`line-height: ${typography.lineHeight};`);
+    bucket.push(`letter-spacing: ${typography.letterSpacing};`);
+    if (typography.transform && typography.transform !== 'none') {
+      bucket.push(`text-transform: ${typography.transform};`);
+    }
+    bucket.push(`font-size: ${typography.size[target] ?? typography.size.desktop};`);
+    const align = typography.align?.[target] ?? typography.align?.desktop;
+    if (align) bucket.push(`text-align: ${align};`);
+  }
+  if (styles.padding) {
+    bucket.push(`padding-top: ${styles.padding.top};`);
+    bucket.push(`padding-right: ${styles.padding.right};`);
+    bucket.push(`padding-bottom: ${styles.padding.bottom};`);
+    bucket.push(`padding-left: ${styles.padding.left};`);
+  }
+  if (styles.margin) {
+    bucket.push(`margin-top: ${styles.margin.top};`);
+    bucket.push(`margin-right: ${styles.margin.right};`);
+    bucket.push(`margin-bottom: ${styles.margin.bottom};`);
+    bucket.push(`margin-left: ${styles.margin.left};`);
+  }
+  if (styles.borderRadius) bucket.push(`border-radius: ${styles.borderRadius};`);
+  if (styles.border) {
+    const color = resolveColor(styles.border.color, settings);
+    if (color) bucket.push(`border: ${styles.border.width} ${styles.border.style} ${color};`);
+  }
+  if (styles.opacity !== undefined) bucket.push(`opacity: ${styles.opacity};`);
+  if (styles.shadow && styles.shadow !== 'none') {
+    const shadows: Record<string, string> = {
+      sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+      md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+      lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+      custom: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+    };
+    const shadow = shadows[styles.shadow];
+    if (shadow) bucket.push(`box-shadow: ${shadow};`);
+  }
+}
+
 export function compileBlockCss(
   id: string,
   styles: StyleProps,
   breakpoints: GlobalSettings['layout']['breakpoints'],
   settings: GlobalSettings,
+  responsive?: { tablet?: StyleProps; mobile?: StyleProps },
 ): string {
   if (!ID_REGEX.test(id)) {
     throw new InvalidIdentifierError(id);
@@ -271,6 +382,13 @@ export function compileBlockCss(
     if (shadows[styles.shadow]) {
       decls.desktop.push(`box-shadow: ${shadows[styles.shadow]};`);
     }
+  }
+
+  if (responsive?.tablet) {
+    compileResponsiveStyles(responsive.tablet, settings, 'tablet', decls);
+  }
+  if (responsive?.mobile) {
+    compileResponsiveStyles(responsive.mobile, settings, 'mobile', decls);
   }
 
   const parts: string[] = [];

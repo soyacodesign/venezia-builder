@@ -2,6 +2,7 @@
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import type { Block } from '../../core/types/block';
+import type { StyleProps } from '../../core/types/styles';
 import type { StorageAdapter } from '../../core/storage/adapter';
 import {
   validatePage,
@@ -23,6 +24,7 @@ export class EditorStore {
   isSaving = $state<boolean>(false);
   lastError = $state<string | null>(null);
   validationIssues = $state<ValidationIssue[]>([]);
+  device = $state<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
@@ -155,7 +157,13 @@ export class EditorStore {
     const globalCss = compileGlobalCss(settings);
     const blockCss = this.currentPage.blocks
       .map((block) =>
-        compileBlockCss(block.id, block.styles ?? {}, settings.layout.breakpoints, settings),
+        compileBlockCss(
+          block.id,
+          block.styles ?? {},
+          settings.layout.breakpoints,
+          settings,
+          block.responsive,
+        ),
       )
       .filter((css) => css.trim().length > 0);
 
@@ -164,6 +172,18 @@ export class EditorStore {
 
   selectBlock(id: string | null): void {
     this.selectedBlockId = id;
+  }
+
+  setDevice(device: 'desktop' | 'tablet' | 'mobile'): void {
+    this.device = device;
+  }
+
+  effectiveStyles(block: Block): StyleProps {
+    if (this.device === 'desktop') return block.styles ?? {};
+    return {
+      ...block.styles,
+      ...block.responsive?.[this.device],
+    };
   }
 
   addBlock(type: string): Block {
@@ -213,15 +233,27 @@ export class EditorStore {
     const idx = this.currentPage.blocks.findIndex((b) => b.id === id);
     if (idx === -1) return;
     const current = this.currentPage.blocks[idx]!;
-    const updated = {
-      ...current,
-      styles: { ...current.styles, ...patch },
-    };
+    const updated =
+      this.device === 'desktop'
+        ? {
+            ...current,
+            styles: { ...current.styles, ...patch },
+          }
+        : {
+            ...current,
+            responsive: {
+              ...current.responsive,
+              [this.device]: {
+                ...current.responsive?.[this.device],
+                ...patch,
+              },
+            },
+          };
     const nextBlocks = [...this.currentPage.blocks];
     nextBlocks[idx] = updated;
     this.currentPage.blocks = nextBlocks;
     this.isDirty = true;
-    this.recordSnapshot(`styles:${id}`);
+    this.recordSnapshot(`styles:${id}:${this.device}`);
   }
 
   updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {
