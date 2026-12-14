@@ -12,9 +12,10 @@
   interface Props {
     settings: GlobalSettings;
     onchange: (updated: GlobalSettings) => void;
+    open?: boolean;
   }
 
-  let { settings, onchange }: Props = $props();
+  let { settings, onchange, open = true }: Props = $props();
 
   type TypographyRole = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'button';
   const TYPOGRAPHY_ROLES: TypographyRole[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body', 'button'];
@@ -107,7 +108,7 @@
   }
 </script>
 
-<aside class="settings-panel" aria-label={t('settings.title')}>
+<aside class="settings-panel" aria-label={t('settings.title')} hidden={!open}>
   <h2>{t('settings.title')}</h2>
 
   <!-- Colors Section -->

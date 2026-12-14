@@ -51,6 +51,7 @@ export type MessageKey =
   | 'editor.device.tablet'
   | 'editor.device.mobile'
   | 'editor.device.label'
+  | 'editor.siteSettings'
   | 'editor.templates'
   | 'editor.seo'
   | 'editor.versions'
@@ -93,6 +94,7 @@ export type MessageKey =
   | 'versions.autosavedAt'
   | 'versions.openDraft'
   | 'versions.published'
+  | 'versions.statusPublished'
   | 'versions.loading'
   | 'versions.empty'
   | 'versions.restore'
@@ -228,6 +230,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.device.tablet': 'Tablet',
     'editor.device.mobile': 'Mobile',
     'editor.device.label': 'Device preview',
+    'editor.siteSettings': 'Site settings',
     'editor.templates': 'Templates',
     'editor.seo': 'SEO',
     'editor.versions': 'History',
@@ -275,6 +278,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.autosavedAt': 'Last autosave: {date}',
     'versions.openDraft': 'Open draft',
     'versions.published': 'Published versions',
+    'versions.statusPublished': 'Published',
     'versions.loading': 'Loading versions…',
     'versions.empty': 'No published versions yet.',
     'versions.restore': 'Restore',
@@ -409,6 +413,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.device.tablet': 'Tablet',
     'editor.device.mobile': 'Móvil',
     'editor.device.label': 'Vista por dispositivo',
+    'editor.siteSettings': 'Ajustes del sitio',
     'editor.templates': 'Plantillas',
     'editor.seo': 'SEO',
     'editor.versions': 'Historial',
@@ -456,6 +461,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.autosavedAt': 'Último autoguardado: {date}',
     'versions.openDraft': 'Abrir borrador',
     'versions.published': 'Versiones publicadas',
+    'versions.statusPublished': 'Publicada',
     'versions.loading': 'Cargando versiones…',
     'versions.empty': 'Todavía no hay versiones publicadas.',
     'versions.restore': 'Restaurar',

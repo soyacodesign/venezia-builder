@@ -50,6 +50,7 @@ test.describe('Venezia Builder E2E', () => {
     expect(initialPrimary).toBe('#2563eb');
 
     // 8. Update Primary color in Site Settings panel and verify compiled CSS changes
+    await page.getByRole('button', { name: 'Site settings' }).click();
     const primaryColorInput = page.locator('#color-val-primary');
     await primaryColorInput.fill('#ff0000');
     const updatedPrimary = await page.evaluate(() =>

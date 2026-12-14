@@ -12,10 +12,25 @@
 
   let { open, store, adapter, onclose }: Props = $props();
   const uid = $props.id();
+  let draftExists = $state(false);
 
   $effect(() => {
-    if (open) void store.loadVersions(adapter);
+    if (!open) return;
+    void store.loadVersions(adapter);
+    void refreshDraft();
   });
+
+  async function refreshDraft(): Promise<void> {
+    if (!adapter.loadDraft) {
+      draftExists = false;
+      return;
+    }
+    try {
+      draftExists = (await adapter.loadDraft()) !== null;
+    } catch {
+      draftExists = false;
+    }
+  }
 
   function formatDate(iso: string): string {
     try {
@@ -64,7 +79,7 @@
         </button>
       </header>
 
-      {#if adapter.loadDraft}
+      {#if adapter.loadDraft && draftExists}
         <section class="versions-draft">
           <div>
             <h3>{t('versions.draft')}</h3>
@@ -93,7 +108,7 @@
             <li class="versions-item">
               <div>
                 <p class="versions-date">{formatDate(version.createdAt)}</p>
-                <p class="versions-status">{t('versions.published')}</p>
+                <p class="versions-status">{t('versions.statusPublished')}</p>
               </div>
               <button type="button" class="versions-secondary" onclick={() => restore(version.id)}>
                 {t('versions.restore')}

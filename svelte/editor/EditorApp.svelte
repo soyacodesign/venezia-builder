@@ -31,6 +31,7 @@
   let templatesOpen = $state(false);
   let seoOpen = $state(false);
   let versionsOpen = $state(false);
+  let settingsOpen = $state(false);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
@@ -113,6 +114,15 @@
       <span class="builder-logo">Venezia Builder</span>
     </div>
     <div class="topbar-actions">
+      <button
+        type="button"
+        class="history-button"
+        class:is-active={settingsOpen}
+        aria-pressed={settingsOpen}
+        onclick={() => (settingsOpen = !settingsOpen)}
+      >
+        {t('editor.siteSettings')}
+      </button>
       <button type="button" class="history-button" onclick={() => (templatesOpen = true)}>
         {t('editor.templates')}
       </button>
@@ -183,13 +193,16 @@
   </header>
 
   <div class="editor-workspace">
-    <BlockPalette
-      onadd={(type) => {
-        const selected = store.selectedBlock;
-        store.addBlock(type, selected?.type === 'container' ? selected.id : null);
-      }}
-    />
+    {#if !settingsOpen}
+      <BlockPalette
+        onadd={(type) => {
+          const selected = store.selectedBlock;
+          store.addBlock(type, selected?.type === 'container' ? selected.id : null);
+        }}
+      />
+    {/if}
     <SiteSettingsPanel
+      open={settingsOpen}
       settings={store.settings}
       onchange={(updated) => store.updateSettings(updated)}
     />
@@ -249,7 +262,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
-    width: 100vw;
+    width: 100%;
     overflow: hidden;
     font-family:
       system-ui,
@@ -369,6 +382,12 @@
   .history-button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+
+  .history-button.is-active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
   }
 
   .editor-workspace {
