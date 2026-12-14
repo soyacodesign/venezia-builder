@@ -13,7 +13,8 @@ Documentación pública del proyecto.
 7. `core.md` — validación, seguridad y compilador CSS.
 8. `editor.md` — arquitectura del editor.
 9. `limitations.md` — límites conocidos.
-10. `adr/` — decisiones de arquitectura públicas.
+10. `performance.md` — presupuestos y salida estática.
+11. `adr/` — decisiones de arquitectura públicas.
 
 ## Reglas
 

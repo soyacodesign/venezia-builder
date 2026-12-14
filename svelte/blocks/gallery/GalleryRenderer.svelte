@@ -40,6 +40,7 @@
               width={img.width}
               height={img.height}
               loading="lazy"
+              decoding="async"
               class="sb-gallery-img"
             />
           </figure>

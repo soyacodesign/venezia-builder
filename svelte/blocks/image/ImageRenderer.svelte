@@ -28,6 +28,7 @@
           width={content.image.width}
           height={content.image.height}
           loading="lazy"
+          decoding="async"
           class="sb-image-img"
         />
         {#if content.caption}

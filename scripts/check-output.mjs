@@ -87,6 +87,34 @@ function walk(node) {
     }
   }
 
+  if (node.nodeName === 'img') {
+    const attrs = new Map((node.attrs || []).map((attr) => [attr.name, attr.value]));
+    for (const required of ['alt', 'width', 'height', 'loading', 'decoding']) {
+      if (!attrs.has(required)) {
+        process.stderr.write(`Gate FAIL: <img> missing ${required} attribute\n`);
+        process.exit(1);
+      }
+    }
+    if (attrs.get('loading') !== 'lazy') {
+      process.stderr.write('Gate FAIL: <img> must use loading="lazy"\n');
+      process.exit(1);
+    }
+    if (attrs.get('decoding') !== 'async') {
+      process.stderr.write('Gate FAIL: <img> must use decoding="async"\n');
+      process.exit(1);
+    }
+  }
+
+  if (node.nodeName === 'link') {
+    const attrs = new Map((node.attrs || []).map((attr) => [attr.name, attr.value]));
+    const rel = attrs.get('rel') ?? '';
+    const href = attrs.get('href') ?? '';
+    if (rel.includes('stylesheet') && /^https?:/i.test(href)) {
+      process.stderr.write(`Gate FAIL: external stylesheet is not allowed: ${href}\n`);
+      process.exit(1);
+    }
+  }
+
   if (node.nodeName === 'script') {
     const typeAttr = (node.attrs || []).find((a) => a.name === 'type');
     const srcAttr = (node.attrs || []).find((a) => a.name === 'src');
@@ -202,10 +230,37 @@ if (totalCssBytes === 0) {
 const cssPayload = Buffer.from(externalCssContent + '\n' + inlineCssContent, 'utf-8');
 const gzipCssBytes = gzipSync(cssPayload).length;
 const rawCssHtmlBytes = totalCssBytes + Buffer.byteLength(htmlContent, 'utf-8');
+const totalGzipBytes = gzipSync(
+  Buffer.concat([Buffer.from(htmlContent, 'utf-8'), cssPayload]),
+).length;
+const maxHtmlBytes = 50 * 1024;
+const maxTotalGzipBytes = 8 * 1024;
+const maxRawCssHtmlHardBytes = 20 * 1024;
+
+if (Buffer.byteLength(htmlContent, 'utf-8') > maxHtmlBytes) {
+  process.stderr.write(
+    `Gate FAIL: HTML exceeds 50 KB budget (${Buffer.byteLength(htmlContent, 'utf-8')} bytes)\n`,
+  );
+  process.exit(1);
+}
 
 if (gzipCssBytes > maxGzipCssBytes) {
   process.stderr.write(
     `Gate FAIL: Total CSS gzip exceeds 10 KB budget (${gzipCssBytes} bytes > ${maxGzipCssBytes} bytes; raw CSS: ${totalCssBytes} bytes)\n`,
+  );
+  process.exit(1);
+}
+
+if (totalGzipBytes > maxTotalGzipBytes) {
+  process.stderr.write(
+    `Gate FAIL: HTML+CSS gzip exceeds 8 KB budget (${totalGzipBytes} bytes > ${maxTotalGzipBytes} bytes)\n`,
+  );
+  process.exit(1);
+}
+
+if (rawCssHtmlBytes > maxRawCssHtmlHardBytes) {
+  process.stderr.write(
+    `Gate FAIL: CSS+HTML exceeds 20 KB hard budget (${rawCssHtmlBytes} bytes > ${maxRawCssHtmlHardBytes} bytes)\n`,
   );
   process.exit(1);
 }
@@ -314,6 +369,6 @@ function escapeRegex(str) {
 }
 
 process.stdout.write(
-  `Gate PASS: 0 KB JS, 1 h1, valid structure, total CSS gzip ${gzipCssBytes} B / crudo ${totalCssBytes} B (CSS+HTML ${rawCssHtmlBytes} B, informativo)\n`,
+  `Gate PASS: 0 KB JS, 1 h1, valid structure, CSS gzip ${gzipCssBytes} B / crudo ${totalCssBytes} B, HTML ${Buffer.byteLength(htmlContent, 'utf-8')} B, total gzip ${totalGzipBytes} B (CSS+HTML ${rawCssHtmlBytes} B)\n`,
 );
 process.exit(0);

@@ -9,9 +9,9 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS, one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets on the generated fixture.
 - **18 block renderers**: Hero, Features, FAQ, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns and Container.
 - **Svelte 5 editor**: runes-based store with undo/redo, block previews and CSS variable compilation.
-- **CSS budget**: the generated CSS is enforced at ≤10 KB gzip and ≤14 KB raw in the current gate.
+- **CSS budget**: CSS gzip ≤ 10 KB, CSS raw ≤ 14 KB, HTML + CSS gzip ≤ 8 KB and HTML ≤ 50 KB. See `docs/performance.md`.
 
-> The editor currently supports adding and editing Hero (plus Features editing plumbing). The rest of the catalog is renderer-complete and is being wired into the schema-driven editor in F1. See `STATUS.md`.
+> All 18 blocks are schema-driven and editable in the editor. Internal operating notes are not published in this repository.
 
 ## Installation
 
@@ -72,7 +72,7 @@ pnpm add venezia-builder
 </main>
 ```
 
-For a fully static HTML + CSS file, use the publish flow; `renderPublishedPage()` requires the caller to supply the aggregated block CSS.
+For a fully static HTML + CSS file, use the publish flow. `renderPublishedPage()` aggregates the block CSS automatically; pass a third argument only to override it.
 
 ## Documentation
 

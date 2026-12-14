@@ -35,6 +35,9 @@ cerrar el contrato y el split editor/renderer.
   máxima 3.
 - Tipografía global aplicada a todo el catálogo: títulos, cuerpo y botones usan
   `.sb-type-*` con las variables de Site Settings.
+- Performance gate: HTML ≤ 50 KB, CSS+HTML gzip ≤ 8 KB, CSS+HTML crudo ≤ 20 KB,
+  imágenes con `loading="lazy"`, `decoding="async"`, dimensiones y sin CSS
+  externo. Documentado en `docs/performance.md`.
 
 ### Changed
 

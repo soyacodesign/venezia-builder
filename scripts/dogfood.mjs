@@ -19,6 +19,19 @@ function write(file, content) {
   fs.writeFileSync(file, content, 'utf8');
 }
 
+function killTree(child) {
+  if (!child.pid) return;
+  if (isWindows) {
+    try {
+      execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: 'ignore' });
+    } catch {
+      // process already gone
+    }
+  } else {
+    child.kill('SIGKILL');
+  }
+}
+
 async function waitFor(url, timeoutMs = 60000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
@@ -44,7 +57,12 @@ if (!tarball) throw new Error('pnpm pack did not produce a tarball');
 const tarballPath = path.resolve(root, tarball);
 
 const dir = path.join(os.tmpdir(), 'venezia-dogfood');
-fs.rmSync(dir, { recursive: true, force: true });
+try {
+  fs.rmSync(dir, { recursive: true, force: true });
+} catch {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 fs.mkdirSync(dir, { recursive: true });
 console.log(`Dogfood dir: ${dir}`);
 
@@ -268,7 +286,7 @@ try {
 } finally {
   await context.close();
   await browser.close();
-  server.kill();
+  killTree(server);
 }
 
 console.log('DOGFOOD REPORT ' + JSON.stringify(report, null, 2));

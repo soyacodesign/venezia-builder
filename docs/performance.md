@@ -1,0 +1,52 @@
+# Performance
+
+Venezia Builder targets a fast static page, not an Elementor-style runtime.
+
+## Published output
+
+- **0 KB JavaScript**: no runtime, no inline handlers, no third-party scripts.
+- **One CSS request**: shared + used block styles + typography roles.
+- **No external fonts**: system fonts by default.
+- **No CSS-in-JS** and no runtime style generation.
+- **No external stylesheets** or font requests.
+- Images use `width`, `height`, `alt`, `loading="lazy"` and `decoding="async"`.
+
+## Budgets enforced by `scripts/check-output.mjs`
+
+| Metric | Budget |
+|---|---|
+| CSS gzip | ≤ 10 KB |
+| CSS raw | ≤ 14 KB |
+| HTML | ≤ 50 KB |
+| HTML + CSS gzip | ≤ 8 KB |
+| CSS + HTML raw | ≤ 20 KB hard (14 KB warning) |
+| JavaScript files | 0 |
+| External stylesheets | 0 |
+
+The current fixture is around 2.2 KB CSS gzip, 6.5 KB HTML and 4.3 KB total
+gzip.
+
+## Elementor problems avoided
+
+- No editor runtime in the published page.
+- No global kit CSS with unused widgets.
+- No nested wrapper explosion beyond the blocks the author adds.
+- No animations or scripts blocking first paint.
+- No external font/icon requests by default.
+
+## How to verify
+
+```bash
+node scripts/publish.mjs
+node scripts/check-output.mjs
+pnpm dogfood
+pnpm verify
+```
+
+`pnpm dogfood` installs the packed tarball, publishes the four templates and
+runs axe on the editor and the published pages.
+
+## Pending
+
+- Lighthouse as an automated gate.
+- Media pipeline (WebP/AVIF) when the media library lands.
