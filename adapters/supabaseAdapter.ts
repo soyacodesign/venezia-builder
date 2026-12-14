@@ -57,7 +57,7 @@ export class SupabaseAdapter implements StorageAdapter {
       );
     }
     this.client = options.client;
-    this.table = options.table ?? 'gym_landing_pages';
+    this.table = options.table ?? 'pages';
     this.pageId = options.pageId ?? 'default';
     this.pageIdColumn = options.pageIdColumn ?? 'id';
     this.dataColumn = options.dataColumn ?? 'data';

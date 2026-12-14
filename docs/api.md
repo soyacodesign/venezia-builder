@@ -122,7 +122,7 @@ import { createSupabaseAdapter } from 'venezia-builder/adapters/supabase';
 
 const adapter = createSupabaseAdapter({
   client: supabase,
-  table: 'gym_landing_pages',
+  table: 'pages',
   pageId: 'home',
 });
 ```
