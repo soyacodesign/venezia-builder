@@ -51,6 +51,7 @@
     "build:core": "node scripts/build-core.mjs",
     "build:root": "node scripts/build-root.mjs",
     "prepack": "node scripts/build-root.mjs",
+    "dogfood": "node scripts/dogfood.mjs",
     "check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

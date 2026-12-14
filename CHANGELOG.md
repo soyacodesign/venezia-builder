@@ -22,6 +22,8 @@ cerrar el contrato y el split editor/renderer.
   `.d.ts`) y runtime Node sin Svelte en `venezia-builder/core`.
 - Gate axe en estados clave y de error; 0 violaciones WCAG 2.1 A/AA.
 - `publint`, `attw`, spike de instalación limpia y CI con matriz Node 22/24.
+- Dogfooding del tarball (`pnpm dogfood`): editor + 4 plantillas publicadas con
+  axe, `h1` único y cero scripts; corre en CI nightly.
 
 ### Changed
 
@@ -36,6 +38,8 @@ cerrar el contrato y el split editor/renderer.
 - Galería alineada con `ImageValue` (`src`, `alt`, `width`, `height`).
 - Contraste del panel vacío y del botón de borrar bloque.
 - `lead_form` exige action HTTPS y tipos de campo permitidos.
+- Colores primarios de `crossfit_box`, `martial_arts` y `yoga_pilates`
+  ajustados para superar 4.5:1 en CTAs y botones publicados.
 
 ### Security
 

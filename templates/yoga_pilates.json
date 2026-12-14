@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "globalSettings": {
     "colors": [
-      { "id": "primary", "name": "Primary", "value": "#0d9488" },
+      { "id": "primary", "name": "Primary", "value": "#0f766e" },
       { "id": "secondary", "name": "Secondary", "value": "#52525b" },
       { "id": "background", "name": "Background", "value": "#ffffff" },
       { "id": "text", "name": "Text", "value": "#18181b" }
