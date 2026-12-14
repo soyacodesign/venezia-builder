@@ -18,6 +18,11 @@ import { spacerSchema } from './spacer/schema.js';
 import { navbarSchema } from './navbar/schema.js';
 import { columnsSchema } from './columns/schema.js';
 import { containerSchema } from './container/schema.js';
+import { iconBoxSchema } from './icon_box/schema.js';
+import { carouselSchema } from './carousel/schema.js';
+import { ctaSchema } from './cta/schema.js';
+import { statsSchema } from './stats/schema.js';
+import { teamSchema } from './team/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
@@ -38,6 +43,11 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   navbar: navbarSchema,
   columns: columnsSchema,
   container: containerSchema,
+  icon_box: iconBoxSchema,
+  carousel: carouselSchema,
+  cta: ctaSchema,
+  stats: statsSchema,
+  team: teamSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {

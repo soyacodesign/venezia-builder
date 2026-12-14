@@ -9,6 +9,11 @@ import DividerRenderer from './divider/DividerRenderer.svelte';
 import SpacerRenderer from './spacer/SpacerRenderer.svelte';
 import NavbarRenderer from './navbar/NavbarRenderer.svelte';
 import ColumnsRenderer from './columns/ColumnsRenderer.svelte';
+import IconBoxRenderer from './icon_box/IconBoxRenderer.svelte';
+import CarouselRenderer from './carousel/CarouselRenderer.svelte';
+import CtaRenderer from './cta/CtaRenderer.svelte';
+import StatsRenderer from './stats/StatsRenderer.svelte';
+import TeamRenderer from './team/TeamRenderer.svelte';
 
 describe('v3 widgets (SSR)', () => {
   it('heading renders the requested level', () => {
@@ -126,5 +131,119 @@ describe('v3 widgets (SSR)', () => {
     expect(body).toMatch(/<h2[^>]*>Services/);
     expect(body.match(/<article/g)?.length).toBe(2);
     expect(body).toContain('Coaching');
+  });
+
+  it('icon box renders icon, heading and link', () => {
+    const body = render(IconBoxRenderer, {
+      props: {
+        id: 'widget-1',
+        content: {
+          icon: 'star',
+          title: 'Personal coaching',
+          headingLevel: 2,
+          text: 'Built around your goals.',
+          linkText: 'Learn more',
+          linkUrl: 'https://example.com/coaching',
+        },
+      },
+    }).body;
+    expect(body).toContain('sb-icon_box-icon');
+    expect(body).toMatch(/<h2[^>]*>Personal coaching/);
+    expect(body).toContain('href="https://example.com/coaching"');
+  });
+
+  it('carousel renders scrollable slides with lazy images', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-1',
+        content: {
+          title: 'Inside our space',
+          items: [
+            {
+              id: 's1',
+              title: 'Training floor',
+              imageUrl: 'https://example.com/floor.jpg',
+              imageAlt: 'Weight room',
+              imageWidth: 1200,
+              imageHeight: 800,
+            },
+            {
+              id: 's2',
+              title: 'Cardio zone',
+              imageUrl: 'https://example.com/cardio.jpg',
+              imageAlt: 'Cardio area',
+              imageWidth: 1200,
+              imageHeight: 800,
+            },
+          ],
+        },
+      },
+    }).body;
+    expect(body).toContain('sb-carousel-track');
+    expect(body.match(/sb-carousel-slide"/g)?.length).toBe(2);
+    expect(body).toContain('loading="lazy"');
+    expect(body).toContain('decoding="async"');
+  });
+
+  it('cta renders a heading, subtitle and button', () => {
+    const body = render(CtaRenderer, {
+      props: {
+        id: 'widget-1',
+        content: {
+          title: 'Ready to start training?',
+          subtitle: 'Join today.',
+          ctaText: 'Join Now',
+          ctaUrl: 'https://example.com/join',
+        },
+      },
+    }).body;
+    expect(body).toContain('sb-cta-card');
+    expect(body).toMatch(/<h2[^>]*>Ready to start training\?/);
+    expect(body).toContain('href="https://example.com/join"');
+  });
+
+  it('stats renders semantic value and label pairs', () => {
+    const body = render(StatsRenderer, {
+      props: {
+        id: 'widget-1',
+        content: {
+          title: 'Results',
+          items: [
+            { id: 'st1', value: '500+', label: 'Active members' },
+            { id: 'st2', value: '12', label: 'Coaches' },
+          ],
+        },
+      },
+    }).body;
+    expect(body).toContain('<dl');
+    expect(body.match(/<dt/g)?.length).toBe(2);
+    expect(body).toContain('500+');
+    expect(body).toContain('Active members');
+  });
+
+  it('team renders member cards with lazy portraits', () => {
+    const body = render(TeamRenderer, {
+      props: {
+        id: 'widget-1',
+        content: {
+          title: 'Meet the coaches',
+          items: [
+            {
+              id: 't1',
+              name: 'Alex Rivera',
+              role: 'Head Coach',
+              imageUrl: 'https://example.com/alex.jpg',
+              imageAlt: 'Alex portrait',
+              imageWidth: 800,
+              imageHeight: 800,
+            },
+          ],
+        },
+      },
+    }).body;
+    expect(body).toMatch(/<h2[^>]*>Meet the coaches/);
+    expect(body).toContain('Alex Rivera');
+    expect(body).toContain('Head Coach');
+    expect(body).toContain('loading="lazy"');
   });
 });

@@ -17,6 +17,11 @@ import SpacerRenderer from './spacer/SpacerRenderer.svelte';
 import NavbarRenderer from './navbar/NavbarRenderer.svelte';
 import ColumnsRenderer from './columns/ColumnsRenderer.svelte';
 import ContainerRenderer from './container/ContainerRenderer.svelte';
+import IconBoxRenderer from './icon_box/IconBoxRenderer.svelte';
+import CarouselRenderer from './carousel/CarouselRenderer.svelte';
+import CtaRenderer from './cta/CtaRenderer.svelte';
+import StatsRenderer from './stats/StatsRenderer.svelte';
+import TeamRenderer from './team/TeamRenderer.svelte';
 
 export const blockRenderers: Record<string, Component<Record<string, unknown>>> = {
   hero: HeroRenderer as unknown as Component<Record<string, unknown>>,
@@ -37,6 +42,11 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
   navbar: NavbarRenderer as unknown as Component<Record<string, unknown>>,
   columns: ColumnsRenderer as unknown as Component<Record<string, unknown>>,
   container: ContainerRenderer as unknown as Component<Record<string, unknown>>,
+  icon_box: IconBoxRenderer as unknown as Component<Record<string, unknown>>,
+  carousel: CarouselRenderer as unknown as Component<Record<string, unknown>>,
+  cta: CtaRenderer as unknown as Component<Record<string, unknown>>,
+  stats: StatsRenderer as unknown as Component<Record<string, unknown>>,
+  team: TeamRenderer as unknown as Component<Record<string, unknown>>,
 };
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {

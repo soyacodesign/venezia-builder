@@ -2,6 +2,7 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { validatePage, PageValidationError, type ValidationCode } from './validatePage';
 import { createDefaultPage } from '../page/defaultPage';
+import { blockRegistry } from '../blocks/registry';
 import type { ValidatedPage } from '../types/page';
 import type { GlobalSettings } from '../types/global';
 import type { SpacingValue, BorderStyle, FontWeight } from '../types/styles';
@@ -82,7 +83,7 @@ describe('core/validators/validatePage', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push({
       id: 'block_1',
-      type: 'carousel', // diferido, no en BLOCK_TYPES
+      type: 'unknown_widget',
       content: {},
     });
 
@@ -93,6 +94,29 @@ describe('core/validators/validatePage', () => {
       const err = e as PageValidationError;
       expect(err.issues.some((i) => i.code === 'unknown_block_type')).toBe(true);
     }
+  });
+
+  it('valida los widgets v3 añadidos con sus defaults', () => {
+    const page = createDefaultPage(validSettings);
+    const hero = blockRegistry.hero;
+    expect(hero).toBeDefined();
+    page.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(hero!.defaults),
+    });
+
+    for (const type of ['icon_box', 'carousel', 'cta', 'stats', 'team'] as const) {
+      const schema = blockRegistry[type];
+      expect(schema, `${type} must be registered`).toBeDefined();
+      page.blocks.push({
+        id: `${type}_1`,
+        type,
+        content: structuredClone(schema!.defaults),
+      });
+    }
+
+    expect(() => validatePage(page)).not.toThrow();
   });
 
   it('URL borde: rechaza schemes no permitidos y https sin host; acepta validos', () => {

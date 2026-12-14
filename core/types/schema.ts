@@ -60,6 +60,11 @@ export const BLOCK_TYPES = [
   'navbar',
   'columns',
   'container',
+  'icon_box',
+  'carousel',
+  'cta',
+  'stats',
+  'team',
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];

@@ -28,6 +28,11 @@ export const blockLabelTranslations: Translations = {
   Navbar: { en: 'Navbar', es: 'Barra de Navegación' },
   Columns: { en: 'Columns', es: 'Columnas' },
   Container: { en: 'Container', es: 'Contenedor' },
+  'Icon Box': { en: 'Icon Box', es: 'Caja de Icono' },
+  Carousel: { en: 'Carousel', es: 'Carrusel' },
+  'CTA / Banner': { en: 'CTA / Banner', es: 'CTA / Banner' },
+  Stats: { en: 'Stats', es: 'Estadísticas' },
+  Team: { en: 'Team', es: 'Equipo' },
 };
 
 export const categoryTranslations: Translations = {
@@ -111,6 +116,12 @@ export const propertyLabelTranslations: Translations = {
   Columns: { en: 'Columns', es: 'Columnas' },
   Image: { en: 'Image', es: 'Imagen' },
   Caption: { en: 'Caption', es: 'Leyenda' },
+  Slides: { en: 'Slides', es: 'Diapositivas' },
+  'Stats Items': { en: 'Stats Items', es: 'Elementos de Estadísticas' },
+  Value: { en: 'Value', es: 'Valor' },
+  'Team Members': { en: 'Team Members', es: 'Miembros del Equipo' },
+  Name: { en: 'Name', es: 'Nombre' },
+  Role: { en: 'Role', es: 'Rol' },
 };
 
 function pick(map: Translations, source: string): string {

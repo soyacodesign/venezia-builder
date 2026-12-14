@@ -46,6 +46,8 @@ cerrar el contrato y el split editor/renderer.
   campos `image`, alta por URL, alt y dimensiones; upload opcional vía adapter.
 - `SupabaseMediaAdapter` de ejemplo con upload real genérico (bucket inyectado),
   conversión WebP en cliente y borrado de objetos.
+- Widgets v3 adicionales: Icon Box, Carousel sin JS con scroll-snap, CTA, Stats
+  semántico y Team; schemas, renderers, CSS, i18n y tests.
 
 ### Changed
 

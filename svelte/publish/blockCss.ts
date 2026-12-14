@@ -25,6 +25,11 @@ import spacerCss from '../blocks/spacer/spacer.styles.css?raw';
 import navbarCss from '../blocks/navbar/navbar.styles.css?raw';
 import columnsCss from '../blocks/columns/columns.styles.css?raw';
 import containerCss from '../blocks/container/container.styles.css?raw';
+import iconBoxCss from '../blocks/icon_box/icon_box.styles.css?raw';
+import carouselCss from '../blocks/carousel/carousel.styles.css?raw';
+import ctaCss from '../blocks/cta/cta.styles.css?raw';
+import statsCss from '../blocks/stats/stats.styles.css?raw';
+import teamCss from '../blocks/team/team.styles.css?raw';
 import typographyCss from '../blocks/typography.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
@@ -46,6 +51,11 @@ export const blockCssByType: Record<BlockType, string> = {
   navbar: navbarCss,
   columns: columnsCss,
   container: containerCss,
+  icon_box: iconBoxCss,
+  carousel: carouselCss,
+  cta: ctaCss,
+  stats: statsCss,
+  team: teamCss,
 };
 
 export function getBlockCss(types: Iterable<string>): string {

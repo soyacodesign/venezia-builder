@@ -82,6 +82,7 @@ export type MessageKey =
   | 'blocks.features.itemIcon'
   | 'blocks.navbar.primaryNav'
   | 'blocks.navbar.menu'
+  | 'blocks.carousel.region'
   | 'blockPalette.title'
   | 'blockPalette.add'
   | 'blockPalette.addBlock'
@@ -212,6 +213,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.features.itemIcon': 'Icon',
     'blocks.navbar.primaryNav': 'Primary',
     'blocks.navbar.menu': 'Menu',
+    'blocks.carousel.region': 'Carousel',
     'blockPalette.title': 'Blocks',
     'blockPalette.add': 'Add',
     'blockPalette.addBlock': 'Add {name} block',
@@ -341,6 +343,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.features.itemIcon': 'Icono',
     'blocks.navbar.primaryNav': 'Principal',
     'blocks.navbar.menu': 'Menú',
+    'blocks.carousel.region': 'Carrusel',
     'blockPalette.title': 'Bloques',
     'blockPalette.add': 'Añadir',
     'blockPalette.addBlock': 'Añadir bloque {name}',
