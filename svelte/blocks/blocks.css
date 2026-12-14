@@ -8,3 +8,11 @@
 @import './gallery/gallery.styles.css';
 @import './contact_info/contact_info.styles.css';
 @import './lead_form/lead_form.styles.css';
+@import './heading/heading.styles.css';
+@import './text/text.styles.css';
+@import './button/button.styles.css';
+@import './image/image.styles.css';
+@import './divider/divider.styles.css';
+@import './spacer/spacer.styles.css';
+@import './navbar/navbar.styles.css';
+@import './columns/columns.styles.css';

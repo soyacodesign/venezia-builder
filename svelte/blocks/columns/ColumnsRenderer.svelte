@@ -1,0 +1,58 @@
+<script lang="ts">
+  import type { StyleProps, AdvancedProps } from '../../../core/types';
+  import { resolveHeadingLevel } from '../headingLevel';
+
+  interface ColumnItem {
+    id?: string;
+    title?: string;
+    text?: string;
+    buttonText?: string;
+    buttonUrl?: string;
+  }
+
+  interface Props {
+    id?: string;
+    content: {
+      title?: string;
+      headingLevel?: number;
+      subtitle?: string;
+      items?: ColumnItem[];
+    };
+    styles?: StyleProps | undefined;
+    advanced?: AdvancedProps | undefined;
+  }
+
+  let { id, content, styles: _styles, advanced }: Props = $props();
+  const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
+  const items = $derived(content.items ?? []);
+</script>
+
+<section {id} class={`sb-columns ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+  <div class="sb-columns-container">
+    {#if content.title}
+      <svelte:element this={`h${level}`} class="sb-columns-title">{content.title}</svelte:element>
+    {/if}
+    {#if content.subtitle}
+      <p class="sb-columns-subtitle">{content.subtitle}</p>
+    {/if}
+    {#if items.length > 0}
+      <div class="sb-columns-grid">
+        {#each items as item (item.id ?? item.title)}
+          <article class="sb-columns-item">
+            {#if item.title}
+              <h3 class="sb-columns-item-title">{item.title}</h3>
+            {/if}
+            {#if item.text}
+              <p class="sb-columns-item-text">{item.text}</p>
+            {/if}
+            {#if item.buttonText && item.buttonUrl}
+              <!-- href es una URL de contenido estático, no una ruta de SvelteKit -->
+              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+              <a href={item.buttonUrl} class="sb-columns-item-link">{item.buttonText}</a>
+            {/if}
+          </article>
+        {/each}
+      </div>
+    {/if}
+  </div>
+</section>

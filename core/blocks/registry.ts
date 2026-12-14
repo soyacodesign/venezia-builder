@@ -9,6 +9,14 @@ import { schedulesSchema } from './schedules/schema.js';
 import { gallerySchema } from './gallery/schema.js';
 import { contactInfoSchema } from './contact_info/schema.js';
 import { leadFormSchema } from './lead_form/schema.js';
+import { headingSchema } from './heading/schema.js';
+import { textSchema } from './text/schema.js';
+import { buttonSchema } from './button/schema.js';
+import { imageSchema } from './image/schema.js';
+import { dividerSchema } from './divider/schema.js';
+import { spacerSchema } from './spacer/schema.js';
+import { navbarSchema } from './navbar/schema.js';
+import { columnsSchema } from './columns/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
@@ -20,6 +28,14 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   lead_form: leadFormSchema,
   contact_info: contactInfoSchema,
   faq: faqSchema,
+  heading: headingSchema,
+  text: textSchema,
+  button: buttonSchema,
+  image: imageSchema,
+  divider: dividerSchema,
+  spacer: spacerSchema,
+  navbar: navbarSchema,
+  columns: columnsSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {

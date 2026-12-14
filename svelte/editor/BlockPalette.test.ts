@@ -19,7 +19,7 @@ describe('BlockPalette', () => {
     expect(heroTitle.textContent).toBe('Hero');
 
     const buttons = document.querySelectorAll('button');
-    expect(buttons.length).toBe(9);
+    expect(buttons.length).toBe(17);
 
     const btn = getByLabelText('Add Hero block') as HTMLButtonElement;
     expect(btn.getAttribute('type')).toBe('button');

@@ -15,6 +15,14 @@ import leadFormCss from '../blocks/lead_form/lead_form.styles.css?raw';
 import plansCss from '../blocks/plans/plans.styles.css?raw';
 import schedulesCss from '../blocks/schedules/schedules.styles.css?raw';
 import testimonialsCss from '../blocks/testimonials/testimonials.styles.css?raw';
+import headingCss from '../blocks/heading/heading.styles.css?raw';
+import textCss from '../blocks/text/text.styles.css?raw';
+import buttonCss from '../blocks/button/button.styles.css?raw';
+import imageCss from '../blocks/image/image.styles.css?raw';
+import dividerCss from '../blocks/divider/divider.styles.css?raw';
+import spacerCss from '../blocks/spacer/spacer.styles.css?raw';
+import navbarCss from '../blocks/navbar/navbar.styles.css?raw';
+import columnsCss from '../blocks/columns/columns.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
   hero: heroCss,
@@ -26,6 +34,14 @@ export const blockCssByType: Record<BlockType, string> = {
   gallery: galleryCss,
   contact_info: contactInfoCss,
   lead_form: leadFormCss,
+  heading: headingCss,
+  text: textCss,
+  button: buttonCss,
+  image: imageCss,
+  divider: dividerCss,
+  spacer: spacerCss,
+  navbar: navbarCss,
+  columns: columnsCss,
 };
 
 export function getBlockCss(types: Iterable<string>): string {

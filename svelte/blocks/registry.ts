@@ -8,6 +8,14 @@ import SchedulesRenderer from './schedules/SchedulesRenderer.svelte';
 import GalleryRenderer from './gallery/GalleryRenderer.svelte';
 import ContactInfoRenderer from './contact_info/ContactInfoRenderer.svelte';
 import LeadFormRenderer from './lead_form/LeadFormRenderer.svelte';
+import HeadingRenderer from './heading/HeadingRenderer.svelte';
+import TextRenderer from './text/TextRenderer.svelte';
+import ButtonRenderer from './button/ButtonRenderer.svelte';
+import ImageRenderer from './image/ImageRenderer.svelte';
+import DividerRenderer from './divider/DividerRenderer.svelte';
+import SpacerRenderer from './spacer/SpacerRenderer.svelte';
+import NavbarRenderer from './navbar/NavbarRenderer.svelte';
+import ColumnsRenderer from './columns/ColumnsRenderer.svelte';
 
 export const blockRenderers: Record<string, Component<Record<string, unknown>>> = {
   hero: HeroRenderer as unknown as Component<Record<string, unknown>>,
@@ -19,6 +27,14 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
   gallery: GalleryRenderer as unknown as Component<Record<string, unknown>>,
   contact_info: ContactInfoRenderer as unknown as Component<Record<string, unknown>>,
   lead_form: LeadFormRenderer as unknown as Component<Record<string, unknown>>,
+  heading: HeadingRenderer as unknown as Component<Record<string, unknown>>,
+  text: TextRenderer as unknown as Component<Record<string, unknown>>,
+  button: ButtonRenderer as unknown as Component<Record<string, unknown>>,
+  image: ImageRenderer as unknown as Component<Record<string, unknown>>,
+  divider: DividerRenderer as unknown as Component<Record<string, unknown>>,
+  spacer: SpacerRenderer as unknown as Component<Record<string, unknown>>,
+  navbar: NavbarRenderer as unknown as Component<Record<string, unknown>>,
+  columns: ColumnsRenderer as unknown as Component<Record<string, unknown>>,
 };
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {

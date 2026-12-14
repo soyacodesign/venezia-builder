@@ -1,0 +1,18 @@
+.sb-divider {
+  padding: 1rem 1.5rem;
+}
+.sb-divider-container {
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-divider-line {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--sb-c-secondary, #475569);
+}
+.sb-divider-line--dashed {
+  border-top-style: dashed;
+}
+.sb-divider-line--dotted {
+  border-top-style: dotted;
+}

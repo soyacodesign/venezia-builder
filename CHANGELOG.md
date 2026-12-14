@@ -24,6 +24,8 @@ cerrar el contrato y el split editor/renderer.
 - `publint`, `attw`, spike de instalación limpia y CI con matriz Node 22/24.
 - Dogfooding del tarball (`pnpm dogfood`): editor + 4 plantillas publicadas con
   axe, `h1` único y cero scripts; corre en CI nightly.
+- Base v3: 8 widgets nuevos (Heading, Text, Button, Image, Divider, Spacer,
+  Navbar, Columns) con schema, renderer SSR, CSS y tests.
 
 ### Changed
 

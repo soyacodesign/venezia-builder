@@ -19,6 +19,14 @@ export const blockLabelTranslations: Translations = {
   Gallery: { en: 'Gallery', es: 'Galería' },
   'Contact Info': { en: 'Contact Info', es: 'Información de Contacto' },
   'Lead Form': { en: 'Lead Form', es: 'Formulario de Contacto' },
+  Heading: { en: 'Heading', es: 'Encabezado' },
+  Text: { en: 'Text', es: 'Texto' },
+  Button: { en: 'Button', es: 'Botón' },
+  Image: { en: 'Image', es: 'Imagen' },
+  Divider: { en: 'Divider', es: 'Separador' },
+  Spacer: { en: 'Spacer', es: 'Espaciador' },
+  Navbar: { en: 'Navbar', es: 'Barra de Navegación' },
+  Columns: { en: 'Columns', es: 'Columnas' },
 };
 
 export const categoryTranslations: Translations = {
@@ -89,6 +97,18 @@ export const propertyLabelTranslations: Translations = {
   'Subject Line': { en: 'Subject Line', es: 'Asunto' },
   Message: { en: 'Message', es: 'Mensaje' },
   'Your Name': { en: 'Your Name', es: 'Tu Nombre' },
+  Text: { en: 'Text', es: 'Texto' },
+  Align: { en: 'Align', es: 'Alineación' },
+  Label: { en: 'Label', es: 'Etiqueta' },
+  URL: { en: 'URL', es: 'URL' },
+  Variant: { en: 'Variant', es: 'Variante' },
+  Style: { en: 'Style', es: 'Estilo' },
+  Size: { en: 'Size', es: 'Tamaño' },
+  Brand: { en: 'Brand', es: 'Marca' },
+  Links: { en: 'Links', es: 'Enlaces' },
+  Columns: { en: 'Columns', es: 'Columnas' },
+  Image: { en: 'Image', es: 'Imagen' },
+  Caption: { en: 'Caption', es: 'Leyenda' },
 };
 
 function pick(map: Translations, source: string): string {

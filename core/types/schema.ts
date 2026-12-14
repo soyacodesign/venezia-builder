@@ -50,6 +50,14 @@ export const BLOCK_TYPES = [
   'lead_form',
   'contact_info',
   'faq',
+  'heading',
+  'text',
+  'button',
+  'image',
+  'divider',
+  'spacer',
+  'navbar',
+  'columns',
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];

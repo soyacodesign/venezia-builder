@@ -1,0 +1,21 @@
+.sb-text {
+  padding: 1rem 1.5rem;
+}
+.sb-text-container {
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-text-content {
+  margin: 0;
+  color: var(--sb-c-text, #0f172a);
+  font-family: var(--sb-f-body, system-ui);
+  font-size: var(--sb-type-body-size, 1rem);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.sb-text--center .sb-text-content {
+  text-align: center;
+}
+.sb-text--right .sb-text-content {
+  text-align: right;
+}

@@ -1,0 +1,28 @@
+.sb-image {
+  padding: 1.5rem;
+}
+.sb-image-container {
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-image-title {
+  margin: 0 0 1rem;
+  color: var(--sb-c-text, #0f172a);
+  font-family: var(--sb-f-heading, system-ui);
+  font-size: var(--sb-type-h2-size, 2rem);
+  line-height: 1.2;
+}
+.sb-image-figure {
+  margin: 0;
+}
+.sb-image-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--sb-border-radius, 0.375rem);
+}
+.sb-image-caption {
+  margin-top: 0.5rem;
+  color: var(--sb-c-secondary, #475569);
+  font-size: 0.875rem;
+}

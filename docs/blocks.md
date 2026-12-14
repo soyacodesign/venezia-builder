@@ -1,22 +1,29 @@
 # Blocks Documentation — Venezia Builder
 
-Venezia Builder ships **9 semantic renderers** with zero-runtime JavaScript in
-the published output. The editor currently supports adding Hero; the rest of the
-catalog is being wired into the schema-driven editor in F1.
+Venezia Builder ships **17 semantic renderers** with zero-runtime JavaScript in
+the published output. All blocks are schema-driven in the editor.
 
 ## Catalog
 
-| Block Type | Semantic Container | Editor | Key Schema Features |
-|---|---|---|---|
-| `hero` | `<section>` | ✅ | `title`, `subtitle`, `ctaText`, `ctaUrl`, `headingLevel` (default 1) |
-| `features` | `<section>`, `<article>` | Partial | `title`, `subtitle`, `items` (`title`, `description`, `icon`), `headingLevel` |
-| `faq` | `<section>`, `<details>`, `<summary>` | Pending | Native `<details>` accordion, RichText answers, `headingLevel` |
-| `plans` | `<section>`, `<ul>`, `<li>` | Pending | Plan cards, highlighted state, price/period, features, CTA |
-| `schedules` | `<section>`, `<table>`, `<caption>` | Pending | Semantic table with `<th scope="col">` |
-| `gallery` | `<section>`, `<figure>`, `<img>` | Pending | Explicit `width`/`height`, `loading="lazy"` |
-| `testimonials` | `<section>`, `<figure>`, `<blockquote>` | Pending | `<figcaption>` and `<cite>` author credit |
-| `contact_info` | `<section>`, `<address>` | Pending | `<address>`, `tel:`, `mailto:`, hours |
-| `lead_form` | `<section>`, `<form>` | Pending | Native form, HTTPS-only external `action`, configurable fields |
+| Block Type | Semantic Container | Key Schema Features |
+|---|---|---|
+| `hero` | `<section>` | `title`, `subtitle`, `ctaText`, `ctaUrl`, `headingLevel` (default 1) |
+| `features` | `<section>`, `<article>` | `title`, `subtitle`, `items` (`title`, `description`, `icon`), `headingLevel` |
+| `faq` | `<section>`, `<details>`, `<summary>` | Native `<details>` accordion, RichText answers, `headingLevel` |
+| `plans` | `<section>`, `<ul>`, `<li>` | Plan cards, highlighted state, price/period, features, CTA |
+| `schedules` | `<section>`, `<table>`, `<caption>` | Semantic table with `<th scope="col">` |
+| `gallery` | `<section>`, `<figure>`, `<img>` | Explicit `width`/`height`, `loading="lazy"` |
+| `testimonials` | `<section>`, `<figure>`, `<blockquote>` | `<figcaption>` and `<cite>` author credit |
+| `contact_info` | `<section>`, `<address>` | `<address>`, `tel:`, `mailto:`, hours |
+| `lead_form` | `<section>`, `<form>` | Native form, HTTPS-only external `action`, configurable fields |
+| `heading` | `<section>`, `h1`–`h6` | `text`, `headingLevel`, `align` |
+| `text` | `<section>`, `<p>` | `text`, `align`, preserves line breaks |
+| `button` | `<section>`, `<a>` | `label`, `url`, `variant` (primary/secondary), `align` |
+| `image` | `<section>`, `<figure>`, `<img>` | Single `ImageValue`, caption, alt, dimensions |
+| `divider` | `<section>`, `<hr>` | `style` (solid/dashed/dotted) |
+| `spacer` | `<div>` | `size` (sm/md/lg) |
+| `navbar` | `<header>`, `<nav>` | `brand`, links repeater, CTA; no JS |
+| `columns` | `<section>`, `<article>` | Section heading + 2–4 column cards |
 
 ## CSS Architecture
 
@@ -25,3 +32,6 @@ catalog is being wired into the schema-driven editor in F1.
 - `compileBlockCss()` emits `.sb-<id>` overrides for `StyleProps`.
 - Headings use configurable levels (`headingLevel: 1..6`), defaulting to 2 except Hero (1).
 - `advanced.anchorId` is applied by the canvas/publish wrapper; renderers use their block id.
+- New v3 widgets consume global variables (`--sb-type-h*`, `--sb-type-body`,
+  `--sb-type-button`) with fallbacks, so global typography can be adopted
+  incrementally.

@@ -1,0 +1,20 @@
+.sb-heading {
+  padding: 1.5rem;
+}
+.sb-heading-container {
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-heading-text {
+  margin: 0;
+  color: var(--sb-c-text, #0f172a);
+  font-family: var(--sb-f-heading, system-ui);
+  font-size: var(--sb-type-h2-size, 2rem);
+  line-height: 1.2;
+}
+.sb-heading--center .sb-heading-text {
+  text-align: center;
+}
+.sb-heading--right .sb-heading-text {
+  text-align: right;
+}

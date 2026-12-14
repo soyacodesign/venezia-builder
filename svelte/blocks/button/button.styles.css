@@ -1,0 +1,31 @@
+.sb-button {
+  padding: 1rem 1.5rem;
+}
+.sb-button-container {
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-button-link {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--sb-border-radius, 0.375rem);
+  font-family: var(--sb-f-body, system-ui);
+  font-size: var(--sb-type-button-size, 1rem);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sb-button-link--primary {
+  background: var(--sb-c-primary, #2563eb);
+  color: #ffffff;
+}
+.sb-button-link--secondary {
+  background: transparent;
+  color: var(--sb-c-primary, #2563eb);
+  border: 1px solid var(--sb-c-primary, #2563eb);
+}
+.sb-button--center .sb-button-container {
+  text-align: center;
+}
+.sb-button--right .sb-button-container {
+  text-align: right;
+}
