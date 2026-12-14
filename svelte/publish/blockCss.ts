@@ -25,6 +25,7 @@ import spacerCss from '../blocks/spacer/spacer.styles.css?raw';
 import navbarCss from '../blocks/navbar/navbar.styles.css?raw';
 import columnsCss from '../blocks/columns/columns.styles.css?raw';
 import containerCss from '../blocks/container/container.styles.css?raw';
+import typographyCss from '../blocks/typography.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
   hero: heroCss,
@@ -51,6 +52,8 @@ export function getBlockCss(types: Iterable<string>): string {
   const parts: string[] = [];
   const shared = sharedCss.trim();
   if (shared) parts.push(shared);
+  const typography = typographyCss.trim();
+  if (typography) parts.push(typography);
 
   const seen = new Set<string>();
   for (const type of types) {

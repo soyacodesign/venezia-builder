@@ -33,6 +33,8 @@ cerrar el contrato y el split editor/renderer.
 - Container con bloques hijos: validación recursiva, renderer anidado, canvas
   recursivo, edición de hijos y drag & drop dentro/entre containers; profundidad
   máxima 3.
+- Tipografía global aplicada a todo el catálogo: títulos, cuerpo y botones usan
+  `.sb-type-*` con las variables de Site Settings.
 
 ### Changed
 

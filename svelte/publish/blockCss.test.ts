@@ -7,6 +7,7 @@ describe('svelte/publish/blockCss', () => {
     const css = getBlockCss(['hero']);
 
     expect(css).toContain('.sb-hero');
+    expect(css).toContain('.sb-type-h1');
     expect(css).toContain('.sb-faq-container');
     expect(css).not.toContain('.sb-faq-item');
   });

@@ -26,7 +26,7 @@
     {#if content.label && content.url}
       <!-- href es una URL de contenido estático, no una ruta de SvelteKit -->
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-      <a href={content.url} class={`sb-button-link sb-button-link--${variant}`}>
+      <a href={content.url} class={`sb-button-link sb-button-link--${variant} sb-type-button`}>
         {content.label}
       </a>
     {/if}

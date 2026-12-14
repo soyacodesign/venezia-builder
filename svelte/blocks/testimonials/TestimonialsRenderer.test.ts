@@ -35,10 +35,12 @@ describe('svelte/blocks/testimonials/TestimonialsRenderer (SSR)', () => {
     expect(body).toContain('class="sb-testimonials sb-test-testimonials"');
     expect(body).toMatch(/<h2[^>]*>Client Stories(?:<!---->)?<\/h2>/);
     expect(body).toContain('<figure class="sb-testimonials-card">');
-    expect(body).toContain('<blockquote class="sb-testimonials-quote">');
+    expect(body).toContain('<blockquote class="sb-testimonials-quote sb-type-body">');
     expect(body).toContain('Lost 20 lbs and gained real strength within 6 months.');
-    expect(body).toContain('<cite class="sb-testimonials-author">Sarah Jenkins</cite>');
-    expect(body).toContain('<span class="sb-testimonials-role">Morning Cohort</span>');
+    expect(body).toContain(
+      '<cite class="sb-testimonials-author sb-type-body">Sarah Jenkins</cite>',
+    );
+    expect(body).toContain('<span class="sb-testimonials-role sb-type-body">Morning Cohort</span>');
 
     // Invariantes
     expect(body).not.toMatch(/\son[a-z]+\s*=/i);

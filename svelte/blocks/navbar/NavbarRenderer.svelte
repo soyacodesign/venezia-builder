@@ -27,7 +27,7 @@
 <header {id} class={`sb-navbar ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-navbar-container">
     {#if content.brand}
-      <span class="sb-navbar-brand">{content.brand}</span>
+      <span class="sb-navbar-brand sb-type-h3">{content.brand}</span>
     {/if}
     {#if links.length > 0}
       <nav class="sb-navbar-nav" aria-label={t('blocks.navbar.primaryNav')}>
@@ -37,7 +37,7 @@
               <li>
                 <!-- href es una URL de contenido estático, no una ruta de SvelteKit -->
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                <a href={link.url} class="sb-navbar-link">{link.label}</a>
+                <a href={link.url} class="sb-navbar-link sb-type-body">{link.label}</a>
               </li>
             {/if}
           {/each}
@@ -47,7 +47,7 @@
     {#if content.ctaText && content.ctaUrl}
       <!-- href es una URL de contenido estático, no una ruta de SvelteKit -->
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-      <a href={content.ctaUrl} class="sb-navbar-cta">{content.ctaText}</a>
+      <a href={content.ctaUrl} class="sb-navbar-cta sb-type-button">{content.ctaText}</a>
     {/if}
   </div>
 </header>

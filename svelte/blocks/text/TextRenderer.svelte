@@ -18,7 +18,7 @@
 >
   <div class="sb-text-container">
     {#if content.text}
-      <p class="sb-text-content">{content.text}</p>
+      <p class="sb-text-content sb-type-body">{content.text}</p>
     {/if}
   </div>
 </section>

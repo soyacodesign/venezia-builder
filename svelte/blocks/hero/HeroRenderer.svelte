@@ -22,16 +22,18 @@
 <section {id} class={`sb-hero ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-hero-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-hero-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-hero-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-hero-subtitle">{content.subtitle}</p>
+      <p class="sb-hero-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
     {#if content.ctaText && content.ctaUrl}
       <div class="sb-hero-actions">
         <!-- href es una URL de contenido estático, no una ruta de SvelteKit; resolve() no aplica -->
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-        <a href={content.ctaUrl} class="sb-hero-cta">
+        <a href={content.ctaUrl} class="sb-hero-cta sb-type-button">
           {content.ctaText}
         </a>
       </div>

@@ -16,7 +16,9 @@
 <section {id} class={`sb-image ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-image-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-image-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-image-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.image?.src}
       <figure class="sb-image-figure">
@@ -29,7 +31,7 @@
           class="sb-image-img"
         />
         {#if content.caption}
-          <figcaption class="sb-image-caption">{content.caption}</figcaption>
+          <figcaption class="sb-image-caption sb-type-body">{content.caption}</figcaption>
         {/if}
       </figure>
     {/if}

@@ -38,10 +38,12 @@
 <section {id} class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-lead_form-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-lead_form-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-lead_form-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-lead_form-subtitle">{content.subtitle}</p>
+      <p class="sb-lead_form-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     <form method="POST" action={actionUrl} class="sb-lead_form-form">
@@ -55,7 +57,7 @@
       {#if content.fields && content.fields.length > 0}
         {#each content.fields as field (field.id ?? field.name)}
           <div class="sb-lead_form-group">
-            <label for={`field-${id ?? 'f'}-${field.name}`} class="sb-lead_form-label">
+            <label for={`field-${id ?? 'f'}-${field.name}`} class="sb-lead_form-label sb-type-body">
               {field.label}
               {#if field.required}
                 <span aria-hidden="true">*</span>
@@ -81,7 +83,7 @@
         {/each}
       {/if}
 
-      <button type="submit" class="sb-lead_form-button">
+      <button type="submit" class="sb-lead_form-button sb-type-button">
         {content.submitLabel ?? 'Submit'}
       </button>
     </form>

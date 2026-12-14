@@ -42,10 +42,12 @@
 <section {id} class={`sb-features ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-features-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-features-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-features-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-features-subtitle">{content.subtitle}</p>
+      <p class="sb-features-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.items && content.items.length > 0}
@@ -58,8 +60,8 @@
                 <IconComp size={24} />
               </div>
             {/if}
-            <h3 class="sb-features-card-title">{item.title}</h3>
-            <p class="sb-features-card-desc">{item.description}</p>
+            <h3 class="sb-features-card-title sb-type-h3">{item.title}</h3>
+            <p class="sb-features-card-desc sb-type-body">{item.description}</p>
           </article>
         {/each}
       </div>

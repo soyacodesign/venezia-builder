@@ -29,10 +29,12 @@
 <section {id} class={`sb-faq ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-faq-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-faq-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-faq-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-faq-subtitle">{content.subtitle}</p>
+      <p class="sb-faq-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.items && content.items.length > 0}

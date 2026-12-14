@@ -41,27 +41,27 @@
 >
   <div class="sb-contact_info-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-contact_info-title"
+      <svelte:element this={`h${level}`} class={`sb-contact_info-title sb-type-h${level}`}
         >{content.title}</svelte:element
       >
     {/if}
     {#if content.subtitle}
-      <p class="sb-contact_info-subtitle">{content.subtitle}</p>
+      <p class="sb-contact_info-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     <div class="sb-contact_info-grid">
       <div class="sb-contact_info-card">
         {#if content.name}
-          <h3 class="sb-contact_info-name">{content.name}</h3>
+          <h3 class="sb-contact_info-name sb-type-h3">{content.name}</h3>
         {/if}
         {#if content.address}
-          <div class="sb-contact_info-item">
+          <div class="sb-contact_info-item sb-type-body">
             <span>📍</span>
             <address class="sb-contact_info-address">{content.address}</address>
           </div>
         {/if}
         {#if content.phone}
-          <p class="sb-contact_info-item">
+          <p class="sb-contact_info-item sb-type-body">
             <span>📞</span>
             <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
             <a href={`tel:${content.phone.replace(/[^0-9+]/g, '')}`} class="sb-contact_info-link">
@@ -70,7 +70,7 @@
           </p>
         {/if}
         {#if content.email}
-          <p class="sb-contact_info-item">
+          <p class="sb-contact_info-item sb-type-body">
             <span>✉️</span>
             <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
             <a href={`mailto:${content.email}`} class="sb-contact_info-link">
@@ -82,9 +82,9 @@
 
       {#if content.hours && content.hours.length > 0}
         <div class="sb-contact_info-card">
-          <h3 class="sb-contact_info-name">Opening Hours</h3>
+          <h3 class="sb-contact_info-name sb-type-h3">Opening Hours</h3>
           {#each content.hours as hour (hour.id ?? `${hour.opens}-${hour.closes}`)}
-            <div class="sb-contact_info-hours">
+            <div class="sb-contact_info-hours sb-type-body">
               <strong>{formatDays(hour.days)}:</strong>
               {hour.opens} - {hour.closes}
             </div>

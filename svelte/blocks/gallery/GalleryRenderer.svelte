@@ -22,10 +22,12 @@
 <section {id} class={`sb-gallery ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-gallery-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-gallery-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-gallery-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-gallery-subtitle">{content.subtitle}</p>
+      <p class="sb-gallery-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.images && content.images.length > 0}

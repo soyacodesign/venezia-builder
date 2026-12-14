@@ -40,7 +40,7 @@ describe('svelte/blocks/schedules/SchedulesRenderer (SSR)', () => {
     expect(body).toContain('id="test-schedules"');
     expect(body).toContain('class="sb-schedules sb-test-schedules"');
     expect(body).toMatch(/<h2[^>]*>Training Schedule(?:<!---->)?<\/h2>/);
-    expect(body).toContain('<table class="sb-schedules-table">');
+    expect(body).toContain('<table class="sb-schedules-table sb-type-body">');
     expect(body).toContain(
       '<caption class="sb-schedules-caption">Class Schedule &amp; Timings</caption>',
     );

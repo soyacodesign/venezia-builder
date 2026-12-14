@@ -41,10 +41,12 @@
 <section {id} class={`sb-plans ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-plans-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-plans-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-plans-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-plans-subtitle">{content.subtitle}</p>
+      <p class="sb-plans-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.items && content.items.length > 0}
@@ -52,11 +54,11 @@
         {#each content.items as item (item.id ?? item.name)}
           <li class={`sb-plans-card ${item.highlighted ? 'sb-plans-card-highlighted' : ''}`.trim()}>
             <div class="sb-plans-card-header">
-              <h3 class="sb-plans-plan-name">{item.name}</h3>
+              <h3 class="sb-plans-plan-name sb-type-h3">{item.name}</h3>
               <div class="sb-plans-price-wrap">
-                <span class="sb-plans-price">{item.price}</span>
+                <span class="sb-plans-price sb-type-h3">{item.price}</span>
                 {#if item.period}
-                  <span class="sb-plans-period">{item.period}</span>
+                  <span class="sb-plans-period sb-type-body">{item.period}</span>
                 {/if}
               </div>
             </div>
@@ -64,7 +66,7 @@
             {#if parseFeatures(item.features).length > 0}
               <ul class="sb-plans-features">
                 {#each parseFeatures(item.features) as feature (feature)}
-                  <li class="sb-plans-feature-item">
+                  <li class="sb-plans-feature-item sb-type-body">
                     <span>✓</span>
                     <span>{feature}</span>
                   </li>
@@ -74,7 +76,7 @@
 
             {#if item.ctaText && item.ctaUrl}
               <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-              <a href={item.ctaUrl} class="sb-plans-cta">
+              <a href={item.ctaUrl} class="sb-plans-cta sb-type-button">
                 {item.ctaText}
               </a>
             {/if}

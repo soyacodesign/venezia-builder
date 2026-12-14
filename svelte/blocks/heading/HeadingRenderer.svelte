@@ -20,7 +20,9 @@
 >
   <div class="sb-heading-container">
     {#if content.text}
-      <svelte:element this={`h${level}`} class="sb-heading-text">{content.text}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-heading-text sb-type-h${level}`}
+        >{content.text}</svelte:element
+      >
     {/if}
   </div>
 </section>

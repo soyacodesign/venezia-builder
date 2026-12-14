@@ -28,15 +28,17 @@
 <section {id} class={`sb-schedules ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
   <div class="sb-schedules-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-schedules-title">{content.title}</svelte:element>
+      <svelte:element this={`h${level}`} class={`sb-schedules-title sb-type-h${level}`}
+        >{content.title}</svelte:element
+      >
     {/if}
     {#if content.subtitle}
-      <p class="sb-schedules-subtitle">{content.subtitle}</p>
+      <p class="sb-schedules-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.items && content.items.length > 0}
       <div class="sb-schedules-table-wrap">
-        <table class="sb-schedules-table">
+        <table class="sb-schedules-table sb-type-body">
           <caption class="sb-schedules-caption">Class Schedule & Timings</caption>
           <thead>
             <tr>

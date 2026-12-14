@@ -33,6 +33,6 @@ the published output. All blocks are schema-driven in the editor.
 - `compileBlockCss()` emits `.sb-<id>` overrides for `StyleProps`.
 - Headings use configurable levels (`headingLevel: 1..6`), defaulting to 2 except Hero (1).
 - `advanced.anchorId` is applied by the canvas/publish wrapper; renderers use their block id.
-- New v3 widgets consume global variables (`--sb-type-h*`, `--sb-type-body`,
-  `--sb-type-button`) with fallbacks, so global typography can be adopted
-  incrementally.
+- Todos los bloques consumen variables globales (`--sb-type-h*`,
+  `--sb-type-body`, `--sb-type-button`) mediante clases `.sb-type-*`; el
+  stylesheet de tipografía se importa al final para ganar sobre el diseño base.

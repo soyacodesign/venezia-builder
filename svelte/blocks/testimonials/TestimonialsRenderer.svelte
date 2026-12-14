@@ -31,25 +31,25 @@
 >
   <div class="sb-testimonials-container">
     {#if content.title}
-      <svelte:element this={`h${level}`} class="sb-testimonials-title"
+      <svelte:element this={`h${level}`} class={`sb-testimonials-title sb-type-h${level}`}
         >{content.title}</svelte:element
       >
     {/if}
     {#if content.subtitle}
-      <p class="sb-testimonials-subtitle">{content.subtitle}</p>
+      <p class="sb-testimonials-subtitle sb-type-body">{content.subtitle}</p>
     {/if}
 
     {#if content.items && content.items.length > 0}
       <div class="sb-testimonials-grid">
         {#each content.items as item (item.id ?? item.author)}
           <figure class="sb-testimonials-card">
-            <blockquote class="sb-testimonials-quote">
+            <blockquote class="sb-testimonials-quote sb-type-body">
               <p>"{item.quote}"</p>
             </blockquote>
             <figcaption class="sb-testimonials-caption">
-              <cite class="sb-testimonials-author">{item.author}</cite>
+              <cite class="sb-testimonials-author sb-type-body">{item.author}</cite>
               {#if item.role}
-                <span class="sb-testimonials-role">{item.role}</span>
+                <span class="sb-testimonials-role sb-type-body">{item.role}</span>
               {/if}
             </figcaption>
           </figure>
