@@ -43,6 +43,34 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(getByText('Background Color')).toBeTruthy();
     expect(getByText('Text Color')).toBeTruthy();
     expect(getByText('Padding')).toBeTruthy();
+    expect(getByText('Margin')).toBeTruthy();
+    expect(getByText('Typography')).toBeTruthy();
+    expect(getByText('Border')).toBeTruthy();
+    expect(getByText('Border radius')).toBeTruthy();
+    expect(getByText('Shadow')).toBeTruthy();
+    expect(getByText('Opacity')).toBeTruthy();
+    expect(getByText('Gradient')).toBeTruthy();
+  });
+
+  it('updates shadow, radius and opacity from Style tab controls', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.selectBlock(block.id);
+
+    const { getByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+    await fireEvent.click(getByRole('tab', { name: 'Style' }));
+
+    const shadow = getByLabelText('Shadow') as HTMLSelectElement;
+    await fireEvent.change(shadow, { target: { value: 'md' } });
+    expect(store.selectedBlock?.styles?.shadow).toBe('md');
+
+    const radius = getByLabelText('Border radius') as HTMLInputElement;
+    await fireEvent.change(radius, { target: { value: '8px' } });
+    expect(store.selectedBlock?.styles?.borderRadius).toBe('8px');
+
+    const opacity = getByLabelText('Opacity') as HTMLInputElement;
+    await fireEvent.change(opacity, { target: { value: '0.5' } });
+    expect(store.selectedBlock?.styles?.opacity).toBe(0.5);
   });
 
   it('switches to Advanced tab and displays anchorId and customClass fields', async () => {

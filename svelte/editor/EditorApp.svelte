@@ -32,6 +32,7 @@
   let seoOpen = $state(false);
   let versionsOpen = $state(false);
   let settingsOpen = $state(false);
+  let previewMode = $state(false);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
@@ -80,6 +81,13 @@
   }
 
   function handleKeydown(event: KeyboardEvent): void {
+    if (previewMode) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        previewMode = false;
+      }
+      return;
+    }
     if (templatesOpen || seoOpen || versionsOpen || mediaOpen) return;
 
     const target = event.target;
@@ -124,32 +132,34 @@
   <style bind:this={styleEl}></style>
 </svelte:head>
 
-<div class="editor-app">
+<div class="editor-app" class:is-preview={previewMode}>
   <a class="skip-link" href="#editor-canvas">{t('editor.skipToCanvas')}</a>
   <header class="editor-topbar">
     <div class="topbar-branding">
       <span class="builder-logo">Venezia Builder</span>
     </div>
     <div class="topbar-actions">
-      <button
-        type="button"
-        class="history-button"
-        class:is-active={settingsOpen}
-        aria-pressed={settingsOpen}
-        onclick={() => (settingsOpen = !settingsOpen)}
-      >
-        {t('editor.siteSettings')}
-      </button>
-      <button type="button" class="history-button" onclick={() => (templatesOpen = true)}>
-        {t('editor.templates')}
-      </button>
-      <button type="button" class="history-button" onclick={() => (seoOpen = true)}>
-        {t('editor.seo')}
-      </button>
-      {#if versionedAdapter}
-        <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
-          {t('editor.versions')}
+      {#if !previewMode}
+        <button
+          type="button"
+          class="history-button"
+          class:is-active={settingsOpen}
+          aria-pressed={settingsOpen}
+          onclick={() => (settingsOpen = !settingsOpen)}
+        >
+          {t('editor.siteSettings')}
         </button>
+        <button type="button" class="history-button" onclick={() => (templatesOpen = true)}>
+          {t('editor.templates')}
+        </button>
+        <button type="button" class="history-button" onclick={() => (seoOpen = true)}>
+          {t('editor.seo')}
+        </button>
+        {#if versionedAdapter}
+          <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
+            {t('editor.versions')}
+          </button>
+        {/if}
       {/if}
       <div class="device-switcher" role="group" aria-label={t('editor.device.label')}>
         {#each ['desktop', 'tablet', 'mobile'] as const as device (device)}
@@ -164,69 +174,88 @@
           </button>
         {/each}
       </div>
-      {#if store.validationIssues.length > 0}
-        <span class="status-error" role="alert">
-          {t('validation.summary', { count: store.validationIssues.length })}
-        </span>
-      {:else if store.lastError}
-        <span class="status-error" role="alert">{store.lastError}</span>
-      {/if}
       <button
         type="button"
         class="history-button"
-        disabled={!store.canUndo}
-        onclick={() => store.undo()}
-        title={t('editor.undo')}
-        aria-label={t('editor.undo')}
+        class:is-active={previewMode}
+        aria-pressed={previewMode}
+        onclick={() => (previewMode = !previewMode)}
       >
-        {t('editor.undo')}
+        {previewMode ? t('editor.exitPreview') : t('editor.preview')}
       </button>
-      <button
-        type="button"
-        class="history-button"
-        disabled={!store.canRedo}
-        onclick={() => store.redo()}
-        title={t('editor.redo')}
-        aria-label={t('editor.redo')}
-      >
-        {t('editor.redo')}
-      </button>
-      {#if versionedAdapter?.saveDraft}
+      {#if !previewMode}
+        {#if store.validationIssues.length > 0}
+          <span class="status-error" role="alert">
+            {t('validation.summary', { count: store.validationIssues.length })}
+          </span>
+        {:else if store.lastError}
+          <span class="status-error" role="alert">{store.lastError}</span>
+        {/if}
         <button
           type="button"
           class="history-button"
-          disabled={store.isSaving || store.isAutosaving || !store.isDirty}
-          onclick={handleSaveDraft}
+          disabled={!store.canUndo}
+          onclick={() => store.undo()}
+          title={t('editor.undo')}
+          aria-label={t('editor.undo')}
         >
-          {store.isAutosaving ? t('editor.saving') : t('editor.saveDraft')}
+          {t('editor.undo')}
         </button>
-      {/if}
-      {#if adapter}
-        <button type="button" class="save-button" disabled={store.isSaving} onclick={handlePublish}>
-          {store.isSaving ? t('editor.saving') : t('editor.publish')}
+        <button
+          type="button"
+          class="history-button"
+          disabled={!store.canRedo}
+          onclick={() => store.redo()}
+          title={t('editor.redo')}
+          aria-label={t('editor.redo')}
+        >
+          {t('editor.redo')}
         </button>
+        {#if versionedAdapter?.saveDraft}
+          <button
+            type="button"
+            class="history-button"
+            disabled={store.isSaving || store.isAutosaving || !store.isDirty}
+            onclick={handleSaveDraft}
+          >
+            {store.isAutosaving ? t('editor.saving') : t('editor.saveDraft')}
+          </button>
+        {/if}
+        {#if adapter}
+          <button
+            type="button"
+            class="save-button"
+            disabled={store.isSaving}
+            onclick={handlePublish}
+          >
+            {store.isSaving ? t('editor.saving') : t('editor.publish')}
+          </button>
+        {/if}
       {/if}
     </div>
   </header>
 
   <div class="editor-workspace">
-    {#if !settingsOpen}
-      <BlockPalette
-        onadd={(type) => {
-          const selected = store.selectedBlock;
-          store.addBlock(type, selected?.type === 'container' ? selected.id : null);
-        }}
+    <div class="editor-side-slot" class:is-hidden={previewMode}>
+      {#if !settingsOpen}
+        <BlockPalette
+          onadd={(type) => {
+            const selected = store.selectedBlock;
+            store.addBlock(type, selected?.type === 'container' ? selected.id : null);
+          }}
+        />
+      {/if}
+      <SiteSettingsPanel
+        open={settingsOpen}
+        settings={store.settings}
+        onchange={(updated) => store.updateSettings(updated)}
       />
-    {/if}
-    <SiteSettingsPanel
-      open={settingsOpen}
-      settings={store.settings}
-      onchange={(updated) => store.updateSettings(updated)}
-    />
+    </div>
     <Canvas
       blocks={store.blocks}
       selectedId={store.selectedBlockId}
       device={store.device}
+      preview={previewMode}
       onselect={(id) => store.selectBlock(id)}
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
@@ -236,7 +265,9 @@
       onduplicate={(id) => store.duplicateBlock(id)}
       onremove={(id) => store.removeBlock(id)}
     />
-    <PropertiesPanel {store} />
+    <div class="editor-side-slot" class:is-hidden={previewMode}>
+      <PropertiesPanel {store} />
+    </div>
   </div>
 
   {#if mediaAdapter}
@@ -409,6 +440,14 @@
     background: #2563eb;
     border-color: #2563eb;
     color: #ffffff;
+  }
+
+  .editor-side-slot {
+    display: contents;
+  }
+
+  .editor-side-slot.is-hidden {
+    display: none;
   }
 
   .editor-workspace {

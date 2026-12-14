@@ -131,6 +131,26 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog.getByRole('button', { name: 'Restore' })).toHaveCount(1);
   });
 
+  test('preview mode hides editor chrome and exits with Escape', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    await page.getByRole('button', { name: 'Preview' }).click();
+
+    await expect(page.locator('.editor-app')).toHaveClass(/is-preview/);
+    await expect(page.locator('.block-palette')).toBeHidden();
+    await expect(page.locator('.properties-panel')).toBeHidden();
+    await expect(page.locator('.block-toolbar')).toHaveCount(0);
+    await expect(page.locator('.block-select')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Exit preview' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible();
+    await expect(page.locator('.block-palette')).toBeVisible();
+    await expect(page.locator('.properties-panel')).toBeVisible();
+  });
+
   test('block toolbar and shortcuts duplicate, reorder, delete and undo with keyboard', async ({
     page,
   }) => {

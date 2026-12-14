@@ -2,7 +2,7 @@
   import { tick } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { EditorStore } from '../stores/editorStore.svelte';
-  import type { SpacingValue, CssColor, TokenOrValue } from '../../core/types/styles';
+  import type { SpacingValue, CssColor, TokenOrValue, Shadow } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import { validationMessage } from '../i18n/validation';
@@ -10,6 +10,8 @@
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
   import SpacingControl from '../controls/SpacingControl.svelte';
+  import TypographyControl from '../controls/TypographyControl.svelte';
+  import BorderControl from '../controls/BorderControl.svelte';
   import SchemaField from './SchemaField.svelte';
   import SchemaRepeater from './SchemaRepeater.svelte';
 
@@ -82,6 +84,19 @@
   function updateAdvanced(newAdvanced: Record<string, unknown>) {
     if (!selectedBlock) return;
     store.updateBlockAdvanced(selectedBlock.id, newAdvanced);
+  }
+
+  function currentGradient() {
+    const colors = store.settings.colors;
+    const firstToken = colors[0]?.id ?? 'primary';
+    const secondToken = colors[1]?.id ?? firstToken;
+    return (
+      activeStyles.gradient ?? {
+        from: { source: 'global' as const, tokenId: firstToken },
+        to: { source: 'global' as const, tokenId: secondToken },
+        angle: 135,
+      }
+    );
   }
 </script>
 
@@ -182,6 +197,119 @@
             {...activeStyles.padding ? { value: activeStyles.padding } : {}}
             onchange={(val: SpacingValue) => updateStyles({ padding: val })}
           />
+          <SpacingControl
+            label={t('properties.margin')}
+            {...activeStyles.margin ? { value: activeStyles.margin } : {}}
+            onchange={(val: SpacingValue) => updateStyles({ margin: val })}
+          />
+          <TypographyControl
+            label={t('properties.typography')}
+            {...activeStyles.typography ? { value: activeStyles.typography } : {}}
+            settings={store.settings}
+            onchange={(val) => updateStyles({ typography: val })}
+          />
+          <BorderControl
+            label={t('properties.border')}
+            {...activeStyles.border ? { value: activeStyles.border } : {}}
+            settings={store.settings}
+            onchange={(val) => updateStyles({ border: val })}
+          />
+          <div class="form-group">
+            <label class="form-label" for="block-border-radius"
+              >{t('properties.borderRadius')}</label
+            >
+            <input
+              id="block-border-radius"
+              type="text"
+              class="form-input"
+              value={activeStyles.borderRadius ?? ''}
+              placeholder="0.375rem"
+              onchange={(e) =>
+                updateStyles({ borderRadius: e.currentTarget.value.trim() || '0px' })}
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="block-shadow">{t('properties.shadow')}</label>
+            <select
+              id="block-shadow"
+              class="form-input"
+              value={activeStyles.shadow ?? 'none'}
+              onchange={(e) => updateStyles({ shadow: e.currentTarget.value as Shadow })}
+            >
+              <option value="none">{t('properties.shadow.none')}</option>
+              <option value="sm">{t('properties.shadow.sm')}</option>
+              <option value="md">{t('properties.shadow.md')}</option>
+              <option value="lg">{t('properties.shadow.lg')}</option>
+              <option value="custom">{t('properties.shadow.custom')}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="block-opacity">{t('properties.opacity')}</label>
+            <input
+              id="block-opacity"
+              type="number"
+              min="0"
+              max="1"
+              step="0.1"
+              class="form-input"
+              value={activeStyles.opacity ?? 1}
+              onchange={(e) => {
+                const raw = e.currentTarget.value;
+                const value = raw === '' ? 1 : Number(raw);
+                updateStyles({
+                  opacity: Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1)),
+                });
+              }}
+            />
+          </div>
+          <fieldset class="style-fieldset">
+            <legend>{t('properties.gradient')}</legend>
+            <ColorControl
+              label={t('properties.gradientFrom')}
+              {...activeStyles.gradient?.from ? { value: activeStyles.gradient.from } : {}}
+              settings={store.settings}
+              onchange={(val: TokenOrValue<CssColor>) =>
+                updateStyles({ gradient: { ...currentGradient(), from: val } })}
+            />
+            <ColorControl
+              label={t('properties.gradientTo')}
+              {...activeStyles.gradient?.to ? { value: activeStyles.gradient.to } : {}}
+              settings={store.settings}
+              onchange={(val: TokenOrValue<CssColor>) =>
+                updateStyles({ gradient: { ...currentGradient(), to: val } })}
+            />
+            <div class="form-group">
+              <label class="form-label" for="block-gradient-angle">
+                {t('properties.gradientAngle')}
+              </label>
+              <input
+                id="block-gradient-angle"
+                type="number"
+                min="0"
+                max="360"
+                class="form-input"
+                value={activeStyles.gradient?.angle ?? 135}
+                onchange={(e) => {
+                  const value = Number(e.currentTarget.value);
+                  updateStyles({
+                    gradient: {
+                      ...currentGradient(),
+                      angle: Math.min(360, Math.max(0, Number.isFinite(value) ? value : 0)),
+                    },
+                  });
+                }}
+              />
+            </div>
+            {#if activeStyles.gradient}
+              <button
+                type="button"
+                class="properties-panel__btn-secondary"
+                onclick={() => updateStyles({ gradient: undefined })}
+              >
+                {t('properties.clearGradient')}
+              </button>
+            {/if}
+          </fieldset>
         </div>
       {:else if currentTab === 'advanced'}
         <div class="properties-panel__section">
@@ -304,6 +432,38 @@
     font-size: 0.875rem;
     border: 1px solid #d1d5db;
     border-radius: 0.25rem;
+  }
+
+  .style-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+  }
+
+  .style-fieldset legend {
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .properties-panel__btn-secondary {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .properties-panel__btn-secondary:hover {
+    background: #f1f5f9;
   }
 
   .properties-panel__btn-delete {

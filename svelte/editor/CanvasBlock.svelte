@@ -19,6 +19,7 @@
     onremove?: ((id: string) => void) | undefined;
     canMoveUp?: boolean;
     canMoveDown?: boolean;
+    preview?: boolean;
     depth?: number;
   }
 
@@ -33,6 +34,7 @@
     onremove,
     canMoveUp = false,
     canMoveDown = false,
+    preview = false,
     depth = 0,
   }: Props = $props();
   const isSelected = $derived(block.id === selectedId);
@@ -57,84 +59,88 @@
   class={`builder-block builder-block-${block.type}`}
   class:is-selected={isSelected}
   class:is-nested={depth > 0}
+  class:is-preview={preview}
   onclick={(event) => {
+    if (preview) return;
     event.stopPropagation();
     onselect?.(block.id);
   }}
   role="presentation"
 >
-  <button
-    type="button"
-    class="block-select"
-    aria-pressed={isSelected}
-    aria-label={t('editor.canvas.selectBlock', { type: blockLabel })}
-    onclick={(event) => {
-      event.stopPropagation();
-      onselect?.(block.id);
-    }}
-  >
-    <span class="block-select__label">{t('editor.canvas.select')}</span>
-  </button>
+  {#if !preview}
+    <button
+      type="button"
+      class="block-select"
+      aria-pressed={isSelected}
+      aria-label={t('editor.canvas.selectBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onselect?.(block.id);
+      }}
+    >
+      <span class="block-select__label">{t('editor.canvas.select')}</span>
+    </button>
 
-  <div
-    class="block-toolbar"
-    role="group"
-    aria-label={t('editor.blockActions', { type: blockLabel })}
-  >
-    <span class="block-toolbar__name">{blockLabel}</span>
-    <button
-      type="button"
-      class="block-toolbar__btn"
-      disabled={!canMoveUp || !onmoveup}
-      aria-label={t('editor.moveUpBlock', { type: blockLabel })}
-      title={t('editor.moveUpBlock', { type: blockLabel })}
-      onclick={(event) => {
-        event.stopPropagation();
-        onmoveup?.(block.id);
-      }}
+    <div
+      class="block-toolbar"
+      role="group"
+      aria-label={t('editor.blockActions', { type: blockLabel })}
     >
-      <ArrowUp size={16} aria-hidden="true" />
-    </button>
-    <button
-      type="button"
-      class="block-toolbar__btn"
-      disabled={!canMoveDown || !onmovedown}
-      aria-label={t('editor.moveDownBlock', { type: blockLabel })}
-      title={t('editor.moveDownBlock', { type: blockLabel })}
-      onclick={(event) => {
-        event.stopPropagation();
-        onmovedown?.(block.id);
-      }}
-    >
-      <ArrowDown size={16} aria-hidden="true" />
-    </button>
-    <button
-      type="button"
-      class="block-toolbar__btn"
-      disabled={!onduplicate}
-      aria-label={t('editor.duplicateBlock', { type: blockLabel })}
-      title={t('editor.duplicateBlock', { type: blockLabel })}
-      onclick={(event) => {
-        event.stopPropagation();
-        onduplicate?.(block.id);
-      }}
-    >
-      <Copy size={16} aria-hidden="true" />
-    </button>
-    <button
-      type="button"
-      class="block-toolbar__btn block-toolbar__btn--danger"
-      disabled={!onremove}
-      aria-label={t('editor.deleteBlock', { type: blockLabel })}
-      title={t('editor.deleteBlock', { type: blockLabel })}
-      onclick={(event) => {
-        event.stopPropagation();
-        onremove?.(block.id);
-      }}
-    >
-      <Trash size={16} aria-hidden="true" />
-    </button>
-  </div>
+      <span class="block-toolbar__name">{blockLabel}</span>
+      <button
+        type="button"
+        class="block-toolbar__btn"
+        disabled={!canMoveUp || !onmoveup}
+        aria-label={t('editor.moveUpBlock', { type: blockLabel })}
+        title={t('editor.moveUpBlock', { type: blockLabel })}
+        onclick={(event) => {
+          event.stopPropagation();
+          onmoveup?.(block.id);
+        }}
+      >
+        <ArrowUp size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="block-toolbar__btn"
+        disabled={!canMoveDown || !onmovedown}
+        aria-label={t('editor.moveDownBlock', { type: blockLabel })}
+        title={t('editor.moveDownBlock', { type: blockLabel })}
+        onclick={(event) => {
+          event.stopPropagation();
+          onmovedown?.(block.id);
+        }}
+      >
+        <ArrowDown size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="block-toolbar__btn"
+        disabled={!onduplicate}
+        aria-label={t('editor.duplicateBlock', { type: blockLabel })}
+        title={t('editor.duplicateBlock', { type: blockLabel })}
+        onclick={(event) => {
+          event.stopPropagation();
+          onduplicate?.(block.id);
+        }}
+      >
+        <Copy size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="block-toolbar__btn block-toolbar__btn--danger"
+        disabled={!onremove}
+        aria-label={t('editor.deleteBlock', { type: blockLabel })}
+        title={t('editor.deleteBlock', { type: blockLabel })}
+        onclick={(event) => {
+          event.stopPropagation();
+          onremove?.(block.id);
+        }}
+      >
+        <Trash size={16} aria-hidden="true" />
+      </button>
+    </div>
+  {/if}
 
   {#if isContainer}
     <div class="block-content block-content--container">
@@ -156,6 +162,7 @@
               {onremove}
               canMoveUp={index > 0}
               canMoveDown={index < children.length - 1}
+              {preview}
               depth={depth + 1}
             />
           {/each}
@@ -201,6 +208,21 @@
     border-style: solid;
     border-color: #2563eb;
     box-shadow: 0 0 0 2px rgb(37 99 235 / 0.25);
+  }
+
+  .builder-block.is-preview,
+  .builder-block.is-preview.is-nested,
+  .builder-block.is-preview.is-selected {
+    padding: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .builder-block.is-preview .block-content--container {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    pointer-events: none;
   }
 
   .block-select {

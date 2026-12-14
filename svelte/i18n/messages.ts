@@ -58,6 +58,8 @@ export type MessageKey =
   | 'editor.saveDraft'
   | 'editor.publish'
   | 'editor.blockActions'
+  | 'editor.preview'
+  | 'editor.exitPreview'
   | 'editor.moveUpBlock'
   | 'editor.moveDownBlock'
   | 'editor.duplicateBlock'
@@ -113,6 +115,22 @@ export type MessageKey =
   | 'properties.backgroundColor'
   | 'properties.textColor'
   | 'properties.padding'
+  | 'properties.margin'
+  | 'properties.typography'
+  | 'properties.border'
+  | 'properties.borderRadius'
+  | 'properties.shadow'
+  | 'properties.opacity'
+  | 'properties.gradient'
+  | 'properties.gradientFrom'
+  | 'properties.gradientTo'
+  | 'properties.gradientAngle'
+  | 'properties.clearGradient'
+  | 'properties.shadow.none'
+  | 'properties.shadow.sm'
+  | 'properties.shadow.md'
+  | 'properties.shadow.lg'
+  | 'properties.shadow.custom'
   | 'properties.anchorId'
   | 'properties.customClass'
   | 'properties.deleteBlock'
@@ -251,6 +269,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Save draft',
     'editor.publish': 'Publish',
     'editor.blockActions': 'Actions for {type}',
+    'editor.preview': 'Preview',
+    'editor.exitPreview': 'Exit preview',
     'editor.moveUpBlock': 'Move {type} block up',
     'editor.moveDownBlock': 'Move {type} block down',
     'editor.duplicateBlock': 'Duplicate {type} block',
@@ -312,6 +332,22 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.backgroundColor': 'Background Color',
     'properties.textColor': 'Text Color',
     'properties.padding': 'Padding',
+    'properties.margin': 'Margin',
+    'properties.typography': 'Typography',
+    'properties.border': 'Border',
+    'properties.borderRadius': 'Border radius',
+    'properties.shadow': 'Shadow',
+    'properties.opacity': 'Opacity',
+    'properties.gradient': 'Gradient',
+    'properties.gradientFrom': 'From',
+    'properties.gradientTo': 'To',
+    'properties.gradientAngle': 'Angle (deg)',
+    'properties.clearGradient': 'Remove gradient',
+    'properties.shadow.none': 'None',
+    'properties.shadow.sm': 'Small',
+    'properties.shadow.md': 'Medium',
+    'properties.shadow.lg': 'Large',
+    'properties.shadow.custom': 'Custom',
     'properties.anchorId': 'Anchor ID',
     'properties.customClass': 'Custom CSS Classes',
     'properties.deleteBlock': 'Delete Block',
@@ -448,6 +484,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Guardar borrador',
     'editor.publish': 'Publicar',
     'editor.blockActions': 'Acciones para {type}',
+    'editor.preview': 'Vista previa',
+    'editor.exitPreview': 'Salir de vista previa',
     'editor.moveUpBlock': 'Subir bloque {type}',
     'editor.moveDownBlock': 'Bajar bloque {type}',
     'editor.duplicateBlock': 'Duplicar bloque {type}',
@@ -509,6 +547,22 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.backgroundColor': 'Color de Fondo',
     'properties.textColor': 'Color de Texto',
     'properties.padding': 'Relleno',
+    'properties.margin': 'Margen',
+    'properties.typography': 'Tipografía',
+    'properties.border': 'Borde',
+    'properties.borderRadius': 'Radio de borde',
+    'properties.shadow': 'Sombra',
+    'properties.opacity': 'Opacidad',
+    'properties.gradient': 'Gradiente',
+    'properties.gradientFrom': 'Desde',
+    'properties.gradientTo': 'Hasta',
+    'properties.gradientAngle': 'Ángulo (grados)',
+    'properties.clearGradient': 'Quitar gradiente',
+    'properties.shadow.none': 'Ninguna',
+    'properties.shadow.sm': 'Pequeña',
+    'properties.shadow.md': 'Mediana',
+    'properties.shadow.lg': 'Grande',
+    'properties.shadow.custom': 'Personalizada',
     'properties.anchorId': 'ID de Ancla',
     'properties.customClass': 'Clases CSS Personalizadas',
     'properties.deleteBlock': 'Eliminar Bloque',

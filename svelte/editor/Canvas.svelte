@@ -8,6 +8,7 @@
     blocks: Block[];
     selectedId?: string | null;
     device?: 'desktop' | 'tablet' | 'mobile';
+    preview?: boolean;
     onselect?: (id: string) => void;
     onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
@@ -22,6 +23,7 @@
     blocks,
     selectedId = null,
     device = 'desktop',
+    preview = false,
     onselect,
     onpreviewreorder,
     onreorder,
@@ -58,11 +60,16 @@
 <div
   id="editor-canvas"
   class="canvas-viewport"
+  class:canvas-viewport--preview={preview}
   role="group"
   aria-label={t('editor.canvas.label')}
   tabindex="-1"
 >
-  <main class={`canvas-container canvas-container--${device}`} data-device={device}>
+  <main
+    class={`canvas-container canvas-container--${device}`}
+    class:canvas-container--preview={preview}
+    data-device={device}
+  >
     {#if blocks.length === 0}
       <div class="canvas-empty">
         <p>{t('editor.canvas.empty')}</p>
@@ -86,6 +93,7 @@
             {onremove}
             canMoveUp={index > 0}
             canMoveDown={index < blocks.length - 1}
+            {preview}
           />
         {/each}
       </div>
@@ -113,6 +121,14 @@
     outline-offset: -3px;
   }
 
+  .canvas-viewport--preview {
+    padding: 1rem;
+  }
+
+  .canvas-viewport--preview .blocks-flow {
+    pointer-events: none;
+  }
+
   .canvas-container {
     width: 100%;
     max-width: var(--sb-container-width, 1200px);
@@ -136,6 +152,10 @@
 
   .canvas-container--mobile {
     max-width: 390px;
+  }
+
+  .canvas-container--preview {
+    box-shadow: none;
   }
 
   .canvas-empty {
