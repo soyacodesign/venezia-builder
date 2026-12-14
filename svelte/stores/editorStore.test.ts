@@ -451,6 +451,81 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks).toHaveLength(0);
   });
 
+  it('duplicates a block after the original with new ids and undo', () => {
+    const store = new EditorStore();
+    const hero = store.addBlock('hero');
+
+    const copy = store.duplicateBlock(hero.id);
+
+    expect(copy).not.toBeNull();
+    expect(copy!.id).not.toBe(hero.id);
+    expect(store.blocks.map((block) => block.id)).toEqual([hero.id, copy!.id]);
+    expect(store.selectedBlockId).toBe(copy!.id);
+
+    expect(store.undo()).toBe(true);
+    expect(store.blocks.map((block) => block.id)).toEqual([hero.id]);
+  });
+
+  it('duplicates a container and regenerates descendant ids', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+    const child = store.addBlock('hero', container.id);
+
+    const copy = store.duplicateBlock(container.id);
+
+    expect(copy?.children).toHaveLength(1);
+    expect(copy?.children?.[0]?.id).not.toBe(child.id);
+    expect(store.blocks).toHaveLength(2);
+  });
+
+  it('rejects duplicating when siblings or total page limits are exceeded', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+    let lastChild = container;
+    for (let index = 0; index < 50; index += 1) {
+      lastChild = store.addBlock('text', container.id);
+    }
+    expect(store.duplicateBlock(lastChild.id)).toBeNull();
+
+    const blocks = Array.from({ length: 4 }, (_, containerIndex) => ({
+      id: `container_${containerIndex}`,
+      type: 'container',
+      content: {},
+      children: Array.from({ length: 49 }, (_, childIndex) => ({
+        id: `child_${containerIndex}_${childIndex}`,
+        type: 'text',
+        content: {},
+      })),
+    }));
+    store.setBlocks(blocks);
+    expect(store.duplicateBlock('container_0')).toBeNull();
+  });
+
+  it('moves blocks up and down at the root and inside containers', () => {
+    const store = new EditorStore();
+    const first = store.addBlock('hero');
+    const second = store.addBlock('text');
+
+    expect(store.moveBlockUp(first.id)).toBe(false);
+    expect(store.moveBlockDown(first.id)).toBe(true);
+    expect(store.blocks.map((block) => block.id)).toEqual([second.id, first.id]);
+    expect(store.moveBlockUp(first.id)).toBe(true);
+    expect(store.blocks.map((block) => block.id)).toEqual([first.id, second.id]);
+    expect(store.moveBlockDown(second.id)).toBe(false);
+
+    const container = store.addBlock('container');
+    const childA = store.addBlock('text', container.id);
+    const childB = store.addBlock('heading', container.id);
+    expect(store.moveBlockDown(childA.id)).toBe(true);
+    const updatedContainer = store.blocks.find((block) => block.id === container.id);
+    expect(updatedContainer?.children?.map((block) => block.id)).toEqual([childB.id, childA.id]);
+    expect(store.moveBlockDown(childA.id)).toBe(false);
+    expect(store.undo()).toBe(true);
+    expect(
+      store.blocks.find((block) => block.id === container.id)?.children?.map((block) => block.id),
+    ).toEqual([childA.id, childB.id]);
+  });
+
   it('updates SEO fields and clears optional empty values', () => {
     const store = new EditorStore();
 

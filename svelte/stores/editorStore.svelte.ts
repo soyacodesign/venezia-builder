@@ -250,6 +250,111 @@ export class EditorStore {
     return true;
   }
 
+  duplicateBlock(id: string): Block | null {
+    const original = this.findBlock(id);
+    if (!original) return null;
+    const location = this.findBlockLocation(id);
+    if (!location) return null;
+
+    const addedBlocks = flattenBlocks([original]).length;
+    if (flattenBlocks(this.currentPage.blocks).length + addedBlocks > 200) return null;
+
+    let copy: Block;
+    if (location.parentId) {
+      const parent = this.findBlock(location.parentId);
+      if (!parent) return null;
+      if ((parent.children?.length ?? 0) >= 50) return null;
+      copy = this.cloneBlockWithNewIds(original);
+      this.currentPage.blocks = this.updateBlockTree(
+        this.currentPage.blocks,
+        location.parentId,
+        (parentBlock) => {
+          const nextChildren = [...(parentBlock.children ?? [])];
+          nextChildren.splice(location.index + 1, 0, copy);
+          return { ...parentBlock, children: nextChildren };
+        },
+      );
+    } else {
+      if (this.currentPage.blocks.length >= 100) return null;
+      copy = this.cloneBlockWithNewIds(original);
+      const nextBlocks = [...this.currentPage.blocks];
+      nextBlocks.splice(location.index + 1, 0, copy);
+      this.currentPage.blocks = nextBlocks;
+    }
+
+    this.selectedBlockId = copy.id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return copy;
+  }
+
+  moveBlockUp(id: string): boolean {
+    return this.moveBlockByOffset(id, -1);
+  }
+
+  moveBlockDown(id: string): boolean {
+    return this.moveBlockByOffset(id, 1);
+  }
+
+  private findBlockLocation(
+    id: string,
+    blocks: Block[] = this.currentPage.blocks,
+    parentId: string | null = null,
+  ): { parentId: string | null; index: number } | null {
+    const index = blocks.findIndex((block) => block.id === id);
+    if (index >= 0) return { parentId, index };
+    for (const block of blocks) {
+      if (!block.children) continue;
+      const found = this.findBlockLocation(id, block.children, block.id);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  private cloneBlockWithNewIds(block: Block): Block {
+    const copy = JSON.parse(JSON.stringify(block)) as Block;
+    copy.id = `b_${block.type}_${crypto.randomUUID()}`;
+    if (copy.children) {
+      copy.children = copy.children.map((child) => this.cloneBlockWithNewIds(child));
+    }
+    return copy;
+  }
+
+  private moveBlockByOffset(id: string, offset: -1 | 1): boolean {
+    const moveInList = (blocks: Block[]): { blocks: Block[]; moved: boolean } => {
+      const index = blocks.findIndex((block) => block.id === id);
+      if (index >= 0) {
+        const target = index + offset;
+        if (target < 0 || target >= blocks.length) return { blocks, moved: false };
+        const next = [...blocks];
+        const [item] = next.splice(index, 1);
+        if (!item) return { blocks, moved: false };
+        next.splice(target, 0, item);
+        return { blocks: next, moved: true };
+      }
+
+      for (let indexChild = 0; indexChild < blocks.length; indexChild += 1) {
+        const block = blocks[indexChild];
+        if (!block?.children?.length) continue;
+        const result = moveInList(block.children);
+        if (result.moved) {
+          const next = [...blocks];
+          next[indexChild] = { ...block, children: result.blocks };
+          return { blocks: next, moved: true };
+        }
+      }
+      return { blocks, moved: false };
+    };
+
+    const result = moveInList(this.currentPage.blocks);
+    if (!result.moved) return false;
+    this.currentPage.blocks = result.blocks;
+    this.selectedBlockId = id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return true;
+  }
+
   get globalCss(): string {
     return compileGlobalCss(this.currentPage.globalSettings);
   }

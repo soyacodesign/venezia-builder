@@ -12,6 +12,10 @@
     onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
     onmove?: (id: string, parentId: string | null, index: number) => void;
+    onmoveup?: (id: string) => void;
+    onmovedown?: (id: string) => void;
+    onduplicate?: (id: string) => void;
+    onremove?: (id: string) => void;
   }
 
   let {
@@ -22,6 +26,10 @@
     onpreviewreorder,
     onreorder,
     onmove,
+    onmoveup,
+    onmovedown,
+    onduplicate,
+    onremove,
   }: Props = $props();
 
   function handleDndConsider(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
@@ -66,8 +74,19 @@
         onconsider={handleDndConsider}
         onfinalize={handleDndFinalize}
       >
-        {#each blocks as block (block.id)}
-          <CanvasBlock {block} {selectedId} {onselect} {onmove} />
+        {#each blocks as block, index (block.id)}
+          <CanvasBlock
+            {block}
+            {selectedId}
+            {onselect}
+            {onmove}
+            {onmoveup}
+            {onmovedown}
+            {onduplicate}
+            {onremove}
+            canMoveUp={index > 0}
+            canMoveDown={index < blocks.length - 1}
+          />
         {/each}
       </div>
     {/if}

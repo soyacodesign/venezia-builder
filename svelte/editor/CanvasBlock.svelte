@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
   import { dndzone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
+  import { ArrowDown, ArrowUp, Copy, Trash } from '@lucide/svelte';
   import { blockRenderers } from '../blocks/registry';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
@@ -12,10 +13,28 @@
     selectedId?: string | null;
     onselect?: ((id: string) => void) | undefined;
     onmove?: ((id: string, parentId: string | null, index: number) => void) | undefined;
+    onmoveup?: ((id: string) => void) | undefined;
+    onmovedown?: ((id: string) => void) | undefined;
+    onduplicate?: ((id: string) => void) | undefined;
+    onremove?: ((id: string) => void) | undefined;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
     depth?: number;
   }
 
-  let { block, selectedId = null, onselect, onmove, depth = 0 }: Props = $props();
+  let {
+    block,
+    selectedId = null,
+    onselect,
+    onmove,
+    onmoveup,
+    onmovedown,
+    onduplicate,
+    onremove,
+    canMoveUp = false,
+    canMoveDown = false,
+    depth = 0,
+  }: Props = $props();
   const isSelected = $derived(block.id === selectedId);
   const isContainer = $derived(block.type === 'container');
   const Renderer = $derived(blockRenderers[block.type]);
@@ -57,6 +76,66 @@
     <span class="block-select__label">{t('editor.canvas.select')}</span>
   </button>
 
+  <div
+    class="block-toolbar"
+    role="group"
+    aria-label={t('editor.blockActions', { type: blockLabel })}
+  >
+    <span class="block-toolbar__name">{blockLabel}</span>
+    <button
+      type="button"
+      class="block-toolbar__btn"
+      disabled={!canMoveUp || !onmoveup}
+      aria-label={t('editor.moveUpBlock', { type: blockLabel })}
+      title={t('editor.moveUpBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onmoveup?.(block.id);
+      }}
+    >
+      <ArrowUp size={16} aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="block-toolbar__btn"
+      disabled={!canMoveDown || !onmovedown}
+      aria-label={t('editor.moveDownBlock', { type: blockLabel })}
+      title={t('editor.moveDownBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onmovedown?.(block.id);
+      }}
+    >
+      <ArrowDown size={16} aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="block-toolbar__btn"
+      disabled={!onduplicate}
+      aria-label={t('editor.duplicateBlock', { type: blockLabel })}
+      title={t('editor.duplicateBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onduplicate?.(block.id);
+      }}
+    >
+      <Copy size={16} aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="block-toolbar__btn block-toolbar__btn--danger"
+      disabled={!onremove}
+      aria-label={t('editor.deleteBlock', { type: blockLabel })}
+      title={t('editor.deleteBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onremove?.(block.id);
+      }}
+    >
+      <Trash size={16} aria-hidden="true" />
+    </button>
+  </div>
+
   {#if isContainer}
     <div class="block-content block-content--container">
       <div class="sb-container">
@@ -65,8 +144,20 @@
           use:dndzone={{ items: children, flipDurationMs: 150 }}
           onfinalize={handleNestedFinalize}
         >
-          {#each children as child (child.id)}
-            <CanvasBlock block={child} {selectedId} {onselect} {onmove} depth={depth + 1} />
+          {#each children as child, index (child.id)}
+            <CanvasBlock
+              block={child}
+              {selectedId}
+              {onselect}
+              {onmove}
+              {onmoveup}
+              {onmovedown}
+              {onduplicate}
+              {onremove}
+              canMoveUp={index > 0}
+              canMoveDown={index < children.length - 1}
+              depth={depth + 1}
+            />
           {/each}
           {#if children.length === 0}
             <p class="container-empty">{t('editor.canvas.emptyContainer')}</p>
@@ -151,6 +242,82 @@
 
   .block-select:hover .block-select__label {
     background: #f1f5f9;
+  }
+
+  .block-toolbar {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.125rem;
+    max-width: calc(100% - 0.5rem);
+    padding: 0.125rem;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    background: #0f172a;
+    color: #f8fafc;
+    box-shadow: 0 4px 12px rgb(15 23 42 / 0.25);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+
+  .builder-block.is-selected > .block-toolbar,
+  .builder-block:hover:not(:has(.builder-block:hover)) > .block-toolbar,
+  .builder-block:focus-within:not(:has(.builder-block:focus-within)) > .block-toolbar {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .block-toolbar__name {
+    max-width: 7rem;
+    padding: 0 0.375rem;
+    overflow: hidden;
+    color: #e2e8f0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .block-toolbar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+
+  .block-toolbar__btn:hover:not(:disabled) {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  .block-toolbar__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .block-toolbar__btn--danger:hover:not(:disabled) {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .block-toolbar__btn:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: -2px;
   }
 
   .block-content {

@@ -41,7 +41,10 @@ implement `VersionedStorageAdapter` to get the same controls.
 
 - `Ctrl+Z` / `Cmd+Z`: undo.
 - `Ctrl+Shift+Z` / `Ctrl+Y` / `Cmd+Shift+Z`: redo.
-- Shortcuts are ignored while typing in inputs, textareas, selects or contenteditable elements.
+- `Ctrl+D` / `Cmd+D`: duplicate the selected block.
+- `Delete` / `Backspace`: delete the selected block.
+- `Esc`: deselect the block.
+- Shortcuts are ignored while typing in inputs, textareas, selects or contenteditable elements, and while a modal is open.
 
 ## 3. Rendering Published Pages (0 KB JS)
 

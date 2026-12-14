@@ -57,6 +57,11 @@ export type MessageKey =
   | 'editor.versions'
   | 'editor.saveDraft'
   | 'editor.publish'
+  | 'editor.blockActions'
+  | 'editor.moveUpBlock'
+  | 'editor.moveDownBlock'
+  | 'editor.duplicateBlock'
+  | 'editor.deleteBlock'
   | 'templates.title'
   | 'templates.listLabel'
   | 'templates.close'
@@ -245,6 +250,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.versions': 'History',
     'editor.saveDraft': 'Save draft',
     'editor.publish': 'Publish',
+    'editor.blockActions': 'Actions for {type}',
+    'editor.moveUpBlock': 'Move {type} block up',
+    'editor.moveDownBlock': 'Move {type} block down',
+    'editor.duplicateBlock': 'Duplicate {type} block',
+    'editor.deleteBlock': 'Delete {type} block',
     'templates.title': 'Starter templates',
     'templates.listLabel': 'Available templates',
     'templates.close': 'Close templates',
@@ -437,6 +447,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.versions': 'Historial',
     'editor.saveDraft': 'Guardar borrador',
     'editor.publish': 'Publicar',
+    'editor.blockActions': 'Acciones para {type}',
+    'editor.moveUpBlock': 'Subir bloque {type}',
+    'editor.moveDownBlock': 'Bajar bloque {type}',
+    'editor.duplicateBlock': 'Duplicar bloque {type}',
+    'editor.deleteBlock': 'Eliminar bloque {type}',
     'templates.title': 'Plantillas iniciales',
     'templates.listLabel': 'Plantillas disponibles',
     'templates.close': 'Cerrar plantillas',

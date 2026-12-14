@@ -42,6 +42,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Canvas con DnD**: `Canvas.svelte` implementa reordenamiento accesible mediante `svelte-dnd-action` (`use:dndzone`) con `flipDurationMs: 150` y eventos `onconsider`/`onfinalize` vinculados a `editorStore.reorderBlocks`.
 - **Panel de Widgets**: `BlockPalette.svelte` usa una cuadrícula compacta de 2 columnas con icono y nombre, buscador con normalización de acentos y categorías plegables (Diseño, Básicos, Contenido, Medios, Formularios). El clic añade el widget; no hay botón “Add” repetido por tarjeta.
 - **Panel de Propiedades**: `PropertiesPanel.svelte` organiza la edición en 3 pestañas (`Content`, `Style`, `Advanced`), soportando la customización de clases, anchors y atributos del bloque seleccionado.
+- **Acciones por bloque**: `CanvasBlock.svelte` muestra una barra flotante en hover, foco o selección con el nombre del widget y acciones de subir, bajar, duplicar y eliminar. Duplicar regenera IDs en todo el subárbol, respeta los límites de 50 hijos por contenedor, 100 bloques raíz y 200 bloques por página, y registra undo.
 - **Pruebas End-to-End (E2E)**: La suite de Playwright (`examples/sveltekit-demo/e2e/editor.spec.ts`) valida el ciclo de vida completo en navegadores de escritorio (Chromium) y móviles (Pixel 7): adición de bloque Hero desde paleta $\to$ edición en vivo de título $\to$ compilación y reflejo reactivo de variables globales CSS en `:root` $\to$ guardado a `LocalStorageAdapter` $\to$ recarga y verificación de persistencia.
 
 ## 8. Publicación Estática y CSS Plano (Etapa 4)
@@ -60,3 +61,15 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - `SeoPanel.svelte` edita título, meta descripción, canónica, idioma y metadatos Open Graph.
 - Renderiza tarjetas de vista previa de Google y WhatsApp con recorte visual de título/descripción.
 - Los cambios se reflejan en `SavedPage.seo` y se validan al publicar con el resto de la página.
+
+## 11. Atajos de teclado
+
+Los atajos se ignoran cuando el foco está en un `input`, `textarea`, `select`, elemento editable o cuando hay un modal abierto.
+
+| Atajo | Acción |
+|---|---|
+| `Ctrl/Cmd+Z` | Undo |
+| `Ctrl/Cmd+Shift+Z` o `Ctrl+Y` | Redo |
+| `Ctrl/Cmd+D` | Duplicar bloque seleccionado |
+| `Delete` o `Backspace` | Eliminar bloque seleccionado |
+| `Esc` | Deseleccionar bloque |

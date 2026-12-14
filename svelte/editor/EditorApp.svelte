@@ -80,13 +80,18 @@
   }
 
   function handleKeydown(event: KeyboardEvent): void {
+    if (templatesOpen || seoOpen || versionsOpen || mediaOpen) return;
+
     const target = event.target;
     const isEditable =
       target instanceof HTMLElement &&
       (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
     if (isEditable) return;
 
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+    const mod = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+
+    if (mod && key === 'z') {
       if (event.shiftKey) {
         event.preventDefault();
         store.redo();
@@ -94,9 +99,21 @@
         event.preventDefault();
         store.undo();
       }
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+    } else if (mod && key === 'y') {
       event.preventDefault();
       store.redo();
+    } else if (mod && key === 'd') {
+      if (!store.selectedBlockId) return;
+      event.preventDefault();
+      store.duplicateBlock(store.selectedBlockId);
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && !mod && !event.altKey) {
+      if (!store.selectedBlockId) return;
+      event.preventDefault();
+      store.removeBlock(store.selectedBlockId);
+    } else if (event.key === 'Escape') {
+      if (!store.selectedBlockId) return;
+      event.preventDefault();
+      store.selectBlock(null);
     }
   }
 </script>
@@ -214,6 +231,10 @@
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
       onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
+      onmoveup={(id) => store.moveBlockUp(id)}
+      onmovedown={(id) => store.moveBlockDown(id)}
+      onduplicate={(id) => store.duplicateBlock(id)}
+      onremove={(id) => store.removeBlock(id)}
     />
     <PropertiesPanel {store} />
   </div>

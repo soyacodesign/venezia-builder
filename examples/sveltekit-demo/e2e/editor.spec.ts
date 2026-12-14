@@ -130,4 +130,50 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog.getByRole('heading', { name: 'Published versions' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Restore' })).toHaveCount(1);
   });
+
+  test('block toolbar and shortcuts duplicate, reorder, delete and undo with keyboard', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    const heroBlocks = page.locator('.builder-block-hero');
+    await expect(heroBlocks).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Duplicate Hero block' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Duplicate Hero block' }).click();
+    await expect(heroBlocks).toHaveCount(2);
+    const duplicateIds = await heroBlocks.evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('data-block-id')),
+    );
+    expect(duplicateIds[0]).not.toBe(duplicateIds[1]);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.builder-block.is-selected')).toHaveCount(0);
+
+    await heroBlocks.last().click();
+    await page.keyboard.press('Control+d');
+    await expect(heroBlocks).toHaveCount(3);
+
+    await page.keyboard.press('Delete');
+    await expect(heroBlocks).toHaveCount(2);
+
+    await page.keyboard.press('Control+z');
+    await expect(heroBlocks).toHaveCount(3);
+
+    await page.getByRole('button', { name: /Add Text block/i }).click();
+    await expect(page.getByRole('button', { name: 'Move Text block up' })).toBeVisible();
+    await page.getByRole('button', { name: 'Move Text block up' }).click();
+    const classesAfterUp = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classesAfterUp[2]).toContain('builder-block-text');
+
+    await page.getByRole('button', { name: 'Move Text block down' }).click();
+    const classesAfterDown = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classesAfterDown[3]).toContain('builder-block-text');
+  });
 });
