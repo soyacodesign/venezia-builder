@@ -50,6 +50,32 @@ For real uploads and WebP/AVIF conversion, implement `upload()` with your
 storage backend (S3, Supabase Storage, Cloudflare Images, etc.) and return the
 final HTTPS URL plus dimensions.
 
+### Example: Supabase Storage (generic)
+
+`SupabaseMediaAdapter` uploads to a Storage bucket using your authenticated
+client. It is a generic adapter; it does not depend on ACO or
+`@supabase/supabase-js`.
+
+```ts
+import { SupabaseMediaAdapter } from 'venezia-builder';
+
+const mediaAdapter = new SupabaseMediaAdapter({
+  client: supabase, // any client with storage.from(bucket).upload/remove/getPublicUrl
+  bucket: 'media',
+  folder: 'landing',
+  maxWidth: 1920,
+});
+```
+
+- JPEG/PNG/WebP files are converted to WebP client-side with `canvas` when the
+  browser supports it (fallback: original file).
+- Alt defaults to the file name without extension; dimensions are read from the
+  processed image.
+- Files are stored as `<folder>/<uuid>.<ext>` and served through
+  `getPublicUrl()`.
+- `remove(id)` deletes the object from Storage and the local metadata record.
+- Upload failures fail closed with an explicit error.
+
 ## Security and performance
 
 - Published image sources must be `https://`; `data:`, `blob:` and `file:` are

@@ -44,6 +44,8 @@ cerrar el contrato y el split editor/renderer.
   de la navegación.
 - Media library: `MediaAdapter`, `LocalMediaAdapter`, selector de imágenes en
   campos `image`, alta por URL, alt y dimensiones; upload opcional vía adapter.
+- `SupabaseMediaAdapter` de ejemplo con upload real genérico (bucket inyectado),
+  conversión WebP en cliente y borrado de objetos.
 
 ### Changed
 
