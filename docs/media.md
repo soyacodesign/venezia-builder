@@ -7,7 +7,7 @@ integration point, not a hosted upload service.
 
 ```svelte
 <script lang="ts">
-  import { EditorApp, EditorStore, LocalMediaAdapter } from 'venezia-builder';
+  import { EditorApp, EditorStore, LocalMediaAdapter } from 'venezia-builder/editor';
 
   const store = new EditorStore();
   const mediaAdapter = new LocalMediaAdapter({ key: 'my_media' });
@@ -57,7 +57,7 @@ client. It is a generic adapter; it does not depend on ACO or
 `@supabase/supabase-js`.
 
 ```ts
-import { SupabaseMediaAdapter } from 'venezia-builder';
+import { SupabaseMediaAdapter } from 'venezia-builder/editor';
 
 const mediaAdapter = new SupabaseMediaAdapter({
   client: supabase, // any client with storage.from(bucket).upload/remove/getPublicUrl
@@ -67,8 +67,8 @@ const mediaAdapter = new SupabaseMediaAdapter({
 });
 ```
 
-- JPEG/PNG/WebP files are converted to WebP client-side with `canvas` when the
-  browser supports it (fallback: original file).
+- JPEG/PNG/WebP files are converted client-side with `canvas`, preferring AVIF
+  and falling back to WebP; if neither is supported, the original file is kept.
 - Alt defaults to the file name without extension; dimensions are read from the
   processed image.
 - Files are stored as `<folder>/<uuid>.<ext>` and served through

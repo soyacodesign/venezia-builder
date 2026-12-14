@@ -8,8 +8,11 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **Validated content**: strict `validatePage()` with scheme allowlists, CSS value validation, size limits and branded `ValidatedPage`.
 - **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS, one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets on the generated fixture.
 - **23 block renderers**: Hero, Features, FAQ, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns, Container, Icon Box, Carousel, CTA, Stats and Team.
-- **Media picker**: optional `MediaAdapter` for image fields; `LocalMediaAdapter` stores HTTPS assets locally.
+- **Media picker**: optional `MediaAdapter` for image fields; `LocalMediaAdapter` stores HTTPS assets locally and `SupabaseMediaAdapter` uploads with AVIF/WebP conversion.
+- **Templates and history**: starter template gallery with live preview, autosaved drafts, published version history and restore.
+- **SEO previews**: Google and WhatsApp cards fed by the page title, description, canonical URL and Open Graph fields.
 - **Svelte 5 editor**: runes-based store with undo/redo, block previews and CSS variable compilation.
+- **Split entries**: `venezia-builder/editor` for authoring, `venezia-builder/renderer` for SSR/publish, plus the combined root export.
 - **CSS budget**: CSS gzip ≤ 10 KB, CSS raw ≤ 14 KB, HTML + CSS gzip ≤ 8 KB and HTML ≤ 50 KB. See `docs/performance.md`.
 
 > All 23 blocks are schema-driven and editable in the editor. Internal operating notes are not published in this repository.
@@ -27,7 +30,7 @@ pnpm add venezia-builder
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { EditorApp, EditorStore } from 'venezia-builder';
+  import { EditorApp, EditorStore } from 'venezia-builder/editor';
   import { LocalStorageAdapter } from 'venezia-builder/adapters/localStorage';
   import 'venezia-builder/styles.css';
 
@@ -46,7 +49,7 @@ pnpm add venezia-builder
 
 ```svelte
 <script lang="ts">
-  import { blockRenderers } from 'venezia-builder';
+  import { blockRenderers } from 'venezia-builder/renderer';
   import type { ValidatedPage } from 'venezia-builder/core';
   import 'venezia-builder/styles.css';
 
@@ -82,7 +85,7 @@ For a fully static HTML + CSS file, use the publish flow. `renderPublishedPage()
 - [Custom Blocks Guide](docs/custom-blocks.md)
 - [Limits and Responsibilities](docs/limitations.md)
 - [Project documentation](docs/README.md)
-- [Architecture & Playbook](PLAYBOOK.md)
+- [Architecture decisions](docs/adr/)
 
 ## Development & Verification
 

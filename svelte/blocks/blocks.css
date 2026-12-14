@@ -17,4 +17,9 @@
 @import './navbar/navbar.styles.css';
 @import './columns/columns.styles.css';
 @import './container/container.styles.css';
+@import './icon_box/icon_box.styles.css';
+@import './carousel/carousel.styles.css';
+@import './cta/cta.styles.css';
+@import './stats/stats.styles.css';
+@import './team/team.styles.css';
 @import './typography.styles.css';

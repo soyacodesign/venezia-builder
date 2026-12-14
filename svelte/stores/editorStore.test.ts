@@ -2,9 +2,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EditorStore } from './editorStore.svelte';
 import type { StorageAdapter } from '../../core/storage/adapter';
+import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
+import { blockRegistry } from '../../core/blocks/registry';
 
 class MockStorageAdapter implements StorageAdapter {
   saved: ValidatedPage | null = null;
@@ -19,6 +21,36 @@ class MockStorageAdapter implements StorageAdapter {
   async save(validated: ValidatedPage): Promise<void> {
     if (this.shouldFail) throw new Error('Save failed');
     this.saved = validated;
+  }
+}
+
+class MockVersionedAdapter extends MockStorageAdapter implements VersionedStorageAdapter {
+  draft: SavedPage | null = null;
+  published: ValidatedPage | null = null;
+  versionPage: SavedPage | null = null;
+  versionList: PageVersionInfo[] = [];
+
+  async loadDraft(): Promise<SavedPage | null> {
+    return this.draft;
+  }
+
+  async saveDraft(validated: ValidatedPage): Promise<void> {
+    if (this.shouldFail) throw new Error('Draft failed');
+    this.draft = validated;
+  }
+
+  async publish(validated: ValidatedPage): Promise<void> {
+    if (this.shouldFail) throw new Error('Publish failed');
+    this.published = validated;
+    this.versionList = [{ id: 'v1', createdAt: '2026-12-14T10:00:00.000Z', status: 'published' }];
+  }
+
+  async listVersions(): Promise<PageVersionInfo[]> {
+    return this.versionList;
+  }
+
+  async loadVersion(id: string): Promise<SavedPage | null> {
+    return id === 'v1' ? this.versionPage : null;
   }
 }
 
@@ -352,5 +384,99 @@ describe('svelte/stores/editorStore', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('saves drafts without publishing and clears dirty state', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+    const hero = store.addBlock('hero');
+
+    const success = await store.saveDraft(adapter);
+
+    expect(success).toBe(true);
+    expect(adapter.draft?.blocks[0]?.id).toBe(hero.id);
+    expect(adapter.published).toBeNull();
+    expect(store.isDirty).toBe(false);
+    expect(store.lastAutosavedAt).not.toBeNull();
+  });
+
+  it('publishes and loads the persistent version list', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+    store.addBlock('hero');
+
+    expect(await store.publish(adapter)).toBe(true);
+    expect(adapter.published).not.toBeNull();
+    expect(store.isDirty).toBe(false);
+
+    await store.loadVersions(adapter);
+    expect(store.versions).toHaveLength(1);
+    expect(store.versions[0]?.status).toBe('published');
+  });
+
+  it('restores a version and opens a saved draft', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+    const page = createDefaultPage(createDefaultSettings());
+    page.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+    });
+    adapter.versionPage = page;
+    adapter.draft = page;
+
+    expect(await store.restoreVersion(adapter, 'v1')).toBe(true);
+    expect(store.blocks[0]?.type).toBe('hero');
+
+    store.removeBlock(store.blocks[0]!.id);
+    expect(await store.loadDraft(adapter)).toBe(true);
+    expect(store.blocks).toHaveLength(1);
+  });
+
+  it('applies a template and keeps an undo step', () => {
+    const store = new EditorStore();
+    const page = createDefaultPage(createDefaultSettings());
+    page.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+    });
+
+    expect(store.applyTemplate(page)).toBe(true);
+    expect(store.blocks).toHaveLength(1);
+    expect(store.isDirty).toBe(true);
+
+    expect(store.undo()).toBe(true);
+    expect(store.blocks).toHaveLength(0);
+  });
+
+  it('updates SEO fields and clears optional empty values', () => {
+    const store = new EditorStore();
+
+    store.updateSeo({
+      title: 'Title',
+      description: 'Description',
+      canonical: 'https://example.com/page',
+      language: 'es',
+      og: {
+        title: 'Social',
+        description: 'Social description',
+        image: 'https://example.com/social.jpg',
+      },
+    });
+
+    expect(store.currentPage.seo.title).toBe('Title');
+    expect(store.currentPage.seo.og.image).toBe('https://example.com/social.jpg');
+
+    store.updateSeo({
+      canonical: '',
+      language: '',
+      og: { title: 'Social', description: 'Social description', image: '' },
+    });
+
+    expect(store.currentPage.seo.canonical).toBeUndefined();
+    expect(store.currentPage.seo.language).toBeUndefined();
+    expect(store.currentPage.seo.og.image).toBeUndefined();
   });
 });

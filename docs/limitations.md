@@ -35,6 +35,18 @@ public contract: read it before shipping a page built with the library.
 - The **editor is an application** and ships JavaScript. The budget is not a statement about the editor.
 - The CSS budget is enforced on the **gzip** size of the generated CSS (see `scripts/check-output.mjs`).
 
+## Drafts, publishing and hosting
+
+- The editor's **Publish** action writes the validated page through your `StorageAdapter` and,
+  when the adapter implements `VersionedStorageAdapter`, records a version. It does **not**
+  deploy files or invalidate a CDN.
+- Autosave writes a **draft** to the adapter. Drafts are not public and are separate from the
+  published page.
+- `LocalStorageAdapter` is a browser convenience, not a multi-user backend: it stores the
+  published page, one draft and up to 20 versions in the same browser profile.
+- Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
+  backups and retention policies remain your responsibility.
+
 ## Security boundaries
 
 - `validatePage()` is the only producer of a `ValidatedPage` and rejects invalid input fail-closed, but the

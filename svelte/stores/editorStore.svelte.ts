@@ -14,6 +14,9 @@ import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
 import { extractSeo } from '../../core/seo/extractSeo';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
+import { SvelteDate } from 'svelte/reactivity';
+import type { SeoResult } from '../../core/types/seo';
+import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 
@@ -23,9 +26,14 @@ export class EditorStore {
   isDirty = $state<boolean>(false);
   isLoading = $state<boolean>(false);
   isSaving = $state<boolean>(false);
+  isAutosaving = $state<boolean>(false);
   lastError = $state<string | null>(null);
   validationIssues = $state<ValidationIssue[]>([]);
   device = $state<'desktop' | 'tablet' | 'mobile'>('desktop');
+  revision = $state<number>(0);
+  lastAutosavedAt = $state<string | null>(null);
+  versions = $state<PageVersionInfo[]>([]);
+  isLoadingVersions = $state<boolean>(false);
 
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
@@ -69,6 +77,7 @@ export class EditorStore {
       return;
     }
     this.validationIssues = [];
+    this.revision += 1;
 
     const now = Date.now();
     const canCoalesce =
@@ -397,10 +406,100 @@ export class EditorStore {
     this.recordSnapshot('settings');
   }
 
+  updateSeo(patch: Partial<SeoResult>): void {
+    const current = this.currentPage.seo;
+    const next: SeoResult = {
+      title: patch.title ?? current.title,
+      description: patch.description ?? current.description,
+      og: {
+        title: patch.og?.title ?? current.og.title,
+        description: patch.og?.description ?? current.og.description,
+        ...(patch.og?.image !== undefined
+          ? patch.og.image
+            ? { image: patch.og.image }
+            : {}
+          : current.og.image
+            ? { image: current.og.image }
+            : {}),
+      },
+      jsonLd: patch.jsonLd ?? current.jsonLd,
+      ...(patch.canonical !== undefined
+        ? patch.canonical
+          ? { canonical: patch.canonical }
+          : {}
+        : current.canonical
+          ? { canonical: current.canonical }
+          : {}),
+      ...(patch.language !== undefined
+        ? patch.language
+          ? { language: patch.language }
+          : {}
+        : current.language
+          ? { language: current.language }
+          : {}),
+    };
+    this.currentPage.seo = next;
+    this.isDirty = true;
+    this.recordSnapshot('seo');
+  }
+
+  applyTemplate(page: SavedPage): boolean {
+    this.lastError = null;
+    this.validationIssues = [];
+    try {
+      const validated = validatePage(page);
+      this.currentPage = validated;
+      this.selectedBlockId = null;
+      this.isDirty = true;
+      this.recordSnapshot();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Template error');
+      return false;
+    }
+  }
+
   setBlocks(blocks: Block[]): void {
     this.currentPage.blocks = blocks;
     this.isDirty = true;
     this.recordSnapshot();
+  }
+
+  private recordError(err: unknown, fallback: string): void {
+    this.lastError = err instanceof Error ? err.message : fallback;
+    if (err instanceof PageValidationError) {
+      this.validationIssues = err.issues;
+    }
+  }
+
+  private prepareValidatedPage(): ValidatedPage {
+    const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
+    const currentSeo = this.currentPage.seo;
+    const og = {
+      title: currentSeo.og.title || extracted.og.title,
+      description: currentSeo.og.description || extracted.og.description,
+      ...(currentSeo.og.image
+        ? { image: currentSeo.og.image }
+        : extracted.og.image
+          ? { image: extracted.og.image }
+          : {}),
+    };
+    const nextSeo = {
+      ...currentSeo,
+      title: currentSeo.title || extracted.title,
+      description: currentSeo.description || extracted.description,
+      og,
+      jsonLd: extracted.jsonLd.length > 0 ? extracted.jsonLd : currentSeo.jsonLd,
+    };
+
+    // Validation is the only path to a ValidatedPage (I3 / I4).
+    return validatePage({ ...this.currentPage, seo: nextSeo });
+  }
+
+  private beginPersist(): void {
+    this.lastError = null;
+    this.validationIssues = [];
+    this.flushHistory();
   }
 
   async load(adapter: StorageAdapter): Promise<boolean> {
@@ -419,10 +518,7 @@ export class EditorStore {
       this.isDirty = false;
       return true;
     } catch (err: unknown) {
-      this.lastError = err instanceof Error ? err.message : 'Unknown load error';
-      if (err instanceof PageValidationError) {
-        this.validationIssues = err.issues;
-      }
+      this.recordError(err, 'Unknown load error');
       return false;
     } finally {
       this.isLoading = false;
@@ -431,43 +527,112 @@ export class EditorStore {
 
   async save(adapter: StorageAdapter): Promise<boolean> {
     this.isSaving = true;
-    this.lastError = null;
-    this.validationIssues = [];
-    this.flushHistory();
+    this.beginPersist();
     try {
-      const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
-      const currentSeo = this.currentPage.seo;
-      const og = {
-        title: currentSeo.og.title || extracted.og.title,
-        description: currentSeo.og.description || extracted.og.description,
-        ...(currentSeo.og.image
-          ? { image: currentSeo.og.image }
-          : extracted.og.image
-            ? { image: extracted.og.image }
-            : {}),
-      };
-      const nextSeo = {
-        ...currentSeo,
-        title: currentSeo.title || extracted.title,
-        description: currentSeo.description || extracted.description,
-        og,
-        jsonLd: extracted.jsonLd.length > 0 ? extracted.jsonLd : currentSeo.jsonLd,
-      };
-
-      // Validate page before saving to produce a ValidatedPage (I3 / I4)
-      const validated: ValidatedPage = validatePage({ ...this.currentPage, seo: nextSeo });
+      const validated = this.prepareValidatedPage();
       this.currentPage = validated;
       await adapter.save(validated);
       this.isDirty = false;
       return true;
     } catch (err: unknown) {
-      this.lastError = err instanceof Error ? err.message : 'Unknown save error';
-      if (err instanceof PageValidationError) {
-        this.validationIssues = err.issues;
-      }
+      this.recordError(err, 'Unknown save error');
       return false;
     } finally {
       this.isSaving = false;
+    }
+  }
+
+  async saveDraft(adapter: VersionedStorageAdapter): Promise<boolean> {
+    if (!adapter.saveDraft) return false;
+    this.isAutosaving = true;
+    this.beginPersist();
+    try {
+      const validated = this.prepareValidatedPage();
+      this.currentPage = validated;
+      await adapter.saveDraft(validated);
+      this.isDirty = false;
+      this.lastAutosavedAt = new SvelteDate().toISOString();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown draft save error');
+      return false;
+    } finally {
+      this.isAutosaving = false;
+    }
+  }
+
+  async publish(adapter: StorageAdapter): Promise<boolean> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const validated = this.prepareValidatedPage();
+      this.currentPage = validated;
+      if (typeof (adapter as VersionedStorageAdapter).publish === 'function') {
+        await (adapter as VersionedStorageAdapter).publish?.(validated);
+      } else {
+        await adapter.save(validated);
+      }
+      this.isDirty = false;
+      this.lastAutosavedAt = null;
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown publish error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async loadDraft(adapter: VersionedStorageAdapter): Promise<boolean> {
+    if (!adapter.loadDraft) return false;
+    this.isLoading = true;
+    this.lastError = null;
+    this.validationIssues = [];
+    this.flushHistory();
+    try {
+      const data = await adapter.loadDraft();
+      if (!data) return false;
+      this.currentPage = validatePage(data);
+      this.selectedBlockId = null;
+      this.isDirty = false;
+      this.recordSnapshot();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown draft load error');
+      return false;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async loadVersions(adapter: VersionedStorageAdapter): Promise<void> {
+    if (!adapter.listVersions) {
+      this.versions = [];
+      return;
+    }
+    this.isLoadingVersions = true;
+    try {
+      this.versions = await adapter.listVersions();
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version history error');
+    } finally {
+      this.isLoadingVersions = false;
+    }
+  }
+
+  async restoreVersion(adapter: VersionedStorageAdapter, id: string): Promise<boolean> {
+    if (!adapter.loadVersion) return false;
+    try {
+      const data = await adapter.loadVersion(id);
+      if (!data) return false;
+      this.currentPage = validatePage(data);
+      this.selectedBlockId = null;
+      this.isDirty = true;
+      this.recordSnapshot();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown restore error');
+      return false;
     }
   }
 }

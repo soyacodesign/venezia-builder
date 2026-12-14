@@ -9,17 +9,31 @@
   import type { MediaAdapter, MediaAsset } from '../media/types';
   import MediaLibrary from '../media/MediaLibrary.svelte';
   import { setMediaPicker } from '../media/mediaContext';
+  import TemplateGallery from '../templates/TemplateGallery.svelte';
+  import SeoPanel from './SeoPanel.svelte';
+  import VersionsPanel from './VersionsPanel.svelte';
+  import {
+    isVersionedStorageAdapter,
+    type VersionedStorageAdapter,
+  } from '../../core/storage/versionedAdapter';
   import '../blocks/blocks.css';
 
   interface Props {
     adapter?: StorageAdapter;
     store?: EditorStore;
     mediaAdapter?: MediaAdapter | undefined;
+    autosave?: boolean;
   }
 
-  let { adapter, store = new EditorStore(), mediaAdapter }: Props = $props();
+  let { adapter, store = new EditorStore(), mediaAdapter, autosave = true }: Props = $props();
   let mediaOpen = $state(false);
   let mediaCallback: ((asset: MediaAsset) => void) | null = null;
+  let templatesOpen = $state(false);
+  let seoOpen = $state(false);
+  let versionsOpen = $state(false);
+  const versionedAdapter = $derived<VersionedStorageAdapter | null>(
+    adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
+  );
 
   // The picker context is intentionally created once from the initial adapter.
   // svelte-ignore state_referenced_locally
@@ -43,9 +57,25 @@
     }
   });
 
-  async function handleSave(): Promise<void> {
+  $effect(() => {
+    const changed = store.revision > 0;
+    const currentAdapter = versionedAdapter;
+    if (!autosave || !changed || !currentAdapter?.saveDraft || !store.isDirty) return;
+
+    const timer = setTimeout(() => {
+      void store.saveDraft(currentAdapter);
+    }, 1500);
+    return () => clearTimeout(timer);
+  });
+
+  async function handlePublish(): Promise<void> {
     if (!adapter) return;
-    await store.save(adapter);
+    await store.publish(adapter);
+  }
+
+  async function handleSaveDraft(): Promise<void> {
+    if (!versionedAdapter) return;
+    await store.saveDraft(versionedAdapter);
   }
 
   function handleKeydown(event: KeyboardEvent): void {
@@ -83,6 +113,17 @@
       <span class="builder-logo">Venezia Builder</span>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="history-button" onclick={() => (templatesOpen = true)}>
+        {t('editor.templates')}
+      </button>
+      <button type="button" class="history-button" onclick={() => (seoOpen = true)}>
+        {t('editor.seo')}
+      </button>
+      {#if versionedAdapter}
+        <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
+          {t('editor.versions')}
+        </button>
+      {/if}
       <div class="device-switcher" role="group" aria-label={t('editor.device.label')}>
         {#each ['desktop', 'tablet', 'mobile'] as const as device (device)}
           <button
@@ -123,14 +164,19 @@
       >
         {t('editor.redo')}
       </button>
-      {#if adapter}
+      {#if versionedAdapter?.saveDraft}
         <button
           type="button"
-          class="save-button"
-          disabled={store.isSaving || !store.isDirty}
-          onclick={handleSave}
+          class="history-button"
+          disabled={store.isSaving || store.isAutosaving || !store.isDirty}
+          onclick={handleSaveDraft}
         >
-          {store.isSaving ? t('editor.saving') : t('editor.save')}
+          {store.isAutosaving ? t('editor.saving') : t('editor.saveDraft')}
+        </button>
+      {/if}
+      {#if adapter}
+        <button type="button" class="save-button" disabled={store.isSaving} onclick={handlePublish}>
+          {store.isSaving ? t('editor.saving') : t('editor.publish')}
         </button>
       {/if}
     </div>
@@ -172,6 +218,28 @@
         mediaOpen = false;
         mediaCallback = null;
       }}
+    />
+  {/if}
+
+  <TemplateGallery
+    open={templatesOpen}
+    onclose={() => (templatesOpen = false)}
+    onapply={(page) => store.applyTemplate(page)}
+  />
+
+  <SeoPanel
+    open={seoOpen}
+    seo={store.currentPage.seo}
+    onclose={() => (seoOpen = false)}
+    onchange={(patch) => store.updateSeo(patch)}
+  />
+
+  {#if versionedAdapter}
+    <VersionsPanel
+      open={versionsOpen}
+      {store}
+      adapter={versionedAdapter}
+      onclose={() => (versionsOpen = false)}
     />
   {/if}
 </div>

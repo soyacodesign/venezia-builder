@@ -57,10 +57,10 @@ test.describe('Venezia Builder E2E', () => {
     );
     expect(updatedPrimary).toBe('#ff0000');
 
-    // 9. Save to storage
-    const saveButton = page.getByRole('button', { name: /Save/i });
-    await expect(saveButton).toBeEnabled();
-    await saveButton.click();
+    // 9. Publish to storage
+    const publishButton = page.getByRole('button', { name: /^Publish$/i });
+    await expect(publishButton).toBeEnabled();
+    await publishButton.click();
 
     // 10. Reload page and check persistence
     await page.reload();
@@ -78,5 +78,46 @@ test.describe('Venezia Builder E2E', () => {
 
     await expect(page.locator('.builder-block-container .builder-block-heading')).toBeVisible();
     await expect(page.locator('.builder-block-container')).toHaveCount(1);
+  });
+
+  test('applies a starter template from the template gallery', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Templates' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Starter templates' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByTestId('template-preview')).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Use this template' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.builder-block')).not.toHaveCount(0);
+  });
+
+  test('edits SEO fields and shows Google and WhatsApp previews', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'SEO', exact: true }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'SEO and social preview' });
+    await dialog.getByRole('textbox', { name: 'Page title' }).fill('Venezia Test Page');
+    await dialog.getByRole('textbox', { name: 'Meta description' }).fill('A lightweight page.');
+    await dialog.getByRole('textbox', { name: 'Canonical URL' }).fill('https://example.com/test');
+
+    await expect(dialog.locator('.google-title')).toHaveText('Venezia Test Page');
+    await expect(dialog.locator('.google-description')).toHaveText('A lightweight page.');
+    await expect(dialog.locator('.whatsapp-title')).toHaveText('Venezia Test Page');
+    await expect(dialog.locator('.google-url')).toHaveText('https://example.com');
+  });
+
+  test('publishes and lists the version in history', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await page.getByRole('button', { name: 'History' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Published versions' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Restore' })).toHaveCount(1);
   });
 });

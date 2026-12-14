@@ -150,4 +150,39 @@ describe('adapters/localStorageAdapter', () => {
     spyError.mockRestore();
     spyLog.mockRestore();
   });
+
+  it('keeps drafts separate from the published page', async () => {
+    const mock = new MockStorage();
+    const adapter = new LocalStorageAdapter({ storage: mock, key: 'pages' });
+
+    await adapter.saveDraft(dummyValidatedPage);
+
+    expect(await adapter.loadDraft()).toEqual(dummyValidatedPage);
+    expect(await adapter.load()).toBeNull();
+  });
+
+  it('publishes the page and stores a restorable version', async () => {
+    const mock = new MockStorage();
+    const adapter = new LocalStorageAdapter({ storage: mock, key: 'pages' });
+
+    await adapter.saveDraft(dummyValidatedPage);
+    await adapter.publish(dummyValidatedPage);
+
+    expect(await adapter.load()).toEqual(dummyValidatedPage);
+    expect(await adapter.loadDraft()).toBeNull();
+
+    const versions = await adapter.listVersions();
+    expect(versions).toHaveLength(1);
+    expect(versions[0]?.status).toBe('published');
+
+    const restored = await adapter.loadVersion(versions[0]!.id);
+    expect(restored).toEqual(dummyValidatedPage);
+  });
+
+  it('returns null for an unknown version', async () => {
+    const mock = new MockStorage();
+    const adapter = new LocalStorageAdapter({ storage: mock, key: 'pages' });
+
+    await expect(adapter.loadVersion('missing')).resolves.toBeNull();
+  });
 });

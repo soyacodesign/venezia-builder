@@ -51,6 +51,52 @@ export type MessageKey =
   | 'editor.device.tablet'
   | 'editor.device.mobile'
   | 'editor.device.label'
+  | 'editor.templates'
+  | 'editor.seo'
+  | 'editor.versions'
+  | 'editor.saveDraft'
+  | 'editor.publish'
+  | 'templates.title'
+  | 'templates.listLabel'
+  | 'templates.close'
+  | 'templates.apply'
+  | 'templates.applyHint'
+  | 'templates.previewLabel'
+  | 'templates.blocks'
+  | 'templates.error'
+  | 'templates.traditional_gym.name'
+  | 'templates.traditional_gym.description'
+  | 'templates.crossfit_box.name'
+  | 'templates.crossfit_box.description'
+  | 'templates.yoga_pilates.name'
+  | 'templates.yoga_pilates.description'
+  | 'templates.martial_arts.name'
+  | 'templates.martial_arts.description'
+  | 'seo.title'
+  | 'seo.close'
+  | 'seo.pageTitle'
+  | 'seo.description'
+  | 'seo.canonical'
+  | 'seo.language'
+  | 'seo.social'
+  | 'seo.ogTitle'
+  | 'seo.ogDescription'
+  | 'seo.ogImage'
+  | 'seo.googlePreview'
+  | 'seo.whatsappPreview'
+  | 'seo.previewFallbackTitle'
+  | 'seo.previewFallbackDescription'
+  | 'versions.title'
+  | 'versions.close'
+  | 'versions.draft'
+  | 'versions.draftHint'
+  | 'versions.autosavedAt'
+  | 'versions.openDraft'
+  | 'versions.published'
+  | 'versions.loading'
+  | 'versions.empty'
+  | 'versions.restore'
+  | 'versions.note'
   | 'properties.panelLabel'
   | 'properties.selectBlock'
   | 'properties.tabs.content'
@@ -182,6 +228,58 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.device.tablet': 'Tablet',
     'editor.device.mobile': 'Mobile',
     'editor.device.label': 'Device preview',
+    'editor.templates': 'Templates',
+    'editor.seo': 'SEO',
+    'editor.versions': 'History',
+    'editor.saveDraft': 'Save draft',
+    'editor.publish': 'Publish',
+    'templates.title': 'Starter templates',
+    'templates.listLabel': 'Available templates',
+    'templates.close': 'Close templates',
+    'templates.apply': 'Use this template',
+    'templates.applyHint': 'Applying a template replaces the current page. You can undo it.',
+    'templates.previewLabel': 'Preview',
+    'templates.blocks': '{count} blocks',
+    'templates.error': 'This template does not validate against the current schema.',
+    'templates.traditional_gym.name': 'Traditional gym',
+    'templates.traditional_gym.description':
+      'Full-service gym with classes, plans, coaches and contact details.',
+    'templates.crossfit_box.name': 'CrossFit box',
+    'templates.crossfit_box.description':
+      'High-energy box landing with schedules, community proof and lead form.',
+    'templates.yoga_pilates.name': 'Yoga & pilates',
+    'templates.yoga_pilates.description':
+      'Calm studio page focused on classes, pricing and wellbeing.',
+    'templates.martial_arts.name': 'Martial arts',
+    'templates.martial_arts.description':
+      'Dojo page with programs, instructors, timetable and trial CTA.',
+    'seo.title': 'SEO and social preview',
+    'seo.close': 'Close SEO panel',
+    'seo.pageTitle': 'Page title',
+    'seo.description': 'Meta description',
+    'seo.canonical': 'Canonical URL',
+    'seo.language': 'Language code',
+    'seo.social': 'Social sharing',
+    'seo.ogTitle': 'Social title',
+    'seo.ogDescription': 'Social description',
+    'seo.ogImage': 'Social image URL',
+    'seo.googlePreview': 'Google preview',
+    'seo.whatsappPreview': 'WhatsApp preview',
+    'seo.previewFallbackTitle': 'Page title',
+    'seo.previewFallbackDescription':
+      'Add a meta description to control how this page appears in search and social previews.',
+    'versions.title': 'Drafts and versions',
+    'versions.close': 'Close history',
+    'versions.draft': 'Draft',
+    'versions.draftHint': 'Autosaved changes that are not published yet.',
+    'versions.autosavedAt': 'Last autosave: {date}',
+    'versions.openDraft': 'Open draft',
+    'versions.published': 'Published versions',
+    'versions.loading': 'Loading versions…',
+    'versions.empty': 'No published versions yet.',
+    'versions.restore': 'Restore',
+    'versions.note':
+      'Restoring loads the version into the editor. Publish it to make it the current page.',
     'properties.panelLabel': 'Properties Panel',
     'properties.selectBlock': 'Select a block to edit its properties',
     'properties.tabs.content': 'Content',
@@ -311,6 +409,58 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.device.tablet': 'Tablet',
     'editor.device.mobile': 'Móvil',
     'editor.device.label': 'Vista por dispositivo',
+    'editor.templates': 'Plantillas',
+    'editor.seo': 'SEO',
+    'editor.versions': 'Historial',
+    'editor.saveDraft': 'Guardar borrador',
+    'editor.publish': 'Publicar',
+    'templates.title': 'Plantillas iniciales',
+    'templates.listLabel': 'Plantillas disponibles',
+    'templates.close': 'Cerrar plantillas',
+    'templates.apply': 'Usar esta plantilla',
+    'templates.applyHint': 'Aplicar una plantilla reemplaza la página actual. Puedes deshacerlo.',
+    'templates.previewLabel': 'Vista previa',
+    'templates.blocks': '{count} bloques',
+    'templates.error': 'Esta plantilla no valida con el esquema actual.',
+    'templates.traditional_gym.name': 'Gimnasio tradicional',
+    'templates.traditional_gym.description':
+      'Gimnasio completo con clases, planes, entrenadores y contacto.',
+    'templates.crossfit_box.name': 'Box de CrossFit',
+    'templates.crossfit_box.description':
+      'Landing de box con horarios, prueba social y formulario de contacto.',
+    'templates.yoga_pilates.name': 'Yoga y pilates',
+    'templates.yoga_pilates.description':
+      'Página de estudio centrada en clases, precios y bienestar.',
+    'templates.martial_arts.name': 'Artes marciales',
+    'templates.martial_arts.description':
+      'Página de dojo con programas, instructores, horario y clase de prueba.',
+    'seo.title': 'SEO y vista previa social',
+    'seo.close': 'Cerrar panel SEO',
+    'seo.pageTitle': 'Título de página',
+    'seo.description': 'Meta descripción',
+    'seo.canonical': 'URL canónica',
+    'seo.language': 'Código de idioma',
+    'seo.social': 'Compartir en redes',
+    'seo.ogTitle': 'Título social',
+    'seo.ogDescription': 'Descripción social',
+    'seo.ogImage': 'URL de imagen social',
+    'seo.googlePreview': 'Vista previa en Google',
+    'seo.whatsappPreview': 'Vista previa en WhatsApp',
+    'seo.previewFallbackTitle': 'Título de página',
+    'seo.previewFallbackDescription':
+      'Añade una meta descripción para controlar cómo aparece esta página en buscadores y redes.',
+    'versions.title': 'Borradores y versiones',
+    'versions.close': 'Cerrar historial',
+    'versions.draft': 'Borrador',
+    'versions.draftHint': 'Cambios autoguardados que aún no se han publicado.',
+    'versions.autosavedAt': 'Último autoguardado: {date}',
+    'versions.openDraft': 'Abrir borrador',
+    'versions.published': 'Versiones publicadas',
+    'versions.loading': 'Cargando versiones…',
+    'versions.empty': 'Todavía no hay versiones publicadas.',
+    'versions.restore': 'Restaurar',
+    'versions.note':
+      'Restaurar carga la versión en el editor. Publícala para convertirla en la página actual.',
     'properties.panelLabel': 'Panel de Propiedades',
     'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
     'properties.tabs.content': 'Contenido',

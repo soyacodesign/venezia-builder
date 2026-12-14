@@ -1,5 +1,12 @@
 # API Reference
 
+## Entries
+
+- `venezia-builder/editor` — `EditorApp`, `EditorStore`, media adapters and i18n.
+- `venezia-builder/renderer` — SSR renderers, `renderPublishedPage`, CSS helpers,
+  templates and validation.
+- `venezia-builder` — combined export kept for backwards compatibility.
+
 ## Public API (`venezia-builder`)
 
 ### `validatePage(input: unknown): ValidatedPage`
@@ -74,11 +81,12 @@ root and require the `svelte` condition (SvelteKit/Vite).
 
 ## Editor API (`venezia-builder`)
 
-### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} />`
+### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} autosave={true} />`
 
 - `adapter?: StorageAdapter` — storage implementation for load/save.
 - `store?: EditorStore` — store instance; a new one is created if omitted.
 - `mediaAdapter?: MediaAdapter` — enables the media picker for image fields.
+- `autosave?: boolean` — debounces draft saves to versioned adapters (default `true`).
 
 `EditorApp` does not load automatically. Call `store.load(adapter)` from `onMount` in your route.
 
@@ -97,6 +105,14 @@ Svelte 5 runes-powered store:
 - `globalCss` — compiled `:root` variables.
 - `previewCss` — global CSS plus `.sb-<id>` block overrides.
 - `save(adapter)` validates before saving; `load(adapter)` validates on load.
+- `saveDraft(adapter)`, `publish(adapter)`, `loadDraft(adapter)` — draft and
+  publish flow for versioned adapters.
+- `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)` — persistent
+  published history.
+- `applyTemplate(page)` — validates and loads a starter template as the current
+  page, with undo support.
+- `updateSeo(patch)` — updates title, description, canonical, language and Open
+  Graph metadata.
 
 ---
 
@@ -130,6 +146,31 @@ const adapter = createSupabaseAdapter({
 
 Use `SupabaseAdapter` directly if you prefer `new SupabaseAdapter(options)`.
 
+### `VersionedStorageAdapter` / drafts and versions
+
+`LocalStorageAdapter` also implements the optional `VersionedStorageAdapter`
+contract:
+
+```ts
+interface VersionedStorageAdapter extends StorageAdapter {
+  loadDraft?(): Promise<SavedPage | null>;
+  saveDraft?(validated: ValidatedPage): Promise<void>;
+  publish?(validated: ValidatedPage): Promise<void>;
+  listVersions?(): Promise<PageVersionInfo[]>;
+  loadVersion?(id: string): Promise<SavedPage | null>;
+}
+```
+
+`LocalStorageAdapter` stores:
+
+- published page at the configured key;
+- autosaved draft at `<key>:draft`;
+- the last 20 published versions at `<key>:versions`.
+
+Other adapters can implement the same optional methods. `EditorApp` only shows
+draft/history controls when it detects a versioned adapter; otherwise
+`Publish` falls back to `save()`.
+
 ---
 
 ## Templates (`venezia-builder/templates/*.json`)
@@ -138,9 +179,19 @@ The four starter pages ship with the package and can be imported directly:
 
 ```ts
 import traditionalGym from 'venezia-builder/templates/traditional_gym.json';
-import { validatePage } from 'venezia-builder';
+import { validatePage } from 'venezia-builder/renderer';
 
 const page = validatePage(traditionalGym);
+```
+
+The editor also exposes them through the template gallery (live preview and
+apply with undo). Programmatically:
+
+```ts
+import { blockTemplates } from 'venezia-builder/renderer';
+
+const template = blockTemplates.find((item) => item.id === 'crossfit_box');
+store.applyTemplate(template!.page);
 ```
 
 Always run imported JSON through `validatePage()` before saving it. Templates

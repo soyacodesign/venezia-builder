@@ -11,5 +11,11 @@ export { createDefaultSettings } from './page/defaultSettings.js';
 export { blockRegistry, getBlockSchema } from './blocks/registry.js';
 export { extractSeo } from './seo/extractSeo.js';
 export { compileBlockCss, compileGlobalCss } from './compiler/css.js';
+export {
+  isVersionedStorageAdapter,
+  type PageVersionInfo,
+  type PageVersionStatus,
+  type VersionedStorageAdapter,
+} from './storage/versionedAdapter.js';
 export { BLOCK_TYPES } from './types/schema.js';
 export * from './types/index.js';

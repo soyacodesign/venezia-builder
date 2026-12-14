@@ -1,6 +1,6 @@
 // svelte/media/supabaseMediaAdapter.ts
 import type { MediaAdapter, MediaAsset } from './types';
-import { convertToWebp, readImageDimensions, type ImageDimensions } from './imageFiles';
+import { convertToModernImage, readImageDimensions, type ImageDimensions } from './imageFiles';
 
 export interface SupabaseStorageBucketLike {
   upload(
@@ -65,7 +65,7 @@ export class SupabaseMediaAdapter implements MediaAdapter {
     this.optimize = options.optimize !== false;
     this.maxWidth = options.maxWidth ?? 1920;
     this.dimensions = options.dimensions ?? readImageDimensions;
-    this.convert = options.convert ?? ((file) => convertToWebp(file, this.maxWidth));
+    this.convert = options.convert ?? ((file) => convertToModernImage(file, this.maxWidth));
   }
 
   private read(): StoredRecord[] {

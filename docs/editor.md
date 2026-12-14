@@ -15,6 +15,11 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - `currentPage`: Representa el estado actual `SavedPage`.
 - `isDirty`: Rastrea modificaciones pendientes de guardado.
 - `save(adapter)`: Valida la página actual antes de guardar (`validatePage`). Si la validación falla, no toca el adapter y marca `lastError`.
+- `saveDraft(adapter)`: Guarda un borrador en adapters que implementan `VersionedStorageAdapter`.
+- `publish(adapter)`: Publica y, si el adapter lo soporta, crea una versión persistente.
+- `loadVersions(adapter)` / `restoreVersion(adapter, id)`: Historial de versiones publicado.
+- `applyTemplate(page)`: Valida y aplica una plantilla, dejando un paso de undo.
+- `updateSeo(patch)`: Actualiza metadatos SEO y Open Graph.
 - `load(adapter)`: Carga y asigna el resultado validado `this.currentPage = validatePage(data)`, garantizando integridad estructural contra payloads manipulados.
 
 ## 4. Accesibilidad y Estándares WCAG AA
@@ -40,3 +45,15 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 1. **CSS Plano por Bloque (`<type>.styles.css`)**: El CSS estático de los bloques ya no utiliza `<style>` scoped en componentes Svelte (I8-14). Reside en `svelte/blocks/<type>/<type>.styles.css` y se concatena en el archivo estático plano `styles.css`.
 2. **Precedencia y Clases de Instancia**: Cada renderer incluye la clase de tipo y de instancia: `class={`sb-<type> sb-${id} ${advanced?.customClass ?? ''}`.trim()}`. El orden en `styles.css` es `:root` global $\to$ CSS plano de bloques $\to$ overrides compilados de `StyleProps` (`.sb-<id>`), garantizando que la personalización gane por orden a igual especificidad sin conflictos de hashes Svelte.
 3. **Gate «0 KB JS»**: El gate automatizado (`scripts/check-output.mjs`) inspecciona recursivamente la salida publicada, garantizando 0 KB JS, ausencia de inline handlers, HTML válido, jerarquía estricta de encabezados y cobertura total de reglas para clases `sb-*`.
+
+## 9. Plantillas, borradores y versiones
+- **Galería de plantillas** (`svelte/templates/TemplateGallery.svelte`): lista las 4 plantillas incluidas, valida cada una con `validatePage` y renderiza una vista previa real con los renderers. La vista previa usa IDs prefijados y `@scope` para no colisionar con el canvas ni filtrar variables al editor.
+- **Aplicar plantilla**: `EditorStore.applyTemplate(page)` valida y sustituye la página actual, registrando un paso de undo.
+- **Autosave**: `EditorApp` guarda un borrador con debounce (1,5 s) cuando el adapter implementa `saveDraft`; el botón de borrador sigue disponible para guardado manual.
+- **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas. El panel `VersionsPanel.svelte` permite abrir el borrador o restaurar una versión en el editor.
+- **Publicar vs borrador**: publicar escribe la página principal y crea la versión; el borrador vive en una clave separada. El despliegue estático sigue siendo responsabilidad del consumidor.
+
+## 10. Vista previa SEO
+- `SeoPanel.svelte` edita título, meta descripción, canónica, idioma y metadatos Open Graph.
+- Renderiza tarjetas de vista previa de Google y WhatsApp con recorte visual de título/descripción.
+- Los cambios se reflejan en `SavedPage.seo` y se validan al publicar con el resto de la página.

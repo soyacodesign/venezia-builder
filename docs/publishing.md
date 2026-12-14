@@ -21,10 +21,13 @@ The publish flow turns a `ValidatedPage` into standalone HTML + CSS:
 5. **SEO:** the title is escaped and `page.seo.jsonLd` is serialized into
    `<script type="application/ld+json">` with `<` escaped as `\u003c`.
 
-`EditorStore.save()` runs `extractSeo()` and stores the result in
+`EditorStore.publish()` runs `extractSeo()` and stores the result in
 `page.seo` before persisting. `renderPublishedPage` emits the SEO `<head>`:
 description, Open Graph, canonical and `lang`, plus the JSON-LD blocks already
 present in `page.seo.jsonLd`.
+
+Renderer consumers can import the publish helpers from
+`venezia-builder/renderer`; the editor entry does not include them.
 
 ## 2. The 0 KB gate (`scripts/check-output.mjs`)
 
@@ -41,5 +44,6 @@ The gate audits `examples/published-output/`:
 ## 3. Scope
 
 The 0 KB guarantee applies to the published static output. The editor is an
-application and ships JavaScript. The gate currently validates one generated
-fixture, not every possible page; extending it to all templates is an F1 task.
+application and ships JavaScript. The publish gate validates the generated
+fixture, and the dogfood job renders all four starter templates and runs axe
+against them.

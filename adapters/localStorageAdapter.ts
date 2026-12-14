@@ -1,11 +1,20 @@
 // adapters/localStorageAdapter.ts
-import type { StorageAdapter } from '../core/storage/adapter.js';
 import type { SavedPage, ValidatedPage } from '../core/types/page.js';
+import type {
+  PageVersionInfo,
+  PageVersionStatus,
+  VersionedStorageAdapter,
+} from '../core/storage/versionedAdapter.js';
 
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+}
+
+interface StoredVersion {
+  info: PageVersionInfo;
+  page: SavedPage;
 }
 
 export class StorageReadError extends Error {
@@ -27,9 +36,10 @@ export interface LocalStorageAdapterOptions {
   key?: string;
 }
 
-export class LocalStorageAdapter implements StorageAdapter {
+export class LocalStorageAdapter implements VersionedStorageAdapter {
   private readonly storage: StorageLike | null;
   private readonly key: string;
+  private readonly maxVersions = 20;
 
   constructor(options: LocalStorageAdapterOptions = {}) {
     this.key = options.key ?? 'venezia_saved_page';
@@ -46,14 +56,27 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
   }
 
-  async load(): Promise<SavedPage | null> {
+  private get draftKey(): string {
+    return `${this.key}:draft`;
+  }
+
+  private get versionsKey(): string {
+    return `${this.key}:versions`;
+  }
+
+  private requireStorage(): StorageLike {
     if (!this.storage) {
       throw new StorageUnavailableError('localStorage is not available in the current environment');
     }
+    return this.storage;
+  }
+
+  private readPage(key: string): SavedPage | null {
+    const storage = this.requireStorage();
 
     let raw: string | null;
     try {
-      raw = this.storage.getItem(this.key);
+      raw = storage.getItem(key);
     } catch (err) {
       throw new StorageUnavailableError(
         `Failed to access storage: ${err instanceof Error ? err.message : 'unknown error'}`,
@@ -78,19 +101,106 @@ export class LocalStorageAdapter implements StorageAdapter {
     return parsed as SavedPage;
   }
 
-  async save(validated: ValidatedPage): Promise<void> {
-    if (!this.storage) {
-      throw new StorageUnavailableError('localStorage is not available in the current environment');
-    }
-
+  private writePage(key: string, page: SavedPage): void {
+    const storage = this.requireStorage();
     try {
-      const serialized = JSON.stringify(validated);
-      this.storage.setItem(this.key, serialized);
+      storage.setItem(key, JSON.stringify(page));
     } catch (err) {
       throw new StorageUnavailableError(
         `Failed to write to storage: ${err instanceof Error ? err.message : 'unknown error'}`,
       );
     }
+  }
+
+  private readVersions(): StoredVersion[] {
+    const storage = this.requireStorage();
+    let raw: string | null;
+    try {
+      raw = storage.getItem(this.versionsKey);
+    } catch (err) {
+      throw new StorageUnavailableError(
+        `Failed to access storage: ${err instanceof Error ? err.message : 'unknown error'}`,
+      );
+    }
+    if (raw === null || raw.trim() === '') return [];
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new StorageReadError('Stored version history is corrupted');
+    }
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter((entry): entry is StoredVersion => {
+      if (typeof entry !== 'object' || entry === null) return false;
+      const record = entry as Record<string, unknown>;
+      const info = record['info'];
+      const page = record['page'];
+      return (
+        typeof info === 'object' &&
+        info !== null &&
+        typeof page === 'object' &&
+        page !== null &&
+        typeof (info as Record<string, unknown>)['id'] === 'string' &&
+        typeof (info as Record<string, unknown>)['createdAt'] === 'string'
+      );
+    });
+  }
+
+  private appendVersion(page: SavedPage, status: PageVersionStatus): void {
+    const storage = this.requireStorage();
+    const versions = this.readVersions();
+    const info: PageVersionInfo = {
+      id:
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `version-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      status,
+    };
+    const next = [{ info, page }, ...versions].slice(0, this.maxVersions);
+    try {
+      storage.setItem(this.versionsKey, JSON.stringify(next));
+    } catch (err) {
+      throw new StorageUnavailableError(
+        `Failed to write version history: ${err instanceof Error ? err.message : 'unknown error'}`,
+      );
+    }
+  }
+
+  async load(): Promise<SavedPage | null> {
+    return this.readPage(this.key);
+  }
+
+  async loadDraft(): Promise<SavedPage | null> {
+    return this.readPage(this.draftKey);
+  }
+
+  async save(validated: ValidatedPage): Promise<void> {
+    this.writePage(this.key, validated);
+  }
+
+  async saveDraft(validated: ValidatedPage): Promise<void> {
+    this.writePage(this.draftKey, validated);
+  }
+
+  async publish(validated: ValidatedPage): Promise<void> {
+    this.writePage(this.key, validated);
+    this.appendVersion(validated, 'published');
+    try {
+      this.requireStorage().removeItem(this.draftKey);
+    } catch {
+      // A stale draft is harmless; publishing already succeeded.
+    }
+  }
+
+  async listVersions(): Promise<PageVersionInfo[]> {
+    return this.readVersions().map((entry) => entry.info);
+  }
+
+  async loadVersion(id: string): Promise<SavedPage | null> {
+    return this.readVersions().find((entry) => entry.info.id === id)?.page ?? null;
   }
 }
 

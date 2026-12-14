@@ -31,7 +31,13 @@ export async function readImageDimensions(file: File): Promise<ImageDimensions> 
   throw new Error('Cannot read image dimensions in this environment');
 }
 
-export async function convertToWebp(file: File, maxWidth = 1920): Promise<File> {
+export type ModernImageFormat = 'avif' | 'webp';
+
+export async function convertToModernImage(
+  file: File,
+  maxWidth = 1920,
+  formats: ModernImageFormat[] = ['avif', 'webp'],
+): Promise<File> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return file;
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file;
 
@@ -50,13 +56,23 @@ export async function convertToWebp(file: File, maxWidth = 1920): Promise<File> 
     }
     context.drawImage(bitmap, 0, 0, width, height);
     bitmap.close?.();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((value) => resolve(value), 'image/webp', 0.85),
-    );
-    if (!blob || blob.type !== 'image/webp') return file;
-    const name = file.name.replace(/\.[^.]+$/, '') + '.webp';
-    return new File([blob], name, { type: 'image/webp' });
+
+    for (const format of formats) {
+      const mime = `image/${format}`;
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((value) => resolve(value), mime, format === 'avif' ? 0.8 : 0.85),
+      );
+      if (!blob || blob.type !== mime) continue;
+      const name = file.name.replace(/\.[^.]+$/, '') + `.${format}`;
+      return new File([blob], name, { type: mime });
+    }
+
+    return file;
   } catch {
     return file;
   }
+}
+
+export async function convertToWebp(file: File, maxWidth = 1920): Promise<File> {
+  return convertToModernImage(file, maxWidth, ['webp']);
 }

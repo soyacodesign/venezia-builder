@@ -31,6 +31,16 @@
       "svelte": "./dist/svelte/index.js",
       "default": "./dist/svelte/index.js"
     },
+    "./editor": {
+      "types": "./dist/svelte/editor.d.ts",
+      "svelte": "./dist/svelte/editor.js",
+      "default": "./dist/svelte/editor.js"
+    },
+    "./renderer": {
+      "types": "./dist/svelte/renderer.d.ts",
+      "svelte": "./dist/svelte/renderer.js",
+      "default": "./dist/svelte/renderer.js"
+    },
     "./core": {
       "types": "./dist/core/index.d.ts",
       "default": "./dist/core/index.js"
@@ -48,6 +58,9 @@
   },
   "scripts": {
     "verify": "node scripts/verify.mjs",
+    "changeset": "changeset",
+    "changeset:version": "changeset version",
+    "changeset:publish": "changeset publish",
     "build:core": "node scripts/build-core.mjs",
     "build:root": "node scripts/build-root.mjs",
     "prepack": "node scripts/build-root.mjs",
@@ -80,6 +93,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",
     "@axe-core/playwright": "4.14.1",
+    "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
     "@lhci/cli": "0.17.0",
     "@playwright/test": "1.63.0",

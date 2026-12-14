@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.1.1 — 2026-12-13
+## 0.1.1 — 2026-12-14
 
 Versión incremental. La API sigue siendo pre-release y 1.0 queda aparcado hasta
-cerrar el contrato y el split editor/renderer.
+cerrar el contrato público. `0.1.1` cierra F2 (paridad de builder) sin publicar
+1.0.
 
 ### Added
 
@@ -48,6 +49,14 @@ cerrar el contrato y el split editor/renderer.
   conversión WebP en cliente y borrado de objetos.
 - Widgets v3 adicionales: Icon Box, Carousel sin JS con scroll-snap, CTA, Stats
   semántico y Team; schemas, renderers, CSS, i18n y tests.
+- Galería de plantillas con vista previa real y aplicación con undo.
+- Borradores con autosave, publicación explícita e historial persistente de las
+  últimas 20 versiones en `LocalStorageAdapter`.
+- Vista previa SEO de Google y WhatsApp con edición de título, descripción,
+  canónica, idioma y Open Graph.
+- Entradas separadas `venezia-builder/editor` y `venezia-builder/renderer`.
+- Changesets para versionado y publicación.
+- Conversión de imágenes a AVIF con fallback a WebP en `SupabaseMediaAdapter`.
 
 ### Changed
 

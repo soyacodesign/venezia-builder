@@ -17,7 +17,7 @@ In `src/routes/admin/builder/+page.svelte`:
 ```svelte
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { EditorApp, EditorStore } from 'venezia-builder';
+  import { EditorApp, EditorStore } from 'venezia-builder/editor';
   import { LocalStorageAdapter } from 'venezia-builder/adapters/localStorage';
   import 'venezia-builder/styles.css';
 
@@ -33,6 +33,9 @@ In `src/routes/admin/builder/+page.svelte`:
 ```
 
 `EditorApp` does not load data by itself. Call `store.load(adapter)` once on mount.
+`LocalStorageAdapter` implements the optional draft/version methods, so the
+editor enables autosave and the history panel automatically. Other adapters can
+implement `VersionedStorageAdapter` to get the same controls.
 
 ### Keyboard shortcuts
 
@@ -46,7 +49,7 @@ In your public route `src/routes/[slug]/+page.svelte`:
 
 ```svelte
 <script lang="ts">
-  import { blockRenderers } from 'venezia-builder';
+  import { blockRenderers } from 'venezia-builder/renderer';
   import type { ValidatedPage } from 'venezia-builder/core';
   import 'venezia-builder/styles.css';
 
@@ -87,7 +90,7 @@ render user content with `{@html}`.
 In `+page.server.ts`, retrieve and validate stored pages:
 
 ```ts
-import { validatePage } from 'venezia-builder';
+import { validatePage } from 'venezia-builder/renderer';
 import { error } from '@sveltejs/kit';
 
 export async function load({ params }) {
