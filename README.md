@@ -84,6 +84,7 @@ For a fully static HTML + CSS file, use the publish flow. `renderPublishedPage()
 - [API Reference](docs/api.md)
 - [Custom Blocks Guide](docs/custom-blocks.md)
 - [Limits and Responsibilities](docs/limitations.md)
+- [Elementor v3 parity review](docs/elementor-v3-parity.md)
 - [Project documentation](docs/README.md)
 - [Architecture decisions](docs/adr/)
 

@@ -15,7 +15,8 @@ Documentación pública del proyecto.
 9. `limitations.md` — límites conocidos.
 10. `performance.md` — presupuestos y salida estática.
 11. `media.md` — biblioteca de medios y adapters.
-12. `adr/` — decisiones de arquitectura públicas.
+12. `elementor-v3-parity.md` — revisión de referencia Elementor v3, paridad y roadmap.
+13. `adr/` — decisiones de arquitectura públicas.
 
 ## Reglas
 

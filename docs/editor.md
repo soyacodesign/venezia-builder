@@ -3,6 +3,8 @@
 ## 1. Visión General
 El editor visual de **Venezia Builder** está estructurado sobre componentes reactivos de Svelte 5 (`runes`) y desacoplado completamente de la persistencia de datos mediante el contrato `StorageAdapter`.
 
+La revisión de referencia Elementor v3, la matriz de paridad y el protocolo previo a cambios están en [`elementor-v3-parity.md`](elementor-v3-parity.md).
+
 ## 2. Inyección Reactiva de CSS (Sin Re-renders de Bloques)
 Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - Las variables globales CSS (colores, fuentes, gap de sección, breakpoints, radio de bordes) se compilan con `compileGlobalCss(settings)`.
