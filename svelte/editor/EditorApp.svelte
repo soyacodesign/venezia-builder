@@ -137,6 +137,7 @@
       onselect={(id) => store.selectBlock(id)}
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
+      onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
     />
     <PropertiesPanel {store} />
   </div>

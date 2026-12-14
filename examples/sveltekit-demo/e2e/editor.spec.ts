@@ -70,4 +70,13 @@ test.describe('Venezia Builder E2E', () => {
     );
     expect(reloadedPrimary).toBe('#ff0000');
   });
+
+  test('adds a block inside a container', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+
+    await expect(page.locator('.builder-block-container .builder-block-heading')).toBeVisible();
+    await expect(page.locator('.builder-block-container')).toHaveCount(1);
+  });
 });

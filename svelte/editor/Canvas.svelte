@@ -11,6 +11,7 @@
     onselect?: (id: string) => void;
     onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
+    onmove?: (id: string, parentId: string | null, index: number) => void;
   }
 
   let {
@@ -20,15 +21,26 @@
     onselect,
     onpreviewreorder,
     onreorder,
+    onmove,
   }: Props = $props();
 
-  function handleDndConsider(e: CustomEvent<{ items: Block[] }>) {
+  function handleDndConsider(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
+    const movedId = e.detail.info?.id;
+    if (!movedId || !blocks.some((block) => block.id === movedId)) return;
     if (onpreviewreorder) {
       onpreviewreorder(e.detail.items);
     }
   }
 
-  function handleDndFinalize(e: CustomEvent<{ items: Block[] }>) {
+  function handleDndFinalize(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
+    const movedId = e.detail.info?.id;
+    if (movedId && onmove) {
+      const index = e.detail.items.findIndex((block) => block.id === movedId);
+      if (index >= 0) {
+        onmove(movedId, null, index);
+      }
+      return;
+    }
     if (onreorder) {
       onreorder(e.detail.items);
     }
@@ -55,7 +67,7 @@
         onfinalize={handleDndFinalize}
       >
         {#each blocks as block (block.id)}
-          <CanvasBlock {block} {selectedId} {onselect} />
+          <CanvasBlock {block} {selectedId} {onselect} {onmove} />
         {/each}
       </div>
     {/if}

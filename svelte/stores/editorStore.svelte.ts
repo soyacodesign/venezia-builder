@@ -178,6 +178,69 @@ export class EditorStore {
       );
   }
 
+  private containsBlock(block: Block, id: string): boolean {
+    if (block.id === id) return true;
+    return block.children?.some((child) => this.containsBlock(child, id)) ?? false;
+  }
+
+  private depthOf(id: string, blocks: Block[] = this.currentPage.blocks, depth = 0): number {
+    for (const block of blocks) {
+      if (block.id === id) return depth;
+      if (block.children) {
+        const found = this.depthOf(id, block.children, depth + 1);
+        if (found >= 0) return found;
+      }
+    }
+    return -1;
+  }
+
+  private subtreeHeight(block: Block): number {
+    if (!block.children || block.children.length === 0) return 1;
+    return 1 + Math.max(...block.children.map((child) => this.subtreeHeight(child)));
+  }
+
+  private insertAt(blocks: Block[], block: Block, index: number): Block[] {
+    const next = [...blocks];
+    const target = Math.max(0, Math.min(index, next.length));
+    next.splice(target, 0, block);
+    return next;
+  }
+
+  moveBlock(id: string, targetParentId: string | null, targetIndex: number): boolean {
+    const block = this.findBlock(id);
+    if (!block) return false;
+
+    if (targetParentId === id || this.containsBlock(block, targetParentId ?? '')) {
+      return false;
+    }
+
+    const parent = targetParentId ? this.findBlock(targetParentId) : null;
+    if (targetParentId && (!parent || !getBlockSchema(parent.type)?.allowsChildren)) {
+      return false;
+    }
+
+    const targetDepth = targetParentId ? this.depthOf(targetParentId) + 1 : 0;
+    if (targetDepth < 0 || targetDepth + this.subtreeHeight(block) - 1 > 3) {
+      return false;
+    }
+
+    let next = this.removeBlockTree(this.currentPage.blocks, id);
+    if (targetParentId && parent) {
+      next = this.updateBlockTree(next, targetParentId, (target) => ({
+        ...target,
+        children: this.insertAt(target.children ?? [], block, targetIndex),
+      }));
+    } else {
+      next = this.insertAt(next, block, targetIndex);
+    }
+
+    this.currentPage.blocks = next;
+    this.selectedBlockId = id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return true;
+  }
+
   get globalCss(): string {
     return compileGlobalCss(this.currentPage.globalSettings);
   }

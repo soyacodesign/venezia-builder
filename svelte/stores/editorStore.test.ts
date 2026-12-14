@@ -258,6 +258,36 @@ describe('svelte/stores/editorStore', () => {
     });
   });
 
+  it('moves blocks between root and containers', () => {
+    const store = new EditorStore();
+    const hero = store.addBlock('hero');
+    const container = store.addBlock('container');
+
+    expect(store.moveBlock(hero.id, container.id, 0)).toBe(true);
+    expect(store.blocks).toHaveLength(1);
+    expect(store.blocks[0]?.children?.map((block) => block.id)).toEqual([hero.id]);
+
+    expect(store.moveBlock(hero.id, null, 0)).toBe(true);
+    expect(store.blocks).toHaveLength(2);
+    expect(store.blocks.find((block) => block.id === container.id)?.children).toEqual([]);
+    expect(store.blocks[0]?.id).toBe(hero.id);
+  });
+
+  it('rejects moving a container into itself, a descendant or beyond depth 3', () => {
+    const store = new EditorStore();
+    const outer = store.addBlock('container');
+    const inner = store.addBlock('container', outer.id);
+    const leaf = store.addBlock('text', inner.id);
+
+    expect(store.moveBlock(outer.id, inner.id, 0)).toBe(false);
+    expect(store.moveBlock(outer.id, leaf.id, 0)).toBe(false);
+
+    const other = store.addBlock('container');
+    const otherInner = store.addBlock('container', other.id);
+    const otherLeaf = store.addBlock('container', otherInner.id);
+    expect(store.moveBlock(outer.id, otherLeaf.id, 0)).toBe(false);
+  });
+
   it('adds, selects, updates and removes nested blocks', () => {
     const store = new EditorStore();
     const container = store.addBlock('container');

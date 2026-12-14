@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
+  import { dndzone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
   import { blockRenderers } from '../blocks/registry';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
@@ -10,15 +11,25 @@
     block: Block;
     selectedId?: string | null;
     onselect?: ((id: string) => void) | undefined;
+    onmove?: ((id: string, parentId: string | null, index: number) => void) | undefined;
     depth?: number;
   }
 
-  let { block, selectedId = null, onselect, depth = 0 }: Props = $props();
+  let { block, selectedId = null, onselect, onmove, depth = 0 }: Props = $props();
   const isSelected = $derived(block.id === selectedId);
   const isContainer = $derived(block.type === 'container');
   const Renderer = $derived(blockRenderers[block.type]);
   const children = $derived(block.children ?? []);
   const blockLabel = $derived(translateBlockLabel(getBlockSchema(block.type)?.label ?? block.type));
+
+  function handleNestedFinalize(
+    event: CustomEvent<{ items: Block[]; info?: { id?: string } }>,
+  ): void {
+    const movedId = event.detail.info?.id;
+    if (!movedId || movedId === SHADOW_PLACEHOLDER_ITEM_ID || !onmove) return;
+    const index = event.detail.items.findIndex((item) => item.id === movedId);
+    if (index >= 0) onmove(movedId, block.id, index);
+  }
 </script>
 
 <div
@@ -49,9 +60,13 @@
   {#if isContainer}
     <div class="block-content block-content--container">
       <div class="sb-container">
-        <div class="sb-container-inner">
+        <div
+          class="sb-container-inner nested-flow"
+          use:dndzone={{ items: children, flipDurationMs: 150 }}
+          onfinalize={handleNestedFinalize}
+        >
           {#each children as child (child.id)}
-            <CanvasBlock block={child} {selectedId} {onselect} depth={depth + 1} />
+            <CanvasBlock block={child} {selectedId} {onselect} {onmove} depth={depth + 1} />
           {/each}
           {#if children.length === 0}
             <p class="container-empty">{t('editor.canvas.emptyContainer')}</p>
@@ -180,5 +195,9 @@
     color: #475569;
     font-size: 0.875rem;
     text-align: center;
+  }
+
+  .nested-flow {
+    min-height: 2rem;
   }
 </style>
