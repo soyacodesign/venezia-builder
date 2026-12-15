@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { EditorStore } from '../stores/editorStore.svelte';
   import type { VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
+  import { flattenBlocks } from '../../core/page/flattenBlocks';
   import { getLocale, t } from '../i18n';
 
   interface Props {
@@ -13,6 +14,7 @@
   let { open, store, adapter, onclose }: Props = $props();
   const uid = $props.id();
   let draftExists = $state(false);
+  const currentBlockCount = $derived(flattenBlocks(store.currentPage.blocks).length);
 
   $effect(() => {
     if (!open) return;
@@ -49,6 +51,10 @@
 
   async function restore(id: string): Promise<void> {
     if (await store.restoreVersion(adapter, id)) onclose();
+  }
+
+  async function removeVersion(id: string): Promise<void> {
+    await store.deleteVersion(adapter, id);
   }
 </script>
 
@@ -97,6 +103,9 @@
       {/if}
 
       <h3 class="versions-subtitle">{t('versions.published')}</h3>
+      <p class="versions-current">
+        {t('versions.currentBlocks', { count: currentBlockCount })}
+      </p>
 
       {#if store.isLoadingVersions}
         <p class="versions-empty">{t('versions.loading')}</p>
@@ -109,10 +118,30 @@
               <div>
                 <p class="versions-date">{formatDate(version.createdAt)}</p>
                 <p class="versions-status">{t('versions.statusPublished')}</p>
+                {#if version.blockCount !== undefined}
+                  <p class="versions-status">
+                    {t('versions.blocks', { count: version.blockCount })}
+                  </p>
+                {/if}
               </div>
-              <button type="button" class="versions-secondary" onclick={() => restore(version.id)}>
-                {t('versions.restore')}
-              </button>
+              <div class="versions-actions">
+                <button
+                  type="button"
+                  class="versions-secondary"
+                  onclick={() => restore(version.id)}
+                >
+                  {t('versions.restore')}
+                </button>
+                <button
+                  type="button"
+                  class="versions-danger"
+                  aria-label={t('versions.delete', { date: formatDate(version.createdAt) })}
+                  title={t('versions.delete', { date: formatDate(version.createdAt) })}
+                  onclick={() => removeVersion(version.id)}
+                >
+                  ×
+                </button>
+              </div>
             </li>
           {/each}
         </ul>
@@ -235,6 +264,34 @@
     margin: 0.125rem 0 0;
     color: #475569;
     font-size: 0.75rem;
+  }
+
+  .versions-current {
+    margin: 0 0 0.75rem;
+    color: #64748b;
+    font-size: 0.75rem;
+  }
+
+  .versions-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+  }
+
+  .versions-danger {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #fca5a5;
+    border-radius: 0.375rem;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+
+  .versions-danger:hover {
+    background: #fecaca;
   }
 
   .versions-secondary {

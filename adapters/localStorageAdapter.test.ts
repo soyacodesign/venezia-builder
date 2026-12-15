@@ -185,4 +185,23 @@ describe('adapters/localStorageAdapter', () => {
 
     await expect(adapter.loadVersion('missing')).resolves.toBeNull();
   });
+
+  it('prunes history to maxVersions and deletes individual versions', async () => {
+    const mock = new MockStorage();
+    const adapter = new LocalStorageAdapter({
+      storage: mock,
+      key: 'pages',
+      maxVersions: 2,
+    });
+
+    await adapter.publish(dummyValidatedPage);
+    await adapter.publish(dummyValidatedPage);
+    await adapter.publish(dummyValidatedPage);
+
+    const versions = await adapter.listVersions();
+    expect(versions).toHaveLength(2);
+
+    await adapter.deleteVersion(versions[0]!.id);
+    expect(await adapter.listVersions()).toHaveLength(1);
+  });
 });

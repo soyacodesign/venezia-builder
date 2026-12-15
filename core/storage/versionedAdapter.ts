@@ -9,6 +9,7 @@ export interface PageVersionInfo {
   createdAt: string;
   status: PageVersionStatus;
   label?: string;
+  blockCount?: number;
 }
 
 /**
@@ -21,6 +22,7 @@ export interface VersionedStorageAdapter extends StorageAdapter {
   publish?(validated: ValidatedPage): Promise<void>;
   listVersions?(): Promise<PageVersionInfo[]>;
   loadVersion?(id: string): Promise<SavedPage | null>;
+  deleteVersion?(id: string): Promise<void>;
 }
 
 export function isVersionedStorageAdapter(

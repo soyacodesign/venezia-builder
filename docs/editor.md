@@ -62,7 +62,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Plantillas personalizadas e IO**: guardar la página actual como plantilla con nombre, eliminar plantillas personalizadas, exportar la página a `venezia-page.json` e importar JSON validado para aplicarlo al editor. Los errores de validación se muestran en la propia galería.
 - **Aplicar plantilla**: `EditorStore.applyTemplate(page)` valida y sustituye la página actual, registrando un paso de undo.
 - **Autosave**: `EditorApp` guarda un borrador con debounce (1,5 s) cuando el adapter implementa `saveDraft`; el botón de borrador sigue disponible para guardado manual.
-- **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas. El panel `VersionsPanel.svelte` permite abrir el borrador o restaurar una versión en el editor.
+- **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas por defecto; la retención es configurable con `maxVersions` (1–100). El panel `VersionsPanel.svelte` muestra el tamaño actual de la página, el número de bloques de cada versión, permite abrir el borrador, restaurar o eliminar versiones concretas.
 - **Publicar vs borrador**: publicar escribe la página principal y crea la versión; el borrador vive en una clave separada. El despliegue estático sigue siendo responsabilidad del consumidor.
 
 ## 10. Vista previa SEO

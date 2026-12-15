@@ -52,6 +52,10 @@ class MockVersionedAdapter extends MockStorageAdapter implements VersionedStorag
   async loadVersion(id: string): Promise<SavedPage | null> {
     return id === 'v1' ? this.versionPage : null;
   }
+
+  async deleteVersion(id: string): Promise<void> {
+    this.versionList = this.versionList.filter((version) => version.id !== id);
+  }
 }
 
 describe('svelte/stores/editorStore', () => {
@@ -432,6 +436,20 @@ describe('svelte/stores/editorStore', () => {
     store.removeBlock(store.blocks[0]!.id);
     expect(await store.loadDraft(adapter)).toBe(true);
     expect(store.blocks).toHaveLength(1);
+  });
+
+  it('deletes a published version and refreshes the version list', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+    adapter.versionList = [
+      { id: 'v1', createdAt: '2026-12-15T10:00:00.000Z', status: 'published' },
+    ];
+
+    await store.loadVersions(adapter);
+    expect(store.versions).toHaveLength(1);
+
+    expect(await store.deleteVersion(adapter, 'v1')).toBe(true);
+    expect(store.versions).toEqual([]);
   });
 
   it('applies a template and keeps an undo step', () => {

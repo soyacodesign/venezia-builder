@@ -158,6 +158,7 @@ interface VersionedStorageAdapter extends StorageAdapter {
   publish?(validated: ValidatedPage): Promise<void>;
   listVersions?(): Promise<PageVersionInfo[]>;
   loadVersion?(id: string): Promise<SavedPage | null>;
+  deleteVersion?(id: string): Promise<void>;
 }
 ```
 
@@ -165,7 +166,12 @@ interface VersionedStorageAdapter extends StorageAdapter {
 
 - published page at the configured key;
 - autosaved draft at `<key>:draft`;
-- the last 20 published versions at `<key>:versions`.
+- the last 20 published versions at `<key>:versions` (configurable with
+  `maxVersions`, 1–100).
+
+`PageVersionInfo` includes `id`, `createdAt`, `status`, optional `label` and
+`blockCount`. The version panel shows the current page size and lets you restore
+or delete individual versions.
 
 Other adapters can implement the same optional methods. `EditorApp` only shows
 draft/history controls when it detects a versioned adapter; otherwise

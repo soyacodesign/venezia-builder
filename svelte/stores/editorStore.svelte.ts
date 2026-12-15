@@ -746,6 +746,18 @@ export class EditorStore {
       return false;
     }
   }
+
+  async deleteVersion(adapter: VersionedStorageAdapter, id: string): Promise<boolean> {
+    if (!adapter.deleteVersion) return false;
+    try {
+      await adapter.deleteVersion(id);
+      await this.loadVersions(adapter);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version delete error');
+      return false;
+    }
+  }
 }
 
 export const editorStore = new EditorStore();

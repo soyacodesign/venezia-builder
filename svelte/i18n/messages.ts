@@ -134,6 +134,9 @@ export type MessageKey =
   | 'versions.openDraft'
   | 'versions.published'
   | 'versions.statusPublished'
+  | 'versions.currentBlocks'
+  | 'versions.blocks'
+  | 'versions.delete'
   | 'versions.loading'
   | 'versions.empty'
   | 'versions.restore'
@@ -389,6 +392,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.openDraft': 'Open draft',
     'versions.published': 'Published versions',
     'versions.statusPublished': 'Published',
+    'versions.currentBlocks': 'Current page: {count} blocks',
+    'versions.blocks': '{count} blocks',
+    'versions.delete': 'Delete version {date}',
     'versions.loading': 'Loading versions…',
     'versions.empty': 'No published versions yet.',
     'versions.restore': 'Restore',
@@ -643,6 +649,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.openDraft': 'Abrir borrador',
     'versions.published': 'Versiones publicadas',
     'versions.statusPublished': 'Publicada',
+    'versions.currentBlocks': 'Página actual: {count} bloques',
+    'versions.blocks': '{count} bloques',
+    'versions.delete': 'Eliminar versión {date}',
     'versions.loading': 'Cargando versiones…',
     'versions.empty': 'Todavía no hay versiones publicadas.',
     'versions.restore': 'Restaurar',

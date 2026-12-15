@@ -170,6 +170,10 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Published versions' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Restore' })).toHaveCount(1);
+    await expect(dialog.getByText(/Current page: 1 blocks/)).toBeVisible();
+
+    await dialog.getByRole('button', { name: /Delete version/ }).click();
+    await expect(dialog.getByText('No published versions yet.')).toBeVisible();
   });
 
   test('inserts blocks at exact positions with the plus button', async ({ page }) => {

@@ -34,15 +34,26 @@ export class StorageUnavailableError extends Error {
 export interface LocalStorageAdapterOptions {
   storage?: StorageLike;
   key?: string;
+  maxVersions?: number;
+}
+
+function countBlocks(blocks: SavedPage['blocks']): number {
+  let total = 0;
+  for (const block of blocks) {
+    total += 1;
+    if (block.children?.length) total += countBlocks(block.children);
+  }
+  return total;
 }
 
 export class LocalStorageAdapter implements VersionedStorageAdapter {
   private readonly storage: StorageLike | null;
   private readonly key: string;
-  private readonly maxVersions = 20;
+  private readonly maxVersions: number;
 
   constructor(options: LocalStorageAdapterOptions = {}) {
     this.key = options.key ?? 'venezia_saved_page';
+    this.maxVersions = Math.min(100, Math.max(1, options.maxVersions ?? 20));
     if (options.storage) {
       this.storage = options.storage;
     } else if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis) {
@@ -158,6 +169,7 @@ export class LocalStorageAdapter implements VersionedStorageAdapter {
           : `version-${Date.now()}`,
       createdAt: new Date().toISOString(),
       status,
+      blockCount: countBlocks(page.blocks),
     };
     const next = [{ info, page }, ...versions].slice(0, this.maxVersions);
     try {
@@ -201,6 +213,20 @@ export class LocalStorageAdapter implements VersionedStorageAdapter {
 
   async loadVersion(id: string): Promise<SavedPage | null> {
     return this.readVersions().find((entry) => entry.info.id === id)?.page ?? null;
+  }
+
+  async deleteVersion(id: string): Promise<void> {
+    const storage = this.requireStorage();
+    const versions = this.readVersions();
+    const next = versions.filter((entry) => entry.info.id !== id);
+    if (next.length === versions.length) return;
+    try {
+      storage.setItem(this.versionsKey, JSON.stringify(next));
+    } catch (err) {
+      throw new StorageUnavailableError(
+        `Failed to write version history: ${err instanceof Error ? err.message : 'unknown error'}`,
+      );
+    }
   }
 }
 
