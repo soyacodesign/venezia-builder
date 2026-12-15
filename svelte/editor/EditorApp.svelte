@@ -374,6 +374,7 @@
         panelMode = 'properties';
         panelCollapsed = false;
       }}
+      onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
     />
   </div>
 

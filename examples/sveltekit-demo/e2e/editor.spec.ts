@@ -204,6 +204,37 @@ test.describe('Venezia Builder E2E', () => {
     expect(classes[1]).toContain('builder-block-text');
   });
 
+  test('inline edits heading, text and button on the canvas', async ({ page }) => {
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    const headingBlock = page.locator('.builder-block-heading');
+    await headingBlock.locator('.block-select').dblclick();
+    const headingInput = page.getByRole('textbox', { name: 'Edit Heading text' });
+    await expect(headingInput).toBeVisible();
+    await headingInput.fill('Inline heading');
+    await headingInput.press('Enter');
+    await expect(headingBlock.locator('.sb-heading-text')).toHaveText('Inline heading');
+
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Text block/i }).click();
+    const textBlock = page.locator('.builder-block-text');
+    await textBlock.locator('.block-select').dblclick();
+    const textInput = page.getByRole('textbox', { name: 'Edit Text text' });
+    await textInput.fill('Inline paragraph');
+    await textInput.blur();
+    await expect(textBlock.locator('.sb-text-content')).toHaveText('Inline paragraph');
+
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Button block/i }).click();
+    const buttonBlock = page.locator('.builder-block-button');
+    await buttonBlock.locator('.block-select').dblclick();
+    const buttonInput = page.getByRole('textbox', { name: 'Edit Button text' });
+    await buttonInput.fill('Go now');
+    await buttonInput.press('Enter');
+    await expect(buttonBlock.locator('.sb-button-link')).toHaveText('Go now');
+  });
+
   test('navigator shows nested layers and selects, duplicates and collapses nodes', async ({
     page,
   }) => {

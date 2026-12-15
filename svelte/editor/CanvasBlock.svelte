@@ -7,6 +7,7 @@
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
   import { dropSide, isBlockDrag, readDraggedBlockType } from './blockDrag';
+  import InlineEditor from './InlineEditor.svelte';
   import CanvasBlock from './CanvasBlock.svelte';
 
   interface Props {
@@ -20,6 +21,7 @@
     onremove?: ((id: string) => void) | undefined;
     onrequestinsert?: ((parentId: string | null, index: number) => void) | undefined;
     oninsert?: ((type: string, parentId: string | null, index: number) => void) | undefined;
+    onupdatecontent?: ((id: string, patch: Record<string, unknown>) => void) | undefined;
     parentId?: string | null;
     blockIndex?: number;
     canMoveUp?: boolean;
@@ -39,6 +41,7 @@
     onremove,
     onrequestinsert,
     oninsert,
+    onupdatecontent,
     parentId = null,
     blockIndex = 0,
     canMoveUp = false,
@@ -51,8 +54,30 @@
   const Renderer = $derived(blockRenderers[block.type]);
   const children = $derived(block.children ?? []);
   const blockLabel = $derived(translateBlockLabel(getBlockSchema(block.type)?.label ?? block.type));
+  const inlineEditable = $derived(
+    !preview && (block.type === 'heading' || block.type === 'text' || block.type === 'button'),
+  );
+  let editingInline = $state(false);
   let dropPosition = $state<'before' | 'after' | null>(null);
   let emptyDropOver = $state(false);
+
+  $effect(() => {
+    if (!inlineEditable) editingInline = false;
+  });
+
+  function startInlineEditing(event: MouseEvent): void {
+    if (!inlineEditable || editingInline) return;
+    const target = event.target as Element | null;
+    if (target?.closest('.block-toolbar, .insert-button')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onselect?.(block.id);
+    editingInline = true;
+  }
+
+  function finishInlineEditing(): void {
+    editingInline = false;
+  }
 
   function handleNestedFinalize(
     event: CustomEvent<{ items: Block[]; info?: { id?: string } }>,
@@ -122,6 +147,7 @@
   class:is-selected={isSelected}
   class:is-nested={depth > 0}
   class:is-preview={preview}
+  class:is-editing={editingInline}
   class:drop-before={dropPosition === 'before'}
   class:drop-after={dropPosition === 'after'}
   onclick={(event) => {
@@ -129,6 +155,7 @@
     event.stopPropagation();
     onselect?.(block.id);
   }}
+  ondblclick={startInlineEditing}
   role="presentation"
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
@@ -258,6 +285,7 @@
               {onremove}
               {onrequestinsert}
               {oninsert}
+              {onupdatecontent}
               parentId={block.id}
               blockIndex={index}
               canMoveUp={index > 0}
@@ -294,8 +322,14 @@
       </div>
     </div>
   {:else}
-    <div class="block-content" inert>
-      {#if Renderer}
+    <div class="block-content" class:is-editing={editingInline} inert={!editingInline}>
+      {#if editingInline}
+        <InlineEditor
+          {block}
+          onchange={(patch) => onupdatecontent?.(block.id, patch)}
+          onfinish={finishInlineEditing}
+        />
+      {:else if Renderer}
         <Renderer
           id={block.id}
           content={block.content}
@@ -385,6 +419,11 @@
 
   .block-select:hover .block-select__label {
     background: #f1f5f9;
+  }
+
+  .builder-block.is-editing .block-select {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .block-toolbar {
@@ -535,6 +574,11 @@
     position: relative;
     z-index: 1;
     pointer-events: none;
+  }
+
+  .block-content.is-editing {
+    z-index: 3;
+    pointer-events: auto;
   }
 
   .block-content--container {

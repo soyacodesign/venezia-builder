@@ -68,6 +68,7 @@ export type MessageKey =
   | 'editor.panelBlock'
   | 'editor.panelSite'
   | 'editor.panelLayers'
+  | 'editor.inlineEdit'
   | 'navigator.title'
   | 'navigator.tree'
   | 'navigator.empty'
@@ -297,6 +298,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelBlock': 'Block',
     'editor.panelSite': 'Site',
     'editor.panelLayers': 'Layers',
+    'editor.inlineEdit': 'Edit {type} text',
     'navigator.title': 'Navigator',
     'navigator.tree': 'Block tree',
     'navigator.empty': 'No blocks yet. Add widgets from the Widgets tab.',
@@ -530,6 +532,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelBlock': 'Bloque',
     'editor.panelSite': 'Sitio',
     'editor.panelLayers': 'Capas',
+    'editor.inlineEdit': 'Editar texto de {type}',
     'navigator.title': 'Navegador',
     'navigator.tree': 'Árbol de bloques',
     'navigator.empty': 'Todavía no hay bloques. Añade widgets desde la pestaña Widgets.',
