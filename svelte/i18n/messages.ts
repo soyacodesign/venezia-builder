@@ -60,6 +60,10 @@ export type MessageKey =
   | 'editor.blockActions'
   | 'editor.preview'
   | 'editor.exitPreview'
+  | 'editor.insertWidget'
+  | 'editor.insertWidgetHint'
+  | 'editor.insertBeforeBlock'
+  | 'editor.insertAfterBlock'
   | 'editor.moveUpBlock'
   | 'editor.moveDownBlock'
   | 'editor.duplicateBlock'
@@ -271,6 +275,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.blockActions': 'Actions for {type}',
     'editor.preview': 'Preview',
     'editor.exitPreview': 'Exit preview',
+    'editor.insertWidget': 'Insert widget',
+    'editor.insertWidgetHint': 'Choose a widget to insert at this position.',
+    'editor.insertBeforeBlock': 'Insert before {type} block',
+    'editor.insertAfterBlock': 'Insert after {type} block',
     'editor.moveUpBlock': 'Move {type} block up',
     'editor.moveDownBlock': 'Move {type} block down',
     'editor.duplicateBlock': 'Duplicate {type} block',
@@ -486,6 +494,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.blockActions': 'Acciones para {type}',
     'editor.preview': 'Vista previa',
     'editor.exitPreview': 'Salir de vista previa',
+    'editor.insertWidget': 'Insertar widget',
+    'editor.insertWidgetHint': 'Elige un widget para insertarlo en esta posición.',
+    'editor.insertBeforeBlock': 'Insertar antes del bloque {type}',
+    'editor.insertAfterBlock': 'Insertar después del bloque {type}',
     'editor.moveUpBlock': 'Subir bloque {type}',
     'editor.moveDownBlock': 'Bajar bloque {type}',
     'editor.duplicateBlock': 'Duplicar bloque {type}',

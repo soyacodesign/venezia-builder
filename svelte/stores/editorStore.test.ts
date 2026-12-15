@@ -451,6 +451,24 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks).toHaveLength(0);
   });
 
+  it('inserts blocks at an explicit index at the root and inside containers', () => {
+    const store = new EditorStore();
+    const first = store.addBlock('hero');
+    const third = store.addBlock('text');
+
+    const inserted = store.addBlock('heading', null, 1);
+    expect(store.blocks.map((block) => block.id)).toEqual([first.id, inserted.id, third.id]);
+
+    const container = store.addBlock('container');
+    const childA = store.addBlock('text', container.id);
+    const childB = store.addBlock('heading', container.id);
+    const childInserted = store.addBlock('button', container.id, 1);
+
+    expect(
+      store.blocks.find((block) => block.id === container.id)?.children?.map((block) => block.id),
+    ).toEqual([childA.id, childInserted.id, childB.id]);
+  });
+
   it('duplicates a block after the original with new ids and undo', () => {
     const store = new EditorStore();
     const hero = store.addBlock('hero');

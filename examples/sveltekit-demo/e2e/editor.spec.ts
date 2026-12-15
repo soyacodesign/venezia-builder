@@ -131,6 +131,73 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog.getByRole('button', { name: 'Restore' })).toHaveCount(1);
   });
 
+  test('inserts blocks at exact positions with the plus button', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    await page.getByRole('button', { name: 'Insert after Hero block' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Insert widget' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('text');
+    await dialog.getByRole('button', { name: 'Add Text block' }).click();
+    await expect(dialog).toBeHidden();
+
+    let classes = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classes[0]).toContain('builder-block-hero');
+    expect(classes[1]).toContain('builder-block-text');
+
+    await page.locator('.builder-block-hero').hover();
+    await page.getByRole('button', { name: 'Insert before Hero block' }).click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('heading');
+    await dialog.getByRole('button', { name: 'Add Heading block' }).click();
+
+    classes = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classes[0]).toContain('builder-block-heading');
+    expect(classes[1]).toContain('builder-block-hero');
+    expect(classes[2]).toContain('builder-block-text');
+  });
+
+  test('drags a widget from the palette to insert after a block', async ({ page }) => {
+    test.skip(test.info().project.name === 'mobile', 'Desktop drag verification');
+
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    const widget = page.locator('.block-palette__widget[aria-label="Add Text block"]');
+    const hero = page.locator('.builder-block-hero');
+    await widget.scrollIntoViewIfNeeded();
+    await hero.scrollIntoViewIfNeeded();
+
+    const source = await widget.boundingBox();
+    const target = await hero.boundingBox();
+    expect(source).not.toBeNull();
+    expect(target).not.toBeNull();
+
+    await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(source!.x + source!.width / 2 + 10, source!.y + source!.height / 2, {
+      steps: 4,
+    });
+    await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height - 20, {
+      steps: 15,
+    });
+    await page.mouse.up();
+
+    await expect(page.locator('.builder-block')).toHaveCount(2);
+    const classes = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classes[0]).toContain('builder-block-hero');
+    expect(classes[1]).toContain('builder-block-text');
+  });
+
   test('preview mode hides editor chrome and exits with Escape', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');

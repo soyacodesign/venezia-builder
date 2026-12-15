@@ -1,11 +1,12 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
   import { dndzone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
-  import { ArrowDown, ArrowUp, Copy, Trash } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, Copy, Plus, Trash } from '@lucide/svelte';
   import { blockRenderers } from '../blocks/registry';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
+  import { dropSide, isBlockDrag, readDraggedBlockType } from './blockDrag';
   import CanvasBlock from './CanvasBlock.svelte';
 
   interface Props {
@@ -17,6 +18,10 @@
     onmovedown?: ((id: string) => void) | undefined;
     onduplicate?: ((id: string) => void) | undefined;
     onremove?: ((id: string) => void) | undefined;
+    onrequestinsert?: ((parentId: string | null, index: number) => void) | undefined;
+    oninsert?: ((type: string, parentId: string | null, index: number) => void) | undefined;
+    parentId?: string | null;
+    blockIndex?: number;
     canMoveUp?: boolean;
     canMoveDown?: boolean;
     preview?: boolean;
@@ -32,6 +37,10 @@
     onmovedown,
     onduplicate,
     onremove,
+    onrequestinsert,
+    oninsert,
+    parentId = null,
+    blockIndex = 0,
     canMoveUp = false,
     canMoveDown = false,
     preview = false,
@@ -42,6 +51,8 @@
   const Renderer = $derived(blockRenderers[block.type]);
   const children = $derived(block.children ?? []);
   const blockLabel = $derived(translateBlockLabel(getBlockSchema(block.type)?.label ?? block.type));
+  let dropPosition = $state<'before' | 'after' | null>(null);
+  let emptyDropOver = $state(false);
 
   function handleNestedFinalize(
     event: CustomEvent<{ items: Block[]; info?: { id?: string } }>,
@@ -50,6 +61,57 @@
     if (!movedId || movedId === SHADOW_PLACEHOLDER_ITEM_ID || !onmove) return;
     const index = event.detail.items.findIndex((item) => item.id === movedId);
     if (index >= 0) onmove(movedId, block.id, index);
+  }
+
+  function handleDragOver(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    dropPosition = dropSide(event, event.currentTarget as HTMLElement);
+  }
+
+  function handleDragLeave(event: DragEvent): void {
+    const current = event.currentTarget as HTMLElement;
+    const related = event.relatedTarget as Node | null;
+    if (related && current.contains(related)) return;
+    dropPosition = null;
+  }
+
+  function handleDrop(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const side = dropPosition;
+    dropPosition = null;
+    const type = readDraggedBlockType(event);
+    if (!side || !type || !getBlockSchema(type) || !oninsert) return;
+    oninsert(type, parentId, side === 'before' ? blockIndex : blockIndex + 1);
+  }
+
+  function handleEmptyDragOver(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    emptyDropOver = true;
+  }
+
+  function handleEmptyDragLeave(event: DragEvent): void {
+    const current = event.currentTarget as HTMLElement;
+    const related = event.relatedTarget as Node | null;
+    if (related && current.contains(related)) return;
+    emptyDropOver = false;
+  }
+
+  function handleEmptyDrop(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    emptyDropOver = false;
+    const type = readDraggedBlockType(event);
+    if (!type || !getBlockSchema(type) || !oninsert) return;
+    oninsert(type, block.id, 0);
   }
 </script>
 
@@ -60,12 +122,17 @@
   class:is-selected={isSelected}
   class:is-nested={depth > 0}
   class:is-preview={preview}
+  class:drop-before={dropPosition === 'before'}
+  class:drop-after={dropPosition === 'after'}
   onclick={(event) => {
     if (preview) return;
     event.stopPropagation();
     onselect?.(block.id);
   }}
   role="presentation"
+  ondragover={handleDragOver}
+  ondragleave={handleDragLeave}
+  ondrop={handleDrop}
 >
   {#if !preview}
     <button
@@ -140,6 +207,35 @@
         <Trash size={16} aria-hidden="true" />
       </button>
     </div>
+
+    {#if blockIndex === 0}
+      <button
+        type="button"
+        class="insert-button insert-button--before"
+        disabled={!onrequestinsert}
+        aria-label={t('editor.insertBeforeBlock', { type: blockLabel })}
+        title={t('editor.insertBeforeBlock', { type: blockLabel })}
+        onclick={(event) => {
+          event.stopPropagation();
+          onrequestinsert?.(parentId, blockIndex);
+        }}
+      >
+        <span class="insert-button__visual" aria-hidden="true"><Plus size={16} /></span>
+      </button>
+    {/if}
+    <button
+      type="button"
+      class="insert-button insert-button--after"
+      disabled={!onrequestinsert}
+      aria-label={t('editor.insertAfterBlock', { type: blockLabel })}
+      title={t('editor.insertAfterBlock', { type: blockLabel })}
+      onclick={(event) => {
+        event.stopPropagation();
+        onrequestinsert?.(parentId, blockIndex + 1);
+      }}
+    >
+      <span class="insert-button__visual" aria-hidden="true"><Plus size={16} /></span>
+    </button>
   {/if}
 
   {#if isContainer}
@@ -160,14 +256,39 @@
               {onmovedown}
               {onduplicate}
               {onremove}
+              {onrequestinsert}
+              {oninsert}
+              parentId={block.id}
+              blockIndex={index}
               canMoveUp={index > 0}
               canMoveDown={index < children.length - 1}
               {preview}
               depth={depth + 1}
             />
           {/each}
-          {#if children.length === 0}
-            <p class="container-empty">{t('editor.canvas.emptyContainer')}</p>
+          {#if children.length === 0 && !preview}
+            <div
+              class="container-empty"
+              class:container-empty--drag-over={emptyDropOver}
+              role="presentation"
+              ondragover={handleEmptyDragOver}
+              ondragleave={handleEmptyDragLeave}
+              ondrop={handleEmptyDrop}
+            >
+              <p>{t('editor.canvas.emptyContainer')}</p>
+              <button
+                type="button"
+                class="container-empty__add"
+                disabled={!onrequestinsert}
+                onclick={(event) => {
+                  event.stopPropagation();
+                  onrequestinsert?.(block.id, 0);
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {t('editor.insertWidget')}
+              </button>
+            </div>
           {/if}
         </div>
       </div>
@@ -342,6 +463,74 @@
     outline-offset: -2px;
   }
 
+  .builder-block.drop-before {
+    box-shadow: inset 0 3px 0 #2563eb;
+  }
+
+  .builder-block.drop-after {
+    box-shadow: inset 0 -3px 0 #2563eb;
+  }
+
+  .insert-button {
+    position: absolute;
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%);
+    transition: opacity 0.12s ease;
+  }
+
+  .insert-button--before {
+    top: -22px;
+  }
+
+  .insert-button--after {
+    bottom: -22px;
+  }
+
+  .insert-button__visual {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #2563eb;
+    box-shadow: 0 1px 4px rgb(15 23 42 / 0.15);
+  }
+
+  .insert-button:hover .insert-button__visual,
+  .insert-button:focus-visible .insert-button__visual {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .insert-button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .builder-block.is-selected > .insert-button,
+  .builder-block:hover:not(:has(.builder-block:hover)) > .insert-button,
+  .builder-block:focus-within:not(:has(.builder-block:focus-within)) > .insert-button {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .block-content {
     position: relative;
     z-index: 1;
@@ -377,6 +566,10 @@
   }
 
   .container-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0;
     padding: 1rem;
     border: 1px dashed #cbd5e1;
@@ -384,6 +577,36 @@
     color: #475569;
     font-size: 0.875rem;
     text-align: center;
+  }
+
+  .container-empty p {
+    margin: 0;
+  }
+
+  .container-empty--drag-over {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .container-empty__add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    color: #1d4ed8;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .container-empty__add:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
   }
 
   .nested-flow {

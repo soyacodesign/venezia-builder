@@ -1,123 +1,35 @@
 <script lang="ts">
-  import * as icons from '@lucide/svelte';
   import { Search, X, ChevronDown } from '@lucide/svelte';
-  import type { Component } from 'svelte';
-  import { getBlockSchema } from '../../core/blocks/registry';
-  import { BLOCK_TYPES, type BlockSchema } from '../../core/types/schema';
+  import type { BlockSchema } from '../../core/types/schema';
   import { t } from '../i18n';
-  import type { MessageKey } from '../i18n/messages';
-  import { translateBlockLabel, translateCategory } from '../i18n/schemaLabels';
+  import { translateBlockLabel } from '../i18n/schemaLabels';
+  import {
+    DEFAULT_OPEN_GROUPS,
+    PALETTE_GROUPS,
+    FallbackWidgetIcon,
+    blockByType,
+    catalogSearchText,
+    normalizeCatalogText,
+    widgetIcons,
+  } from './widgetCatalog';
 
   interface Props {
     onadd: (type: string) => void;
   }
 
-  interface PaletteGroup {
-    id: string;
-    labelKey: MessageKey;
-    types: string[];
-  }
-
   const { onadd }: Props = $props();
-
-  const GROUP_DEFINITIONS: PaletteGroup[] = [
-    {
-      id: 'layout',
-      labelKey: 'blockPalette.group.layout',
-      types: ['container', 'columns', 'navbar'],
-    },
-    {
-      id: 'basic',
-      labelKey: 'blockPalette.group.basic',
-      types: ['heading', 'text', 'button', 'image', 'divider', 'spacer', 'icon_box', 'cta'],
-    },
-    {
-      id: 'content',
-      labelKey: 'blockPalette.group.content',
-      types: [
-        'hero',
-        'features',
-        'faq',
-        'testimonials',
-        'plans',
-        'schedules',
-        'contact_info',
-        'stats',
-        'team',
-      ],
-    },
-    { id: 'media', labelKey: 'blockPalette.group.media', types: ['gallery', 'carousel'] },
-    { id: 'form', labelKey: 'blockPalette.group.form', types: ['lead_form'] },
-  ];
-
-  const DEFAULT_OPEN_GROUPS: Record<string, boolean> = {
-    layout: true,
-    basic: true,
-    content: false,
-    media: false,
-    form: false,
-  };
-
-  const widgetIcons: Record<string, Component> = {
-    'layout-template': icons.LayoutTemplate as unknown as Component,
-    star: icons.Star as unknown as Component,
-    'help-circle': icons.CircleQuestionMark as unknown as Component,
-    'message-square': icons.MessageSquare as unknown as Component,
-    'credit-card': icons.CreditCard as unknown as Component,
-    calendar: icons.Calendar as unknown as Component,
-    image: icons.Image as unknown as Component,
-    'map-pin': icons.MapPin as unknown as Component,
-    send: icons.Send as unknown as Component,
-    heading: icons.Heading as unknown as Component,
-    type: icons.Type as unknown as Component,
-    'mouse-pointer': icons.MousePointer as unknown as Component,
-    minus: icons.Minus as unknown as Component,
-    'move-vertical': icons.MoveVertical as unknown as Component,
-    menu: icons.Menu as unknown as Component,
-    columns: icons.Columns2 as unknown as Component,
-    box: icons.Box as unknown as Component,
-    images: icons.Images as unknown as Component,
-    megaphone: icons.Megaphone as unknown as Component,
-    'bar-chart': icons.ChartBar as unknown as Component,
-    users: icons.Users as unknown as Component,
-  };
-  const FallbackIcon = icons.Box as unknown as Component;
-
-  const allBlocks = BLOCK_TYPES.map((type) => getBlockSchema(type)).filter(
-    (block): block is BlockSchema => block !== undefined,
-  );
-  const blockByType = new Map(allBlocks.map((block) => [block.type, block]));
 
   let query = $state('');
   let openGroups = $state<Record<string, boolean>>({ ...DEFAULT_OPEN_GROUPS });
 
-  function normalize(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-  }
-
-  function searchText(block: BlockSchema): string {
-    return normalize(
-      [
-        block.type,
-        block.label,
-        translateBlockLabel(block.label),
-        block.category,
-        translateCategory(block.category),
-      ].join(' '),
-    );
-  }
-
   const filteredGroups = $derived.by(() => {
-    const needle = normalize(query.trim());
+    const needle = normalizeCatalogText(query.trim());
 
-    return GROUP_DEFINITIONS.map((group) => {
+    return PALETTE_GROUPS.map((group) => {
       const blocks = group.types
         .map((type) => blockByType.get(type))
         .filter((block): block is BlockSchema => block !== undefined)
-        .filter((block) => needle.length === 0 || searchText(block).includes(needle));
+        .filter((block) => needle.length === 0 || catalogSearchText(block).includes(needle));
       return { ...group, blocks };
     }).filter((group) => group.blocks.length > 0);
   });
@@ -134,6 +46,13 @@
   function toggleGroup(groupId: string): void {
     if (isSearching) return;
     openGroups = { ...openGroups, [groupId]: !isGroupOpen(groupId) };
+  }
+
+  function handleDragStart(event: DragEvent, type: string): void {
+    if (!event.dataTransfer) return;
+    event.dataTransfer.setData('application/x-venezia-block', type);
+    event.dataTransfer.setData('text/plain', type);
+    event.dataTransfer.effectAllowed = 'copy';
   }
 </script>
 
@@ -194,13 +113,15 @@
             <div id={`palette-group-${group.id}`} class="block-palette__grid">
               {#each group.blocks as block (block.type)}
                 {@const label = translateBlockLabel(block.label)}
-                {@const Icon = widgetIcons[block.icon] ?? FallbackIcon}
+                {@const Icon = widgetIcons[block.icon] ?? FallbackWidgetIcon}
                 <button
                   type="button"
                   class="block-palette__widget"
+                  draggable="true"
                   aria-label={t('blockPalette.addBlock', { name: label })}
                   title={label}
                   onclick={() => onadd(block.type)}
+                  ondragstart={(event) => handleDragStart(event, block.type)}
                 >
                   <span class="block-palette__widget-icon" aria-hidden="true">
                     <Icon size={18} />
@@ -393,7 +314,11 @@
     font-weight: 500;
     line-height: 1.15;
     text-align: center;
-    cursor: pointer;
+    cursor: grab;
+  }
+
+  .block-palette__widget:active {
+    cursor: grabbing;
   }
 
   .block-palette__widget:hover {

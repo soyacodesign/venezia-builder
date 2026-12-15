@@ -1,8 +1,11 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
   import { dndzone } from 'svelte-dnd-action';
+  import { Plus } from '@lucide/svelte';
+  import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import CanvasBlock from './CanvasBlock.svelte';
+  import { isBlockDrag, readDraggedBlockType } from './blockDrag';
 
   interface Props {
     blocks: Block[];
@@ -17,6 +20,8 @@
     onmovedown?: (id: string) => void;
     onduplicate?: (id: string) => void;
     onremove?: (id: string) => void;
+    onrequestinsert?: (parentId: string | null, index: number) => void;
+    oninsert?: (type: string, parentId: string | null, index: number) => void;
   }
 
   let {
@@ -32,7 +37,27 @@
     onmovedown,
     onduplicate,
     onremove,
+    onrequestinsert,
+    oninsert,
   }: Props = $props();
+
+  let emptyDragOver = $state(false);
+
+  function handleEmptyDragOver(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    emptyDragOver = true;
+  }
+
+  function handleEmptyDrop(event: DragEvent): void {
+    if (preview || !isBlockDrag(event)) return;
+    event.preventDefault();
+    emptyDragOver = false;
+    const type = readDraggedBlockType(event);
+    if (!type || !getBlockSchema(type)) return;
+    oninsert?.(type, null, 0);
+  }
 
   function handleDndConsider(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
     const movedId = e.detail.info?.id;
@@ -71,8 +96,25 @@
     data-device={device}
   >
     {#if blocks.length === 0}
-      <div class="canvas-empty">
+      <div
+        class="canvas-empty"
+        class:canvas-empty--drag-over={emptyDragOver}
+        role="presentation"
+        ondragover={handleEmptyDragOver}
+        ondragleave={() => (emptyDragOver = false)}
+        ondrop={handleEmptyDrop}
+      >
         <p>{t('editor.canvas.empty')}</p>
+        {#if !preview}
+          <button
+            type="button"
+            class="canvas-empty__add"
+            onclick={() => onrequestinsert?.(null, 0)}
+          >
+            <Plus size={16} aria-hidden="true" />
+            {t('editor.insertWidget')}
+          </button>
+        {/if}
       </div>
     {:else}
       <div
@@ -91,6 +133,10 @@
             {onmovedown}
             {onduplicate}
             {onremove}
+            {onrequestinsert}
+            {oninsert}
+            parentId={null}
+            blockIndex={index}
             canMoveUp={index > 0}
             canMoveDown={index < blocks.length - 1}
             {preview}
@@ -161,13 +207,40 @@
   .canvas-empty {
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1rem;
     border: 2px dashed #cbd5e1;
     border-radius: var(--sb-border-radius, 4px);
     color: #64748b;
     font-size: 1.125rem;
     margin: 2rem;
+  }
+
+  .canvas-empty--drag-over {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .canvas-empty__add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid #2563eb;
+    border-radius: 0.375rem;
+    background: #2563eb;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .canvas-empty__add:hover {
+    background: #1d4ed8;
   }
 
   .blocks-flow {

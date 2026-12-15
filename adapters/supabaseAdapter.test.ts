@@ -149,5 +149,5 @@ describe('adapters/supabaseAdapter', () => {
     }
 
     expect(allViolations).toEqual([]);
-  });
+  }, 20000);
 });

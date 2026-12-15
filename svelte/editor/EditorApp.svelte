@@ -12,6 +12,7 @@
   import TemplateGallery from '../templates/TemplateGallery.svelte';
   import SeoPanel from './SeoPanel.svelte';
   import VersionsPanel from './VersionsPanel.svelte';
+  import InsertPicker from './InsertPicker.svelte';
   import {
     isVersionedStorageAdapter,
     type VersionedStorageAdapter,
@@ -33,6 +34,7 @@
   let versionsOpen = $state(false);
   let settingsOpen = $state(false);
   let previewMode = $state(false);
+  let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
@@ -88,7 +90,7 @@
       }
       return;
     }
-    if (templatesOpen || seoOpen || versionsOpen || mediaOpen) return;
+    if (templatesOpen || seoOpen || versionsOpen || mediaOpen || insertTarget !== null) return;
 
     const target = event.target;
     const isEditable =
@@ -264,6 +266,8 @@
       onmovedown={(id) => store.moveBlockDown(id)}
       onduplicate={(id) => store.duplicateBlock(id)}
       onremove={(id) => store.removeBlock(id)}
+      onrequestinsert={(parentId, index) => (insertTarget = { parentId, index })}
+      oninsert={(type, parentId, index) => store.addBlock(type, parentId, index)}
     />
     <div class="editor-side-slot" class:is-hidden={previewMode}>
       <PropertiesPanel {store} />
@@ -307,6 +311,17 @@
       onclose={() => (versionsOpen = false)}
     />
   {/if}
+
+  <InsertPicker
+    open={insertTarget !== null}
+    parentId={insertTarget?.parentId ?? null}
+    index={insertTarget?.index ?? 0}
+    onclose={() => (insertTarget = null)}
+    oninsert={(type, parentId, index) => {
+      store.addBlock(type, parentId, index);
+      insertTarget = null;
+    }}
+  />
 </div>
 
 <style>

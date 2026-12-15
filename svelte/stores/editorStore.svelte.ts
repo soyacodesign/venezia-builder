@@ -393,7 +393,7 @@ export class EditorStore {
     };
   }
 
-  addBlock(type: string, parentId: string | null = null): Block {
+  addBlock(type: string, parentId: string | null = null, index?: number): Block {
     const schema = getBlockSchema(type);
     const defaults = schema ? structuredClone(schema.defaults) : {};
     const id = `b_${type}_${crypto.randomUUID()}`;
@@ -410,13 +410,18 @@ export class EditorStore {
       this.currentPage.blocks = this.updateBlockTree(
         this.currentPage.blocks,
         parent.id,
-        (block) => ({
-          ...block,
-          children: [...(block.children ?? []), newBlock],
-        }),
+        (block) => {
+          const children = [...(block.children ?? [])];
+          const target = Math.max(0, Math.min(index ?? children.length, children.length));
+          children.splice(target, 0, newBlock);
+          return { ...block, children };
+        },
       );
     } else {
-      this.currentPage.blocks = [...this.currentPage.blocks, newBlock];
+      const next = [...this.currentPage.blocks];
+      const target = Math.max(0, Math.min(index ?? next.length, next.length));
+      next.splice(target, 0, newBlock);
+      this.currentPage.blocks = next;
     }
 
     this.selectedBlockId = id;
