@@ -142,6 +142,26 @@ export function compileGlobalCss(settings: GlobalSettings): string {
     vars.push(`  --sb-section-gap: ${settings.layout.sectionGap};`);
   }
 
+  const backgroundDecls: string[] = [];
+  if (settings.background) {
+    if (settings.background.color) {
+      const color = resolveColor(settings.background.color, settings);
+      if (color) {
+        vars.push(`  --sb-page-bg-color: ${color};`);
+        backgroundDecls.push('background-color: var(--sb-page-bg-color);');
+      }
+    }
+    if (settings.background.gradient) {
+      const from = resolveColor(settings.background.gradient.from, settings);
+      const to = resolveColor(settings.background.gradient.to, settings);
+      const angle = settings.background.gradient.angle;
+      if (from && to && Number.isFinite(angle) && angle >= 0 && angle <= 360) {
+        vars.push(`  --sb-page-bg-image: linear-gradient(${angle}deg, ${from}, ${to});`);
+        backgroundDecls.push('background-image: var(--sb-page-bg-image);');
+      }
+    }
+  }
+
   const tabletTypeVars: string[] = [];
   const mobileTypeVars: string[] = [];
   const baseRules: string[] = [];
@@ -166,8 +186,18 @@ export function compileGlobalCss(settings: GlobalSettings): string {
     }
 
     if (role !== 'button') {
+      const declarations = [
+        `font-family: var(--sb-type-${role}-font, inherit);`,
+        `font-size: var(--sb-type-${role}-size, inherit);`,
+        `font-weight: var(--sb-type-${role}-weight, inherit);`,
+        `line-height: var(--sb-type-${role}-line-height, inherit);`,
+        `letter-spacing: var(--sb-type-${role}-letter-spacing, normal);`,
+      ];
+      if (role === 'body' && backgroundDecls.length > 0) {
+        declarations.push(...backgroundDecls);
+      }
       baseRules.push(
-        `${role} {\n  font-family: var(--sb-type-${role}-font, inherit);\n  font-size: var(--sb-type-${role}-size, inherit);\n  font-weight: var(--sb-type-${role}-weight, inherit);\n  line-height: var(--sb-type-${role}-line-height, inherit);\n  letter-spacing: var(--sb-type-${role}-letter-spacing, normal);\n}`,
+        `${role} {\n${declarations.map((declaration) => `  ${declaration}`).join('\n')}\n}`,
       );
     }
   }

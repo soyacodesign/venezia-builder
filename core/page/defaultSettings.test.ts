@@ -10,6 +10,7 @@ describe('core/page/defaultSettings', () => {
     expect(settings.colors.length).toBeGreaterThan(0);
     expect(settings.fonts.length).toBeGreaterThan(0);
     expect(settings.layout.containerWidth).toBe(1200);
+    expect(settings.background?.color).toEqual({ source: 'global', tokenId: 'background' });
   });
 
   it('validatePage succeeds when validating a default page initialized with default settings', () => {

@@ -180,7 +180,8 @@
   .canvas-container {
     width: 100%;
     max-width: var(--sb-container-width, 1200px);
-    background: var(--sb-c-background, #ffffff);
+    background-color: var(--sb-page-bg-color, var(--sb-c-background, #ffffff));
+    background-image: var(--sb-page-bg-image, none);
     color: var(--sb-c-text, #0f172a);
     min-height: 80vh;
     box-shadow:

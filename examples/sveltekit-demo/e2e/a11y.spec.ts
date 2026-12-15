@@ -91,6 +91,14 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('site settings con fondo global no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Site settings' }).click();
+    await page.locator('#background-gradient-angle').fill('45');
+    await expect(page.getByRole('button', { name: 'Remove gradient' })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();

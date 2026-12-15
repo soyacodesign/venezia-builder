@@ -19,7 +19,8 @@ Creates a clean default page with `schemaVersion: 1` and an empty block list.
 
 ### `createDefaultSettings(): GlobalSettings`
 
-Returns the default colors, fonts, typography presets and responsive layout.
+Returns the default colors, fonts, typography presets, responsive layout and
+page background (the global `background` color token).
 
 ### `diffPageVersions(base: SavedPage, current: SavedPage): PageDiff`
 
@@ -81,7 +82,8 @@ It exposes:
   `PageBlockChangeKind`, `PageDiffArea`)
 - `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
-  `GlobalSettings`, `StyleProps`, `HoverStyleProps`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
+  `GlobalSettings`, `GlobalBackground`, `StyleProps`, `HoverStyleProps`,
+  `AdvancedProps`, `SeoResult`, `JsonLdNode`.
 
 Svelte components (`EditorApp`, `EditorStore`, renderers) live in the package
 root and require the `svelte` condition (SvelteKit/Vite).

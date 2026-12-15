@@ -2,11 +2,22 @@
 import type {
   TypographyValue,
   CssColor,
+  CssAngle,
   CssFontFamily,
   CssLength,
   CssIdentifier,
   FontWeight,
+  TokenOrValue,
 } from './styles.js';
+
+export interface GlobalBackground {
+  color?: TokenOrValue<CssColor>;
+  gradient?: {
+    from: TokenOrValue<CssColor>;
+    to: TokenOrValue<CssColor>;
+    angle: CssAngle;
+  };
+}
 
 export interface GlobalSettings {
   colors: Array<{ id: CssIdentifier; name: string; value: CssColor }>;
@@ -35,4 +46,5 @@ export interface GlobalSettings {
     breakpoints: { tablet: number; mobile: number }; // px; > 0, tablet > mobile
   };
   borderRadius: CssLength;
+  background?: GlobalBackground;
 }

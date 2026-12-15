@@ -103,5 +103,8 @@ export function createDefaultSettings(): GlobalSettings {
       breakpoints: { tablet: 768, mobile: 480 },
     },
     borderRadius: '0.375rem',
+    background: {
+      color: { source: 'global', tokenId: 'background' },
+    },
   };
 }

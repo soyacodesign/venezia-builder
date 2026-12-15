@@ -85,6 +85,35 @@ test.describe('Venezia Builder E2E', () => {
     expect(reloadedPrimary).toBe('#ff0000');
   });
 
+  test('customizes page background, section gap and breakpoints', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Site settings' }).click();
+
+    const backgroundGroup = page.locator('.control-group').filter({ hasText: 'Page Background' });
+    await backgroundGroup.locator('select').selectOption('secondary');
+    await expect
+      .poll(() =>
+        page
+          .locator('.canvas-container')
+          .evaluate((element) => getComputedStyle(element).backgroundColor),
+      )
+      .toBe('rgb(71, 85, 105)');
+
+    await page.locator('#layout-section-gap').fill('3rem');
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue('--sb-section-gap').trim(),
+        ),
+      )
+      .toBe('3rem');
+
+    await page.locator('#layout-tablet-breakpoint').fill('800');
+    await page.locator('#layout-mobile-breakpoint').fill('500');
+    await expect(page.locator('#layout-tablet-breakpoint')).toHaveValue('800');
+    await expect(page.locator('#layout-mobile-breakpoint')).toHaveValue('500');
+  });
+
   test('adds a block inside a container', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();

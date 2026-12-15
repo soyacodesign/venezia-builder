@@ -4,9 +4,11 @@
     CssColor,
     CssFontFamily,
     FontWeight,
+    TokenOrValue,
     TypographyValue,
   } from '../../core/types/styles';
   import { t } from '../i18n';
+  import ColorControl from '../controls/ColorControl.svelte';
   import TypographyControl from '../controls/TypographyControl.svelte';
 
   interface Props {
@@ -104,6 +106,76 @@
     onchange({
       ...settings,
       borderRadius: val,
+    });
+  }
+
+  function backgroundColor(): TokenOrValue<CssColor> {
+    if (settings.background?.color) return settings.background.color;
+    const tokenId =
+      settings.colors.find((color) => color.id === 'background')?.id ??
+      settings.colors[0]?.id ??
+      'background';
+    return { source: 'global', tokenId };
+  }
+
+  function currentGradient(): NonNullable<NonNullable<GlobalSettings['background']>['gradient']> {
+    if (settings.background?.gradient) return settings.background.gradient;
+    const primary =
+      settings.colors.find((color) => color.id === 'primary')?.id ??
+      settings.colors[0]?.id ??
+      'primary';
+    const secondary =
+      settings.colors.find((color) => color.id === 'secondary')?.id ??
+      settings.colors[1]?.id ??
+      primary;
+    return {
+      from: { source: 'global', tokenId: primary },
+      to: { source: 'global', tokenId: secondary },
+      angle: 180,
+    };
+  }
+
+  function updateBackgroundColor(value: TokenOrValue<CssColor>): void {
+    onchange({
+      ...settings,
+      background: { ...(settings.background ?? {}), color: value },
+    });
+  }
+
+  function updateGradient(patch: {
+    from?: TokenOrValue<CssColor>;
+    to?: TokenOrValue<CssColor>;
+    angle?: number;
+  }): void {
+    onchange({
+      ...settings,
+      background: {
+        ...(settings.background ?? {}),
+        gradient: { ...currentGradient(), ...patch },
+      },
+    });
+  }
+
+  function clearGradient(): void {
+    const background = { ...(settings.background ?? {}) };
+    delete background.gradient;
+    onchange({ ...settings, background });
+  }
+
+  function updateSectionGap(val: string): void {
+    onchange({
+      ...settings,
+      layout: { ...settings.layout, sectionGap: val },
+    });
+  }
+
+  function updateBreakpoint(key: 'tablet' | 'mobile', val: number): void {
+    onchange({
+      ...settings,
+      layout: {
+        ...settings.layout,
+        breakpoints: { ...settings.layout.breakpoints, [key]: val },
+      },
     });
   }
 </script>
@@ -229,6 +301,54 @@
     />
   </section>
 
+  <!-- Background -->
+  <section class="settings-section">
+    <h3>{t('settings.background')}</h3>
+    <ColorControl
+      label={t('settings.background.color')}
+      value={backgroundColor()}
+      {settings}
+      onchange={updateBackgroundColor}
+    />
+    <fieldset class="background-gradient">
+      <legend>{t('properties.gradient')}</legend>
+      <ColorControl
+        label={t('properties.gradientFrom')}
+        value={currentGradient().from}
+        {settings}
+        onchange={(value: TokenOrValue<CssColor>) => updateGradient({ from: value })}
+      />
+      <ColorControl
+        label={t('properties.gradientTo')}
+        value={currentGradient().to}
+        {settings}
+        onchange={(value: TokenOrValue<CssColor>) => updateGradient({ to: value })}
+      />
+      <label class="field-label" for="background-gradient-angle">
+        <span class="label-text">{t('properties.gradientAngle')}</span>
+        <input
+          id="background-gradient-angle"
+          type="number"
+          min="0"
+          max="360"
+          value={currentGradient().angle}
+          oninput={(e) => {
+            const value = Number(e.currentTarget.value);
+            updateGradient({
+              angle: Math.min(360, Math.max(0, Number.isFinite(value) ? value : 0)),
+            });
+          }}
+          class="touch-target text-input"
+        />
+      </label>
+      {#if settings.background?.gradient}
+        <button type="button" class="touch-target btn-secondary" onclick={clearGradient}>
+          {t('properties.clearGradient')}
+        </button>
+      {/if}
+    </fieldset>
+  </section>
+
   <!-- Layout & Styling -->
   <section class="settings-section">
     <h3>{t('settings.layout')}</h3>
@@ -242,6 +362,42 @@
           min="320"
           max="3840"
           oninput={(e) => updateLayoutWidth(Number(e.currentTarget.value))}
+          class="touch-target text-input"
+        />
+      </label>
+    </div>
+    <div class="layout-field">
+      <label class="field-label" for="layout-section-gap">
+        <span class="label-text">{t('settings.layout.sectionGap')}</span>
+        <input
+          id="layout-section-gap"
+          type="text"
+          value={settings.layout.sectionGap}
+          oninput={(e) => updateSectionGap(e.currentTarget.value)}
+          class="touch-target text-input"
+        />
+      </label>
+    </div>
+    <div class="layout-grid">
+      <label class="field-label" for="layout-tablet-breakpoint">
+        <span class="label-text">{t('settings.layout.tabletBreakpoint')}</span>
+        <input
+          id="layout-tablet-breakpoint"
+          type="number"
+          min="1"
+          value={settings.layout.breakpoints.tablet}
+          oninput={(e) => updateBreakpoint('tablet', Number(e.currentTarget.value))}
+          class="touch-target text-input"
+        />
+      </label>
+      <label class="field-label" for="layout-mobile-breakpoint">
+        <span class="label-text">{t('settings.layout.mobileBreakpoint')}</span>
+        <input
+          id="layout-mobile-breakpoint"
+          type="number"
+          min="1"
+          value={settings.layout.breakpoints.mobile}
+          oninput={(e) => updateBreakpoint('mobile', Number(e.currentTarget.value))}
           class="touch-target text-input"
         />
       </label>
@@ -284,6 +440,34 @@
     list-style: none;
     padding: 0;
     margin: 0 0 1rem 0;
+  }
+
+  .background-gradient {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0.625rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+  }
+
+  .background-gradient legend {
+    padding: 0 0.25rem;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .layout-field {
+    margin-bottom: 0.5rem;
+  }
+
+  .layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .color-row,
@@ -363,6 +547,22 @@
     border: 1px solid #fca5a5;
     border-radius: 4px;
     cursor: pointer;
+  }
+
+  .btn-secondary {
+    min-height: 32px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    background: #f1f5f9;
   }
 
   @media (max-width: 1024px) {

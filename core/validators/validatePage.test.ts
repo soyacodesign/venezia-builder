@@ -1326,6 +1326,76 @@ describe('core/validators/validatePage', () => {
     });
   });
 
+  it('valida el fondo global y rechaza tokens o ángulos inválidos', () => {
+    const page = createDefaultPage(structuredClone(validSettings));
+    page.globalSettings.background = {
+      color: { source: 'global', tokenId: 'primary' },
+      gradient: {
+        from: { source: 'custom', value: '#000000' },
+        to: { source: 'global', tokenId: 'secondary' },
+        angle: 90,
+      },
+    };
+    const validated = validatePage(page);
+    expect(validated.globalSettings.background).toEqual(page.globalSettings.background);
+
+    const invalidToken = createDefaultPage(structuredClone(validSettings));
+    invalidToken.globalSettings.background = {
+      color: { source: 'global', tokenId: 'missing' },
+    };
+    expect(() => validatePage(invalidToken)).toThrow(PageValidationError);
+    try {
+      validatePage(invalidToken);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(
+        err.issues.some(
+          (issue) =>
+            issue.code === 'unknown_global_token' &&
+            issue.path === 'globalSettings.background.color',
+        ),
+      ).toBe(true);
+    }
+
+    const invalidGradientToken = createDefaultPage(structuredClone(validSettings));
+    invalidGradientToken.globalSettings.background = {
+      gradient: {
+        from: { source: 'global', tokenId: 'primary' },
+        to: { source: 'global', tokenId: 'missing' },
+        angle: 90,
+      },
+    };
+    expect(() => validatePage(invalidGradientToken)).toThrow(PageValidationError);
+    try {
+      validatePage(invalidGradientToken);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(
+        err.issues.some(
+          (issue) =>
+            issue.code === 'unknown_global_token' &&
+            issue.path === 'globalSettings.background.gradient.to',
+        ),
+      ).toBe(true);
+    }
+
+    const invalidAngle = createDefaultPage(structuredClone(validSettings));
+    invalidAngle.globalSettings.background = {
+      gradient: {
+        from: { source: 'global', tokenId: 'primary' },
+        to: { source: 'global', tokenId: 'secondary' },
+        angle: 361,
+      },
+    };
+    expect(() => validatePage(invalidAngle)).toThrow(PageValidationError);
+    try {
+      validatePage(invalidAngle);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(err.issues.some((issue) => issue.code === 'out_of_range')).toBe(true);
+    }
+  });
+
   it('valida estilos hover y rechaza tokens globales inexistentes', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push({

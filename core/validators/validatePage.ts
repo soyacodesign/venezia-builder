@@ -222,18 +222,23 @@ const MarginValueSchema = z.object({
   left: CssLengthOrAutoSchema,
 });
 
+const GradientSchema = z.object({
+  from: createTokenOrValueSchema(SafeColorSchema),
+  to: createTokenOrValueSchema(SafeColorSchema),
+  angle: z.number().refine((val) => val >= 0 && val <= 360, {
+    params: { code: 'out_of_range' },
+  }),
+});
+
+const GlobalBackgroundSchema = z.object({
+  color: createTokenOrValueSchema(SafeColorSchema).optional(),
+  gradient: GradientSchema.optional(),
+});
+
 const HoverStylePropsSchema = z.object({
   color: createTokenOrValueSchema(SafeColorSchema).optional(),
   backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
-  gradient: z
-    .object({
-      from: createTokenOrValueSchema(SafeColorSchema),
-      to: createTokenOrValueSchema(SafeColorSchema),
-      angle: z.number().refine((val) => val >= 0 && val <= 360, {
-        params: { code: 'out_of_range' },
-      }),
-    })
-    .optional(),
+  gradient: GradientSchema.optional(),
   borderRadius: CssLengthSchema.optional(),
   border: z
     .object({
@@ -254,15 +259,7 @@ const HoverStylePropsSchema = z.object({
 const StylePropsSchema = z.object({
   color: createTokenOrValueSchema(SafeColorSchema).optional(),
   backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
-  gradient: z
-    .object({
-      from: createTokenOrValueSchema(SafeColorSchema),
-      to: createTokenOrValueSchema(SafeColorSchema),
-      angle: z.number().refine((val) => val >= 0 && val <= 360, {
-        params: { code: 'out_of_range' },
-      }),
-    })
-    .optional(),
+  gradient: GradientSchema.optional(),
   typography: TypographyValueSchema.optional(),
   padding: SpacingValueSchema.optional(),
   margin: MarginValueSchema.optional(),
@@ -486,6 +483,7 @@ const GlobalSettingsSchema = z.object({
       }),
   }),
   borderRadius: CssLengthSchema,
+  background: GlobalBackgroundSchema.optional(),
 });
 
 const JsonLdTextSchema = z
@@ -1128,7 +1126,7 @@ function collectIssues(error: z.ZodError): ValidationIssue[] {
 }
 
 function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
-  return {
+  const settings: GlobalSettings = {
     colors: parsed.colors.map((color) => ({
       id: color.id,
       name: color.name,
@@ -1165,6 +1163,21 @@ function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
     },
     borderRadius: parsed.borderRadius,
   };
+
+  if (parsed.background !== undefined) {
+    const background: NonNullable<GlobalSettings['background']> = {};
+    if (parsed.background.color !== undefined) background.color = parsed.background.color;
+    if (parsed.background.gradient !== undefined) {
+      background.gradient = {
+        from: parsed.background.gradient.from,
+        to: parsed.background.gradient.to,
+        angle: parsed.background.gradient.angle,
+      };
+    }
+    settings.background = background;
+  }
+
+  return settings;
 }
 
 function buildBlock(parsed: ParsedBlock): Block {
@@ -1236,6 +1249,32 @@ export function validatePage(input: unknown): ValidatedPage {
         issues,
       );
     }
+  }
+
+  if (settings.background?.color !== undefined) {
+    verifyTokenReferentialIntegrity(
+      settings.background.color,
+      'color',
+      'globalSettings.background.color',
+      settings,
+      issues,
+    );
+  }
+  if (settings.background?.gradient !== undefined) {
+    verifyTokenReferentialIntegrity(
+      settings.background.gradient.from,
+      'color',
+      'globalSettings.background.gradient.from',
+      settings,
+      issues,
+    );
+    verifyTokenReferentialIntegrity(
+      settings.background.gradient.to,
+      'color',
+      'globalSettings.background.gradient.to',
+      settings,
+      issues,
+    );
   }
 
   const blocks: Block[] = [];

@@ -126,6 +126,50 @@ describe('core/compiler/css', () => {
     expect(css).not.toContain('\n  body{');
   });
 
+  it('compileGlobalCss emite el fondo global en variables y en body', () => {
+    const settings: GlobalSettings = {
+      ...baseSettings,
+      background: {
+        color: { source: 'global', tokenId: 'primary' },
+        gradient: {
+          from: { source: 'custom', value: '#000000' },
+          to: { source: 'global', tokenId: 'secondary' },
+          angle: 45,
+        },
+      },
+    };
+
+    const css = compileGlobalCss(settings);
+
+    expect(css).toContain('--sb-page-bg-color: var(--sb-c-primary);');
+    expect(css).toContain(
+      '--sb-page-bg-image: linear-gradient(45deg, #000000, var(--sb-c-secondary));',
+    );
+    expect(css).toMatch(
+      /body \{[\s\S]*background-color: var\(--sb-page-bg-color\);[\s\S]*background-image: var\(--sb-page-bg-image\);/,
+    );
+    expect(css).toContain('font-family: var(--sb-type-body-font, inherit);');
+  });
+
+  it('compileGlobalCss omite fondo ausente o inválido', () => {
+    expect(compileGlobalCss(baseSettings)).not.toContain('--sb-page-bg');
+
+    const invalid: GlobalSettings = {
+      ...baseSettings,
+      background: {
+        color: { source: 'global', tokenId: 'missing' },
+        gradient: {
+          from: { source: 'custom', value: 'not-a-color' },
+          to: { source: 'global', tokenId: 'primary' },
+          angle: 900,
+        },
+      },
+    };
+    const css = compileGlobalCss(invalid);
+    expect(css).not.toContain('--sb-page-bg');
+    expect(css).not.toMatch(/body \{[\s\S]*background-image:/);
+  });
+
   it('compileBlockCss: emite selector exactamente .sb-<id>', () => {
     const styles: StyleProps = {
       color: { source: 'global', tokenId: 'primary' },

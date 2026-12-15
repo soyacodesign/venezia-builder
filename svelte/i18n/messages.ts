@@ -7,6 +7,8 @@ export type MessageKey =
   | 'settings.colors.name'
   | 'settings.colors.value'
   | 'settings.colors.remove'
+  | 'settings.background'
+  | 'settings.background.color'
   | 'settings.fonts'
   | 'settings.fonts.add'
   | 'settings.fonts.name'
@@ -288,6 +290,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.colors.name': 'Color Name',
     'settings.colors.value': 'Color Value',
     'settings.colors.remove': 'Remove Color',
+    'settings.background': 'Background',
+    'settings.background.color': 'Page Background',
     'settings.fonts': 'Fonts',
     'settings.fonts.add': 'Add Font',
     'settings.fonts.name': 'Font Name',
@@ -573,6 +577,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.colors.name': 'Nombre del Color',
     'settings.colors.value': 'Valor del Color',
     'settings.colors.remove': 'Eliminar Color',
+    'settings.background': 'Fondo',
+    'settings.background.color': 'Fondo de Página',
     'settings.fonts': 'Tipografías',
     'settings.fonts.add': 'Añadir Tipografía',
     'settings.fonts.name': 'Nombre de Tipografía',
