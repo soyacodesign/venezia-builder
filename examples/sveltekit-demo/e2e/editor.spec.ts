@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 
 async function expandPaletteGroup(page: Page, label: string): Promise<void> {
@@ -98,7 +99,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Templates' }).click();
 
-    const dialog = page.getByRole('dialog', { name: 'Starter templates' });
+    const dialog = page.getByRole('dialog', { name: 'Templates' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId('template-preview')).toBeVisible();
 
@@ -106,6 +107,41 @@ test.describe('Venezia Builder E2E', () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.locator('.builder-block')).not.toHaveCount(0);
+  });
+
+  test('saves a custom template and deletes it', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: 'Templates' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Templates' });
+    await dialog.getByRole('textbox', { name: 'Template name' }).fill('My landing');
+    await dialog.getByRole('button', { name: 'Save template' }).click();
+
+    await expect(dialog.locator('.template-option', { hasText: 'My landing' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Delete template My landing' }).click();
+    await expect(dialog.locator('.template-option', { hasText: 'My landing' })).toHaveCount(0);
+  });
+
+  test('imports page JSON and exports the current page', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Templates' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Templates' });
+    await dialog
+      .locator('input[type="file"]')
+      .setInputFiles(
+        fileURLToPath(new URL('../../../templates/traditional_gym.json', import.meta.url)),
+      );
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.builder-block')).not.toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Templates' }).click();
+    const downloadPromise = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Export JSON' }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('venezia-page.json');
   });
 
   test('edits SEO fields and shows Google and WhatsApp previews', async ({ page }) => {

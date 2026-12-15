@@ -91,6 +91,19 @@ export type MessageKey =
   | 'templates.previewLabel'
   | 'templates.blocks'
   | 'templates.error'
+  | 'templates.builtin'
+  | 'templates.custom'
+  | 'templates.saveTitle'
+  | 'templates.nameLabel'
+  | 'templates.namePlaceholder'
+  | 'templates.save'
+  | 'templates.exportJson'
+  | 'templates.importJson'
+  | 'templates.delete'
+  | 'templates.errorName'
+  | 'templates.errorSave'
+  | 'templates.errorExport'
+  | 'templates.errorImport'
   | 'templates.traditional_gym.name'
   | 'templates.traditional_gym.description'
   | 'templates.crossfit_box.name'
@@ -313,7 +326,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.moveDownBlock': 'Move {type} block down',
     'editor.duplicateBlock': 'Duplicate {type} block',
     'editor.deleteBlock': 'Delete {type} block',
-    'templates.title': 'Starter templates',
+    'templates.title': 'Templates',
     'templates.listLabel': 'Available templates',
     'templates.close': 'Close templates',
     'templates.apply': 'Use this template',
@@ -321,6 +334,19 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'templates.previewLabel': 'Preview',
     'templates.blocks': '{count} blocks',
     'templates.error': 'This template does not validate against the current schema.',
+    'templates.builtin': 'Starter',
+    'templates.custom': 'Custom',
+    'templates.saveTitle': 'Save current page',
+    'templates.nameLabel': 'Template name',
+    'templates.namePlaceholder': 'e.g. Gym landing',
+    'templates.save': 'Save template',
+    'templates.exportJson': 'Export JSON',
+    'templates.importJson': 'Import JSON',
+    'templates.delete': 'Delete template {name}',
+    'templates.errorName': 'Write a name for the template.',
+    'templates.errorSave': 'The page is not valid and cannot be saved as a template.',
+    'templates.errorExport': 'The page is not valid and cannot be exported.',
+    'templates.errorImport': 'Could not import the JSON file.',
     'templates.traditional_gym.name': 'Traditional gym',
     'templates.traditional_gym.description':
       'Full-service gym with classes, plans, coaches and contact details.',
@@ -547,7 +573,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.moveDownBlock': 'Bajar bloque {type}',
     'editor.duplicateBlock': 'Duplicar bloque {type}',
     'editor.deleteBlock': 'Eliminar bloque {type}',
-    'templates.title': 'Plantillas iniciales',
+    'templates.title': 'Plantillas',
     'templates.listLabel': 'Plantillas disponibles',
     'templates.close': 'Cerrar plantillas',
     'templates.apply': 'Usar esta plantilla',
@@ -555,6 +581,19 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'templates.previewLabel': 'Vista previa',
     'templates.blocks': '{count} bloques',
     'templates.error': 'Esta plantilla no valida con el esquema actual.',
+    'templates.builtin': 'Inicial',
+    'templates.custom': 'Personalizada',
+    'templates.saveTitle': 'Guardar página actual',
+    'templates.nameLabel': 'Nombre de la plantilla',
+    'templates.namePlaceholder': 'Ej. Landing gimnasio',
+    'templates.save': 'Guardar plantilla',
+    'templates.exportJson': 'Exportar JSON',
+    'templates.importJson': 'Importar JSON',
+    'templates.delete': 'Eliminar plantilla {name}',
+    'templates.errorName': 'Escribe un nombre para la plantilla.',
+    'templates.errorSave': 'La página no es válida y no se puede guardar como plantilla.',
+    'templates.errorExport': 'La página no es válida y no se puede exportar.',
+    'templates.errorImport': 'No se pudo importar el archivo JSON.',
     'templates.traditional_gym.name': 'Gimnasio tradicional',
     'templates.traditional_gym.description':
       'Gimnasio completo con clases, planes, entrenadores y contacto.',

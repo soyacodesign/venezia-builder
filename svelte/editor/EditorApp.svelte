@@ -398,6 +398,7 @@
     open={templatesOpen}
     onclose={() => (templatesOpen = false)}
     onapply={(page) => store.applyTemplate(page)}
+    currentPage={store.currentPage}
   />
 
   <SeoPanel

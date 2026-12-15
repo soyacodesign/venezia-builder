@@ -57,7 +57,8 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 3. **Gate «0 KB JS»**: El gate automatizado (`scripts/check-output.mjs`) inspecciona recursivamente la salida publicada, garantizando 0 KB JS, ausencia de inline handlers, HTML válido, jerarquía estricta de encabezados y cobertura total de reglas para clases `sb-*`.
 
 ## 9. Plantillas, borradores y versiones
-- **Galería de plantillas** (`svelte/templates/TemplateGallery.svelte`): lista las 4 plantillas incluidas, valida cada una con `validatePage` y renderiza una vista previa real con los renderers. La vista previa usa IDs prefijados y `@scope` para no colisionar con el canvas ni filtrar variables al editor.
+- **Galería de plantillas** (`svelte/templates/TemplateGallery.svelte`): lista las 4 plantillas iniciales y plantillas personalizadas guardadas en `localStorage`, valida cada una con `validatePage` y renderiza una vista previa real con los renderers. La vista previa usa IDs prefijados y `@scope` para no colisionar con el canvas ni filtrar variables al editor.
+- **Plantillas personalizadas e IO**: guardar la página actual como plantilla con nombre, eliminar plantillas personalizadas, exportar la página a `venezia-page.json` e importar JSON validado para aplicarlo al editor. Los errores de validación se muestran en la propia galería.
 - **Aplicar plantilla**: `EditorStore.applyTemplate(page)` valida y sustituye la página actual, registrando un paso de undo.
 - **Autosave**: `EditorApp` guarda un borrador con debounce (1,5 s) cuando el adapter implementa `saveDraft`; el botón de borrador sigue disponible para guardado manual.
 - **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas. El panel `VersionsPanel.svelte` permite abrir el borrador o restaurar una versión en el editor.
