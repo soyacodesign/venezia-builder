@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
 
   interface Props {
@@ -14,6 +15,6 @@
 
 <div
   {id}
-  class={`sb-spacer sb-spacer--${size} ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-spacer sb-spacer--${size} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
   aria-hidden="true"
 ></div>

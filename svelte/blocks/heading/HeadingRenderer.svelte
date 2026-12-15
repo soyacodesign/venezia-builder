@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
 
@@ -16,7 +17,7 @@
 
 <section
   {id}
-  class={`sb-heading sb-heading--${align} ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-heading sb-heading--${align} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
 >
   <div class="sb-heading-container">
     {#if content.text}

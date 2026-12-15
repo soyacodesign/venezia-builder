@@ -312,6 +312,25 @@ function compileResponsiveStyles(
   }
 }
 
+export function compileVisibilityCss(settings: GlobalSettings): string {
+  const rules: string[] = [];
+  const tablet = settings.layout.breakpoints.tablet;
+  const mobile = settings.layout.breakpoints.mobile;
+
+  if (Number.isFinite(tablet) && tablet > 0) {
+    rules.push(
+      `@media (max-width: ${tablet}px) {\n  .sb-hide-tablet {\n    display: none !important;\n  }\n}`,
+    );
+  }
+  if (Number.isFinite(mobile) && mobile > 0) {
+    rules.push(
+      `@media (max-width: ${mobile}px) {\n  .sb-hide-mobile {\n    display: none !important;\n  }\n}`,
+    );
+  }
+
+  return rules.join('\n\n');
+}
+
 export function compileBlockCss(
   id: string,
   styles: StyleProps,

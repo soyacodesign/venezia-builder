@@ -86,6 +86,22 @@
     store.updateBlockAdvanced(selectedBlock.id, newAdvanced);
   }
 
+  function updateVisibility(patch: { hideOnTablet?: boolean; hideOnMobile?: boolean }) {
+    if (!selectedBlock) return;
+    updateAdvanced({
+      ...selectedBlock.advanced,
+      visibility: { ...selectedBlock.advanced?.visibility, ...patch },
+    });
+  }
+
+  function updateAnimation(value: string) {
+    if (!selectedBlock) return;
+    updateAdvanced({
+      ...selectedBlock.advanced,
+      animation: value as 'none' | 'fade-up' | 'fade-in',
+    });
+  }
+
   function currentGradient() {
     const colors = store.settings.colors;
     const firstToken = colors[0]?.id ?? 'primary';
@@ -341,6 +357,40 @@
                 })}
             />
           </div>
+          <fieldset class="style-fieldset">
+            <legend>{t('properties.visibility')}</legend>
+            <label class="checkbox-field" for="block-hide-tablet">
+              <input
+                id="block-hide-tablet"
+                type="checkbox"
+                checked={selectedBlock.advanced?.visibility?.hideOnTablet ?? false}
+                onchange={(e) => updateVisibility({ hideOnTablet: e.currentTarget.checked })}
+              />
+              <span>{t('properties.hideOnTablet')}</span>
+            </label>
+            <label class="checkbox-field" for="block-hide-mobile">
+              <input
+                id="block-hide-mobile"
+                type="checkbox"
+                checked={selectedBlock.advanced?.visibility?.hideOnMobile ?? false}
+                onchange={(e) => updateVisibility({ hideOnMobile: e.currentTarget.checked })}
+              />
+              <span>{t('properties.hideOnMobile')}</span>
+            </label>
+          </fieldset>
+          <div class="form-group">
+            <label for="block-animation" class="form-label">{t('properties.animation')}</label>
+            <select
+              id="block-animation"
+              class="form-input"
+              value={selectedBlock.advanced?.animation ?? 'none'}
+              onchange={(e) => updateAnimation(e.currentTarget.value)}
+            >
+              <option value="none">{t('properties.animation.none')}</option>
+              <option value="fade-up">{t('properties.animation.fadeUp')}</option>
+              <option value="fade-in">{t('properties.animation.fadeIn')}</option>
+            </select>
+          </div>
           <button
             type="button"
             class="properties-panel__btn-delete"
@@ -449,6 +499,21 @@
     font-size: 0.8125rem;
     font-weight: 600;
     color: #334155;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: #374151;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .checkbox-field input {
+    width: 20px;
+    height: 20px;
   }
 
   .properties-panel__btn-secondary {

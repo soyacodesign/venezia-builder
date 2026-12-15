@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
 
@@ -35,7 +36,7 @@
   );
 </script>
 
-<section {id} class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-lead_form ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-lead_form-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-lead_form-title sb-type-h${level}`}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { Block, StyleProps, AdvancedProps } from '../../../core/types';
   import { blockRenderers } from '../registry';
 
@@ -13,7 +14,7 @@
   let { id, content: _content, styles: _styles, advanced, children = [] }: Props = $props();
 </script>
 
-<section {id} class={`sb-container ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-container ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-container-inner">
     {#each children as child (child.id)}
       {@const Renderer = blockRenderers[child.type]}

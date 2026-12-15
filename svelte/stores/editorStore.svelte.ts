@@ -11,7 +11,7 @@ import {
 } from '../../core/validators/validatePage';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
-import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
+import { compileBlockCss, compileGlobalCss, compileVisibilityCss } from '../../core/compiler/css';
 import { extractSeo } from '../../core/seo/extractSeo';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { SvelteDate } from 'svelte/reactivity';
@@ -362,6 +362,7 @@ export class EditorStore {
   get previewCss(): string {
     const settings = this.currentPage.globalSettings;
     const globalCss = compileGlobalCss(settings);
+    const visibilityCss = compileVisibilityCss(settings);
     const blockCss = flattenBlocks(this.currentPage.blocks)
       .map((block) =>
         compileBlockCss(
@@ -374,7 +375,7 @@ export class EditorStore {
       )
       .filter((css) => css.trim().length > 0);
 
-    return [globalCss, ...blockCss].filter((css) => css.length > 0).join('\n\n');
+    return [globalCss, visibilityCss, ...blockCss].filter((css) => css.length > 0).join('\n\n');
   }
 
   selectBlock(id: string | null): void {

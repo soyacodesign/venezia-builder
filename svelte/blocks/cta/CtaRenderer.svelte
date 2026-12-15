@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
 
@@ -19,7 +20,7 @@
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
 </script>
 
-<section {id} class={`sb-cta ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-cta ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-cta-container">
     <div class="sb-cta-card">
       {#if content.title}

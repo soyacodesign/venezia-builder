@@ -207,6 +207,12 @@
     box-shadow: none;
   }
 
+  .canvas-container--tablet :global(.sb-hide-tablet),
+  .canvas-container--mobile :global(.sb-hide-tablet),
+  .canvas-container--mobile :global(.sb-hide-mobile) {
+    display: none !important;
+  }
+
   .canvas-empty {
     flex: 1;
     display: flex;

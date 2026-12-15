@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
 
   interface Props {
@@ -20,7 +21,7 @@
 
 <section
   {id}
-  class={`sb-button sb-button--${align} ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-button sb-button--${align} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
 >
   <div class="sb-button-container">
     {#if content.label && content.url}

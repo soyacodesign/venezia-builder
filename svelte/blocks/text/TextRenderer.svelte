@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
 
   interface Props {
@@ -14,7 +15,7 @@
 
 <section
   {id}
-  class={`sb-text sb-text--${align} ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-text sb-text--${align} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
 >
   <div class="sb-text-container">
     {#if content.text}

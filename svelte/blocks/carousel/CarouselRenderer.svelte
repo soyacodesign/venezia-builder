@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
   import { t } from '../../i18n';
@@ -30,7 +31,7 @@
   const items = $derived(content.items ?? []);
 </script>
 
-<section {id} class={`sb-carousel ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-carousel ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-carousel-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-carousel-title sb-type-h${level}`}

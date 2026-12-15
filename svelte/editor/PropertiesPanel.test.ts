@@ -91,6 +91,22 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(getByLabelText('Custom CSS Classes')).toBeTruthy();
   });
 
+  it('updates visibility and animation from Advanced tab', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.selectBlock(block.id);
+
+    const { getByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+    await fireEvent.click(getByRole('tab', { name: 'Advanced' }));
+
+    await fireEvent.click(getByLabelText('Hide on tablet'));
+    expect(store.selectedBlock?.advanced?.visibility?.hideOnTablet).toBe(true);
+
+    const animation = getByLabelText('Animation') as HTMLSelectElement;
+    await fireEvent.change(animation, { target: { value: 'fade-in' } });
+    expect(store.selectedBlock?.advanced?.animation).toBe('fade-in');
+  });
+
   it('editing title updates block content in editorStore', async () => {
     const store = new EditorStore();
     store.addBlock('hero');

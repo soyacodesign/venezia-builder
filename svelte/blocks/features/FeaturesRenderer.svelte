@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
   import * as icons from '@lucide/svelte';
@@ -39,7 +40,7 @@
   };
 </script>
 
-<section {id} class={`sb-features ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-features ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-features-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-features-title sb-type-h${level}`}

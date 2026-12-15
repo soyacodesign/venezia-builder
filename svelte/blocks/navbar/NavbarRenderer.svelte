@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { t } from '../../i18n';
 
@@ -30,7 +31,7 @@
 
 <header
   {id}
-  class={`sb-navbar ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-navbar ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
   class:sb-navbar--sticky={sticky}
 >
   <div class="sb-navbar-container">

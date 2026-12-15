@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
 
@@ -28,7 +29,7 @@
   const items = $derived(content.items ?? []);
 </script>
 
-<section {id} class={`sb-columns ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-columns ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-columns-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-columns-title sb-type-h${level}`}

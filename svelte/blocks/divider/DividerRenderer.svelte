@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
 
   interface Props {
@@ -12,7 +13,7 @@
   const dividerStyle = $derived(content.style ?? 'solid');
 </script>
 
-<section {id} class={`sb-divider ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-divider ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-divider-container">
     <hr class={`sb-divider-line sb-divider-line--${dividerStyle}`} />
   </div>

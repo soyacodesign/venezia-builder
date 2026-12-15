@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import type { RichTextDocument } from '../../../core/types/richtext';
   import RichText from '../../components/RichText.svelte';
@@ -26,7 +27,7 @@
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
 </script>
 
-<section {id} class={`sb-faq ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-faq ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-faq-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-faq-title sb-type-h${level}`}

@@ -70,7 +70,7 @@ It exposes:
 - `createDefaultPage`, `createDefaultSettings`
 - `blockRegistry`, `getBlockSchema`, `BLOCK_TYPES`
 - `extractSeo`
-- `compileBlockCss`, `compileGlobalCss`
+- `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
   `GlobalSettings`, `StyleProps`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
 

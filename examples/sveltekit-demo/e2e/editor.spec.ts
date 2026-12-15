@@ -240,6 +240,27 @@ test.describe('Venezia Builder E2E', () => {
     expect(classes[1]).toContain('builder-block-text');
   });
 
+  test('applies visibility by device and CSS animation classes', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('tab', { name: 'Advanced' }).click();
+
+    await page.getByLabel('Hide on tablet').check();
+    await page.getByLabel('Animation').selectOption('fade-up');
+
+    const heading = page.locator('.builder-block-heading .sb-heading');
+    await expect(heading).toHaveClass(/sb-hide-tablet/);
+    await expect(heading).toHaveClass(/sb-anim-fade-up/);
+
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(heading).toBeHidden();
+
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    if (test.info().project.name !== 'mobile') {
+      await expect(heading).toBeVisible();
+    }
+  });
+
   test('inline edits heading, text and button on the canvas', async ({ page }) => {
     await page.goto('/');
 

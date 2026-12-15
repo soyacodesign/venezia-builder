@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   compileGlobalCss,
   compileBlockCss,
+  compileVisibilityCss,
   resolveColor,
   resolveFont,
   formatFontFamily,
@@ -331,5 +332,13 @@ describe('core/compiler/css', () => {
     expect(isSafeColorValue('rgb(0,0,0); } body{color:red} /*')).toBe(false);
     expect(isSafeColorValue('url(x)')).toBe(false);
     expect(isSafeColorValue('@import "x"')).toBe(false);
+  });
+
+  it('compileVisibilityCss uses the configured breakpoints', () => {
+    const css = compileVisibilityCss(baseSettings);
+    expect(css).toContain('@media (max-width: 768px)');
+    expect(css).toContain('.sb-hide-tablet');
+    expect(css).toContain('@media (max-width: 480px)');
+    expect(css).toContain('.sb-hide-mobile');
   });
 });

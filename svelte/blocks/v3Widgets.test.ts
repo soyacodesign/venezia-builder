@@ -24,6 +24,24 @@ describe('v3 widgets (SSR)', () => {
     expect(body).toContain('sb-heading');
   });
 
+  it('renderers apply visibility and animation classes from advanced props', () => {
+    const body = render(HeadingRenderer, {
+      props: {
+        id: 'widget-1',
+        content: { text: 'Hello' },
+        advanced: {
+          customClass: 'mine',
+          visibility: { hideOnTablet: true, hideOnMobile: true },
+          animation: 'fade-up',
+        },
+      },
+    }).body;
+    expect(body).toContain('mine');
+    expect(body).toContain('sb-hide-tablet');
+    expect(body).toContain('sb-hide-mobile');
+    expect(body).toContain('sb-anim-fade-up');
+  });
+
   it('text renders a paragraph', () => {
     const body = render(TextRenderer, {
       props: { id: 'widget-1', content: { text: 'Some copy' } },

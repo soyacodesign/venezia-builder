@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
-import { compileGlobalCss, compileBlockCss } from '../../core/compiler/css';
+import { compileGlobalCss, compileBlockCss, compileVisibilityCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { getPageBlockCss } from './blockCss';
@@ -26,6 +26,7 @@ export function renderPublishedPage(
   blockCss: string = getPageBlockCss(page),
 ): RenderResult {
   const globalCss = compileGlobalCss(settings);
+  const visibilityCss = compileVisibilityCss(settings);
 
   let compiledBlocksCss = '';
   let blocksHtml = '';
@@ -70,8 +71,8 @@ export function renderPublishedPage(
     }
   }
 
-  // Orden: :root global -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>)
-  const totalCss = [globalCss, blockCss.trim(), compiledBlocksCss.trim()]
+  // Orden: :root global -> visibilidad -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>)
+  const totalCss = [globalCss, visibilityCss, blockCss.trim(), compiledBlocksCss.trim()]
     .filter((part) => part.length > 0)
     .join('\n\n');
 

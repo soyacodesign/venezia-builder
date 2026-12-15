@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import type { ImageValue } from '../../../core/types/schema';
   import { resolveHeadingLevel } from '../headingLevel';
@@ -19,7 +20,7 @@
   const level = $derived(resolveHeadingLevel(content.headingLevel, 2));
 </script>
 
-<section {id} class={`sb-gallery ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}>
+<section {id} class={`sb-gallery ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
   <div class="sb-gallery-container">
     {#if content.title}
       <svelte:element this={`h${level}`} class={`sb-gallery-title sb-type-h${level}`}

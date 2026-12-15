@@ -165,6 +165,13 @@ export type MessageKey =
   | 'properties.shadow.custom'
   | 'properties.anchorId'
   | 'properties.customClass'
+  | 'properties.visibility'
+  | 'properties.hideOnTablet'
+  | 'properties.hideOnMobile'
+  | 'properties.animation'
+  | 'properties.animation.none'
+  | 'properties.animation.fadeUp'
+  | 'properties.animation.fadeIn'
   | 'properties.deleteBlock'
   | 'properties.containerHint'
   | 'blocks.hero.title'
@@ -414,6 +421,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.shadow.custom': 'Custom',
     'properties.anchorId': 'Anchor ID',
     'properties.customClass': 'Custom CSS Classes',
+    'properties.visibility': 'Visibility',
+    'properties.hideOnTablet': 'Hide on tablet',
+    'properties.hideOnMobile': 'Hide on mobile',
+    'properties.animation': 'Animation',
+    'properties.animation.none': 'None',
+    'properties.animation.fadeUp': 'Fade up',
+    'properties.animation.fadeIn': 'Fade in',
     'properties.deleteBlock': 'Delete Block',
     'properties.containerHint': 'With this container selected, add blocks from the palette.',
     'blocks.hero.title': 'Title',
@@ -661,6 +675,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.shadow.custom': 'Personalizada',
     'properties.anchorId': 'ID de Ancla',
     'properties.customClass': 'Clases CSS Personalizadas',
+    'properties.visibility': 'Visibilidad',
+    'properties.hideOnTablet': 'Ocultar en tablet',
+    'properties.hideOnMobile': 'Ocultar en móvil',
+    'properties.animation': 'Animación',
+    'properties.animation.none': 'Ninguna',
+    'properties.animation.fadeUp': 'Aparecer subiendo',
+    'properties.animation.fadeIn': 'Aparecer',
     'properties.deleteBlock': 'Eliminar Bloque',
     'properties.containerHint': 'Con este contenedor seleccionado, añade bloques desde la paleta.',
     'blocks.hero.title': 'Título',

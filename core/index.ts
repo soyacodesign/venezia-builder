@@ -10,7 +10,7 @@ export { createDefaultPage } from './page/defaultPage.js';
 export { createDefaultSettings } from './page/defaultSettings.js';
 export { blockRegistry, getBlockSchema } from './blocks/registry.js';
 export { extractSeo } from './seo/extractSeo.js';
-export { compileBlockCss, compileGlobalCss } from './compiler/css.js';
+export { compileBlockCss, compileGlobalCss, compileVisibilityCss } from './compiler/css.js';
 export {
   isVersionedStorageAdapter,
   type PageVersionInfo,

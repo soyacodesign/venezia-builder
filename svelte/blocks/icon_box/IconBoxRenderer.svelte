@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { advancedClasses } from '../advancedClasses';
   import type { StyleProps, AdvancedProps } from '../../../core/types';
   import { resolveHeadingLevel } from '../headingLevel';
   import { iconMap } from '../iconMap';
@@ -26,7 +27,7 @@
 
 <section
   {id}
-  class={`sb-icon_box sb-icon_box--${align} ${id ? `sb-${id}` : ''} ${advanced?.customClass ?? ''}`.trim()}
+  class={`sb-icon_box sb-icon_box--${align} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
 >
   <div class="sb-icon_box-container">
     <article class="sb-icon_box-card">
