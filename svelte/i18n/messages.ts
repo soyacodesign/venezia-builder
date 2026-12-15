@@ -67,6 +67,13 @@ export type MessageKey =
   | 'editor.panelLabel'
   | 'editor.panelBlock'
   | 'editor.panelSite'
+  | 'editor.panelLayers'
+  | 'navigator.title'
+  | 'navigator.tree'
+  | 'navigator.empty'
+  | 'navigator.actions'
+  | 'navigator.expand'
+  | 'navigator.collapse'
   | 'editor.collapsePanel'
   | 'editor.expandPanel'
   | 'spacing.link'
@@ -289,6 +296,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelLabel': 'Editor panel',
     'editor.panelBlock': 'Block',
     'editor.panelSite': 'Site',
+    'editor.panelLayers': 'Layers',
+    'navigator.title': 'Navigator',
+    'navigator.tree': 'Block tree',
+    'navigator.empty': 'No blocks yet. Add widgets from the Widgets tab.',
+    'navigator.actions': 'Selected block actions',
+    'navigator.expand': 'Expand {type}',
+    'navigator.collapse': 'Collapse {type}',
     'editor.collapsePanel': 'Collapse panel',
     'editor.expandPanel': 'Expand panel',
     'spacing.link': 'Link sides',
@@ -515,6 +529,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelLabel': 'Panel del editor',
     'editor.panelBlock': 'Bloque',
     'editor.panelSite': 'Sitio',
+    'editor.panelLayers': 'Capas',
+    'navigator.title': 'Navegador',
+    'navigator.tree': 'Árbol de bloques',
+    'navigator.empty': 'Todavía no hay bloques. Añade widgets desde la pestaña Widgets.',
+    'navigator.actions': 'Acciones del bloque seleccionado',
+    'navigator.expand': 'Expandir {type}',
+    'navigator.collapse': 'Colapsar {type}',
     'editor.collapsePanel': 'Colapsar panel',
     'editor.expandPanel': 'Expandir panel',
     'spacing.link': 'Enlazar lados',

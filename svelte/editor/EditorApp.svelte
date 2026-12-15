@@ -14,6 +14,7 @@
   import SeoPanel from './SeoPanel.svelte';
   import VersionsPanel from './VersionsPanel.svelte';
   import InsertPicker from './InsertPicker.svelte';
+  import NavigatorPanel from './NavigatorPanel.svelte';
   import {
     isVersionedStorageAdapter,
     type VersionedStorageAdapter,
@@ -35,7 +36,7 @@
   let versionsOpen = $state(false);
   let previewMode = $state(false);
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
-  let panelMode = $state<'widgets' | 'properties' | 'settings'>('widgets');
+  let panelMode = $state<'widgets' | 'properties' | 'settings' | 'navigator'>('widgets');
   let panelCollapsed = $state(false);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
@@ -310,6 +311,15 @@
           </button>
           <button
             type="button"
+            class="editor-panel-tab"
+            class:is-active={panelMode === 'navigator'}
+            aria-pressed={panelMode === 'navigator'}
+            onclick={() => (panelMode = 'navigator')}
+          >
+            {t('editor.panelLayers')}
+          </button>
+          <button
+            type="button"
             class="editor-panel-collapse"
             aria-label={t('editor.collapsePanel')}
             title={t('editor.collapsePanel')}
@@ -338,6 +348,9 @@
               settings={store.settings}
               onchange={(updated) => store.updateSettings(updated)}
             />
+          </div>
+          <div class="editor-panel-pane" hidden={panelMode !== 'navigator'}>
+            <NavigatorPanel {store} />
           </div>
         </div>
       </aside>

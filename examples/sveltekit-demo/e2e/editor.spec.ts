@@ -204,6 +204,28 @@ test.describe('Venezia Builder E2E', () => {
     expect(classes[1]).toContain('builder-block-text');
   });
 
+  test('navigator shows nested layers and selects, duplicates and collapses nodes', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('button', { name: 'Layers', exact: true }).click();
+
+    const navigator = page.locator('.navigator');
+    await expect(navigator.getByRole('heading', { name: 'Navigator' })).toBeVisible();
+    await expect(navigator.locator('.navigator-select', { hasText: 'Container' })).toBeVisible();
+    await expect(navigator.locator('.navigator-select', { hasText: 'Heading' })).toBeVisible();
+
+    await navigator.locator('.navigator-select', { hasText: 'Heading' }).click();
+    await navigator.getByRole('button', { name: 'Duplicate Heading block' }).click();
+    await expect(navigator.locator('.navigator-select', { hasText: 'Heading' })).toHaveCount(2);
+
+    await navigator.getByRole('button', { name: 'Collapse Container' }).click();
+    await expect(navigator.locator('.navigator-select', { hasText: 'Heading' })).toHaveCount(0);
+  });
+
   test('preview mode hides editor chrome and exits with Escape', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');
