@@ -10,6 +10,14 @@ export { createDefaultPage } from './page/defaultPage.js';
 export { createDefaultSettings } from './page/defaultSettings.js';
 export { blockRegistry, getBlockSchema } from './blocks/registry.js';
 export { extractSeo } from './seo/extractSeo.js';
+export {
+  diffPageVersions,
+  valuesEqual,
+  type PageDiff,
+  type PageBlockDiff,
+  type PageBlockChangeKind,
+  type PageDiffArea,
+} from './history/pageDiff.js';
 export { compileBlockCss, compileGlobalCss, compileVisibilityCss } from './compiler/css.js';
 export {
   isVersionedStorageAdapter,

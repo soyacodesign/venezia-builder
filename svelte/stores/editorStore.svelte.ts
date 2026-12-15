@@ -14,6 +14,7 @@ import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss, compileVisibilityCss } from '../../core/compiler/css';
 import { extractSeo } from '../../core/seo/extractSeo';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
+import { diffPageVersions, type PageDiff } from '../../core/history/pageDiff';
 import { SvelteDate } from 'svelte/reactivity';
 import type { SeoResult } from '../../core/types/seo';
 import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
@@ -784,6 +785,18 @@ export class EditorStore {
     } catch (err: unknown) {
       this.recordError(err, 'Unknown restore error');
       return false;
+    }
+  }
+
+  async compareVersion(adapter: VersionedStorageAdapter, id: string): Promise<PageDiff | null> {
+    if (!adapter.loadVersion) return null;
+    try {
+      const data = await adapter.loadVersion(id);
+      if (!data) return null;
+      return diffPageVersions(validatePage(data), this.currentPage);
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown compare error');
+      return null;
     }
   }
 

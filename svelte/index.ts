@@ -54,6 +54,14 @@ export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';
 export { validatePage } from '../core/validators/validatePage';
 export { extractSeo } from '../core/seo/extractSeo';
+export {
+  diffPageVersions,
+  valuesEqual,
+  type PageDiff,
+  type PageBlockDiff,
+  type PageBlockChangeKind,
+  type PageDiffArea,
+} from '../core/history/pageDiff';
 export * from '../core/types';
 export {
   isVersionedStorageAdapter,

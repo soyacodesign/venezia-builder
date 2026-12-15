@@ -19,7 +19,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - `save(adapter)`: Valida la página actual antes de guardar (`validatePage`). Si la validación falla, no toca el adapter y marca `lastError`.
 - `saveDraft(adapter)`: Guarda un borrador en adapters que implementan `VersionedStorageAdapter`.
 - `publish(adapter)`: Publica y, si el adapter lo soporta, crea una versión persistente.
-- `loadVersions(adapter)` / `restoreVersion(adapter, id)`: Historial de versiones publicado.
+- `loadVersions(adapter)` / `restoreVersion(adapter, id)` / `compareVersion(adapter, id)`: Historial de versiones publicado y comparación con la página actual sin mutar el estado.
 - `applyTemplate(page)`: Valida y aplica una plantilla, dejando un paso de undo.
 - `updateSeo(patch)`: Actualiza metadatos SEO y Open Graph.
 - `load(adapter)`: Carga y asigna el resultado validado `this.currentPage = validatePage(data)`, garantizando integridad estructural contra payloads manipulados.
@@ -63,7 +63,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Plantillas personalizadas e IO**: guardar la página actual como plantilla con nombre, eliminar plantillas personalizadas, exportar la página a `venezia-page.json` e importar JSON validado para aplicarlo al editor. Los errores de validación se muestran en la propia galería.
 - **Aplicar plantilla**: `EditorStore.applyTemplate(page)` valida y sustituye la página actual, registrando un paso de undo.
 - **Autosave**: `EditorApp` guarda un borrador con debounce (1,5 s) cuando el adapter implementa `saveDraft`; el botón de borrador sigue disponible para guardado manual.
-- **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas por defecto; la retención es configurable con `maxVersions` (1–100). El panel `VersionsPanel.svelte` muestra el tamaño actual de la página, el número de bloques de cada versión, permite abrir el borrador, restaurar o eliminar versiones concretas.
+- **Versiones**: `LocalStorageAdapter` mantiene las últimas 20 versiones publicadas por defecto; la retención es configurable con `maxVersions` (1–100). El panel `VersionsPanel.svelte` muestra el tamaño actual de la página, el número de bloques de cada versión, permite abrir el borrador, restaurar o eliminar versiones concretas y comparar la página actual con una versión publicada. El diff lista bloques añadidos, eliminados, modificados o movidos, las áreas afectadas (contenido con campos por nombre, estilos, responsive, avanzado, orden, tipo) y si cambiaron SEO o los ajustes del sitio; se calcula con `diffPageVersions()` sin modificar la página ni el historial.
 - **Publicar vs borrador**: publicar escribe la página principal y crea la versión; el borrador vive en una clave separada. El despliegue estático sigue siendo responsabilidad del consumidor.
 
 ## 10. Vista previa SEO

@@ -438,6 +438,44 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks).toHaveLength(1);
   });
 
+  it('compares a version with the current page without mutating editor state', async () => {
+    const adapter = new MockVersionedAdapter();
+    const versionPage = createDefaultPage(createDefaultSettings());
+    versionPage.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+    });
+    adapter.versionPage = versionPage;
+
+    const currentPage = structuredClone(versionPage);
+    currentPage.blocks[0]!.content.title = 'Changed title';
+    currentPage.blocks.push({
+      id: 'text_1',
+      type: 'text',
+      content: { text: 'Added paragraph' },
+    });
+    const store = new EditorStore(currentPage);
+    const before = structuredClone(store.currentPage);
+
+    const diff = await store.compareVersion(adapter, 'v1');
+
+    expect(diff).not.toBeNull();
+    expect(diff?.modified).toBe(1);
+    expect(diff?.added).toBe(1);
+    expect(diff?.blocks[0]?.contentFields).toEqual(['title']);
+    expect(diff?.blocks[1]?.kind).toBe('added');
+    expect(store.currentPage).toEqual(before);
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('returns null when comparing a missing version', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+
+    await expect(store.compareVersion(adapter, 'missing')).resolves.toBeNull();
+  });
+
   it('deletes a published version and refreshes the version list', async () => {
     const store = new EditorStore();
     const adapter = new MockVersionedAdapter();

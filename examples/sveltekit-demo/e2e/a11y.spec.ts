@@ -90,4 +90,18 @@ test.describe('Venezia Builder a11y', () => {
     await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
     await expectNoViolations(page);
   });
+
+  test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Changed title');
+
+    await page.getByRole('button', { name: 'History' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
+    await dialog.getByRole('button', { name: 'Compare', exact: true }).click();
+    await expect(dialog.getByText('Modified: 1')).toBeVisible();
+    await expectNoViolations(page);
+  });
 });

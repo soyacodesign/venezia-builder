@@ -1,8 +1,11 @@
 <script lang="ts">
   import type { EditorStore } from '../stores/editorStore.svelte';
   import type { VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
+  import type { PageBlockDiff, PageDiff } from '../../core/history/pageDiff';
   import { flattenBlocks } from '../../core/page/flattenBlocks';
+  import { getBlockSchema } from '../../core/blocks/registry';
   import { getLocale, t } from '../i18n';
+  import { translateBlockLabel, translatePropertyLabel } from '../i18n/schemaLabels';
 
   interface Props {
     open: boolean;
@@ -14,6 +17,10 @@
   let { open, store, adapter, onclose }: Props = $props();
   const uid = $props.id();
   let draftExists = $state(false);
+  let compareId = $state<string | null>(null);
+  let compareDiff = $state<PageDiff | null>(null);
+  let compareError = $state<string | null>(null);
+  let isComparing = $state(false);
   const currentBlockCount = $derived(flattenBlocks(store.currentPage.blocks).length);
 
   $effect(() => {
@@ -45,22 +52,111 @@
     }
   }
 
+  function clearCompare(): void {
+    compareId = null;
+    compareDiff = null;
+    compareError = null;
+    isComparing = false;
+  }
+
+  async function toggleCompare(id: string): Promise<void> {
+    if (compareId === id) {
+      clearCompare();
+      return;
+    }
+    compareId = id;
+    compareDiff = null;
+    compareError = null;
+    isComparing = true;
+    const diff = await store.compareVersion(adapter, id);
+    if (compareId !== id) return;
+    if (diff) {
+      compareDiff = diff;
+    } else {
+      compareError = t('versions.compareError');
+    }
+    isComparing = false;
+  }
+
+  function kindLabel(kind: PageBlockDiff['kind']): string {
+    switch (kind) {
+      case 'added':
+        return t('versions.diffKind.added');
+      case 'removed':
+        return t('versions.diffKind.removed');
+      case 'modified':
+        return t('versions.diffKind.modified');
+      case 'moved':
+        return t('versions.diffKind.moved');
+    }
+  }
+
+  function areaLabel(area: PageBlockDiff['areas'][number]): string {
+    switch (area) {
+      case 'type':
+        return t('versions.diffArea.type');
+      case 'content':
+        return t('versions.diffArea.content');
+      case 'styles':
+        return t('versions.diffArea.styles');
+      case 'responsive':
+        return t('versions.diffArea.responsive');
+      case 'advanced':
+        return t('versions.diffArea.advanced');
+      case 'order':
+        return t('versions.diffArea.order');
+    }
+  }
+
+  function blockLabel(type: string): string {
+    return translateBlockLabel(getBlockSchema(type)?.label ?? type);
+  }
+
+  function contentFieldLabel(type: string, field: string): string {
+    const property = getBlockSchema(type)?.properties.find((candidate) => candidate.name === field);
+    return translatePropertyLabel(property?.label ?? field);
+  }
+
+  function detailLabels(item: PageBlockDiff): string[] {
+    const labels: string[] = [];
+    for (const area of item.areas) {
+      if (area === 'content' && item.contentFields.length > 0) {
+        labels.push(
+          t('versions.diffContentFields', {
+            fields: item.contentFields
+              .map((field) => contentFieldLabel(item.type, field))
+              .join(', '),
+          }),
+        );
+      } else {
+        labels.push(areaLabel(area));
+      }
+    }
+    return labels;
+  }
+
+  function closePanel(): void {
+    clearCompare();
+    onclose();
+  }
+
   async function openDraft(): Promise<void> {
-    if (await store.loadDraft(adapter)) onclose();
+    if (await store.loadDraft(adapter)) closePanel();
   }
 
   async function restore(id: string): Promise<void> {
-    if (await store.restoreVersion(adapter, id)) onclose();
+    if (await store.restoreVersion(adapter, id)) closePanel();
   }
 
   async function removeVersion(id: string): Promise<void> {
+    if (compareId === id) clearCompare();
     await store.deleteVersion(adapter, id);
   }
 </script>
 
 <svelte:window
   onkeydown={(event) => {
-    if (open && event.key === 'Escape') onclose();
+    if (open && event.key === 'Escape') closePanel();
   }}
 />
 
@@ -70,7 +166,7 @@
       type="button"
       class="versions-backdrop"
       aria-label={t('versions.close')}
-      onclick={onclose}
+      onclick={closePanel}
     ></button>
     <div class="versions-dialog" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
       <header class="versions-header">
@@ -79,7 +175,7 @@
           type="button"
           class="versions-close"
           aria-label={t('versions.close')}
-          onclick={onclose}
+          onclick={closePanel}
         >
           ×
         </button>
@@ -113,37 +209,118 @@
         <p class="versions-empty">{t('versions.empty')}</p>
       {:else}
         <ul class="versions-list">
-          {#each store.versions as version (version.id)}
+          {#each store.versions as version, index (version.id)}
             <li class="versions-item">
-              <div>
-                <p class="versions-date">{formatDate(version.createdAt)}</p>
-                <p class="versions-status">{t('versions.statusPublished')}</p>
-                {#if version.blockCount !== undefined}
-                  <p class="versions-status">
-                    {t('versions.blocks', { count: version.blockCount })}
-                  </p>
-                {/if}
-              </div>
-              <div class="versions-actions">
-                <button
-                  type="button"
-                  class="versions-secondary"
-                  onclick={() => restore(version.id)}
-                >
-                  {t('versions.restore')}
-                </button>
-                {#if adapter.deleteVersion}
+              <div class="versions-item-main">
+                <div>
+                  <p class="versions-date">{formatDate(version.createdAt)}</p>
+                  <p class="versions-status">{t('versions.statusPublished')}</p>
+                  {#if version.blockCount !== undefined}
+                    <p class="versions-status">
+                      {t('versions.blocks', { count: version.blockCount })}
+                    </p>
+                  {/if}
+                </div>
+                <div class="versions-actions">
+                  {#if adapter.loadVersion}
+                    <button
+                      type="button"
+                      class="versions-secondary"
+                      aria-expanded={compareId === version.id}
+                      aria-controls={`${uid}-diff-${index}`}
+                      onclick={() => toggleCompare(version.id)}
+                    >
+                      {compareId === version.id ? t('versions.hideDiff') : t('versions.compare')}
+                    </button>
+                  {/if}
                   <button
                     type="button"
-                    class="versions-danger"
-                    aria-label={t('versions.delete', { date: formatDate(version.createdAt) })}
-                    title={t('versions.delete', { date: formatDate(version.createdAt) })}
-                    onclick={() => removeVersion(version.id)}
+                    class="versions-secondary"
+                    onclick={() => restore(version.id)}
                   >
-                    ×
+                    {t('versions.restore')}
                   </button>
-                {/if}
+                  {#if adapter.deleteVersion}
+                    <button
+                      type="button"
+                      class="versions-danger"
+                      aria-label={t('versions.delete', { date: formatDate(version.createdAt) })}
+                      title={t('versions.delete', { date: formatDate(version.createdAt) })}
+                      onclick={() => removeVersion(version.id)}
+                    >
+                      ×
+                    </button>
+                  {/if}
+                </div>
               </div>
+
+              {#if compareId === version.id}
+                <div class="versions-diff" id={`${uid}-diff-${index}`} aria-live="polite">
+                  {#if isComparing}
+                    <p class="versions-diff-status">{t('versions.comparing')}</p>
+                  {:else if compareError}
+                    <p class="versions-diff-error" role="alert">{compareError}</p>
+                  {:else if compareDiff}
+                    {#if !compareDiff.hasChanges}
+                      <p class="versions-diff-empty">{t('versions.noChanges')}</p>
+                    {:else}
+                      <div class="versions-diff-summary">
+                        {#if compareDiff.added > 0}
+                          <span class="versions-diff-chip versions-diff-chip--added">
+                            {t('versions.diffAdded', { count: compareDiff.added })}
+                          </span>
+                        {/if}
+                        {#if compareDiff.removed > 0}
+                          <span class="versions-diff-chip versions-diff-chip--removed">
+                            {t('versions.diffRemoved', { count: compareDiff.removed })}
+                          </span>
+                        {/if}
+                        {#if compareDiff.modified > 0}
+                          <span class="versions-diff-chip versions-diff-chip--modified">
+                            {t('versions.diffModified', { count: compareDiff.modified })}
+                          </span>
+                        {/if}
+                        {#if compareDiff.moved > 0}
+                          <span class="versions-diff-chip versions-diff-chip--moved">
+                            {t('versions.diffMoved', { count: compareDiff.moved })}
+                          </span>
+                        {/if}
+                      </div>
+
+                      {#if compareDiff.blocks.length > 0}
+                        <ul class="versions-diff-list">
+                          {#each compareDiff.blocks as item (item.id + ':' + item.kind)}
+                            {@const details = detailLabels(item)}
+                            <li class={`versions-diff-item versions-diff-item--${item.kind}`}>
+                              <div class="versions-diff-item-head">
+                                <span class={`versions-diff-kind versions-diff-kind--${item.kind}`}>
+                                  {kindLabel(item.kind)}
+                                </span>
+                                <span class="versions-diff-block">{blockLabel(item.type)}</span>
+                                <code class="versions-diff-id">#{item.id}</code>
+                              </div>
+                              {#if details.length > 0}
+                                <p class="versions-diff-details">{details.join(' · ')}</p>
+                              {/if}
+                            </li>
+                          {/each}
+                        </ul>
+                      {/if}
+
+                      {#if compareDiff.seoChanged || compareDiff.settingsChanged}
+                        <p class="versions-diff-extra">
+                          {#if compareDiff.seoChanged}
+                            <span class="versions-diff-chip">{t('versions.diffSeo')}</span>
+                          {/if}
+                          {#if compareDiff.settingsChanged}
+                            <span class="versions-diff-chip">{t('versions.diffSettings')}</span>
+                          {/if}
+                        </p>
+                      {/if}
+                    {/if}
+                  {/if}
+                </div>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -248,12 +425,18 @@
 
   .versions-item {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
     padding: 0.75rem;
     border: 1px solid #e2e8f0;
     border-radius: 0.375rem;
+  }
+
+  .versions-item-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
   .versions-date {
@@ -276,7 +459,9 @@
 
   .versions-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.375rem;
     flex-shrink: 0;
   }
@@ -307,6 +492,148 @@
     cursor: pointer;
   }
 
+  .versions-diff {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .versions-diff-status,
+  .versions-diff-empty {
+    margin: 0;
+    color: #475569;
+    font-size: 0.8125rem;
+  }
+
+  .versions-diff-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .versions-diff-summary,
+  .versions-diff-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+  }
+
+  .versions-diff-chip {
+    display: inline-flex;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .versions-diff-chip--added {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .versions-diff-chip--removed {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .versions-diff-chip--modified {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .versions-diff-chip--moved {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .versions-diff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .versions-diff-item {
+    padding: 0.5rem 0.625rem;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #94a3b8;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+  }
+
+  .versions-diff-item--added {
+    border-left-color: #16a34a;
+  }
+
+  .versions-diff-item--removed {
+    border-left-color: #dc2626;
+  }
+
+  .versions-diff-item--modified {
+    border-left-color: #d97706;
+  }
+
+  .versions-diff-item--moved {
+    border-left-color: #2563eb;
+  }
+
+  .versions-diff-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+
+  .versions-diff-kind {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .versions-diff-kind--added {
+    color: #166534;
+  }
+
+  .versions-diff-kind--removed {
+    color: #991b1b;
+  }
+
+  .versions-diff-kind--modified {
+    color: #92400e;
+  }
+
+  .versions-diff-kind--moved {
+    color: #1e40af;
+  }
+
+  .versions-diff-block {
+    color: #0f172a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .versions-diff-id {
+    color: #475569;
+    font-size: 0.75rem;
+  }
+
+  .versions-diff-details {
+    margin: 0.25rem 0 0;
+    color: #475569;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
   .versions-empty {
     margin: 0;
     padding: 1rem;
@@ -325,9 +652,13 @@
 
   @media (max-width: 640px) {
     .versions-draft,
-    .versions-item {
+    .versions-item-main {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .versions-actions {
+      justify-content: flex-start;
     }
   }
 </style>

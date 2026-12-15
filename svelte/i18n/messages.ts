@@ -143,6 +143,28 @@ export type MessageKey =
   | 'versions.empty'
   | 'versions.restore'
   | 'versions.note'
+  | 'versions.compare'
+  | 'versions.hideDiff'
+  | 'versions.comparing'
+  | 'versions.compareError'
+  | 'versions.noChanges'
+  | 'versions.diffAdded'
+  | 'versions.diffRemoved'
+  | 'versions.diffModified'
+  | 'versions.diffMoved'
+  | 'versions.diffKind.added'
+  | 'versions.diffKind.removed'
+  | 'versions.diffKind.modified'
+  | 'versions.diffKind.moved'
+  | 'versions.diffArea.type'
+  | 'versions.diffArea.content'
+  | 'versions.diffArea.styles'
+  | 'versions.diffArea.responsive'
+  | 'versions.diffArea.advanced'
+  | 'versions.diffArea.order'
+  | 'versions.diffContentFields'
+  | 'versions.diffSeo'
+  | 'versions.diffSettings'
   | 'properties.panelLabel'
   | 'properties.selectBlock'
   | 'properties.tabs.content'
@@ -408,6 +430,28 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.restore': 'Restore',
     'versions.note':
       'Restoring loads the version into the editor. Publish it to make it the current page.',
+    'versions.compare': 'Compare',
+    'versions.hideDiff': 'Hide diff',
+    'versions.comparing': 'Comparing version…',
+    'versions.compareError': 'Could not compare this version.',
+    'versions.noChanges': 'No changes compared to the current page.',
+    'versions.diffAdded': 'Added: {count}',
+    'versions.diffRemoved': 'Removed: {count}',
+    'versions.diffModified': 'Modified: {count}',
+    'versions.diffMoved': 'Moved: {count}',
+    'versions.diffKind.added': 'Added',
+    'versions.diffKind.removed': 'Removed',
+    'versions.diffKind.modified': 'Modified',
+    'versions.diffKind.moved': 'Moved',
+    'versions.diffArea.type': 'Block type',
+    'versions.diffArea.content': 'Content',
+    'versions.diffArea.styles': 'Styles',
+    'versions.diffArea.responsive': 'Responsive',
+    'versions.diffArea.advanced': 'Advanced',
+    'versions.diffArea.order': 'Order',
+    'versions.diffContentFields': 'Content: {fields}',
+    'versions.diffSeo': 'SEO changed',
+    'versions.diffSettings': 'Site settings changed',
     'properties.panelLabel': 'Properties Panel',
     'properties.selectBlock': 'Select a block to edit its properties',
     'properties.tabs.content': 'Content',
@@ -671,6 +715,28 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.restore': 'Restaurar',
     'versions.note':
       'Restaurar carga la versión en el editor. Publícala para convertirla en la página actual.',
+    'versions.compare': 'Comparar',
+    'versions.hideDiff': 'Ocultar diff',
+    'versions.comparing': 'Comparando versión…',
+    'versions.compareError': 'No se pudo comparar esta versión.',
+    'versions.noChanges': 'Sin cambios respecto a la página actual.',
+    'versions.diffAdded': 'Añadidos: {count}',
+    'versions.diffRemoved': 'Eliminados: {count}',
+    'versions.diffModified': 'Modificados: {count}',
+    'versions.diffMoved': 'Movidos: {count}',
+    'versions.diffKind.added': 'Añadido',
+    'versions.diffKind.removed': 'Eliminado',
+    'versions.diffKind.modified': 'Modificado',
+    'versions.diffKind.moved': 'Movido',
+    'versions.diffArea.type': 'Tipo de bloque',
+    'versions.diffArea.content': 'Contenido',
+    'versions.diffArea.styles': 'Estilos',
+    'versions.diffArea.responsive': 'Responsive',
+    'versions.diffArea.advanced': 'Avanzado',
+    'versions.diffArea.order': 'Orden',
+    'versions.diffContentFields': 'Contenido: {fields}',
+    'versions.diffSeo': 'SEO modificado',
+    'versions.diffSettings': 'Ajustes del sitio modificados',
     'properties.panelLabel': 'Panel de Propiedades',
     'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
     'properties.tabs.content': 'Contenido',

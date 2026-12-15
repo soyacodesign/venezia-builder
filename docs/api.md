@@ -21,6 +21,13 @@ Creates a clean default page with `schemaVersion: 1` and an empty block list.
 
 Returns the default colors, fonts, typography presets and responsive layout.
 
+### `diffPageVersions(base: SavedPage, current: SavedPage): PageDiff`
+
+Compares a published version (`base`) with the current page. Returns changed
+blocks (`added`, `removed`, `modified`, `moved`), affected areas (`type`,
+`content`, `styles`, `responsive`, `advanced`, `order`), changed content field
+names, and `seoChanged` / `settingsChanged` flags. It never mutates either page.
+
 ### `blockRenderers`
 
 Map of block type to Svelte renderer component. Renderers accept `id`, `content`, `styles` and `advanced`.
@@ -70,6 +77,8 @@ It exposes:
 - `createDefaultPage`, `createDefaultSettings`
 - `blockRegistry`, `getBlockSchema`, `BLOCK_TYPES`
 - `extractSeo`
+- `diffPageVersions`, `valuesEqual`, and diff types (`PageDiff`, `PageBlockDiff`,
+  `PageBlockChangeKind`, `PageDiffArea`)
 - `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
   `GlobalSettings`, `StyleProps`, `HoverStyleProps`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
@@ -107,8 +116,9 @@ Svelte 5 runes-powered store:
 - `save(adapter)` validates before saving; `load(adapter)` validates on load.
 - `saveDraft(adapter)`, `publish(adapter)`, `loadDraft(adapter)` — draft and
   publish flow for versioned adapters.
-- `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)` — persistent
-  published history.
+- `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
+  `compareVersion(adapter, id)` — persistent published history and read-only
+  diff against the current page.
 - `applyTemplate(page)` — validates and loads a starter template as the current
   page, with undo support.
 - `updateSeo(patch)` — updates title, description, canonical, language and Open
@@ -170,8 +180,8 @@ interface VersionedStorageAdapter extends StorageAdapter {
   `maxVersions`, 1–100).
 
 `PageVersionInfo` includes `id`, `createdAt`, `status`, optional `label` and
-`blockCount`. The version panel shows the current page size and lets you restore
-or delete individual versions.
+`blockCount`. The version panel shows the current page size and lets you compare,
+restore or delete individual versions.
 
 Other adapters can implement the same optional methods. `EditorApp` only shows
 draft/history controls when it detects a versioned adapter; otherwise

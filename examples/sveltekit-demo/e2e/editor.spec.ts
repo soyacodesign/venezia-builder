@@ -176,6 +176,37 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog.getByText('No published versions yet.')).toBeVisible();
   });
 
+  test('compares the current page with a published version in history', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Changed hero title');
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Text block/i }).click();
+
+    await page.getByRole('button', { name: 'History' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
+    await expect(dialog).toBeVisible();
+
+    const compareButton = dialog.getByRole('button', { name: 'Compare', exact: true });
+    await expect(compareButton).toHaveAttribute('aria-expanded', 'false');
+    await compareButton.click();
+    const hideDiffButton = dialog.getByRole('button', { name: 'Hide diff', exact: true });
+    await expect(hideDiffButton).toHaveAttribute('aria-expanded', 'true');
+
+    await expect(dialog.getByText('Added: 1')).toBeVisible();
+    await expect(dialog.getByText('Modified: 1')).toBeVisible();
+    await expect(dialog.locator('.versions-diff-item--added')).toContainText('Text');
+    const modified = dialog.locator('.versions-diff-item--modified');
+    await expect(modified).toContainText('Hero');
+    await expect(modified).toContainText('Content: Title');
+
+    await hideDiffButton.click();
+    await expect(dialog.locator('.versions-diff')).toHaveCount(0);
+  });
+
   test('inserts blocks at exact positions with the plus button', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');
