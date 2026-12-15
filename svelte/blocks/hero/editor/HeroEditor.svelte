@@ -104,22 +104,22 @@
   .form-group {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
 
   .form-label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #334155;
+    color: #475569;
   }
 
   .form-control {
     width: 100%;
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     box-sizing: border-box;
     font-family: inherit;
   }
@@ -144,5 +144,22 @@
   .form-control[aria-invalid='true'] {
     border-color: #dc2626;
     background: #fef2f2;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .form-group {
+      gap: 0.375rem;
+    }
+
+    .form-label {
+      font-size: 0.8125rem;
+      color: #334155;
+    }
+
+    .form-control {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
   }
 </style>

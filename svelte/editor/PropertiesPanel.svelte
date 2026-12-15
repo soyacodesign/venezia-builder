@@ -501,16 +501,16 @@
   }
 
   .properties-panel__body {
-    padding: 1rem;
+    padding: 0.75rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .properties-panel__section {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .form-group {
@@ -520,17 +520,18 @@
   }
 
   .form-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   .form-input {
-    min-height: 44px;
-    padding: 0.375rem 0.5rem;
-    font-size: 0.875rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #d1d5db;
     border-radius: 0.25rem;
+    font: inherit;
+    font-size: 0.8125rem;
   }
 
   .style-mode {
@@ -544,13 +545,13 @@
   }
 
   .style-mode__btn {
-    min-height: 44px;
+    min-height: 32px;
     border: none;
     border-radius: 0.25rem;
     background: transparent;
     color: #475569;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -567,16 +568,16 @@
   .style-fieldset {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin: 0;
-    padding: 0.75rem;
+    padding: 0.625rem;
     border: 1px solid #e2e8f0;
     border-radius: 0.375rem;
   }
 
   .style-fieldset legend {
     padding: 0 0.25rem;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #334155;
   }
@@ -585,9 +586,9 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 44px;
+    min-height: 36px;
     color: #374151;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     cursor: pointer;
   }
 
@@ -597,12 +598,13 @@
   }
 
   .properties-panel__btn-secondary {
-    min-height: 44px;
+    min-height: 36px;
     padding: 0.375rem 0.75rem;
     border: 1px solid #cbd5e1;
     border-radius: 0.25rem;
     background: #ffffff;
     color: #334155;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -612,13 +614,14 @@
   }
 
   .properties-panel__btn-delete {
-    margin-top: 1rem;
-    min-height: 44px;
+    margin-top: 0.5rem;
+    min-height: 36px;
     background: #b91c1c;
     color: #ffffff;
     border: none;
     border-radius: 0.25rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
     cursor: pointer;
   }
 
@@ -640,7 +643,7 @@
   .properties-panel__hint {
     margin: 0;
     color: #475569;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     line-height: 1.5;
   }
 
@@ -655,6 +658,60 @@
       border-left: none;
       border-top: 1px solid #e2e8f0;
       overflow-y: visible;
+    }
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .properties-panel__body {
+      padding: 1rem;
+      gap: 1rem;
+    }
+
+    .properties-panel__section {
+      gap: 1rem;
+    }
+
+    .form-label {
+      font-size: 0.8125rem;
+    }
+
+    .form-input {
+      min-height: 44px;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .style-mode__btn {
+      min-height: 44px;
+      font-size: 0.8125rem;
+    }
+
+    .style-fieldset {
+      gap: 0.75rem;
+      padding: 0.75rem;
+    }
+
+    .style-fieldset legend {
+      font-size: 0.8125rem;
+    }
+
+    .checkbox-field {
+      min-height: 44px;
+      font-size: 0.8125rem;
+    }
+
+    .properties-panel__btn-secondary,
+    .properties-panel__btn-delete {
+      min-height: 44px;
+      font-size: 0.8125rem;
+    }
+
+    .properties-panel__btn-delete {
+      margin-top: 1rem;
+    }
+
+    .properties-panel__hint {
+      font-size: 0.8125rem;
     }
   }
 </style>

@@ -107,7 +107,7 @@
   .repeater-control {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .repeater-control__header {
@@ -117,15 +117,15 @@
   }
 
   .repeater-control__label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   .repeater-control__btn-add {
-    min-height: 44px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.8125rem;
+    min-height: 32px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
     background: #2563eb;
     color: #fff;
     border: none;
@@ -154,7 +154,7 @@
     border: 1px solid #e5e7eb;
     border-radius: 0.375rem;
     background: #f9fafb;
-    padding: 0.5rem;
+    padding: 0.375rem;
   }
 
   .repeater-control__item-header {
@@ -164,9 +164,9 @@
   }
 
   .repeater-control__item-title {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #4b5563;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   .repeater-control__item-actions {
@@ -175,8 +175,8 @@
   }
 
   .repeater-control__btn-action {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 32px;
+    min-height: 32px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -185,7 +185,7 @@
     background: #fff;
     color: #374151;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
   .repeater-control__btn-action:disabled {
@@ -202,8 +202,45 @@
   }
 
   .repeater-control__item-content {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
+    margin-top: 0.375rem;
+    padding-top: 0.375rem;
     border-top: 1px dashed #e5e7eb;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .repeater-control {
+      gap: 0.5rem;
+    }
+
+    .repeater-control__label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .repeater-control__btn-add {
+      min-height: 44px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .repeater-control__item {
+      padding: 0.5rem;
+    }
+
+    .repeater-control__item-title {
+      font-size: 0.8125rem;
+    }
+
+    .repeater-control__btn-action {
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 0.875rem;
+    }
+
+    .repeater-control__item-content {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+    }
   }
 </style>

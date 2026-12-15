@@ -101,25 +101,25 @@
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .control-label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #334155;
+    color: #475569;
   }
 
   .border-fields-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1.2fr;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .field-col {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
   }
 
   .field-sublabel {
@@ -128,16 +128,47 @@
   }
 
   .touch-target {
-    min-height: 44px;
+    min-height: 32px;
     box-sizing: border-box;
   }
 
   .form-input,
   .form-select {
     width: 100%;
-    padding: 0.4rem;
+    min-height: 32px;
+    padding: 0.25rem 0.375rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .control-group {
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+    }
+
+    .border-fields-grid {
+      gap: 0.5rem;
+    }
+
+    .field-col {
+      gap: 0.25rem;
+    }
+
+    .touch-target,
+    .form-input,
+    .form-select {
+      min-height: 44px;
+    }
+
+    .form-input,
+    .form-select {
+      padding: 0.4rem;
+      font-size: 0.8125rem;
+    }
   }
 </style>

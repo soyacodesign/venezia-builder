@@ -113,7 +113,7 @@
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .control-header {
@@ -124,17 +124,17 @@
   }
 
   .control-label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #334155;
+    color: #475569;
   }
 
   .link-sides {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     border: 1px solid #cbd5e1;
     border-radius: 0.25rem;
     background: #ffffff;
@@ -155,13 +155,13 @@
   .spacing-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
 
   .spacing-field {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
     align-items: center;
   }
 
@@ -172,16 +172,50 @@
   }
 
   .touch-target {
-    min-height: 44px;
+    min-height: 32px;
     box-sizing: border-box;
   }
 
   .form-input {
     width: 100%;
-    padding: 0.375rem;
+    min-height: 32px;
+    padding: 0.25rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     text-align: center;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .control-group {
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+    }
+
+    .link-sides {
+      width: 44px;
+      height: 44px;
+    }
+
+    .spacing-grid {
+      gap: 0.375rem;
+    }
+
+    .field-sublabel {
+      font-size: 0.75rem;
+    }
+
+    .touch-target,
+    .form-input {
+      min-height: 44px;
+    }
+
+    .form-input {
+      padding: 0.375rem;
+      font-size: 0.8125rem;
+    }
   }
 </style>

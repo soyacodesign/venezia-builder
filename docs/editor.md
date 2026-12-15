@@ -25,7 +25,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - `load(adapter)`: Carga y asigna el resultado validado `this.currentPage = validatePage(data)`, garantizando integridad estructural contra payloads manipulados.
 
 ## 4. Accesibilidad y Estándares WCAG AA
-- El panel `SiteSettingsPanel.svelte` y el kit de controles cumplen con el estándar WCAG AA de área táctil mínima ($44 \times 44$ px) para botones, selectores e inputs interactivos.
+- El panel `SiteSettingsPanel.svelte` y el kit de controles usan densidad compacta en escritorio (controles de ~32 px de alto) y restauran objetivos táctiles de $44 \times 44$ px en `@media (max-width: 1024px), (pointer: coarse)`.
 - Todos los campos cuentan con etiquetas explícitas (`<label for="...">`) o spans accesibles para lectores de pantalla (`.sr-only`).
 
 ## 5. Internacionalización (`svelte/i18n`)
@@ -38,7 +38,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Mapeo estático de Iconos**: Para cumplir con el principio de seguridad y tree-shaking, los iconos se resuelven contra un diccionario estático predefinido de `@lucide/svelte` con fallback seguro, sin imports dinámicos en tiempo de ejecución.
 
 ## 7. Kit de Controles, Canvas DnD y Flujo E2E
-- **Kit de Controles**: 6 controles reutilizables con targets $\ge 44$px (`ColorControl`, `TypographyControl`, `SpacingControl`, `BorderControl`, `IconControl`, `RepeaterControl`).
+- **Kit de Controles**: 6 controles reutilizables con densidad compacta en escritorio y targets $\ge 44$px en táctil/móvil (`ColorControl`, `TypographyControl`, `SpacingControl`, `BorderControl`, `IconControl`, `RepeaterControl`).
 - **Canvas con DnD**: `Canvas.svelte` y los contenedores anidados implementan reordenamiento accesible mediante `svelte-dnd-action` (`use:dragHandleZone` + `use:dragHandle`) con `flipDurationMs: 150`. El placeholder sombra se previsualiza en estado local (`dragPreview`/`dragChildren`) para no ensuciar el store; al soltar, `onfinalize` confirma con `editorStore.moveBlock`/`reorderBlocks`.
 - **Panel único**: `EditorApp.svelte` concentra la edición en un solo panel lateral de 320 px con pestañas `Widgets`, `Bloque`, `Sitio` y `Capas`, más un botón para colapsarlo a un riel de 44 px. Al añadir un widget se abre la pestaña `Bloque`; seleccionar un bloque en el canvas también la abre.
 - **Navigator**: `NavigatorPanel.svelte` muestra el árbol recursivo de bloques y contenedores con sangría, permite plegar/expandir contenedores y seleccionar cualquier nodo sin ambigüedad. Para el bloque seleccionado ofrece acciones de subir, bajar, duplicar y eliminar.

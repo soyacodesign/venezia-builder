@@ -50,22 +50,22 @@
   }
 
   .icon-control__label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   .icon-control__input-group {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .icon-control__select {
     flex: 1;
-    min-height: 44px;
-    padding: 0.375rem 0.5rem;
-    font-size: 0.875rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
     border: 1px solid #d1d5db;
     border-radius: 0.25rem;
     background: #fff;
@@ -76,8 +76,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 32px;
+    height: 32px;
     border: 1px solid #e5e7eb;
     border-radius: 0.25rem;
     background: #f9fafb;
@@ -87,5 +87,28 @@
   .icon-control__empty {
     color: #9ca3af;
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .icon-control__label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .icon-control__input-group {
+      gap: 0.5rem;
+    }
+
+    .icon-control__select {
+      min-height: 44px;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .icon-control__preview {
+      width: 44px;
+      height: 44px;
+    }
   }
 </style>

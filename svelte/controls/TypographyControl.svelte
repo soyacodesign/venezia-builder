@@ -117,13 +117,13 @@
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .control-label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #334155;
+    color: #475569;
   }
 
   .field-row {
@@ -133,32 +133,33 @@
   .field-row-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .field-col {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
   }
 
   .field-sublabel {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     color: #64748b;
   }
 
   .touch-target {
-    min-height: 44px;
+    min-height: 32px;
     box-sizing: border-box;
   }
 
   .form-select,
   .form-input {
     width: 100%;
-    padding: 0.5rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
   .sr-only {
@@ -170,5 +171,39 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .control-group {
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+    }
+
+    .field-row-grid {
+      gap: 0.5rem;
+    }
+
+    .field-col {
+      gap: 0.25rem;
+    }
+
+    .field-sublabel {
+      font-size: 0.75rem;
+    }
+
+    .touch-target,
+    .form-select,
+    .form-input {
+      min-height: 44px;
+    }
+
+    .form-select,
+    .form-input {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+    }
   }
 </style>

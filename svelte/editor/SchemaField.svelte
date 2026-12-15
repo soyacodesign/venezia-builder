@@ -259,28 +259,27 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #374151;
-  }
-
-  .schema-sublabel {
     font-size: 0.75rem;
     font-weight: 600;
     color: #475569;
   }
 
+  .schema-sublabel {
+    font-weight: 500;
+  }
+
   .schema-input {
-    min-height: 44px;
-    padding: 0.375rem 0.5rem;
-    font-size: 0.875rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #d1d5db;
     border-radius: 0.25rem;
     box-sizing: border-box;
+    font: inherit;
+    font-size: 0.8125rem;
   }
 
   .schema-textarea {
-    min-height: 88px;
+    min-height: 72px;
     resize: vertical;
   }
 
@@ -288,21 +287,21 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 44px;
-    font-size: 0.8125rem;
+    min-height: 32px;
+    font-size: 0.75rem;
     font-weight: 500;
     color: #374151;
   }
 
   .schema-check input {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   .schema-image {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
     padding: 0.5rem;
     border: 1px solid #e2e8f0;
     border-radius: 0.375rem;
@@ -311,16 +310,17 @@
   .schema-image-size {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .schema-library {
-    min-height: 44px;
-    padding: 0.375rem 0.75rem;
+    min-height: 32px;
+    padding: 0.25rem 0.625rem;
     border: 1px solid #cbd5e1;
     border-radius: 0.375rem;
     background: #ffffff;
     color: #1d4ed8;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -335,5 +335,49 @@
   .schema-input[aria-invalid='true'] {
     border-color: #dc2626;
     background: #fef2f2;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .schema-label,
+    .schema-sublabel {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .schema-sublabel {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .schema-input {
+      min-height: 44px;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .schema-textarea {
+      min-height: 88px;
+    }
+
+    .schema-check {
+      min-height: 44px;
+      font-size: 0.8125rem;
+    }
+
+    .schema-check input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .schema-image-size {
+      gap: 0.5rem;
+    }
+
+    .schema-library {
+      min-height: 44px;
+      padding: 0.375rem 0.75rem;
+    }
   }
 </style>

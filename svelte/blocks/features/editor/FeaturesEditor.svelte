@@ -165,19 +165,20 @@
   .form-group {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
 
   .form-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
   }
 
   .form-control {
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    font-size: 0.8125rem;
     line-height: 1.25rem;
     color: #1f2937;
     background-color: #ffffff;
@@ -207,5 +208,23 @@
   .form-control[aria-invalid='true'] {
     border-color: #dc2626;
     background: #fef2f2;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .form-group {
+      gap: 0.375rem;
+    }
+
+    .form-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .form-control {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
   }
 </style>

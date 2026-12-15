@@ -328,13 +328,14 @@
   }
 
   .touch-target {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 32px;
+    min-width: 32px;
     box-sizing: border-box;
+    font-size: 0.8125rem;
   }
 
   .text-input {
-    padding: 0.5rem;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
   }
@@ -371,6 +372,18 @@
       border-right: none;
       border-bottom: 1px solid #e2e8f0;
       overflow-y: visible;
+    }
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+      font-size: 0.875rem;
+    }
+
+    .text-input {
+      padding: 0.5rem;
     }
   }
 </style>

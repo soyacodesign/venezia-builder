@@ -278,7 +278,6 @@
         onselect?.(block.id);
       }}
     >
-      <span class="block-select__label">{t('editor.canvas.select')}</span>
     </button>
 
     <div
@@ -555,25 +554,6 @@
   .block-select:focus-visible {
     outline: 3px solid #2563eb;
     outline-offset: 2px;
-  }
-
-  .block-select__label {
-    position: absolute;
-    top: 0.375rem;
-    left: 0.375rem;
-    min-height: 44px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    background: #ffffff;
-    color: #334155;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 2rem;
-  }
-
-  .block-select:hover .block-select__label {
-    background: #f1f5f9;
   }
 
   .builder-block.is-editing .block-select {

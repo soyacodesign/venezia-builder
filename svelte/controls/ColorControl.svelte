@@ -96,19 +96,20 @@
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .control-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
   }
 
   .control-label {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #334155;
+    color: #475569;
   }
 
   .mode-toggle {
@@ -119,9 +120,10 @@
   }
 
   .toggle-btn {
+    min-height: 26px;
     border: none;
     background: transparent;
-    padding: 0.25rem 0.5rem;
+    padding: 0.125rem 0.5rem;
     font-size: 0.75rem;
     font-weight: 500;
     border-radius: 3px;
@@ -136,28 +138,29 @@
   }
 
   .touch-target {
-    min-height: 44px;
+    min-height: 32px;
     box-sizing: border-box;
   }
 
   .form-select,
   .form-input {
     width: 100%;
-    padding: 0.5rem;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
   .custom-color-row {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.375rem;
     align-items: center;
   }
 
   .color-picker {
-    width: 44px;
-    height: 44px;
+    width: 32px;
+    height: 32px;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     padding: 2px;
@@ -173,5 +176,36 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .control-group {
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.8125rem;
+    }
+
+    .toggle-btn {
+      min-height: 44px;
+    }
+
+    .touch-target,
+    .form-select,
+    .form-input {
+      min-height: 44px;
+    }
+
+    .form-select,
+    .form-input {
+      padding: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .color-picker {
+      width: 44px;
+      height: 44px;
+    }
   }
 </style>
