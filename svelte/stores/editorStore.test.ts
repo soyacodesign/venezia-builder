@@ -590,4 +590,26 @@ describe('svelte/stores/editorStore', () => {
     expect(store.currentPage.seo.language).toBeUndefined();
     expect(store.currentPage.seo.og.image).toBeUndefined();
   });
+
+  it('updates hover styles and emits editor hover preview CSS', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+
+    store.updateBlockHoverStyles(block.id, {
+      color: { source: 'custom', value: '#ff0000' },
+      opacity: 0.5,
+    });
+
+    expect(store.selectedBlock?.styles?.hover?.color).toEqual({
+      source: 'custom',
+      value: '#ff0000',
+    });
+    expect(store.selectedBlock?.styles?.color).toBeUndefined();
+    expect(store.previewCss).toContain(
+      `.builder-block[data-block-id="${block.id}"]:hover .sb-${block.id}`,
+    );
+
+    store.updateBlockHoverStyles(block.id, { opacity: undefined });
+    expect(store.selectedBlock?.styles?.hover?.opacity).toBeUndefined();
+  });
 });

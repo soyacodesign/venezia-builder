@@ -156,4 +156,25 @@ describe('svelte/editor/PropertiesPanel', () => {
 
     expect(getByText('Questions & Answers')).toBeTruthy();
   });
+
+  it('edits hover state styles from the Style tab', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.selectBlock(block.id);
+
+    const { getByRole, getByText, queryByText, getByLabelText } = render(PropertiesPanel, {
+      props: { store },
+    });
+    await fireEvent.click(getByRole('tab', { name: 'Style' }));
+    await fireEvent.click(getByRole('button', { name: 'Hover' }));
+
+    expect(queryByText('Padding')).toBeNull();
+    expect(getByText(/Showing hover controls/)).toBeTruthy();
+
+    const radius = getByLabelText('Border radius') as HTMLInputElement;
+    await fireEvent.change(radius, { target: { value: '10px' } });
+
+    expect(store.selectedBlock?.styles?.hover?.borderRadius).toBe('10px');
+    expect(store.selectedBlock?.styles?.borderRadius).toBeUndefined();
+  });
 });

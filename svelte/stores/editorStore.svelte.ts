@@ -375,7 +375,24 @@ export class EditorStore {
       )
       .filter((css) => css.trim().length > 0);
 
-    return [globalCss, visibilityCss, ...blockCss].filter((css) => css.length > 0).join('\n\n');
+    const hoverPreviewCss = flattenBlocks(this.currentPage.blocks)
+      .map((block) => {
+        if (!block.styles?.hover) return '';
+        return compileBlockCss(
+          block.id,
+          { hover: block.styles.hover },
+          settings.layout.breakpoints,
+          settings,
+        ).replaceAll(
+          `.sb-${block.id}:hover`,
+          `.builder-block[data-block-id="${block.id}"]:hover .sb-${block.id}`,
+        );
+      })
+      .filter((css) => css.trim().length > 0);
+
+    return [globalCss, visibilityCss, ...blockCss, ...hoverPreviewCss]
+      .filter((css) => css.length > 0)
+      .join('\n\n');
   }
 
   selectBlock(id: string | null): void {
@@ -471,6 +488,29 @@ export class EditorStore {
     );
     this.isDirty = true;
     this.recordSnapshot(`styles:${id}:${this.device}`);
+  }
+
+  updateBlockHoverStyles(id: string, patch: Record<string, unknown>): void {
+    if (!this.findBlock(id)) return;
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) => {
+      const hover: Record<string, unknown> = { ...(current.styles?.hover ?? {}) };
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === undefined) {
+          delete hover[key];
+        } else {
+          hover[key] = value;
+        }
+      }
+      return {
+        ...current,
+        styles: {
+          ...(current.styles ?? {}),
+          hover: hover as NonNullable<StyleProps['hover']>,
+        },
+      };
+    });
+    this.isDirty = true;
+    this.recordSnapshot(`hover:${id}`);
   }
 
   updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {

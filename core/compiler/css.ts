@@ -2,6 +2,7 @@
 import type {
   GlobalSettings,
   StyleProps,
+  HoverStyleProps,
   TokenOrValue,
   CssColor,
   CssFontFamily,
@@ -331,6 +332,47 @@ export function compileVisibilityCss(settings: GlobalSettings): string {
   return rules.join('\n\n');
 }
 
+function compileHoverDeclarations(hover: HoverStyleProps, settings: GlobalSettings): string[] {
+  const decls: string[] = [];
+
+  if (hover.color) {
+    const color = resolveColor(hover.color, settings);
+    if (color) decls.push(`color: ${color};`);
+  }
+  if (hover.backgroundColor) {
+    const background = resolveColor(hover.backgroundColor, settings);
+    if (background) decls.push(`background-color: ${background};`);
+  }
+  if (hover.gradient) {
+    const from = resolveColor(hover.gradient.from, settings);
+    const to = resolveColor(hover.gradient.to, settings);
+    if (from && to)
+      decls.push(`background: linear-gradient(${hover.gradient.angle}deg, ${from}, ${to});`);
+  }
+  if (hover.borderRadius) decls.push(`border-radius: ${hover.borderRadius};`);
+  if (hover.border) {
+    const color = resolveColor(hover.border.color, settings);
+    if (color) decls.push(`border: ${hover.border.width} ${hover.border.style} ${color};`);
+  }
+  if (hover.shadow !== undefined) {
+    if (hover.shadow === 'none') {
+      decls.push('box-shadow: none;');
+    } else {
+      const shadows: Record<string, string> = {
+        sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        custom: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+      };
+      const shadow = shadows[hover.shadow];
+      if (shadow) decls.push(`box-shadow: ${shadow};`);
+    }
+  }
+  if (hover.opacity !== undefined) decls.push(`opacity: ${hover.opacity};`);
+
+  return decls;
+}
+
 export function compileBlockCss(
   id: string,
   styles: StyleProps,
@@ -430,6 +472,17 @@ export function compileBlockCss(
         .map((d) => `    ${d}`)
         .join('\n')}\n  }\n}`,
     );
+  }
+
+  if (styles.hover) {
+    const hoverDecls = compileHoverDeclarations(styles.hover, settings);
+    if (hoverDecls.length > 0) {
+      parts.push(
+        `@media (hover: hover) {\n  .sb-${id}:hover {\n${hoverDecls
+          .map((d) => `    ${d}`)
+          .join('\n')}\n  }\n}`,
+      );
+    }
   }
 
   return parts.join('\n\n');

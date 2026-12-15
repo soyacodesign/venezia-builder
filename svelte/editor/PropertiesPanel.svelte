@@ -2,7 +2,13 @@
   import { tick } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { EditorStore } from '../stores/editorStore.svelte';
-  import type { SpacingValue, CssColor, TokenOrValue, Shadow } from '../../core/types/styles';
+  import type {
+    SpacingValue,
+    CssColor,
+    TokenOrValue,
+    Shadow,
+    StyleProps,
+  } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import { validationMessage } from '../i18n/validation';
@@ -29,10 +35,24 @@
     advanced: 'properties.tabs.advanced',
   } as const;
   let currentTab: Tab = $state('content');
+  let styleMode = $state<'base' | 'hover'>('base');
+  let lastBlockId: string | null = null;
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
-  const activeStyles = $derived(selectedBlock ? store.effectiveStyles(selectedBlock) : {});
+  const activeStyles = $derived.by((): StyleProps => {
+    if (!selectedBlock) return {};
+    if (styleMode === 'hover') return selectedBlock.styles?.hover ?? {};
+    return store.effectiveStyles(selectedBlock);
+  });
+
+  $effect(() => {
+    const id = selectedBlock?.id ?? null;
+    if (id !== lastBlockId) {
+      lastBlockId = id;
+      styleMode = 'base';
+    }
+  });
   const blockIndex = $derived(
     selectedBlock
       ? store.currentPage.blocks.findIndex((block) => block.id === selectedBlock.id)
@@ -78,7 +98,11 @@
 
   function updateStyles(newStyles: Record<string, unknown>) {
     if (!selectedBlock) return;
-    store.updateBlockStyles(selectedBlock.id, newStyles);
+    if (styleMode === 'hover') {
+      store.updateBlockHoverStyles(selectedBlock.id, newStyles);
+    } else {
+      store.updateBlockStyles(selectedBlock.id, newStyles);
+    }
   }
 
   function updateAdvanced(newAdvanced: Record<string, unknown>) {
@@ -196,6 +220,29 @@
         </div>
       {:else if currentTab === 'style'}
         <div class="properties-panel__section">
+          <div class="style-mode" role="group" aria-label={t('properties.styleMode')}>
+            <button
+              type="button"
+              class="style-mode__btn"
+              class:is-active={styleMode === 'base'}
+              aria-pressed={styleMode === 'base'}
+              onclick={() => (styleMode = 'base')}
+            >
+              {t('properties.styleNormal')}
+            </button>
+            <button
+              type="button"
+              class="style-mode__btn"
+              class:is-active={styleMode === 'hover'}
+              aria-pressed={styleMode === 'hover'}
+              onclick={() => (styleMode = 'hover')}
+            >
+              {t('properties.styleHover')}
+            </button>
+          </div>
+          {#if styleMode === 'hover'}
+            <p class="properties-panel__hint">{t('properties.hoverHint')}</p>
+          {/if}
           <ColorControl
             label={t('properties.backgroundColor')}
             {...activeStyles.backgroundColor ? { value: activeStyles.backgroundColor } : {}}
@@ -208,22 +255,24 @@
             settings={store.settings}
             onchange={(val: TokenOrValue<CssColor>) => updateStyles({ color: val })}
           />
-          <SpacingControl
-            label={t('properties.padding')}
-            {...activeStyles.padding ? { value: activeStyles.padding } : {}}
-            onchange={(val: SpacingValue) => updateStyles({ padding: val })}
-          />
-          <SpacingControl
-            label={t('properties.margin')}
-            {...activeStyles.margin ? { value: activeStyles.margin } : {}}
-            onchange={(val: SpacingValue) => updateStyles({ margin: val })}
-          />
-          <TypographyControl
-            label={t('properties.typography')}
-            {...activeStyles.typography ? { value: activeStyles.typography } : {}}
-            settings={store.settings}
-            onchange={(val) => updateStyles({ typography: val })}
-          />
+          {#if styleMode === 'base'}
+            <SpacingControl
+              label={t('properties.padding')}
+              {...activeStyles.padding ? { value: activeStyles.padding } : {}}
+              onchange={(val: SpacingValue) => updateStyles({ padding: val })}
+            />
+            <SpacingControl
+              label={t('properties.margin')}
+              {...activeStyles.margin ? { value: activeStyles.margin } : {}}
+              onchange={(val: SpacingValue) => updateStyles({ margin: val })}
+            />
+            <TypographyControl
+              label={t('properties.typography')}
+              {...activeStyles.typography ? { value: activeStyles.typography } : {}}
+              settings={store.settings}
+              onchange={(val) => updateStyles({ typography: val })}
+            />
+          {/if}
           <BorderControl
             label={t('properties.border')}
             {...activeStyles.border ? { value: activeStyles.border } : {}}
@@ -482,6 +531,37 @@
     font-size: 0.875rem;
     border: 1px solid #d1d5db;
     border-radius: 0.25rem;
+  }
+
+  .style-mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+  }
+
+  .style-mode__btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .style-mode__btn:hover {
+    background: #e2e8f0;
+  }
+
+  .style-mode__btn.is-active {
+    background: #2563eb;
+    color: #ffffff;
   }
 
   .style-fieldset {

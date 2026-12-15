@@ -244,6 +244,32 @@ test.describe('Venezia Builder E2E', () => {
     expect(classes[1]).toContain('builder-block-text');
   });
 
+  test('edits hover state in Style tab and previews on canvas hover', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('tab', { name: 'Style' }).click();
+    await page.getByRole('button', { name: 'Hover', exact: true }).click();
+
+    await expect(page.getByText(/Showing hover controls/)).toBeVisible();
+    await expect(page.getByText('Padding')).toHaveCount(0);
+
+    await page.locator('#block-opacity').fill('0.5');
+    await page.locator('#block-opacity').press('Tab');
+
+    if (test.info().project.name !== 'mobile') {
+      const block = page.locator('.builder-block-heading');
+      const heading = block.locator('.sb-heading');
+      await block.hover();
+      await expect
+        .poll(() => heading.evaluate((element) => getComputedStyle(element).opacity))
+        .toBe('0.5');
+      await page.mouse.move(0, 0);
+      await expect
+        .poll(() => heading.evaluate((element) => getComputedStyle(element).opacity))
+        .toBe('1');
+    }
+  });
+
   test('applies visibility by device and CSS animation classes', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Heading block/i }).click();

@@ -341,4 +341,48 @@ describe('core/compiler/css', () => {
     expect(css).toContain('@media (max-width: 480px)');
     expect(css).toContain('.sb-hide-mobile');
   });
+
+  it('compiles hover styles inside a hover-capable media query after responsive rules', () => {
+    const css = compileBlockCss(
+      'block_1',
+      {
+        backgroundColor: { source: 'custom', value: '#ffffff' },
+        padding: { top: '1rem', right: '1rem', bottom: '1rem', left: '1rem' },
+        hover: {
+          color: { source: 'global', tokenId: 'primary' },
+          backgroundColor: { source: 'custom', value: '#111111' },
+          gradient: {
+            from: { source: 'global', tokenId: 'primary' },
+            to: { source: 'global', tokenId: 'secondary' },
+            angle: 45,
+          },
+          borderRadius: '8px',
+          border: {
+            width: '2px',
+            style: 'solid',
+            color: { source: 'global', tokenId: 'primary' },
+          },
+          shadow: 'none',
+          opacity: 0.8,
+        },
+      },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+    );
+
+    expect(css).toContain('@media (hover: hover)');
+    expect(css).toContain('.sb-block_1:hover');
+    expect(css).toContain('color: var(--sb-c-primary);');
+    expect(css).toContain('background-color: #111111;');
+    expect(css).toContain(
+      'background: linear-gradient(45deg, var(--sb-c-primary), var(--sb-c-secondary));',
+    );
+    expect(css).toContain('border-radius: 8px;');
+    expect(css).toContain('border: 2px solid var(--sb-c-primary);');
+    expect(css).toContain('box-shadow: none;');
+    expect(css).toContain('opacity: 0.8;');
+    expect(css.indexOf('@media (hover: hover)')).toBeGreaterThan(
+      css.indexOf('@media (max-width: 480px)'),
+    );
+  });
 });

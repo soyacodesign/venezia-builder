@@ -222,6 +222,35 @@ const MarginValueSchema = z.object({
   left: CssLengthOrAutoSchema,
 });
 
+const HoverStylePropsSchema = z.object({
+  color: createTokenOrValueSchema(SafeColorSchema).optional(),
+  backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
+  gradient: z
+    .object({
+      from: createTokenOrValueSchema(SafeColorSchema),
+      to: createTokenOrValueSchema(SafeColorSchema),
+      angle: z.number().refine((val) => val >= 0 && val <= 360, {
+        params: { code: 'out_of_range' },
+      }),
+    })
+    .optional(),
+  borderRadius: CssLengthSchema.optional(),
+  border: z
+    .object({
+      width: CssLengthSchema,
+      style: BorderStyleSchema,
+      color: createTokenOrValueSchema(SafeColorSchema),
+    })
+    .optional(),
+  shadow: ShadowSchema.optional(),
+  opacity: z
+    .number()
+    .refine((val) => val >= 0 && val <= 1, {
+      params: { code: 'out_of_range' },
+    })
+    .optional(),
+});
+
 const StylePropsSchema = z.object({
   color: createTokenOrValueSchema(SafeColorSchema).optional(),
   backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
@@ -252,6 +281,7 @@ const StylePropsSchema = z.object({
       params: { code: 'out_of_range' },
     })
     .optional(),
+  hover: HoverStylePropsSchema.optional(),
 });
 
 const AdvancedPropsSchema = z.object({
@@ -660,6 +690,31 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
 
   if (parsed.shadow !== undefined) styles.shadow = parsed.shadow;
   if (parsed.opacity !== undefined) styles.opacity = parsed.opacity;
+  if (parsed.hover !== undefined) {
+    const hover: NonNullable<StyleProps['hover']> = {};
+    if (parsed.hover.color !== undefined) hover.color = parsed.hover.color;
+    if (parsed.hover.backgroundColor !== undefined) {
+      hover.backgroundColor = parsed.hover.backgroundColor;
+    }
+    if (parsed.hover.gradient !== undefined) {
+      hover.gradient = {
+        from: parsed.hover.gradient.from,
+        to: parsed.hover.gradient.to,
+        angle: parsed.hover.gradient.angle,
+      };
+    }
+    if (parsed.hover.borderRadius !== undefined) hover.borderRadius = parsed.hover.borderRadius;
+    if (parsed.hover.border !== undefined) {
+      hover.border = {
+        width: parsed.hover.border.width,
+        style: parsed.hover.border.style,
+        color: parsed.hover.border.color,
+      };
+    }
+    if (parsed.hover.shadow !== undefined) hover.shadow = parsed.hover.shadow;
+    if (parsed.hover.opacity !== undefined) hover.opacity = parsed.hover.opacity;
+    styles.hover = hover;
+  }
 
   return styles;
 }
@@ -988,6 +1043,51 @@ function checkStyleTokens(
       settings,
       issues,
     );
+  }
+  if (styles.hover !== undefined) {
+    if (styles.hover.color !== undefined) {
+      verifyTokenReferentialIntegrity(
+        styles.hover.color,
+        'color',
+        `${basePath}.hover.color`,
+        settings,
+        issues,
+      );
+    }
+    if (styles.hover.backgroundColor !== undefined) {
+      verifyTokenReferentialIntegrity(
+        styles.hover.backgroundColor,
+        'color',
+        `${basePath}.hover.backgroundColor`,
+        settings,
+        issues,
+      );
+    }
+    if (styles.hover.gradient !== undefined) {
+      verifyTokenReferentialIntegrity(
+        styles.hover.gradient.from,
+        'color',
+        `${basePath}.hover.gradient.from`,
+        settings,
+        issues,
+      );
+      verifyTokenReferentialIntegrity(
+        styles.hover.gradient.to,
+        'color',
+        `${basePath}.hover.gradient.to`,
+        settings,
+        issues,
+      );
+    }
+    if (styles.hover.border !== undefined) {
+      verifyTokenReferentialIntegrity(
+        styles.hover.border.color,
+        'color',
+        `${basePath}.hover.border.color`,
+        settings,
+        issues,
+      );
+    }
   }
 }
 

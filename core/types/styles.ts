@@ -49,6 +49,16 @@ export interface MarginValue {
   left: CssLengthOrAuto;
 }
 
+export interface HoverStyleProps {
+  color?: TokenOrValue<CssColor>;
+  backgroundColor?: TokenOrValue<CssColor>;
+  gradient?: { from: TokenOrValue<CssColor>; to: TokenOrValue<CssColor>; angle: CssAngle };
+  borderRadius?: CssLength;
+  border?: { width: CssLength; style: BorderStyle; color: TokenOrValue<CssColor> };
+  shadow?: Shadow;
+  opacity?: number;
+}
+
 export interface StyleProps {
   color?: TokenOrValue<CssColor>;
   backgroundColor?: TokenOrValue<CssColor>;
@@ -60,6 +70,7 @@ export interface StyleProps {
   border?: { width: CssLength; style: BorderStyle; color: TokenOrValue<CssColor> };
   shadow?: Shadow;
   opacity?: number; // 0..1
+  hover?: HoverStyleProps;
 }
 
 export interface AdvancedProps {

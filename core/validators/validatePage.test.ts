@@ -1309,4 +1309,43 @@ describe('core/validators/validatePage', () => {
       expect(() => validatePage(page)).toThrow(PageValidationError);
     });
   });
+
+  it('valida estilos hover y rechaza tokens globales inexistentes', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_hover',
+      type: 'hero',
+      content: {},
+      styles: {
+        hover: {
+          color: { source: 'global', tokenId: 'primary' },
+          opacity: 0.5,
+        },
+      },
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    const invalid = createDefaultPage(validSettings);
+    invalid.blocks.push({
+      id: 'b_hover_invalid',
+      type: 'hero',
+      content: {},
+      styles: {
+        hover: {
+          color: { source: 'global', tokenId: 'missing' },
+        },
+      },
+    });
+    expect(() => validatePage(invalid)).toThrow(PageValidationError);
+    try {
+      validatePage(invalid);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(
+        err.issues.some(
+          (issue) => issue.code === 'unknown_global_token' && issue.path.includes('hover.color'),
+        ),
+      ).toBe(true);
+    }
+  });
 });
