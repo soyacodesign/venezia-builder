@@ -35,6 +35,11 @@ test.describe('Venezia Builder a11y', () => {
     await expect(page.locator('.sb-hero-title')).toBeVisible();
     await expectNoViolations(page);
 
+    await page.locator('.builder-block-hero').click({ button: 'right' });
+    await expect(page.getByRole('menu', { name: 'Actions for Hero' })).toBeVisible();
+    await expectNoViolations(page);
+    await page.keyboard.press('Escape');
+
     await page.getByRole('tab', { name: 'Style' }).click();
     await expectNoViolations(page);
 

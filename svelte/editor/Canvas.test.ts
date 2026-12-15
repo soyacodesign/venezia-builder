@@ -68,4 +68,95 @@ describe('svelte/editor/Canvas', () => {
     const emptyMsg = screen.getByText(/Start designing by adding blocks/i);
     expect(emptyMsg.textContent).toContain('Start designing by adding blocks');
   });
+
+  it('opens the block context menu on right click and runs actions', async () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-hero-4',
+        type: 'hero',
+        content: { title: 'Context Hero' },
+        styles: {},
+        advanced: {},
+      },
+    ];
+    const onselect = vi.fn();
+    const onremove = vi.fn();
+
+    render(Canvas, { blocks: testBlocks, onselect, onremove, onduplicate: vi.fn() });
+
+    const block = document.querySelector('.builder-block-hero') as HTMLElement;
+    await fireEvent.contextMenu(block, { clientX: 48, clientY: 64 });
+
+    expect(onselect).toHaveBeenCalledWith('b-hero-4');
+    const menu = await screen.findByRole('menu', { name: 'Actions for Hero' });
+    expect(menu).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Delete Hero block' }));
+    expect(onremove).toHaveBeenCalledWith('b-hero-4');
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('opens the context menu from the toolbar actions button', async () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-hero-5',
+        type: 'hero',
+        content: { title: 'Menu Button Hero' },
+        styles: {},
+        advanced: {},
+      },
+    ];
+
+    render(Canvas, { blocks: testBlocks, selectedId: 'b-hero-5', onduplicate: vi.fn() });
+
+    const trigger = screen.getByRole('button', { name: 'More actions for Hero' });
+    await fireEvent.click(trigger);
+    expect(await screen.findByRole('menu', { name: 'Actions for Hero' })).toBeTruthy();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps only one block context menu open at a time', async () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-hero-6',
+        type: 'hero',
+        content: { title: 'First Hero' },
+        styles: {},
+        advanced: {},
+      },
+      {
+        id: 'b-hero-7',
+        type: 'hero',
+        content: { title: 'Second Hero' },
+        styles: {},
+        advanced: {},
+      },
+    ];
+
+    render(Canvas, { blocks: testBlocks, onduplicate: vi.fn() });
+    const blocks = document.querySelectorAll<HTMLElement>('.builder-block-hero');
+
+    await fireEvent.contextMenu(blocks[0]!, { clientX: 10, clientY: 10 });
+    expect(await screen.findByRole('menu')).toBeTruthy();
+
+    await fireEvent.contextMenu(blocks[1]!, { clientX: 20, clientY: 20 });
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+  });
+
+  it('does not open the context menu in preview mode', async () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-hero-8',
+        type: 'hero',
+        content: { title: 'Preview Hero' },
+        styles: {},
+        advanced: {},
+      },
+    ];
+
+    render(Canvas, { blocks: testBlocks, preview: true });
+    const block = document.querySelector('.builder-block-hero') as HTMLElement;
+    await fireEvent.contextMenu(block, { clientX: 10, clientY: 10 });
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
 });

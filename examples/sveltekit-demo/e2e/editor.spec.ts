@@ -411,6 +411,63 @@ test.describe('Venezia Builder E2E', () => {
     expect(classesAfterDown[3]).toContain('builder-block-text');
   });
 
+  test('opens the block context menu with right click, actions button and keyboard', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    const heroBlocks = page.locator('.builder-block-hero');
+    await expect(heroBlocks).toHaveCount(1);
+
+    await heroBlocks.first().click({ button: 'right' });
+    const heroMenu = page.getByRole('menu', { name: 'Actions for Hero' });
+    await expect(heroMenu).toBeVisible();
+    await expect(heroMenu.getByRole('menuitem', { name: 'Move Hero block up' })).toBeDisabled();
+
+    await heroMenu.getByRole('menuitem', { name: 'Duplicate Hero block' }).click();
+    await expect(heroMenu).toBeHidden();
+    await expect(heroBlocks).toHaveCount(2);
+
+    await heroBlocks.last().hover();
+    await heroBlocks.last().getByRole('button', { name: 'More actions for Hero' }).click();
+    await expect(heroMenu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(heroMenu).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    const headingBlock = page.locator('.builder-block-heading');
+    await headingBlock.click({ button: 'right' });
+    const headingMenu = page.getByRole('menu', { name: 'Actions for Heading' });
+    await expect(headingMenu).toBeVisible();
+
+    await headingMenu.getByRole('menuitem', { name: 'Move Heading block up' }).click();
+    const classes = await page
+      .locator('.builder-block')
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(classes[1]).toContain('builder-block-heading');
+
+    await headingBlock.click({ button: 'right' });
+    await headingMenu.getByRole('menuitem', { name: 'Edit Heading text' }).click();
+    const headingInput = page.getByRole('textbox', { name: 'Edit Heading text' });
+    await expect(headingInput).toBeVisible();
+    await headingInput.fill('Context menu heading');
+    await headingInput.press('Enter');
+    await expect(headingBlock.locator('.sb-heading-text')).toHaveText('Context menu heading');
+
+    await headingBlock.click({ button: 'right' });
+    await headingMenu.getByRole('menuitem', { name: 'Insert after Heading block' }).click();
+    await expect(page.getByRole('dialog', { name: 'Insert widget' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Insert widget' })).toBeHidden();
+
+    await heroBlocks.last().click({ button: 'right' });
+    await heroMenu.getByRole('menuitem', { name: 'Delete Hero block' }).click();
+    await expect(heroBlocks).toHaveCount(1);
+  });
+
   test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');

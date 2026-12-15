@@ -1,13 +1,15 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
   import { dndzone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
-  import { ArrowDown, ArrowUp, Copy, Plus, Trash } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, Copy, EllipsisVertical, Plus, Trash } from '@lucide/svelte';
   import { blockRenderers } from '../blocks/registry';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
   import { dropSide, isBlockDrag, readDraggedBlockType } from './blockDrag';
   import InlineEditor from './InlineEditor.svelte';
+  import BlockContextMenu from './BlockContextMenu.svelte';
+  import { registerOpenContextMenu, unregisterOpenContextMenu } from './contextMenuRegistry';
   import CanvasBlock from './CanvasBlock.svelte';
 
   interface Props {
@@ -60,9 +62,14 @@
   let editingInline = $state(false);
   let dropPosition = $state<'before' | 'after' | null>(null);
   let emptyDropOver = $state(false);
+  let menuPosition = $state<{ x: number; y: number } | null>(null);
 
   $effect(() => {
     if (!inlineEditable) editingInline = false;
+  });
+
+  $effect(() => () => {
+    unregisterOpenContextMenu(closeMenu);
   });
 
   function startInlineEditing(event: MouseEvent): void {
@@ -77,6 +84,75 @@
 
   function finishInlineEditing(): void {
     editingInline = false;
+  }
+
+  function editInlineFromMenu(): void {
+    editingInline = true;
+  }
+
+  function insertBeforeFromMenu(): void {
+    onrequestinsert?.(parentId, blockIndex);
+  }
+
+  function insertAfterFromMenu(): void {
+    onrequestinsert?.(parentId, blockIndex + 1);
+  }
+
+  function moveUpFromMenu(): void {
+    onmoveup?.(block.id);
+  }
+
+  function moveDownFromMenu(): void {
+    onmovedown?.(block.id);
+  }
+
+  function duplicateFromMenu(): void {
+    onduplicate?.(block.id);
+  }
+
+  function removeFromMenu(): void {
+    onremove?.(block.id);
+  }
+
+  function closeMenu(): void {
+    menuPosition = null;
+    unregisterOpenContextMenu(closeMenu);
+  }
+
+  function showMenu(x: number, y: number): void {
+    registerOpenContextMenu(closeMenu);
+    menuPosition = { x, y };
+  }
+
+  function handleContextMenu(event: MouseEvent): void {
+    if (preview) return;
+    const target = event.target as Element | null;
+    if (editingInline || target?.closest('input, textarea, select, [contenteditable="true"]')) {
+      event.stopPropagation();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    onselect?.(block.id);
+    let x = event.clientX;
+    let y = event.clientY;
+    if (x === 0 && y === 0) {
+      const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      x = rect.left + 16;
+      y = rect.top + 16;
+    }
+    showMenu(x, y);
+  }
+
+  function toggleMenuFromButton(event: MouseEvent): void {
+    event.stopPropagation();
+    if (menuPosition) {
+      closeMenu();
+      return;
+    }
+    onselect?.(block.id);
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    showMenu(rect.left, rect.bottom + 4);
   }
 
   function handleNestedFinalize(
@@ -156,6 +232,7 @@
     onselect?.(block.id);
   }}
   ondblclick={startInlineEditing}
+  oncontextmenu={handleContextMenu}
   role="presentation"
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
@@ -232,6 +309,17 @@
         }}
       >
         <Trash size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="block-toolbar__btn"
+        aria-haspopup="menu"
+        aria-expanded={menuPosition !== null}
+        aria-label={t('editor.blockMenu', { type: blockLabel })}
+        title={t('editor.blockMenu', { type: blockLabel })}
+        onclick={toggleMenuFromButton}
+      >
+        <EllipsisVertical size={16} aria-hidden="true" />
       </button>
     </div>
 
@@ -344,6 +432,26 @@
         </div>
       {/if}
     </div>
+  {/if}
+
+  {#if menuPosition && !preview}
+    <BlockContextMenu
+      x={menuPosition.x}
+      y={menuPosition.y}
+      label={blockLabel}
+      {inlineEditable}
+      canEditInline={Boolean(onupdatecontent)}
+      {canMoveUp}
+      {canMoveDown}
+      oneditinline={inlineEditable && onupdatecontent ? editInlineFromMenu : undefined}
+      oninsertbefore={onrequestinsert ? insertBeforeFromMenu : undefined}
+      oninsertafter={onrequestinsert ? insertAfterFromMenu : undefined}
+      onmoveup={onmoveup ? moveUpFromMenu : undefined}
+      onmovedown={onmovedown ? moveDownFromMenu : undefined}
+      onduplicate={onduplicate ? duplicateFromMenu : undefined}
+      onremove={onremove ? removeFromMenu : undefined}
+      onclose={closeMenu}
+    />
   {/if}
 </div>
 

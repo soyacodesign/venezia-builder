@@ -58,6 +58,7 @@ export type MessageKey =
   | 'editor.saveDraft'
   | 'editor.publish'
   | 'editor.blockActions'
+  | 'editor.blockMenu'
   | 'editor.preview'
   | 'editor.exitPreview'
   | 'editor.insertWidget'
@@ -315,6 +316,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Save draft',
     'editor.publish': 'Publish',
     'editor.blockActions': 'Actions for {type}',
+    'editor.blockMenu': 'More actions for {type}',
     'editor.preview': 'Preview',
     'editor.exitPreview': 'Exit preview',
     'editor.insertWidget': 'Insert widget',
@@ -576,6 +578,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Guardar borrador',
     'editor.publish': 'Publicar',
     'editor.blockActions': 'Acciones para {type}',
+    'editor.blockMenu': 'Más acciones para {type}',
     'editor.preview': 'Vista previa',
     'editor.exitPreview': 'Salir de vista previa',
     'editor.insertWidget': 'Insertar widget',

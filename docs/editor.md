@@ -48,6 +48,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Visibilidad y animación**: `Advanced` permite ocultar en tablet y móvil y elegir animación `none` / `fade-up` / `fade-in`. Los renderers reciben las clases `sb-hide-tablet`, `sb-hide-mobile`, `sb-anim-fade-up` y `sb-anim-fade-in` mediante `advancedClasses()`. `compileVisibilityCss()` genera los `@media` con los breakpoints de Site Settings y las animaciones son CSS puro con respeto a `prefers-reduced-motion`.
 - **Preview mode**: el botón `Preview` de la topbar oculta paleta, paneles laterales, botones de edición, bordes y overlays, manteniendo el selector Desktop/Tablet/Móvil; `Esc` sale del modo preview.
 - **Acciones por bloque**: `CanvasBlock.svelte` muestra una barra flotante en hover, foco o selección con el nombre del widget y acciones de subir, bajar, duplicar y eliminar. Duplicar regenera IDs en todo el subárbol, respeta los límites de 50 hijos por contenedor, 100 bloques raíz y 200 bloques por página, y registra undo.
+- **Menú contextual de bloque**: `BlockContextMenu.svelte` se abre con clic derecho sobre un bloque, con `Shift+F10`/tecla Menú o con el botón de acciones del toolbar. Agrupa editar texto inline (Heading/Text/Button), insertar antes/después, subir/bajar, duplicar y eliminar. Soporta flechas, `Home`, `End`, `Esc` (cierra y devuelve el foco), cierre al hacer clic fuera, targets de 44 px y textos i18n EN/ES; no modifica el output publicado.
 - **Insertar en posición exacta**: cada bloque ofrece botones `+` para insertar antes del primer bloque y después de cualquier bloque, incluidos contenedores vacíos y el lienzo vacío. El botón abre `InsertPicker.svelte` con buscador y cuadrícula de widgets; el widget elegido se inserta en el índice exacto con `store.addBlock(type, parentId, index)`.
 - **Drag desde la paleta**: las tarjetas de `BlockPalette.svelte` son arrastrables. Al arrastrar sobre un bloque se muestra una línea de inserción arriba o abajo según la posición del puntero; soltar inserta antes o después en el mismo contenedor. También se puede soltar en el lienzo o contenedor vacío.
 - **Pruebas End-to-End (E2E)**: La suite de Playwright (`examples/sveltekit-demo/e2e/editor.spec.ts`) valida el ciclo de vida completo en navegadores de escritorio (Chromium) y móviles (Pixel 7): adición de bloque Hero desde paleta $\to$ edición en vivo de título $\to$ compilación y reflejo reactivo de variables globales CSS en `:root` $\to$ guardado a `LocalStorageAdapter` $\to$ recarga y verificación de persistencia.
@@ -80,4 +81,5 @@ Los atajos se ignoran cuando el foco está en un `input`, `textarea`, `select`, 
 | `Ctrl/Cmd+Shift+Z` o `Ctrl+Y` | Redo |
 | `Ctrl/Cmd+D` | Duplicar bloque seleccionado |
 | `Delete` o `Backspace` | Eliminar bloque seleccionado |
-| `Esc` | Deseleccionar bloque |
+| `Shift+F10` o tecla Menú | Abrir el menú contextual del bloque enfocado |
+| `Esc` | Cerrar el menú contextual o deseleccionar bloque |
