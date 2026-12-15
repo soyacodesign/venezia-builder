@@ -36,4 +36,25 @@ describe('svelte/controls/SpacingControl', () => {
       left: '0px',
     });
   });
+
+  it('links all sides when the link toggle is active', async () => {
+    const onchange = vi.fn();
+    render(SpacingControl, {
+      label: 'Padding',
+      value: { top: '0px', right: '0px', bottom: '0px', left: '0px' },
+      onchange,
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Link sides' }));
+    expect(screen.getByRole('button', { name: 'Unlink sides' })).toBeTruthy();
+
+    await fireEvent.input(screen.getByLabelText('Top'), { target: { value: '12px' } });
+
+    expect(onchange).toHaveBeenCalledWith({
+      top: '12px',
+      right: '12px',
+      bottom: '12px',
+      left: '12px',
+    });
+  });
 });

@@ -64,6 +64,13 @@ export type MessageKey =
   | 'editor.insertWidgetHint'
   | 'editor.insertBeforeBlock'
   | 'editor.insertAfterBlock'
+  | 'editor.panelLabel'
+  | 'editor.panelBlock'
+  | 'editor.panelSite'
+  | 'editor.collapsePanel'
+  | 'editor.expandPanel'
+  | 'spacing.link'
+  | 'spacing.unlink'
   | 'editor.moveUpBlock'
   | 'editor.moveDownBlock'
   | 'editor.duplicateBlock'
@@ -279,6 +286,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.insertWidgetHint': 'Choose a widget to insert at this position.',
     'editor.insertBeforeBlock': 'Insert before {type} block',
     'editor.insertAfterBlock': 'Insert after {type} block',
+    'editor.panelLabel': 'Editor panel',
+    'editor.panelBlock': 'Block',
+    'editor.panelSite': 'Site',
+    'editor.collapsePanel': 'Collapse panel',
+    'editor.expandPanel': 'Expand panel',
+    'spacing.link': 'Link sides',
+    'spacing.unlink': 'Unlink sides',
     'editor.moveUpBlock': 'Move {type} block up',
     'editor.moveDownBlock': 'Move {type} block down',
     'editor.duplicateBlock': 'Duplicate {type} block',
@@ -498,6 +512,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.insertWidgetHint': 'Elige un widget para insertarlo en esta posición.',
     'editor.insertBeforeBlock': 'Insertar antes del bloque {type}',
     'editor.insertAfterBlock': 'Insertar después del bloque {type}',
+    'editor.panelLabel': 'Panel del editor',
+    'editor.panelBlock': 'Bloque',
+    'editor.panelSite': 'Sitio',
+    'editor.collapsePanel': 'Colapsar panel',
+    'editor.expandPanel': 'Expandir panel',
+    'spacing.link': 'Enlazar lados',
+    'spacing.unlink': 'Desenlazar lados',
     'editor.moveUpBlock': 'Subir bloque {type}',
     'editor.moveDownBlock': 'Bajar bloque {type}',
     'editor.duplicateBlock': 'Duplicar bloque {type}',

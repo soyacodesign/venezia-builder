@@ -6,6 +6,7 @@
   import BlockPalette from './BlockPalette.svelte';
   import PropertiesPanel from './PropertiesPanel.svelte';
   import { t } from '../i18n';
+  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { MediaAdapter, MediaAsset } from '../media/types';
   import MediaLibrary from '../media/MediaLibrary.svelte';
   import { setMediaPicker } from '../media/mediaContext';
@@ -32,9 +33,10 @@
   let templatesOpen = $state(false);
   let seoOpen = $state(false);
   let versionsOpen = $state(false);
-  let settingsOpen = $state(false);
   let previewMode = $state(false);
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
+  let panelMode = $state<'widgets' | 'properties' | 'settings'>('widgets');
+  let panelCollapsed = $state(false);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
@@ -71,6 +73,20 @@
     }, 1500);
     return () => clearTimeout(timer);
   });
+
+  $effect(() => {
+    if (!store.selectedBlockId && panelMode === 'properties') {
+      panelMode = 'widgets';
+    }
+  });
+
+  function handleSelectBlock(id: string): void {
+    store.selectBlock(id);
+    if (id) {
+      panelMode = 'properties';
+      panelCollapsed = false;
+    }
+  }
 
   async function handlePublish(): Promise<void> {
     if (!adapter) return;
@@ -145,9 +161,12 @@
         <button
           type="button"
           class="history-button"
-          class:is-active={settingsOpen}
-          aria-pressed={settingsOpen}
-          onclick={() => (settingsOpen = !settingsOpen)}
+          class:is-active={panelMode === 'settings' && !panelCollapsed}
+          aria-pressed={panelMode === 'settings' && !panelCollapsed}
+          onclick={() => {
+            panelMode = 'settings';
+            panelCollapsed = false;
+          }}
         >
           {t('editor.siteSettings')}
         </button>
@@ -239,26 +258,96 @@
 
   <div class="editor-workspace">
     <div class="editor-side-slot" class:is-hidden={previewMode}>
-      {#if !settingsOpen}
-        <BlockPalette
-          onadd={(type) => {
-            const selected = store.selectedBlock;
-            store.addBlock(type, selected?.type === 'container' ? selected.id : null);
-          }}
-        />
-      {/if}
-      <SiteSettingsPanel
-        open={settingsOpen}
-        settings={store.settings}
-        onchange={(updated) => store.updateSettings(updated)}
-      />
+      <aside
+        class="editor-side-panel"
+        class:is-collapsed={panelCollapsed}
+        aria-label={t('editor.panelLabel')}
+      >
+        {#if panelCollapsed}
+          <button
+            type="button"
+            class="editor-panel-rail"
+            aria-label={t('editor.expandPanel')}
+            title={t('editor.expandPanel')}
+            onclick={() => (panelCollapsed = false)}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        {/if}
+        <div
+          class="editor-panel-tabs"
+          role="group"
+          aria-label={t('editor.panelLabel')}
+          hidden={panelCollapsed}
+        >
+          <button
+            type="button"
+            class="editor-panel-tab"
+            class:is-active={panelMode === 'widgets'}
+            aria-pressed={panelMode === 'widgets'}
+            onclick={() => (panelMode = 'widgets')}
+          >
+            {t('blockPalette.title')}
+          </button>
+          <button
+            type="button"
+            class="editor-panel-tab"
+            class:is-active={panelMode === 'properties'}
+            aria-pressed={panelMode === 'properties'}
+            disabled={!store.selectedBlockId}
+            onclick={() => (panelMode = 'properties')}
+          >
+            {t('editor.panelBlock')}
+          </button>
+          <button
+            type="button"
+            class="editor-panel-tab"
+            class:is-active={panelMode === 'settings'}
+            aria-pressed={panelMode === 'settings'}
+            onclick={() => (panelMode = 'settings')}
+          >
+            {t('editor.panelSite')}
+          </button>
+          <button
+            type="button"
+            class="editor-panel-collapse"
+            aria-label={t('editor.collapsePanel')}
+            title={t('editor.collapsePanel')}
+            onclick={() => (panelCollapsed = true)}
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div class="editor-panel-content" hidden={panelCollapsed}>
+          <div class="editor-panel-pane" hidden={panelMode !== 'widgets'}>
+            <BlockPalette
+              onadd={(type) => {
+                const selected = store.selectedBlock;
+                store.addBlock(type, selected?.type === 'container' ? selected.id : null);
+                panelMode = 'properties';
+                panelCollapsed = false;
+              }}
+            />
+          </div>
+          <div class="editor-panel-pane" hidden={panelMode !== 'properties'}>
+            <PropertiesPanel {store} />
+          </div>
+          <div class="editor-panel-pane" hidden={panelMode !== 'settings'}>
+            <SiteSettingsPanel
+              open={panelMode === 'settings'}
+              settings={store.settings}
+              onchange={(updated) => store.updateSettings(updated)}
+            />
+          </div>
+        </div>
+      </aside>
     </div>
     <Canvas
       blocks={store.blocks}
       selectedId={store.selectedBlockId}
       device={store.device}
       preview={previewMode}
-      onselect={(id) => store.selectBlock(id)}
+      onselect={handleSelectBlock}
       onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
       onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
@@ -267,11 +356,12 @@
       onduplicate={(id) => store.duplicateBlock(id)}
       onremove={(id) => store.removeBlock(id)}
       onrequestinsert={(parentId, index) => (insertTarget = { parentId, index })}
-      oninsert={(type, parentId, index) => store.addBlock(type, parentId, index)}
+      oninsert={(type, parentId, index) => {
+        store.addBlock(type, parentId, index);
+        panelMode = 'properties';
+        panelCollapsed = false;
+      }}
     />
-    <div class="editor-side-slot" class:is-hidden={previewMode}>
-      <PropertiesPanel {store} />
-    </div>
   </div>
 
   {#if mediaAdapter}
@@ -320,6 +410,8 @@
     oninsert={(type, parentId, index) => {
       store.addBlock(type, parentId, index);
       insertTarget = null;
+      panelMode = 'properties';
+      panelCollapsed = false;
     }}
   />
 </div>
@@ -465,6 +557,116 @@
     display: none;
   }
 
+  .editor-side-panel {
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    flex-shrink: 0;
+    min-height: 0;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+
+  .editor-side-panel.is-collapsed {
+    width: 44px;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+
+  .editor-panel-rail,
+  .editor-panel-collapse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    min-height: 40px;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .editor-panel-rail:hover,
+  .editor-panel-collapse:hover {
+    background: #e2e8f0;
+  }
+
+  .editor-panel-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+
+  .editor-panel-tabs[hidden],
+  .editor-panel-content[hidden],
+  .editor-panel-pane[hidden] {
+    display: none;
+  }
+
+  .editor-panel-tab {
+    flex: 1;
+    min-height: 40px;
+    padding: 0.25rem 0.375rem;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .editor-panel-tab:hover:not(:disabled) {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .editor-panel-tab.is-active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .editor-panel-tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .editor-panel-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .editor-panel-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .editor-side-panel :global(.block-palette),
+  .editor-side-panel :global(.properties-panel),
+  .editor-side-panel :global(.settings-panel) {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    border-right: none;
+    border-left: none;
+  }
+
   .editor-workspace {
     flex: 1;
     display: flex;
@@ -498,6 +700,18 @@
     .editor-workspace {
       flex-direction: column;
       overflow: visible;
+    }
+
+    .editor-side-panel {
+      width: 100%;
+      max-height: 55vh;
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .editor-side-panel.is-collapsed {
+      width: 100%;
+      max-height: none;
     }
   }
 </style>

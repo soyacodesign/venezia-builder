@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { SpacingValue, CssLength } from '../../core/types/styles';
+  import { Link2, Unlink2 } from '@lucide/svelte';
+  import { t } from '../i18n';
 
   interface Props {
     label: string;
@@ -8,6 +10,7 @@
   }
 
   let { label, value, onchange }: Props = $props();
+  let linked = $state(false);
 
   const current: SpacingValue = $derived(
     value ?? {
@@ -19,6 +22,15 @@
   );
 
   function updateSide(side: keyof SpacingValue, val: string): void {
+    if (linked) {
+      onchange({
+        top: val as CssLength,
+        right: val as CssLength,
+        bottom: val as CssLength,
+        left: val as CssLength,
+      });
+      return;
+    }
     onchange({
       ...current,
       [side]: val as CssLength,
@@ -27,7 +39,24 @@
 </script>
 
 <div class="control-group">
-  <span class="control-label">{label}</span>
+  <div class="control-header">
+    <span class="control-label">{label}</span>
+    <button
+      type="button"
+      class="link-sides"
+      class:is-active={linked}
+      aria-pressed={linked}
+      aria-label={linked ? t('spacing.unlink') : t('spacing.link')}
+      title={linked ? t('spacing.unlink') : t('spacing.link')}
+      onclick={() => (linked = !linked)}
+    >
+      {#if linked}
+        <Link2 size={16} aria-hidden="true" />
+      {:else}
+        <Unlink2 size={16} aria-hidden="true" />
+      {/if}
+    </button>
+  </div>
 
   <div class="spacing-grid">
     <div class="spacing-field">
@@ -87,10 +116,40 @@
     gap: 0.5rem;
   }
 
+  .control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
   .control-label {
     font-size: 0.8125rem;
     font-weight: 600;
     color: #334155;
+  }
+
+  .link-sides {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .link-sides:hover {
+    background: #f1f5f9;
+  }
+
+  .link-sides.is-active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
   }
 
   .spacing-grid {

@@ -7,6 +7,10 @@ async function expandPaletteGroup(page: Page, label: string): Promise<void> {
   }
 }
 
+async function showWidgetsPanel(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Widgets', exact: true }).click();
+}
+
 test.describe('Venezia Builder E2E', () => {
   test('adds hero block, edits text, updates style, and saves to localStorage', async ({
     page,
@@ -83,6 +87,7 @@ test.describe('Venezia Builder E2E', () => {
   test('adds a block inside a container', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();
+    await showWidgetsPanel(page);
     await page.getByRole('button', { name: /Add Heading block/i }).click();
 
     await expect(page.locator('.builder-block-container .builder-block-heading')).toBeVisible();
@@ -170,6 +175,7 @@ test.describe('Venezia Builder E2E', () => {
     await expandPaletteGroup(page, 'Content');
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
 
+    await showWidgetsPanel(page);
     const widget = page.locator('.block-palette__widget[aria-label="Add Text block"]');
     const hero = page.locator('.builder-block-hero');
     await widget.scrollIntoViewIfNeeded();
@@ -214,7 +220,7 @@ test.describe('Venezia Builder E2E', () => {
 
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible();
-    await expect(page.locator('.block-palette')).toBeVisible();
+    await expect(page.locator('.editor-side-panel')).toBeVisible();
     await expect(page.locator('.properties-panel')).toBeVisible();
   });
 
@@ -249,6 +255,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.keyboard.press('Control+z');
     await expect(heroBlocks).toHaveCount(3);
 
+    await showWidgetsPanel(page);
     await page.getByRole('button', { name: /Add Text block/i }).click();
     await expect(page.getByRole('button', { name: 'Move Text block up' })).toBeVisible();
     await page.getByRole('button', { name: 'Move Text block up' }).click();
