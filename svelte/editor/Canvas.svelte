@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
-  import { dndzone } from 'svelte-dnd-action';
+  import { dragHandleZone } from 'svelte-dnd-action';
   import { Plus } from '@lucide/svelte';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
@@ -13,7 +13,6 @@
     device?: 'desktop' | 'tablet' | 'mobile';
     preview?: boolean;
     onselect?: (id: string) => void;
-    onpreviewreorder?: (blocks: Block[]) => void;
     onreorder?: (blocks: Block[]) => void;
     onmove?: (id: string, parentId: string | null, index: number) => void;
     onmoveup?: (id: string) => void;
@@ -31,7 +30,6 @@
     device = 'desktop',
     preview = false,
     onselect,
-    onpreviewreorder,
     onreorder,
     onmove,
     onmoveup,
@@ -44,6 +42,8 @@
   }: Props = $props();
 
   let emptyDragOver = $state(false);
+  let dragPreview = $state<Block[] | null>(null);
+  const shownBlocks = $derived(dragPreview ?? blocks);
 
   function handleEmptyDragOver(event: DragEvent): void {
     if (preview || !isBlockDrag(event)) return;
@@ -62,24 +62,23 @@
   }
 
   function handleDndConsider(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
-    const movedId = e.detail.info?.id;
-    if (!movedId || !blocks.some((block) => block.id === movedId)) return;
-    if (onpreviewreorder) {
-      onpreviewreorder(e.detail.items);
-    }
+    if (!e.detail.info?.id) return;
+    dragPreview = e.detail.items;
   }
 
   function handleDndFinalize(e: CustomEvent<{ items: Block[]; info?: { id?: string } }>) {
     const movedId = e.detail.info?.id;
+    const items = e.detail.items;
+    dragPreview = null;
     if (movedId && onmove) {
-      const index = e.detail.items.findIndex((block) => block.id === movedId);
+      const index = items.findIndex((block) => block.id === movedId);
       if (index >= 0) {
         onmove(movedId, null, index);
       }
       return;
     }
     if (onreorder) {
-      onreorder(e.detail.items);
+      onreorder(items);
     }
   }
 </script>
@@ -97,7 +96,7 @@
     class:canvas-container--preview={preview}
     data-device={device}
   >
-    {#if blocks.length === 0}
+    {#if shownBlocks.length === 0}
       <div
         class="canvas-empty"
         class:canvas-empty--drag-over={emptyDragOver}
@@ -121,11 +120,11 @@
     {:else}
       <div
         class="blocks-flow"
-        use:dndzone={{ items: blocks, flipDurationMs: 150 }}
+        use:dragHandleZone={{ items: shownBlocks, flipDurationMs: 150 }}
         onconsider={handleDndConsider}
         onfinalize={handleDndFinalize}
       >
-        {#each blocks as block, index (block.id)}
+        {#each shownBlocks as block, index (block.id)}
           <CanvasBlock
             {block}
             {selectedId}
@@ -141,7 +140,7 @@
             parentId={null}
             blockIndex={index}
             canMoveUp={index > 0}
-            canMoveDown={index < blocks.length - 1}
+            canMoveDown={index < shownBlocks.length - 1}
             {preview}
           />
         {/each}

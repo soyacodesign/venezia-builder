@@ -361,7 +361,6 @@
       device={store.device}
       preview={previewMode}
       onselect={handleSelectBlock}
-      onpreviewreorder={(blocks) => store.previewReorderBlocks(blocks)}
       onreorder={(blocks) => store.reorderBlocks(blocks)}
       onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
       onmoveup={(id) => store.moveBlockUp(id)}

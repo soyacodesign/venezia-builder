@@ -59,6 +59,8 @@ export type MessageKey =
   | 'editor.publish'
   | 'editor.blockActions'
   | 'editor.blockMenu'
+  | 'editor.editBlock'
+  | 'editor.dragBlock'
   | 'editor.preview'
   | 'editor.exitPreview'
   | 'editor.insertWidget'
@@ -317,6 +319,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.publish': 'Publish',
     'editor.blockActions': 'Actions for {type}',
     'editor.blockMenu': 'More actions for {type}',
+    'editor.editBlock': 'Edit {type} block',
+    'editor.dragBlock': 'Drag {type} block',
     'editor.preview': 'Preview',
     'editor.exitPreview': 'Exit preview',
     'editor.insertWidget': 'Insert widget',
@@ -579,6 +583,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.publish': 'Publicar',
     'editor.blockActions': 'Acciones para {type}',
     'editor.blockMenu': 'Más acciones para {type}',
+    'editor.editBlock': 'Editar bloque {type}',
+    'editor.dragBlock': 'Arrastrar bloque {type}',
     'editor.preview': 'Vista previa',
     'editor.exitPreview': 'Salir de vista previa',
     'editor.insertWidget': 'Insertar widget',

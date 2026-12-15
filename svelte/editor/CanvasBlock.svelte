@@ -1,7 +1,16 @@
 <script lang="ts">
   import type { Block } from '../../core/types/block';
-  import { dndzone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
-  import { ArrowDown, ArrowUp, Copy, EllipsisVertical, Plus, Trash } from '@lucide/svelte';
+  import { dragHandle, dragHandleZone, SHADOW_PLACEHOLDER_ITEM_ID } from 'svelte-dnd-action';
+  import {
+    ArrowDown,
+    ArrowUp,
+    Copy,
+    EllipsisVertical,
+    GripVertical,
+    Pencil,
+    Plus,
+    Trash,
+  } from '@lucide/svelte';
   import { blockRenderers } from '../blocks/registry';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
@@ -63,6 +72,8 @@
   let dropPosition = $state<'before' | 'after' | null>(null);
   let emptyDropOver = $state(false);
   let menuPosition = $state<{ x: number; y: number } | null>(null);
+  let dragChildren = $state<Block[] | null>(null);
+  const shownChildren = $derived(dragChildren ?? children);
 
   $effect(() => {
     if (!inlineEditable) editingInline = false;
@@ -84,6 +95,15 @@
 
   function finishInlineEditing(): void {
     editingInline = false;
+  }
+
+  function startEditFromButton(event: MouseEvent): void {
+    event.stopPropagation();
+    if (inlineEditable && onupdatecontent) {
+      editingInline = true;
+      return;
+    }
+    onselect?.(block.id);
   }
 
   function editInlineFromMenu(): void {
@@ -155,12 +175,21 @@
     showMenu(rect.left, rect.bottom + 4);
   }
 
+  function handleNestedConsider(
+    event: CustomEvent<{ items: Block[]; info?: { id?: string } }>,
+  ): void {
+    if (!event.detail.info?.id) return;
+    dragChildren = event.detail.items;
+  }
+
   function handleNestedFinalize(
     event: CustomEvent<{ items: Block[]; info?: { id?: string } }>,
   ): void {
     const movedId = event.detail.info?.id;
+    const items = event.detail.items;
+    dragChildren = null;
     if (!movedId || movedId === SHADOW_PLACEHOLDER_ITEM_ID || !onmove) return;
-    const index = event.detail.items.findIndex((item) => item.id === movedId);
+    const index = items.findIndex((item) => item.id === movedId);
     if (index >= 0) onmove(movedId, block.id, index);
   }
 
@@ -257,7 +286,24 @@
       role="group"
       aria-label={t('editor.blockActions', { type: blockLabel })}
     >
+      <span
+        class="block-toolbar__btn block-toolbar__btn--handle"
+        use:dragHandle
+        aria-label={t('editor.dragBlock', { type: blockLabel })}
+        title={t('editor.dragBlock', { type: blockLabel })}
+      >
+        <GripVertical size={16} aria-hidden="true" />
+      </span>
       <span class="block-toolbar__name">{blockLabel}</span>
+      <button
+        type="button"
+        class="block-toolbar__btn"
+        aria-label={t('editor.editBlock', { type: blockLabel })}
+        title={t('editor.editBlock', { type: blockLabel })}
+        onclick={startEditFromButton}
+      >
+        <Pencil size={16} aria-hidden="true" />
+      </button>
       <button
         type="button"
         class="block-toolbar__btn"
@@ -358,10 +404,11 @@
       <div class="sb-container">
         <div
           class="sb-container-inner nested-flow"
-          use:dndzone={{ items: children, flipDurationMs: 150 }}
+          use:dragHandleZone={{ items: shownChildren, flipDurationMs: 150 }}
+          onconsider={handleNestedConsider}
           onfinalize={handleNestedFinalize}
         >
-          {#each children as child, index (child.id)}
+          {#each shownChildren as child, index (child.id)}
             <CanvasBlock
               block={child}
               {selectedId}
@@ -377,12 +424,12 @@
               parentId={block.id}
               blockIndex={index}
               canMoveUp={index > 0}
-              canMoveDown={index < children.length - 1}
+              canMoveDown={index < shownChildren.length - 1}
               {preview}
               depth={depth + 1}
             />
           {/each}
-          {#if children.length === 0 && !preview}
+          {#if shownChildren.length === 0 && !preview}
             <div
               class="container-empty"
               class:container-empty--drag-over={emptyDropOver}
@@ -600,9 +647,26 @@
     cursor: not-allowed;
   }
 
+  .block-toolbar__btn--handle {
+    touch-action: none;
+    user-select: none;
+  }
+
   .block-toolbar__btn--danger:hover:not(:disabled) {
     background: #b91c1c;
     color: #ffffff;
+  }
+
+  @media (max-width: 720px) {
+    .block-toolbar {
+      right: 0;
+      flex-wrap: nowrap;
+      max-width: none;
+    }
+
+    .block-toolbar__name {
+      display: none;
+    }
   }
 
   .block-toolbar__btn:focus-visible {

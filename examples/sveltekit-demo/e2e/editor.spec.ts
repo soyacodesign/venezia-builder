@@ -468,6 +468,79 @@ test.describe('Venezia Builder E2E', () => {
     await expect(heroBlocks).toHaveCount(1);
   });
 
+  test('edits from the toolbar edit button and reorders blocks with the drag handle', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Text block/i }).click();
+
+    const textBlock = page.locator('.builder-block-text');
+    await textBlock.hover();
+    await page.getByRole('button', { name: 'Edit Text block' }).click();
+    const textInput = page.getByRole('textbox', { name: 'Edit Text text' });
+    await expect(textInput).toBeVisible();
+    await textInput.fill('Toolbar edit');
+    await textInput.press('Control+Enter');
+    await expect(textBlock.locator('.sb-text-content')).toHaveText('Toolbar edit');
+
+    await textBlock.hover();
+    const handle = page.getByRole('button', { name: 'Drag Text block' });
+    await expect(handle).toBeVisible();
+    const heroBlock = page.locator('.builder-block-hero').first();
+    const source = await handle.boundingBox();
+    const target = await heroBlock.boundingBox();
+    expect(source).not.toBeNull();
+    expect(target).not.toBeNull();
+
+    await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2 - 12, {
+      steps: 5,
+    });
+    await page.mouse.move(target!.x + target!.width / 2, target!.y + 12, { steps: 20 });
+    await expect
+      .poll(() =>
+        page
+          .locator('.blocks-flow > .builder-block')
+          .first()
+          .evaluate((element) => element.className),
+      )
+      .toContain('builder-block-text');
+    await page.mouse.up();
+
+    await expect
+      .poll(() =>
+        page
+          .locator('.blocks-flow > .builder-block')
+          .evaluateAll((elements) => elements.map((element) => element.className)),
+      )
+      .toEqual([
+        expect.stringContaining('builder-block-text'),
+        expect.stringContaining('builder-block-hero'),
+      ]);
+
+    await expect(page.locator('#dnd-action-dragged-el')).toHaveCount(0);
+    await expect(page.locator('.builder-block-text')).toHaveCount(1);
+    await page.locator('.builder-block-text').hover();
+    await page.getByRole('button', { name: 'Drag Text block' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect
+      .poll(() =>
+        page
+          .locator('.blocks-flow > .builder-block')
+          .evaluateAll((elements) => elements.map((element) => element.className)),
+      )
+      .toEqual([
+        expect.stringContaining('builder-block-hero'),
+        expect.stringContaining('builder-block-text'),
+      ]);
+  });
+
   test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');

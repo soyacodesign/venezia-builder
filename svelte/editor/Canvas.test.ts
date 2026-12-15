@@ -115,6 +115,30 @@ describe('svelte/editor/Canvas', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('shows a drag handle and edits inline from the toolbar edit button', async () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-heading-1',
+        type: 'heading',
+        content: { text: 'Editable heading', headingLevel: 2 },
+        styles: {},
+        advanced: {},
+      },
+    ];
+
+    render(Canvas, {
+      blocks: testBlocks,
+      selectedId: 'b-heading-1',
+      onupdatecontent: vi.fn(),
+    });
+
+    expect(screen.getByRole('button', { name: 'Drag Heading block' })).toBeTruthy();
+    const editButton = screen.getByRole('button', { name: 'Edit Heading block' });
+    await fireEvent.click(editButton);
+
+    expect(await screen.findByRole('textbox', { name: 'Edit Heading text' })).toBeTruthy();
+  });
+
   it('keeps only one block context menu open at a time', async () => {
     const testBlocks: Block[] = [
       {
