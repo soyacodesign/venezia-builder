@@ -1,6 +1,6 @@
 # Blocks Documentation — Venezia Builder
 
-Venezia Builder ships **23 semantic renderers** with zero-runtime JavaScript in
+Venezia Builder ships **33 semantic renderers** with zero-runtime JavaScript in
 the published output. All blocks are schema-driven in the editor.
 
 ## Catalog
@@ -30,6 +30,16 @@ the published output. All blocks are schema-driven in the editor.
 | `cta` | `<section>` | Highlighted banner with heading, subtitle and CTA button |
 | `stats` | `<section>`, `<dl>` | Semantic metric list with `<dt>`/`<dd>` pairs |
 | `team` | `<section>`, `<article>` | Member cards with lazy portraits, name and role |
+| `icon_list` | `<section>`, `<ul>`, `<li>` | Icon, text and optional link per item; optional heading/subtitle |
+| `image_box` | `<section>`, `<article>`, `<img>` | Validated `ImageValue` with lazy loading, title, text, CTA and alignment |
+| `icon` | `<section>`, `<a>` | Single icon from the static Lucide map; size, alignment, link and accessible label |
+| `social_icons` | `<section>`, `<ul>`, `<a>` | Labeled social links with generic Lucide icons; left/center/right alignment |
+| `tabs` | `<section>`, radio group + panels | CSS-only tabs using native radios, labels and `:checked`; no ARIA tablist or JS |
+| `toggle` | `<section>`, `<details>`, `<summary>` | Native multi-open disclosure list with optional `openFirst` |
+| `alert` | `<section>`, `<aside role="note">` | Static notice in `info`, `success`, `warning` or `error` style |
+| `progress` | `<section>`, `<progress>` | Native progress element clamped to 0–100 with label and percentage |
+| `star_rating` | `<section>`, `role="img"` | Five visual stars with accessible value, optional caption and alignment |
+| `video` | `<section>`, `<figure>`, `<video>` | Native HTML5 video with HTTPS src/poster, captions track and aspect ratio; no iframe |
 
 ## CSS Architecture
 

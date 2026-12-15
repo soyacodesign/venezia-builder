@@ -39,6 +39,16 @@ export { default as CarouselRenderer } from './blocks/carousel/CarouselRenderer.
 export { default as CtaRenderer } from './blocks/cta/CtaRenderer.svelte';
 export { default as StatsRenderer } from './blocks/stats/StatsRenderer.svelte';
 export { default as TeamRenderer } from './blocks/team/TeamRenderer.svelte';
+export { default as IconListRenderer } from './blocks/icon_list/IconListRenderer.svelte';
+export { default as ImageBoxRenderer } from './blocks/image_box/ImageBoxRenderer.svelte';
+export { default as IconRenderer } from './blocks/icon/IconRenderer.svelte';
+export { default as SocialIconsRenderer } from './blocks/social_icons/SocialIconsRenderer.svelte';
+export { default as TabsRenderer } from './blocks/tabs/TabsRenderer.svelte';
+export { default as ToggleRenderer } from './blocks/toggle/ToggleRenderer.svelte';
+export { default as AlertRenderer } from './blocks/alert/AlertRenderer.svelte';
+export { default as ProgressRenderer } from './blocks/progress/ProgressRenderer.svelte';
+export { default as StarRatingRenderer } from './blocks/star_rating/StarRatingRenderer.svelte';
+export { default as VideoRenderer } from './blocks/video/VideoRenderer.svelte';
 export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';

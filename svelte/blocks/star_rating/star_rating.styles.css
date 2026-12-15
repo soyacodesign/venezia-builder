@@ -1,0 +1,38 @@
+.sb-star_rating {
+  padding: 1.5rem;
+}
+.sb-star_rating-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: var(--sb-container-width, 1200px);
+  margin: 0 auto;
+}
+.sb-star_rating--left .sb-star_rating-container {
+  align-items: flex-start;
+  text-align: left;
+}
+.sb-star_rating--center .sb-star_rating-container {
+  align-items: center;
+  text-align: center;
+}
+.sb-star_rating--right .sb-star_rating-container {
+  align-items: flex-end;
+  text-align: right;
+}
+.sb-star_rating-stars {
+  display: flex;
+  gap: 0.25rem;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.sb-star_rating-star {
+  color: #cbd5e1;
+}
+.sb-star_rating-star.is-active {
+  color: #f59e0b;
+}
+.sb-star_rating-caption {
+  margin: 0;
+  color: #475569;
+}

@@ -33,6 +33,16 @@ export const blockLabelTranslations: Translations = {
   'CTA / Banner': { en: 'CTA / Banner', es: 'CTA / Banner' },
   Stats: { en: 'Stats', es: 'Estadísticas' },
   Team: { en: 'Team', es: 'Equipo' },
+  'Icon List': { en: 'Icon List', es: 'Lista de Iconos' },
+  'Image Box': { en: 'Image Box', es: 'Caja de Imagen' },
+  Icon: { en: 'Icon', es: 'Icono' },
+  'Social Icons': { en: 'Social Icons', es: 'Iconos Sociales' },
+  Tabs: { en: 'Tabs', es: 'Pestañas' },
+  Toggle: { en: 'Toggle', es: 'Desplegable' },
+  Alert: { en: 'Alert', es: 'Alerta' },
+  Progress: { en: 'Progress', es: 'Progreso' },
+  'Star Rating': { en: 'Star Rating', es: 'Valoración con Estrellas' },
+  Video: { en: 'Video', es: 'Vídeo' },
 };
 
 export const categoryTranslations: Translations = {
@@ -122,6 +132,19 @@ export const propertyLabelTranslations: Translations = {
   'Team Members': { en: 'Team Members', es: 'Miembros del Equipo' },
   Name: { en: 'Name', es: 'Nombre' },
   Role: { en: 'Role', es: 'Rol' },
+  'List Items': { en: 'List Items', es: 'Elementos de Lista' },
+  'Social Links': { en: 'Social Links', es: 'Enlaces Sociales' },
+  Tabs: { en: 'Tabs', es: 'Pestañas' },
+  Content: { en: 'Content', es: 'Contenido' },
+  'Open First Item': { en: 'Open First Item', es: 'Abrir Primer Elemento' },
+  'Toggle Items': { en: 'Toggle Items', es: 'Elementos Desplegables' },
+  'Alert Type': { en: 'Alert Type', es: 'Tipo de Alerta' },
+  Rating: { en: 'Rating', es: 'Valoración' },
+  'Video URL': { en: 'Video URL', es: 'URL de Vídeo' },
+  'Poster URL': { en: 'Poster URL', es: 'URL del Póster' },
+  'Captions URL': { en: 'Captions URL', es: 'URL de Subtítulos' },
+  'Aspect Ratio': { en: 'Aspect Ratio', es: 'Relación de Aspecto' },
+  'Accessible Label': { en: 'Accessible Label', es: 'Etiqueta Accesible' },
 };
 
 function pick(map: Translations, source: string): string {

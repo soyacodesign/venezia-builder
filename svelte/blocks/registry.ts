@@ -22,6 +22,16 @@ import CarouselRenderer from './carousel/CarouselRenderer.svelte';
 import CtaRenderer from './cta/CtaRenderer.svelte';
 import StatsRenderer from './stats/StatsRenderer.svelte';
 import TeamRenderer from './team/TeamRenderer.svelte';
+import IconListRenderer from './icon_list/IconListRenderer.svelte';
+import ImageBoxRenderer from './image_box/ImageBoxRenderer.svelte';
+import IconRenderer from './icon/IconRenderer.svelte';
+import SocialIconsRenderer from './social_icons/SocialIconsRenderer.svelte';
+import TabsRenderer from './tabs/TabsRenderer.svelte';
+import ToggleRenderer from './toggle/ToggleRenderer.svelte';
+import AlertRenderer from './alert/AlertRenderer.svelte';
+import ProgressRenderer from './progress/ProgressRenderer.svelte';
+import StarRatingRenderer from './star_rating/StarRatingRenderer.svelte';
+import VideoRenderer from './video/VideoRenderer.svelte';
 
 export const blockRenderers: Record<string, Component<Record<string, unknown>>> = {
   hero: HeroRenderer as unknown as Component<Record<string, unknown>>,
@@ -47,6 +57,16 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
   cta: CtaRenderer as unknown as Component<Record<string, unknown>>,
   stats: StatsRenderer as unknown as Component<Record<string, unknown>>,
   team: TeamRenderer as unknown as Component<Record<string, unknown>>,
+  icon_list: IconListRenderer as unknown as Component<Record<string, unknown>>,
+  image_box: ImageBoxRenderer as unknown as Component<Record<string, unknown>>,
+  icon: IconRenderer as unknown as Component<Record<string, unknown>>,
+  social_icons: SocialIconsRenderer as unknown as Component<Record<string, unknown>>,
+  tabs: TabsRenderer as unknown as Component<Record<string, unknown>>,
+  toggle: ToggleRenderer as unknown as Component<Record<string, unknown>>,
+  alert: AlertRenderer as unknown as Component<Record<string, unknown>>,
+  progress: ProgressRenderer as unknown as Component<Record<string, unknown>>,
+  star_rating: StarRatingRenderer as unknown as Component<Record<string, unknown>>,
+  video: VideoRenderer as unknown as Component<Record<string, unknown>>,
 };
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {

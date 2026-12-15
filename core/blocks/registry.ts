@@ -23,6 +23,16 @@ import { carouselSchema } from './carousel/schema.js';
 import { ctaSchema } from './cta/schema.js';
 import { statsSchema } from './stats/schema.js';
 import { teamSchema } from './team/schema.js';
+import { iconListSchema } from './icon_list/schema.js';
+import { imageBoxSchema } from './image_box/schema.js';
+import { iconSchema } from './icon/schema.js';
+import { socialIconsSchema } from './social_icons/schema.js';
+import { tabsSchema } from './tabs/schema.js';
+import { toggleSchema } from './toggle/schema.js';
+import { alertSchema } from './alert/schema.js';
+import { progressSchema } from './progress/schema.js';
+import { starRatingSchema } from './star_rating/schema.js';
+import { videoSchema } from './video/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
@@ -48,6 +58,16 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   cta: ctaSchema,
   stats: statsSchema,
   team: teamSchema,
+  icon_list: iconListSchema,
+  image_box: imageBoxSchema,
+  icon: iconSchema,
+  social_icons: socialIconsSchema,
+  tabs: tabsSchema,
+  toggle: toggleSchema,
+  alert: alertSchema,
+  progress: progressSchema,
+  star_rating: starRatingSchema,
+  video: videoSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {

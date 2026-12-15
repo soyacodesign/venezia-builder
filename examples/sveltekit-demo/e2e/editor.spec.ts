@@ -410,4 +410,53 @@ test.describe('Venezia Builder E2E', () => {
       .evaluateAll((elements) => elements.map((element) => element.className));
     expect(classesAfterDown[3]).toContain('builder-block-text');
   });
+
+  test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+
+    const addWidget = async (name: string) => {
+      await showWidgetsPanel(page);
+      await page.getByRole('button', { name: `Add ${name} block`, exact: true }).click();
+    };
+
+    await addWidget('Tabs');
+    await addWidget('Toggle');
+    for (const name of [
+      'Icon',
+      'Icon List',
+      'Image Box',
+      'Social Icons',
+      'Alert',
+      'Progress',
+      'Star Rating',
+    ]) {
+      await addWidget(name);
+    }
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Media');
+    await addWidget('Video');
+
+    await expect(page.locator('.builder-block-icon .sb-icon')).toHaveCount(1);
+    await expect(page.locator('.builder-block-icon_list .sb-icon_list')).toHaveCount(1);
+    await expect(page.locator('.builder-block-image_box .sb-image_box')).toHaveCount(1);
+    await expect(page.locator('.builder-block-social_icons .sb-social_icons')).toHaveCount(1);
+    await expect(page.locator('.builder-block-alert .sb-alert')).toHaveCount(1);
+    await expect(page.locator('.builder-block-progress .sb-progress')).toHaveCount(1);
+    await expect(page.locator('.builder-block-star_rating .sb-star_rating')).toHaveCount(1);
+    await expect(page.locator('.builder-block-video video')).toHaveAttribute('controls', '');
+
+    const tabs = page.locator('.builder-block-tabs');
+    await tabs
+      .locator('.sb-tabs-label', { hasText: 'Schedule' })
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(tabs.locator('.sb-tabs-input').nth(1)).toBeChecked();
+    await expect(tabs.locator('.sb-tabs-panel').nth(1)).toBeVisible();
+    await expect(tabs.locator('.sb-tabs-panel').nth(0)).toBeHidden();
+
+    const firstToggle = page.locator('.builder-block-toggle details').first();
+    await firstToggle.locator('summary').evaluate((element) => (element as HTMLElement).click());
+    await expect(firstToggle).toHaveAttribute('open', '');
+  });
 });

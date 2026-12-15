@@ -106,7 +106,23 @@ describe('core/validators/validatePage', () => {
       content: structuredClone(hero!.defaults),
     });
 
-    for (const type of ['icon_box', 'carousel', 'cta', 'stats', 'team'] as const) {
+    for (const type of [
+      'icon_box',
+      'carousel',
+      'cta',
+      'stats',
+      'team',
+      'icon_list',
+      'image_box',
+      'icon',
+      'social_icons',
+      'tabs',
+      'toggle',
+      'alert',
+      'progress',
+      'star_rating',
+      'video',
+    ] as const) {
       const schema = blockRegistry[type];
       expect(schema, `${type} must be registered`).toBeDefined();
       page.blocks.push({

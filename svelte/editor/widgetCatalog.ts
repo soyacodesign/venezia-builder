@@ -20,7 +20,23 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
   {
     id: 'basic',
     labelKey: 'blockPalette.group.basic',
-    types: ['heading', 'text', 'button', 'image', 'divider', 'spacer', 'icon_box', 'cta'],
+    types: [
+      'heading',
+      'text',
+      'button',
+      'image',
+      'divider',
+      'spacer',
+      'icon_box',
+      'icon',
+      'icon_list',
+      'image_box',
+      'social_icons',
+      'star_rating',
+      'alert',
+      'progress',
+      'cta',
+    ],
   },
   {
     id: 'content',
@@ -29,6 +45,8 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
       'hero',
       'features',
       'faq',
+      'tabs',
+      'toggle',
       'testimonials',
       'plans',
       'schedules',
@@ -37,7 +55,11 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
       'team',
     ],
   },
-  { id: 'media', labelKey: 'blockPalette.group.media', types: ['gallery', 'carousel'] },
+  {
+    id: 'media',
+    labelKey: 'blockPalette.group.media',
+    types: ['gallery', 'carousel', 'video'],
+  },
   { id: 'form', labelKey: 'blockPalette.group.form', types: ['lead_form'] },
 ];
 
@@ -71,6 +93,13 @@ export const widgetIcons: Record<string, Component> = {
   megaphone: icons.Megaphone as unknown as Component,
   'bar-chart': icons.ChartBar as unknown as Component,
   users: icons.Users as unknown as Component,
+  list: icons.List as unknown as Component,
+  'panel-top': icons.PanelTop as unknown as Component,
+  'list-checks': icons.ListChecks as unknown as Component,
+  'circle-alert': icons.CircleAlert as unknown as Component,
+  gauge: icons.Gauge as unknown as Component,
+  'share-2': icons.Share2 as unknown as Component,
+  video: icons.Video as unknown as Component,
 };
 
 export const FallbackWidgetIcon = icons.Box as unknown as Component;

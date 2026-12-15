@@ -22,4 +22,14 @@
 @import './cta/cta.styles.css';
 @import './stats/stats.styles.css';
 @import './team/team.styles.css';
+@import './icon_list/icon_list.styles.css';
+@import './image_box/image_box.styles.css';
+@import './icon/icon.styles.css';
+@import './social_icons/social_icons.styles.css';
+@import './tabs/tabs.styles.css';
+@import './toggle/toggle.styles.css';
+@import './alert/alert.styles.css';
+@import './progress/progress.styles.css';
+@import './star_rating/star_rating.styles.css';
+@import './video/video.styles.css';
 @import './typography.styles.css';

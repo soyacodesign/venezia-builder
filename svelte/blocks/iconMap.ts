@@ -11,4 +11,9 @@ export const iconMap: Record<string, Component> = {
   heart: icons.Heart as unknown as Component,
   user: icons.User as unknown as Component,
   arrowRight: icons.ArrowRight as unknown as Component,
+  list: icons.List as unknown as Component,
+  globe: icons.Globe as unknown as Component,
+  'share-2': icons.Share2 as unknown as Component,
+  'message-circle': icons.MessageCircle as unknown as Component,
+  'at-sign': icons.AtSign as unknown as Component,
 };

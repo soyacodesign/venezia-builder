@@ -278,7 +278,7 @@
   }
 
   .block-palette__group-count {
-    color: #64748b;
+    color: #475569;
     font-size: 0.6875rem;
     font-weight: 600;
   }

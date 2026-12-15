@@ -1,0 +1,32 @@
+.sb-toggle {
+  padding: 1.5rem;
+}
+.sb-toggle-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.sb-toggle-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+.sb-toggle-summary {
+  padding: 1rem 1.25rem;
+  color: #0f172a;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sb-toggle-summary:hover {
+  background: #f8fafc;
+}
+.sb-toggle-content {
+  padding: 0 1.25rem 1rem;
+  color: #475569;
+}
+.sb-toggle-content p {
+  margin: 0;
+}

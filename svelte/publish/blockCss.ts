@@ -30,6 +30,16 @@ import carouselCss from '../blocks/carousel/carousel.styles.css?raw';
 import ctaCss from '../blocks/cta/cta.styles.css?raw';
 import statsCss from '../blocks/stats/stats.styles.css?raw';
 import teamCss from '../blocks/team/team.styles.css?raw';
+import iconListCss from '../blocks/icon_list/icon_list.styles.css?raw';
+import imageBoxCss from '../blocks/image_box/image_box.styles.css?raw';
+import iconCss from '../blocks/icon/icon.styles.css?raw';
+import socialIconsCss from '../blocks/social_icons/social_icons.styles.css?raw';
+import tabsCss from '../blocks/tabs/tabs.styles.css?raw';
+import toggleCss from '../blocks/toggle/toggle.styles.css?raw';
+import alertCss from '../blocks/alert/alert.styles.css?raw';
+import progressCss from '../blocks/progress/progress.styles.css?raw';
+import starRatingCss from '../blocks/star_rating/star_rating.styles.css?raw';
+import videoCss from '../blocks/video/video.styles.css?raw';
 import typographyCss from '../blocks/typography.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
@@ -56,6 +66,16 @@ export const blockCssByType: Record<BlockType, string> = {
   cta: ctaCss,
   stats: statsCss,
   team: teamCss,
+  icon_list: iconListCss,
+  image_box: imageBoxCss,
+  icon: iconCss,
+  social_icons: socialIconsCss,
+  tabs: tabsCss,
+  toggle: toggleCss,
+  alert: alertCss,
+  progress: progressCss,
+  star_rating: starRatingCss,
+  video: videoCss,
 };
 
 export function getBlockCss(types: Iterable<string>): string {

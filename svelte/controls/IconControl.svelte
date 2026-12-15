@@ -1,7 +1,6 @@
 <script lang="ts">
-  import * as icons from '@lucide/svelte';
-  import type { Component } from 'svelte';
   import { t } from '../i18n';
+  import { iconMap } from '../blocks/iconMap';
 
   interface Props {
     label: string;
@@ -14,18 +13,6 @@
   const selectId = `icon-select-${uid}`;
 
   // Static lookup map for common icons to ensure safe rendering without dynamic evaluation
-  const iconMap: Record<string, Component> = {
-    layout: icons.Layout as unknown as Component,
-    check: icons.Check as unknown as Component,
-    star: icons.Star as unknown as Component,
-    phone: icons.Phone as unknown as Component,
-    mail: icons.Mail as unknown as Component,
-    'map-pin': icons.MapPin as unknown as Component,
-    heart: icons.Heart as unknown as Component,
-    user: icons.User as unknown as Component,
-    arrowRight: icons.ArrowRight as unknown as Component,
-  };
-
   const availableIcons = Object.keys(iconMap);
 
   function handleChange(e: Event) {

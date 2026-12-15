@@ -65,6 +65,16 @@ export const BLOCK_TYPES = [
   'cta',
   'stats',
   'team',
+  'icon_list',
+  'image_box',
+  'icon',
+  'social_icons',
+  'tabs',
+  'toggle',
+  'alert',
+  'progress',
+  'star_rating',
+  'video',
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];
