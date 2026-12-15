@@ -650,4 +650,47 @@ describe('svelte/stores/editorStore', () => {
     store.updateBlockHoverStyles(block.id, { opacity: undefined });
     expect(store.selectedBlock?.styles?.hover?.opacity).toBeUndefined();
   });
+
+  it('writes hover styles per device and previews responsive hover CSS', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+
+    store.updateBlockHoverStyles(block.id, { opacity: 0.8 });
+    store.setDevice('tablet');
+    store.updateBlockHoverStyles(block.id, {
+      opacity: 0.6,
+      color: { source: 'custom', value: '#ff0000' },
+    });
+
+    expect(store.selectedBlock?.styles?.hover).toEqual({ opacity: 0.8 });
+    expect(store.selectedBlock?.responsive?.tablet?.hover).toEqual({
+      opacity: 0.6,
+      color: { source: 'custom', value: '#ff0000' },
+    });
+    expect(store.effectiveHoverStyles(store.selectedBlock!)).toEqual({
+      opacity: 0.6,
+      color: { source: 'custom', value: '#ff0000' },
+    });
+
+    store.setDevice('mobile');
+    expect(store.effectiveHoverStyles(store.selectedBlock!)).toEqual({
+      opacity: 0.6,
+      color: { source: 'custom', value: '#ff0000' },
+    });
+    store.updateBlockHoverStyles(block.id, { opacity: 0.4 });
+    expect(store.selectedBlock?.responsive?.mobile?.hover).toEqual({ opacity: 0.4 });
+    expect(store.effectiveHoverStyles(store.selectedBlock!)).toEqual({
+      opacity: 0.4,
+      color: { source: 'custom', value: '#ff0000' },
+    });
+
+    expect(store.previewCss).toContain('@media (hover: hover) and (max-width: 768px)');
+    expect(store.previewCss).toContain('@media (hover: hover) and (max-width: 480px)');
+    expect(store.previewCss).toContain(
+      `.builder-block[data-block-id="${block.id}"]:hover .sb-${block.id}`,
+    );
+
+    store.setDevice('desktop');
+    expect(store.effectiveHoverStyles(store.selectedBlock!)).toEqual({ opacity: 0.8 });
+  });
 });

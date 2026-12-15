@@ -328,6 +328,22 @@ test.describe('Venezia Builder E2E', () => {
         .poll(() => heading.evaluate((element) => getComputedStyle(element).opacity))
         .toBe('1');
     }
+
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(page.locator('#block-opacity')).toHaveValue('0.5');
+    await page.locator('#block-opacity').fill('0.7');
+    await page.locator('#block-opacity').press('Tab');
+    const hasTabletHoverRule = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('head style')).some((style) =>
+        style.textContent?.includes('@media (hover: hover) and (max-width: 768px)'),
+      ),
+    );
+    expect(hasTabletHoverRule).toBe(true);
+
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await expect(page.locator('#block-opacity')).toHaveValue('0.5');
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(page.locator('#block-opacity')).toHaveValue('0.7');
   });
 
   test('applies visibility by device and CSS animation classes', async ({ page }) => {

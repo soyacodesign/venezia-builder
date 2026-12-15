@@ -403,6 +403,19 @@ function compileHoverDeclarations(hover: HoverStyleProps, settings: GlobalSettin
   return decls;
 }
 
+function compileHoverRule(
+  id: string,
+  hover: HoverStyleProps,
+  settings: GlobalSettings,
+  media: string,
+): string | null {
+  const hoverDecls = compileHoverDeclarations(hover, settings);
+  if (hoverDecls.length === 0) return null;
+  return `${media} {\n  .sb-${id}:hover {\n${hoverDecls
+    .map((declaration) => `    ${declaration}`)
+    .join('\n')}\n  }\n}`;
+}
+
 export function compileBlockCss(
   id: string,
   styles: StyleProps,
@@ -505,14 +518,28 @@ export function compileBlockCss(
   }
 
   if (styles.hover) {
-    const hoverDecls = compileHoverDeclarations(styles.hover, settings);
-    if (hoverDecls.length > 0) {
-      parts.push(
-        `@media (hover: hover) {\n  .sb-${id}:hover {\n${hoverDecls
-          .map((d) => `    ${d}`)
-          .join('\n')}\n  }\n}`,
-      );
-    }
+    const rule = compileHoverRule(id, styles.hover, settings, '@media (hover: hover)');
+    if (rule) parts.push(rule);
+  }
+
+  if (responsive?.tablet?.hover) {
+    const rule = compileHoverRule(
+      id,
+      responsive.tablet.hover,
+      settings,
+      `@media (hover: hover) and (max-width: ${breakpoints.tablet}px)`,
+    );
+    if (rule) parts.push(rule);
+  }
+
+  if (responsive?.mobile?.hover) {
+    const rule = compileHoverRule(
+      id,
+      responsive.mobile.hover,
+      settings,
+      `@media (hover: hover) and (max-width: ${breakpoints.mobile}px)`,
+    );
+    if (rule) parts.push(rule);
   }
 
   return parts.join('\n\n');

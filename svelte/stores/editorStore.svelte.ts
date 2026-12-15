@@ -2,7 +2,7 @@
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
 import type { Block } from '../../core/types/block';
-import type { StyleProps } from '../../core/types/styles';
+import type { HoverStyleProps, StyleProps } from '../../core/types/styles';
 import type { StorageAdapter } from '../../core/storage/adapter';
 import {
   validatePage,
@@ -378,12 +378,18 @@ export class EditorStore {
 
     const hoverPreviewCss = flattenBlocks(this.currentPage.blocks)
       .map((block) => {
-        if (!block.styles?.hover) return '';
+        const tabletHover = block.responsive?.tablet?.hover;
+        const mobileHover = block.responsive?.mobile?.hover;
+        if (!block.styles?.hover && !tabletHover && !mobileHover) return '';
+        const responsiveHover: { tablet?: StyleProps; mobile?: StyleProps } = {};
+        if (tabletHover) responsiveHover.tablet = { hover: tabletHover };
+        if (mobileHover) responsiveHover.mobile = { hover: mobileHover };
         return compileBlockCss(
           block.id,
-          { hover: block.styles.hover },
+          block.styles?.hover ? { hover: block.styles.hover } : {},
           settings.layout.breakpoints,
           settings,
+          responsiveHover,
         ).replaceAll(
           `.sb-${block.id}:hover`,
           `.builder-block[data-block-id="${block.id}"]:hover .sb-${block.id}`,
@@ -409,6 +415,19 @@ export class EditorStore {
     return {
       ...block.styles,
       ...block.responsive?.[this.device],
+    };
+  }
+
+  effectiveHoverStyles(block: Block): HoverStyleProps {
+    const desktop = block.styles?.hover ?? {};
+    if (this.device === 'desktop') return desktop;
+    if (this.device === 'tablet') {
+      return { ...desktop, ...block.responsive?.tablet?.hover };
+    }
+    return {
+      ...desktop,
+      ...block.responsive?.tablet?.hover,
+      ...block.responsive?.mobile?.hover,
     };
   }
 
@@ -494,7 +513,11 @@ export class EditorStore {
   updateBlockHoverStyles(id: string, patch: Record<string, unknown>): void {
     if (!this.findBlock(id)) return;
     this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) => {
-      const hover: Record<string, unknown> = { ...(current.styles?.hover ?? {}) };
+      const source =
+        this.device === 'desktop'
+          ? current.styles?.hover
+          : current.responsive?.[this.device]?.hover;
+      const hover: Record<string, unknown> = { ...(source ?? {}) };
       for (const [key, value] of Object.entries(patch)) {
         if (value === undefined) {
           delete hover[key];
@@ -502,16 +525,28 @@ export class EditorStore {
           hover[key] = value;
         }
       }
+      if (this.device === 'desktop') {
+        return {
+          ...current,
+          styles: {
+            ...(current.styles ?? {}),
+            hover: hover as NonNullable<StyleProps['hover']>,
+          },
+        };
+      }
       return {
         ...current,
-        styles: {
-          ...(current.styles ?? {}),
-          hover: hover as NonNullable<StyleProps['hover']>,
+        responsive: {
+          ...(current.responsive ?? {}),
+          [this.device]: {
+            ...(current.responsive?.[this.device] ?? {}),
+            hover: hover as NonNullable<StyleProps['hover']>,
+          },
         },
       };
     });
     this.isDirty = true;
-    this.recordSnapshot(`hover:${id}`);
+    this.recordSnapshot(`hover:${id}:${this.device}`);
   }
 
   updateBlockAdvanced(id: string, patch: Record<string, unknown>): void {

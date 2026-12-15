@@ -109,7 +109,9 @@ Svelte 5 runes-powered store:
 - `canUndo` / `canRedo`, `undo()` / `redo()`.
 - `device` — `desktop` / `tablet` / `mobile`; `setDevice(device)`.
 - `effectiveStyles(block)` — styles combined for the active device.
+- `effectiveHoverStyles(block)` — hover styles combined for the active device (desktop + tablet + mobile cascade).
 - `updateBlockStyles()` writes `styles` on desktop and `block.responsive[device]` on tablet/mobile.
+- `updateBlockHoverStyles()` writes `styles.hover` on desktop and `responsive[device].hover` on tablet/mobile.
 - `validationIssues` — issues from the last failed `save()`/`load()`, with `code`, `path` and `message`. The properties panel maps paths such as `blocks[0].content.ctaUrl` to inline field errors.
 - `addBlock(type, parentId?)` — appends at root or inside a container; `removeBlock(id)`, `moveBlocks(from, to)`, `reorderBlocks(blocks)` work on the tree.
 - `previewReorderBlocks(blocks)` — updates visual order without committing a history snapshot.

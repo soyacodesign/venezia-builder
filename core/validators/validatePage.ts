@@ -1359,6 +1359,23 @@ export function validatePage(input: unknown): ValidatedPage {
       checkStyleTokens(buildStyleProps(parsedBlock.styles), `${basePath}.styles`, settings, issues);
     }
 
+    if (parsedBlock.responsive?.tablet !== undefined) {
+      checkStyleTokens(
+        buildStyleProps(parsedBlock.responsive.tablet),
+        `${basePath}.responsive.tablet`,
+        settings,
+        issues,
+      );
+    }
+    if (parsedBlock.responsive?.mobile !== undefined) {
+      checkStyleTokens(
+        buildStyleProps(parsedBlock.responsive.mobile),
+        `${basePath}.responsive.mobile`,
+        settings,
+        issues,
+      );
+    }
+
     if ('headingLevel' in parsedBlock.content && parsedBlock.content.headingLevel !== undefined) {
       const hl = parsedBlock.content.headingLevel;
       if (typeof hl !== 'number' || !Number.isInteger(hl) || hl < 1 || hl > 6) {

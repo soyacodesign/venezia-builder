@@ -429,4 +429,34 @@ describe('core/compiler/css', () => {
       css.indexOf('@media (max-width: 480px)'),
     );
   });
+
+  it('compiles responsive hover overrides after desktop hover with combined media queries', () => {
+    const css = compileBlockCss(
+      'block_2',
+      { hover: { opacity: 0.9 } },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      {
+        tablet: {
+          hover: {
+            opacity: 0.7,
+            color: { source: 'global', tokenId: 'primary' },
+          },
+        },
+        mobile: { hover: { opacity: 0.5 } },
+      },
+    );
+
+    const desktopIndex = css.indexOf('@media (hover: hover)');
+    const tabletIndex = css.indexOf('@media (hover: hover) and (max-width: 768px)');
+    const mobileIndex = css.indexOf('@media (hover: hover) and (max-width: 480px)');
+    expect(desktopIndex).toBeGreaterThanOrEqual(0);
+    expect(tabletIndex).toBeGreaterThan(desktopIndex);
+    expect(mobileIndex).toBeGreaterThan(tabletIndex);
+    expect(css).toContain('opacity: 0.9;');
+    expect(css).toContain('opacity: 0.7;');
+    expect(css).toContain('color: var(--sb-c-primary);');
+    expect(css).toContain('opacity: 0.5;');
+    expect(css).not.toMatch(/@media \(max-width: 768px\) \{\n\s{2}\.sb-block_2 \{/);
+  });
 });

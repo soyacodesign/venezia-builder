@@ -472,7 +472,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.shadow': 'Shadow',
     'properties.opacity': 'Opacity',
     'properties.gradient': 'Gradient',
-    'properties.hoverHint': 'Showing hover controls. Hover the block on the canvas to preview.',
+    'properties.hoverHint':
+      'Showing hover controls for the current device. Hover the block on the canvas to preview.',
     'properties.styleMode': 'Style state',
     'properties.styleNormal': 'Normal',
     'properties.styleHover': 'Hover',
@@ -760,7 +761,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.opacity': 'Opacidad',
     'properties.gradient': 'Gradiente',
     'properties.hoverHint':
-      'Mostrando controles de hover. Pasa el cursor sobre el bloque en el lienzo para previsualizar.',
+      'Mostrando controles de hover para el dispositivo actual. Pasa el cursor sobre el bloque en el lienzo para previsualizar.',
     'properties.styleMode': 'Estado de estilo',
     'properties.styleNormal': 'Normal',
     'properties.styleHover': 'Hover',

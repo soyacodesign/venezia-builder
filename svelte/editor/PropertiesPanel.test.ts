@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
+import { tick } from 'svelte';
 import { render, fireEvent } from '@testing-library/svelte';
 import PropertiesPanel from './PropertiesPanel.svelte';
 import { EditorStore } from '../stores/editorStore.svelte';
@@ -176,5 +177,26 @@ describe('svelte/editor/PropertiesPanel', () => {
 
     expect(store.selectedBlock?.styles?.hover?.borderRadius).toBe('10px');
     expect(store.selectedBlock?.styles?.borderRadius).toBeUndefined();
+  });
+
+  it('edits responsive hover overrides for the active device', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('heading');
+    store.selectBlock(block.id);
+    store.setDevice('tablet');
+
+    const { getByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+    await fireEvent.click(getByRole('tab', { name: 'Style' }));
+    await fireEvent.click(getByRole('button', { name: 'Hover' }));
+
+    const opacity = getByLabelText('Opacity') as HTMLInputElement;
+    await fireEvent.change(opacity, { target: { value: '0.6' } });
+
+    expect(store.selectedBlock?.responsive?.tablet?.hover?.opacity).toBe(0.6);
+    expect(store.selectedBlock?.styles?.hover).toBeUndefined();
+
+    store.setDevice('desktop');
+    await tick();
+    expect((getByLabelText('Opacity') as HTMLInputElement).value).toBe('1');
   });
 });

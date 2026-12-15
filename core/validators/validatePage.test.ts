@@ -1434,4 +1434,54 @@ describe('core/validators/validatePage', () => {
       ).toBe(true);
     }
   });
+
+  it('valida tokens de hover en estilos responsive por dispositivo', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_responsive_hover',
+      type: 'hero',
+      content: {},
+      responsive: {
+        tablet: {
+          hover: {
+            color: { source: 'global', tokenId: 'primary' },
+            opacity: 0.7,
+          },
+        },
+        mobile: {
+          hover: {
+            opacity: 0.5,
+          },
+        },
+      },
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    const invalid = createDefaultPage(validSettings);
+    invalid.blocks.push({
+      id: 'b_responsive_hover_invalid',
+      type: 'hero',
+      content: {},
+      responsive: {
+        tablet: {
+          hover: {
+            color: { source: 'global', tokenId: 'missing' },
+          },
+        },
+      },
+    });
+    expect(() => validatePage(invalid)).toThrow(PageValidationError);
+    try {
+      validatePage(invalid);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(
+        err.issues.some(
+          (issue) =>
+            issue.code === 'unknown_global_token' &&
+            issue.path === 'blocks[0].responsive.tablet.hover.color',
+        ),
+      ).toBe(true);
+    }
+  });
 });

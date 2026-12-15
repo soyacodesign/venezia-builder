@@ -42,7 +42,7 @@
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
   const activeStyles = $derived.by((): StyleProps => {
     if (!selectedBlock) return {};
-    if (styleMode === 'hover') return selectedBlock.styles?.hover ?? {};
+    if (styleMode === 'hover') return store.effectiveHoverStyles(selectedBlock);
     return store.effectiveStyles(selectedBlock);
   });
 
