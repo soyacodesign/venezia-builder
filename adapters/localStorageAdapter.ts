@@ -53,7 +53,10 @@ export class LocalStorageAdapter implements VersionedStorageAdapter {
 
   constructor(options: LocalStorageAdapterOptions = {}) {
     this.key = options.key ?? 'venezia_saved_page';
-    this.maxVersions = Math.min(100, Math.max(1, options.maxVersions ?? 20));
+    const requestedMaxVersions = options.maxVersions ?? 20;
+    this.maxVersions = Number.isFinite(requestedMaxVersions)
+      ? Math.min(100, Math.max(1, Math.round(requestedMaxVersions)))
+      : 20;
     if (options.storage) {
       this.storage = options.storage;
     } else if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis) {

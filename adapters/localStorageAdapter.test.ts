@@ -204,4 +204,28 @@ describe('adapters/localStorageAdapter', () => {
     await adapter.deleteVersion(versions[0]!.id);
     expect(await adapter.listVersions()).toHaveLength(1);
   });
+
+  it('normalizes fractional and invalid maxVersions values', async () => {
+    const fractionalMock = new MockStorage();
+    const fractional = new LocalStorageAdapter({
+      storage: fractionalMock,
+      key: 'pages',
+      maxVersions: 2.4,
+    });
+    await fractional.publish(dummyValidatedPage);
+    await fractional.publish(dummyValidatedPage);
+    await fractional.publish(dummyValidatedPage);
+    expect(await fractional.listVersions()).toHaveLength(2);
+
+    const invalidMock = new MockStorage();
+    const invalid = new LocalStorageAdapter({
+      storage: invalidMock,
+      key: 'pages',
+      maxVersions: Number.NaN,
+    });
+    for (let index = 0; index < 21; index += 1) {
+      await invalid.publish(dummyValidatedPage);
+    }
+    expect(await invalid.listVersions()).toHaveLength(20);
+  });
 });

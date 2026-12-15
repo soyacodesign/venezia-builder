@@ -132,15 +132,17 @@
                 >
                   {t('versions.restore')}
                 </button>
-                <button
-                  type="button"
-                  class="versions-danger"
-                  aria-label={t('versions.delete', { date: formatDate(version.createdAt) })}
-                  title={t('versions.delete', { date: formatDate(version.createdAt) })}
-                  onclick={() => removeVersion(version.id)}
-                >
-                  ×
-                </button>
+                {#if adapter.deleteVersion}
+                  <button
+                    type="button"
+                    class="versions-danger"
+                    aria-label={t('versions.delete', { date: formatDate(version.createdAt) })}
+                    title={t('versions.delete', { date: formatDate(version.createdAt) })}
+                    onclick={() => removeVersion(version.id)}
+                  >
+                    ×
+                  </button>
+                {/if}
               </div>
             </li>
           {/each}
