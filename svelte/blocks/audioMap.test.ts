@@ -64,4 +64,51 @@ describe('Audio and Map renderers (SSR, no JS)', () => {
     expect(body).not.toContain('<audio');
     expectNoRuntime(body);
   });
+
+  it('renders privacy-safe OpenStreetMap embed with validated coordinates', () => {
+    const { body } = render(MapRenderer, {
+      props: {
+        id: 'map_embed_1',
+        content: {
+          title: 'Find us',
+          headingLevel: 2,
+          source: 'openstreetmap',
+          latitude: '40.7128',
+          longitude: '-74.0060',
+          zoom: 15,
+          address: '123 Training Blvd, New York',
+          linkText: 'Open in OpenStreetMap',
+          linkUrl: 'https://www.openstreetmap.org/search?query=123+Training+Blvd',
+        },
+        styles: {},
+        advanced: {},
+      },
+    });
+
+    expect(body).toContain('class="sb-map sb-map_embed_1"');
+    expect(body).toContain('<iframe class="sb-map-frame"');
+    expect(body).toContain('src="https://www.openstreetmap.org/export/embed.html?bbox=');
+    expect(body).toContain('&amp;layer=mapnik&amp;marker=40.71280%2C-74.00600"');
+    expect(body).toContain('title="Find us"');
+    expect(body).toContain('loading="lazy"');
+    expect(body).toContain('referrerpolicy="strict-origin-when-cross-origin"');
+    expect(body).toContain('<address class="sb-map-address');
+    expectNoRuntime(body);
+
+    const invalid = render(MapRenderer, {
+      props: {
+        id: 'map_embed_2',
+        content: {
+          title: 'Invalid map',
+          source: 'openstreetmap',
+          latitude: '91',
+          longitude: '-74.0060',
+          zoom: 15,
+        },
+        styles: {},
+        advanced: {},
+      },
+    }).body;
+    expect(invalid).not.toContain('<iframe');
+  });
 });

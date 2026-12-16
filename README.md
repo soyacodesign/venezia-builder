@@ -10,6 +10,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **35 block renderers**: Hero, Features, FAQ, Tabs, Toggle, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns, Container, Icon Box, Icon List, Image Box, Icon, Social Icons, Carousel, CTA, Stats, Team, Alert, Progress, Star Rating, Video, Audio and Map.
 - **Site Settings**: global colors, fonts, typography roles, page background (color/gradient), layout, breakpoints and radius compiled to CSS variables.
 - **CSS transitions**: optional duration/easing/delay for safe visual properties in base and responsive block styles, with 0 KB JS.
+- **Privacy-friendly media**: native Audio, native/privacy-enhanced Video embeds and Map with safe outbound link or opt-in OpenStreetMap embed.
 - **Media picker**: optional `MediaAdapter` for image fields; `LocalMediaAdapter` stores HTTPS assets locally and `SupabaseMediaAdapter` uploads with AVIF/WebP conversion.
 - **Templates and history**: starter template gallery with live preview, autosaved drafts, published version history, restore and per-version visual diff.
 - **SEO previews**: Google and WhatsApp cards fed by the page title, description, canonical URL and Open Graph fields.

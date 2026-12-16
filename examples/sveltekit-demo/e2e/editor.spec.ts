@@ -700,11 +700,24 @@ test.describe('Venezia Builder E2E', () => {
     await showWidgetsPanel(page);
     await page.getByRole('button', { name: /Add Map block/i }).click();
     await expect(page.locator('.builder-block-map address')).toContainText('123 Training Blvd');
-    await expect(page.locator('.builder-block-map a')).toHaveAttribute(
-      'href',
-      /openstreetmap\.org/,
+    const mapBlock = page.locator('.builder-block-map');
+    await expect(mapBlock.locator('a')).toHaveAttribute('href', /openstreetmap\.org/);
+    await expect(mapBlock.locator('iframe')).toHaveCount(0);
+
+    await page.getByLabel('Map Source').selectOption('openstreetmap');
+    const mapIframe = mapBlock.locator('iframe.sb-map-frame');
+    await expect(mapIframe).toHaveAttribute(
+      'src',
+      /https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?bbox=.*marker=40\.71280%2C-74\.00600/,
     );
-    await expect(page.locator('.builder-block-map iframe')).toHaveCount(0);
+    await expect(mapIframe).toHaveAttribute('title', 'Find us');
+    await expect(mapIframe).toHaveAttribute('loading', 'lazy');
+
+    await page.getByLabel('Latitude').fill('91');
+    await expect(mapIframe).toHaveCount(0);
+    await page.getByLabel('Latitude').fill('48.8566');
+    await page.getByLabel('Longitude').fill('2.3522');
+    await expect(mapIframe).toHaveAttribute('src', /marker=48\.85660%2C2\.35220/);
   });
 
   test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {

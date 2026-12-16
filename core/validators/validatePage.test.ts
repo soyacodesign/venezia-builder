@@ -1495,6 +1495,54 @@ describe('core/validators/validatePage', () => {
     }
   });
 
+  it('valida coordenadas del embed de OpenStreetMap en Map', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'map_embed_valid',
+      type: 'map',
+      content: {
+        headingLevel: 1,
+        source: 'openstreetmap',
+        latitude: '40.7128',
+        longitude: '-74.0060',
+        zoom: 15,
+        address: 'New York',
+      },
+    });
+    expect(() => validatePage(page)).not.toThrow();
+
+    for (const patch of [
+      { latitude: '91' },
+      { latitude: 'abc' },
+      { longitude: '-181' },
+      { longitude: '181.5' },
+      { zoom: 0 },
+      { zoom: 20 },
+      { zoom: 15.5 },
+    ]) {
+      const invalid = createDefaultPage(validSettings);
+      invalid.blocks.push({
+        id: 'map_embed_invalid',
+        type: 'map',
+        content: {
+          headingLevel: 1,
+          source: 'openstreetmap',
+          latitude: '40.7128',
+          longitude: '-74.0060',
+          zoom: 15,
+          ...patch,
+        },
+      });
+      expect(() => validatePage(invalid)).toThrow(PageValidationError);
+      try {
+        validatePage(invalid);
+      } catch (error) {
+        const err = error as PageValidationError;
+        expect(err.issues.some((issue) => issue.code === 'invalid_coordinates')).toBe(true);
+      }
+    }
+  });
+
   it('valida transiciones CSS y rechaza rangos o easings inválidos', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push({

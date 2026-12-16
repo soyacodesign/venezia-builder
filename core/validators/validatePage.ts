@@ -39,6 +39,7 @@ export type ValidationCode =
   | 'duplicate_block_id'
   | 'invalid_heading_level'
   | 'invalid_embed'
+  | 'invalid_coordinates'
   | 'unsupported_schema_version';
 
 const VALIDATION_CODES: readonly string[] = [
@@ -61,6 +62,7 @@ const VALIDATION_CODES: readonly string[] = [
   'duplicate_block_id',
   'invalid_heading_level',
   'invalid_embed',
+  'invalid_coordinates',
   'unsupported_schema_version',
 ];
 
@@ -455,6 +457,14 @@ function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
     default:
       return z.unknown().optional();
   }
+}
+
+function isValidCoordinate(value: unknown, min: number, max: number): boolean {
+  if (typeof value !== 'string' || !/^-?\d{1,3}(?:\.\d{1,6})?$/.test(value.trim())) {
+    return false;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= min && parsed <= max;
 }
 
 function buildContentSchema(type: string): z.ZodTypeAny {
@@ -1365,6 +1375,31 @@ export function validatePage(input: unknown): ValidatedPage {
             message: 'Video embed id must match ^[A-Za-z0-9_-]{6,64}$',
           });
         }
+      }
+    }
+
+    if (parsedBlock.type === 'map' && parsedBlock.content['source'] === 'openstreetmap') {
+      if (!isValidCoordinate(parsedBlock.content['latitude'], -90, 90)) {
+        issues.push({
+          code: 'invalid_coordinates',
+          path: `${basePath}.content.latitude`,
+          message: 'Latitude must be a decimal between -90 and 90',
+        });
+      }
+      if (!isValidCoordinate(parsedBlock.content['longitude'], -180, 180)) {
+        issues.push({
+          code: 'invalid_coordinates',
+          path: `${basePath}.content.longitude`,
+          message: 'Longitude must be a decimal between -180 and 180',
+        });
+      }
+      const zoom = parsedBlock.content['zoom'];
+      if (typeof zoom !== 'number' || !Number.isInteger(zoom) || zoom < 1 || zoom > 19) {
+        issues.push({
+          code: 'invalid_coordinates',
+          path: `${basePath}.content.zoom`,
+          message: 'Zoom must be an integer between 1 and 19',
+        });
       }
     }
 
