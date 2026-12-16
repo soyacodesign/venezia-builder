@@ -60,6 +60,7 @@ export const propertyLabelTranslations: Translations = {
   'Section Title': { en: 'Section Title', es: 'Título de Sección' },
   'Section Subtitle': { en: 'Section Subtitle', es: 'Subtítulo de Sección' },
   'Heading Level': { en: 'Heading Level', es: 'Nivel de Encabezado' },
+  Link: { en: 'Link', es: 'Enlace' },
   'Button Text': { en: 'Button Text', es: 'Texto del Botón' },
   'Button URL': { en: 'Button URL', es: 'URL del Botón' },
   'Feature Title': { en: 'Feature Title', es: 'Título de la Característica' },

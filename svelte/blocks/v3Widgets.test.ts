@@ -24,6 +24,18 @@ describe('v3 widgets (SSR)', () => {
     expect(body).toContain('sb-heading');
   });
 
+  it('heading renders a safe link around the heading when link is set', () => {
+    const body = render(HeadingRenderer, {
+      props: {
+        id: 'widget-1',
+        content: { text: 'Learn more', headingLevel: 2, link: 'https://example.com/learn' },
+      },
+    }).body;
+    expect(body).toContain('href="https://example.com/learn"');
+    expect(body).toContain('sb-heading-link');
+    expect(body).toMatch(/<h2[^>]*>.*Learn more/);
+  });
+
   it('renderers apply visibility and animation classes from advanced props', () => {
     const body = render(HeadingRenderer, {
       props: {

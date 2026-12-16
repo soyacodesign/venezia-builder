@@ -16,7 +16,7 @@ the published output. All blocks are schema-driven in the editor.
 | `testimonials` | `<section>`, `<figure>`, `<blockquote>` | `<figcaption>` and `<cite>` author credit |
 | `contact_info` | `<section>`, `<address>` | `<address>`, `tel:`, `mailto:`, hours |
 | `lead_form` | `<section>`, `<form>` | Native form, HTTPS-only external `action`, configurable fields |
-| `heading` | `<section>`, `h1`–`h6` | `text`, `headingLevel`, `align` |
+| `heading` | `<section>`, `h1`-`h6`, `<a>` | `text`, `headingLevel`, optional `link`, `align` |
 | `text` | `<section>`, `<p>` | `text`, `align`, preserves line breaks |
 | `button` | `<section>`, `<a>` | `label`, `url`, `variant` (primary/secondary), `align` |
 | `image` | `<section>`, `<figure>`, `<img>` | Single `ImageValue`, caption, alt, dimensions |

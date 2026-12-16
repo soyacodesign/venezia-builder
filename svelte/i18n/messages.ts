@@ -264,6 +264,16 @@ export type MessageKey =
   | 'containerOption.stretch'
   | 'containerOption.nowrap'
   | 'containerOption.wrap'
+  | 'blocks.heading.section'
+  | 'blocks.heading.title'
+  | 'blocks.heading.link'
+  | 'blocks.heading.linkPlaceholder'
+  | 'blocks.heading.htmlTag'
+  | 'blocks.heading.align'
+  | 'blocks.heading.alignLeft'
+  | 'blocks.heading.alignCenter'
+  | 'blocks.heading.alignRight'
+  | 'blocks.heading.a11yNotice'
   | 'blocks.hero.title'
   | 'blocks.hero.titlePlaceholder'
   | 'blocks.hero.subtitle'
@@ -618,6 +628,17 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'containerOption.stretch': 'Stretch',
     'containerOption.nowrap': 'No wrap',
     'containerOption.wrap': 'Wrap',
+    'blocks.heading.section': 'Heading',
+    'blocks.heading.title': 'Title',
+    'blocks.heading.link': 'Link',
+    'blocks.heading.linkPlaceholder': 'Type or paste a URL',
+    'blocks.heading.htmlTag': 'HTML tag',
+    'blocks.heading.align': 'Align',
+    'blocks.heading.alignLeft': 'Left',
+    'blocks.heading.alignCenter': 'Center',
+    'blocks.heading.alignRight': 'Right',
+    'blocks.heading.a11yNotice':
+      'Accessible structure matters. Choose the heading level that matches the page outline.',
     'blocks.hero.title': 'Title',
     'blocks.hero.titlePlaceholder': 'Enter headline...',
     'blocks.hero.subtitle': 'Subtitle',
@@ -972,6 +993,17 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'containerOption.stretch': 'Estirar',
     'containerOption.nowrap': 'Sin envoltura',
     'containerOption.wrap': 'Envoltura',
+    'blocks.heading.section': 'Encabezado',
+    'blocks.heading.title': 'Título',
+    'blocks.heading.link': 'Enlace',
+    'blocks.heading.linkPlaceholder': 'Escribe o pega una URL',
+    'blocks.heading.htmlTag': 'Etiqueta HTML',
+    'blocks.heading.align': 'Alineación',
+    'blocks.heading.alignLeft': 'Izquierda',
+    'blocks.heading.alignCenter': 'Centro',
+    'blocks.heading.alignRight': 'Derecha',
+    'blocks.heading.a11yNotice':
+      'La estructura accesible es importante. Elige el nivel de encabezado que corresponda con el esquema de la página.',
     'blocks.hero.title': 'Título',
     'blocks.hero.titlePlaceholder': 'Escribe el titular...',
     'blocks.hero.subtitle': 'Subtítulo',

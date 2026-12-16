@@ -18,3 +18,10 @@
 .sb-heading--right .sb-heading-text {
   text-align: right;
 }
+.sb-heading-link {
+  color: inherit;
+  text-decoration: inherit;
+}
+.sb-heading-link:hover .sb-heading-text {
+  text-decoration: underline;
+}

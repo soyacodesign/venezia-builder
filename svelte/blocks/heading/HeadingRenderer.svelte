@@ -5,7 +5,12 @@
 
   interface Props {
     id?: string;
-    content: { text?: string; headingLevel?: number; align?: 'left' | 'center' | 'right' };
+    content: {
+      text?: string;
+      headingLevel?: number;
+      link?: string;
+      align?: 'left' | 'center' | 'right';
+    };
     styles?: StyleProps | undefined;
     advanced?: AdvancedProps | undefined;
   }
@@ -21,9 +26,19 @@
 >
   <div class="sb-heading-container">
     {#if content.text}
-      <svelte:element this={`h${level}`} class={`sb-heading-text sb-type-h${level}`}
-        >{content.text}</svelte:element
-      >
+      {#if content.link}
+        <!-- href es una URL de contenido estático, no una ruta de SvelteKit -->
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+        <a href={content.link} class="sb-heading-link">
+          <svelte:element this={`h${level}`} class={`sb-heading-text sb-type-h${level}`}
+            >{content.text}</svelte:element
+          >
+        </a>
+      {:else}
+        <svelte:element this={`h${level}`} class={`sb-heading-text sb-type-h${level}`}
+          >{content.text}</svelte:element
+        >
+      {/if}
     {/if}
   </div>
 </section>

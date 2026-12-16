@@ -942,6 +942,30 @@ describe('core/validators/validatePage', () => {
     }
   });
 
+  it('heading link: acepta URLs seguras y rechaza esquemas inseguros', () => {
+    const valid = createDefaultPage(validSettings);
+    valid.blocks.push(
+      { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+      {
+        id: 'h_link',
+        type: 'heading',
+        content: { headingLevel: 2, text: 'Go', link: 'https://example.com/go' },
+      },
+    );
+    expect(() => validatePage(valid)).not.toThrow();
+
+    const unsafe = createDefaultPage(validSettings);
+    unsafe.blocks.push(
+      { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+      {
+        id: 'h_link',
+        type: 'heading',
+        content: { headingLevel: 2, text: 'Go', link: 'javascript:alert(1)' },
+      },
+    );
+    expect(() => validatePage(unsafe)).toThrow(PageValidationError);
+  });
+
   describe('schemaVersion validation (I8-25)', () => {
     it('acepta schemaVersion: 1', () => {
       const page = createDefaultPage(validSettings);

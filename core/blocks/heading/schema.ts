@@ -20,6 +20,11 @@ export const headingSchema: BlockSchema = {
       defaultValue: 2,
     },
     {
+      name: 'link',
+      label: 'Link',
+      type: 'url',
+    },
+    {
       name: 'align',
       label: 'Align',
       type: 'select',

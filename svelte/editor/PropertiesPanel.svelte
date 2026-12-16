@@ -18,6 +18,7 @@
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
   import ContainerEditor from '../blocks/container/editor/ContainerEditor.svelte';
+  import HeadingEditor from '../blocks/heading/editor/HeadingEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
   import SpacingControl from '../controls/SpacingControl.svelte';
   import TypographyControl from '../controls/TypographyControl.svelte';
@@ -212,6 +213,12 @@
             />
           {:else if selectedBlock.type === 'features'}
             <FeaturesEditor
+              content={selectedBlock.content}
+              onchange={updateContent}
+              errors={fieldErrors}
+            />
+          {:else if selectedBlock.type === 'heading'}
+            <HeadingEditor
               content={selectedBlock.content}
               onchange={updateContent}
               errors={fieldErrors}

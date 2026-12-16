@@ -30,6 +30,32 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(titleInput.value).toBe('Build Beautiful High-Performance Pages');
   });
 
+  it('shows heading editor fields and updates the block', async () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+    const heading = store.addBlock('heading');
+    store.selectBlock(heading.id);
+
+    const { getByRole, getByLabelText, getByText } = render(PropertiesPanel, {
+      props: { store },
+    });
+
+    expect(getByRole('heading', { name: 'Edit Heading' })).toBeTruthy();
+    const title = getByLabelText('Title') as HTMLTextAreaElement;
+    expect(title.value).toBe('A clear section heading');
+    await fireEvent.input(title, { target: { value: 'Heading from panel' } });
+    expect(store.selectedBlock?.content['text']).toBe('Heading from panel');
+
+    await fireEvent.input(getByLabelText('Link'), {
+      target: { value: 'https://example.com/section' },
+    });
+    expect(store.selectedBlock?.content['link']).toBe('https://example.com/section');
+
+    await fireEvent.change(getByLabelText('HTML tag'), { target: { value: '3' } });
+    expect(store.selectedBlock?.content['headingLevel']).toBe(3);
+    expect(getByText(/Accessible structure matters/)).toBeTruthy();
+  });
+
   it('shows container layout controls and updates the block', async () => {
     const store = new EditorStore();
     const block = store.addBlock('container');
