@@ -16,7 +16,8 @@ Documentación pública del proyecto.
 10. `performance.md` — presupuestos y salida estática.
 11. `media.md` — biblioteca de medios y adapters.
 12. `elementor-v3-parity.md` — revisión de referencia Elementor v3, paridad y roadmap.
-13. `adr/` — decisiones de arquitectura públicas.
+13. `kirki-review.md` — revisión de patrones de Kirki 6.4.6 y mejoras propuestas para Venezia.
+14. `adr/` — decisiones de arquitectura públicas.
 
 ## Reglas
 
