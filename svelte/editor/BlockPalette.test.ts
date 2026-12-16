@@ -62,14 +62,14 @@ describe('BlockPalette', () => {
     expect(queryByLabelText('Add Hero block')).toBeNull();
   });
 
-  it('does not render quick column buttons and shows Container under Layout', () => {
-    const { queryByText, getByLabelText, queryByLabelText } = render(BlockPalette, {
+  it('shows only Container under Layout', () => {
+    const { getByLabelText, queryByLabelText } = render(BlockPalette, {
       props: { onadd: vi.fn() },
     });
 
-    expect(queryByText('Quick columns')).toBeNull();
     expect(getByLabelText('Add Container block')).toBeTruthy();
     expect(queryByLabelText('Add Columns block')).toBeNull();
+    expect(queryByLabelText('Add Navbar block')).toBeTruthy();
   });
 
   it('translates block metadata into Spanish', async () => {

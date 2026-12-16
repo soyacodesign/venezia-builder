@@ -419,47 +419,6 @@ describe('svelte/stores/editorStore', () => {
     expect(store.lastAutosavedAt).not.toBeNull();
   });
 
-  it('adds quick column presets as row containers with weighted column children', () => {
-    const widths = { 2: '50%', 3: '33.333333%', 4: '25%' } as const;
-    for (const count of [2, 3, 4] as const) {
-      const store = new EditorStore();
-      const row = store.addColumnsPreset(count);
-
-      expect(row).not.toBeNull();
-      expect(row?.type).toBe('container');
-      expect(row?.content).toEqual({
-        direction: 'row',
-        width: '100%',
-        gapRow: '0px',
-        gapColumn: '0px',
-      });
-      expect(row?.styles).toEqual({});
-      expect(row?.advanced).toEqual({});
-      expect(row?.children).toHaveLength(count);
-      for (const column of row?.children ?? []) {
-        expect(column.type).toBe('container');
-        expect(column.content).toEqual({
-          direction: 'column',
-          contentWidth: 'full',
-          width: widths[count],
-        });
-        expect(column.children ?? []).toHaveLength(0);
-      }
-      expect(store.blocks).toHaveLength(1);
-      expect(store.selectedBlockId).toBe(row?.children?.[0]?.id);
-      expect(store.isDirty).toBe(true);
-    }
-  });
-
-  it('adds a single undo step for a quick column preset', () => {
-    const store = new EditorStore();
-    store.addColumnsPreset(3);
-
-    expect(store.blocks).toHaveLength(1);
-    expect(store.undo()).toBe(true);
-    expect(store.blocks).toHaveLength(0);
-  });
-
   it('applies a structure preset to an empty container in one undo step', () => {
     const store = new EditorStore();
     const container = store.addBlock('container');
@@ -504,27 +463,10 @@ describe('svelte/stores/editorStore', () => {
     expect(store.applyContainerPreset(deepest.id, [50, 50])).toBeNull();
   });
 
-  it('adds widgets inside the first quick column and supports a parent container', () => {
-    const store = new EditorStore();
-    store.addColumnsPreset(2);
-    const heading = store.addBlock('heading', store.selectedBlockId);
-
-    const row = store.blocks[0]!;
-    expect(row.children?.[0]?.children?.[0]?.id).toBe(heading.id);
-    expect(row.children?.[1]?.children ?? []).toHaveLength(0);
-
-    store.undo();
-    store.undo();
-    const container = store.addBlock('container');
-    store.selectBlock(container.id);
-    const nested = store.addColumnsPreset(4, container.id);
-    expect(store.blocks[0]?.children?.[0]?.id).toBe(nested?.id);
-    expect(nested?.children).toHaveLength(4);
-  });
-
   it('includes container layout and editor flex rules in previewCss', () => {
     const store = new EditorStore();
-    const row = store.addColumnsPreset(2)!;
+    const row = store.addBlock('container');
+    store.applyContainerPreset(row.id, [50, 50]);
 
     const css = store.previewCss;
     expect(css).toContain(`.builder-block[data-block-id="${row.id}"]`);

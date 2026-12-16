@@ -504,63 +504,6 @@ export class EditorStore {
     return newBlock;
   }
 
-  addColumnsPreset(count: 2 | 3 | 4, parentId: string | null = null): Block | null {
-    if (count !== 2 && count !== 3 && count !== 4) return null;
-    if (flattenBlocks(this.currentPage.blocks).length + 1 + count > MAX_TOTAL_BLOCKS) return null;
-
-    const sizes =
-      count === 2
-        ? ['50%', '50%']
-        : count === 3
-          ? ['33.333333%', '33.333333%', '33.333333%']
-          : ['25%', '25%', '25%', '25%'];
-
-    const columns: Block[] = Array.from({ length: count }, (_, index) => ({
-      id: `b_container_${crypto.randomUUID()}`,
-      type: 'container',
-      content: { direction: 'column', contentWidth: 'full', width: sizes[index] },
-      styles: {},
-      advanced: {},
-    }));
-    const firstColumn = columns[0];
-    if (!firstColumn) return null;
-
-    const row: Block = {
-      id: `b_container_${crypto.randomUUID()}`,
-      type: 'container',
-      content: { direction: 'row', width: '100%', gapRow: '0px', gapColumn: '0px' },
-      styles: {},
-      advanced: {},
-      children: columns,
-    };
-
-    const parent = parentId ? this.findBlock(parentId) : null;
-    const canUseParent =
-      parent !== null &&
-      getBlockSchema(parent.type)?.allowsChildren === true &&
-      this.depthOf(parent.id) <= 2 &&
-      (parent.children?.length ?? 0) < MAX_CHILDREN_PER_CONTAINER;
-
-    if (canUseParent && parent) {
-      this.currentPage.blocks = this.updateBlockTree(
-        this.currentPage.blocks,
-        parent.id,
-        (block) => ({
-          ...block,
-          children: [...(block.children ?? []), row],
-        }),
-      );
-    } else {
-      if (this.currentPage.blocks.length >= 100) return null;
-      this.currentPage.blocks = [...this.currentPage.blocks, row];
-    }
-
-    this.selectedBlockId = firstColumn.id;
-    this.isDirty = true;
-    this.recordSnapshot();
-    return row;
-  }
-
   applyContainerPreset(id: string, widths: readonly number[]): Block | null {
     const target = this.findBlock(id);
     if (!target || target.type !== 'container') return null;
