@@ -565,6 +565,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
     padding: 0.25rem 0.75rem 0.75rem;
     border-top: 1px solid #f1f5f9;
   }
@@ -643,7 +644,24 @@
     display: flex;
     gap: 0.5rem;
     align-items: center;
+    min-width: 0;
     margin-bottom: 0.5rem;
+  }
+
+  .color-row .field-label {
+    min-width: 0;
+  }
+
+  .color-row .text-input,
+  .font-row .text-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .color-row .color-picker,
+  .color-row .btn-danger {
+    flex: 0 0 auto;
   }
 
   .font-row {
@@ -660,6 +678,7 @@
     flex-direction: column;
     gap: 0.25rem;
     flex: 1;
+    min-width: 0;
   }
 
   .label-text {
@@ -687,6 +706,9 @@
   }
 
   .text-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 0.25rem 0.5rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
@@ -710,6 +732,7 @@
   }
 
   .btn-danger {
+    flex: 0 0 auto;
     background: #fee2e2;
     color: #b91c1c;
     border: 1px solid #fca5a5;
