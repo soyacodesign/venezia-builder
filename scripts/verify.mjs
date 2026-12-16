@@ -46,6 +46,10 @@ function skip(label, reason) {
   record(label, true, `SKIP (${reason})`);
 }
 
+if (!run('public boundary', 'node', [join(root, 'scripts', 'check-public-boundary.mjs')])) {
+  process.exitCode = 1;
+}
+
 const sourceDirs = ['core', 'adapters', 'svelte', 'examples'];
 const configFiles = readdirSync(root).filter((name) => name.endsWith('.config.ts'));
 const hasTsInputs =
