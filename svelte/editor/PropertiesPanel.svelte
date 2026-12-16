@@ -13,6 +13,7 @@
   } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
+  import { translateBlockLabel } from '../i18n/schemaLabels';
   import { validationMessage } from '../i18n/validation';
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
@@ -43,6 +44,11 @@
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
+  const selectedBlockLabel = $derived(
+    selectedBlock
+      ? translateBlockLabel(getBlockSchema(selectedBlock.type)?.label ?? selectedBlock.type)
+      : '',
+  );
   const activeStyles = $derived.by((): StyleProps => {
     if (!selectedBlock) return {};
     if (styleMode === 'hover') return store.effectiveHoverStyles(selectedBlock);
@@ -157,6 +163,11 @@
       <p>{t('properties.selectBlock')}</p>
     </div>
   {:else}
+    <header class="properties-panel__header">
+      <h2 class="properties-panel__title">
+        {t('properties.editBlock', { type: selectedBlockLabel })}
+      </h2>
+    </header>
     <div class="properties-panel__tabs" role="tablist" aria-label={t('properties.panelLabel')}>
       {#each TAB_ORDER as tab (tab)}
         <button
@@ -551,6 +562,22 @@
     text-align: center;
     color: #475569;
     font-size: 0.875rem;
+  }
+
+  .properties-panel__header {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .properties-panel__title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 0.875rem;
+    font-weight: 700;
   }
 
   .properties-panel__tabs {

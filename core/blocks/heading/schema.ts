@@ -9,8 +9,8 @@ export const headingSchema: BlockSchema = {
   properties: [
     {
       name: 'text',
-      label: 'Text',
-      type: 'text',
+      label: 'Title',
+      type: 'textarea',
       defaultValue: 'A clear section heading',
     },
     {

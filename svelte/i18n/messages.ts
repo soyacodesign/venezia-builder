@@ -187,6 +187,7 @@ export type MessageKey =
   | 'versions.diffSeo'
   | 'versions.diffSettings'
   | 'properties.panelLabel'
+  | 'properties.editBlock'
   | 'properties.selectBlock'
   | 'properties.tabs.content'
   | 'properties.tabs.style'
@@ -539,6 +540,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.diffSeo': 'SEO changed',
     'versions.diffSettings': 'Site settings changed',
     'properties.panelLabel': 'Properties Panel',
+    'properties.editBlock': 'Edit {type}',
     'properties.selectBlock': 'Select a block to edit its properties',
     'properties.tabs.content': 'Content',
     'properties.tabs.style': 'Style',
@@ -892,6 +894,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.diffSeo': 'SEO modificado',
     'versions.diffSettings': 'Ajustes del sitio modificados',
     'properties.panelLabel': 'Panel de Propiedades',
+    'properties.editBlock': 'Editar {type}',
     'properties.selectBlock': 'Selecciona un bloque para editar sus propiedades',
     'properties.tabs.content': 'Contenido',
     'properties.tabs.style': 'Estilo',

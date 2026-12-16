@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { tick } from 'svelte';
-import { render, fireEvent } from '@testing-library/svelte';
+import { render, fireEvent, within } from '@testing-library/svelte';
 import PropertiesPanel from './PropertiesPanel.svelte';
 import { EditorStore } from '../stores/editorStore.svelte';
 
@@ -21,6 +21,7 @@ describe('svelte/editor/PropertiesPanel', () => {
 
     const { getAllByRole, getByRole } = render(PropertiesPanel, { props: { store } });
 
+    expect(getByRole('heading', { name: 'Edit Hero' })).toBeTruthy();
     const tabs = getAllByRole('tab');
     expect(tabs.length).toBe(3);
 
@@ -34,15 +35,20 @@ describe('svelte/editor/PropertiesPanel', () => {
     const block = store.addBlock('container');
     store.selectBlock(block.id);
 
-    const { getByLabelText } = render(PropertiesPanel, { props: { store } });
+    const { getByLabelText, getByRole } = render(PropertiesPanel, { props: { store } });
 
-    expect((getByLabelText('Direction') as HTMLSelectElement).value).toBe('column');
-    await fireEvent.change(getByLabelText('Direction'), { target: { value: 'row' } });
+    const direction = getByRole('group', { name: 'Direction' });
+    expect(
+      within(direction).getByRole('button', { name: 'Column' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    await fireEvent.click(within(direction).getByRole('button', { name: 'Row' }));
     expect(store.selectedBlock?.content['direction']).toBe('row');
-    expect((getByLabelText('Direction') as HTMLSelectElement).value).toBe('row');
+    expect(
+      within(direction).getByRole('button', { name: 'Row' }).getAttribute('aria-pressed'),
+    ).toBe('true');
 
     await fireEvent.change(getByLabelText('Content width'), { target: { value: 'full' } });
-    await fireEvent.input(getByLabelText('Width'), { target: { value: '50%' } });
+    await fireEvent.input(getByLabelText('Width'), { target: { value: '50' } });
     await fireEvent.input(getByLabelText('Row gap'), { target: { value: '1rem' } });
     expect(store.selectedBlock?.content['contentWidth']).toBe('full');
     expect(store.selectedBlock?.content['width']).toBe('50%');
