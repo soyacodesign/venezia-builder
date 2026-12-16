@@ -214,17 +214,33 @@ test.describe('Venezia Builder E2E', () => {
     const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
 
     await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--column/);
-    await page.getByLabel('Direction', { exact: true }).selectOption('row');
+    await page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Row', exact: true })
+      .click();
     await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
     await page.getByLabel('Content width', { exact: true }).selectOption('full');
-    await page.getByRole('textbox', { name: 'Width', exact: true }).fill('50%');
-    await page.getByRole('textbox', { name: 'Min height', exact: true }).fill('120px');
-    await page.getByLabel('Justify content', { exact: true }).selectOption('center');
-    await page.getByLabel('Align items', { exact: true }).selectOption('center');
+    await page.getByRole('spinbutton', { name: 'Width', exact: true }).fill('50');
+    await page.getByRole('spinbutton', { name: 'Min height', exact: true }).fill('120');
+    await page
+      .getByRole('group', { name: 'Justify content' })
+      .getByRole('button', { name: 'Center', exact: true })
+      .click();
+    await page
+      .getByRole('group', { name: 'Align items' })
+      .getByRole('button', { name: 'Center', exact: true })
+      .click();
     await page.getByRole('textbox', { name: 'Row gap', exact: true }).fill('1rem');
     await page.getByRole('textbox', { name: 'Column gap', exact: true }).fill('24px');
-    await page.getByLabel('Wrap', { exact: true }).selectOption('wrap');
-    await page.getByLabel('Align content', { exact: true }).selectOption('flex-end');
+    await page
+      .getByRole('group', { name: 'Wrap' })
+      .getByRole('button', { name: 'Wrap', exact: true })
+      .click();
+    await page.getByText('Additional options').click();
+    await page
+      .getByRole('group', { name: 'Align content' })
+      .getByRole('button', { name: 'End', exact: true })
+      .click();
 
     const inner = container.locator('.sb-container > .sb-container-inner').first();
     const computed = await inner.evaluate((element) => {
@@ -253,7 +269,10 @@ test.describe('Venezia Builder E2E', () => {
     );
     expect(await container.evaluate((element) => getComputedStyle(element).width)).not.toBe('0px');
 
-    await page.getByLabel('Direction', { exact: true }).selectOption('column');
+    await page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Column', exact: true })
+      .click();
     await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--column/);
   });
 

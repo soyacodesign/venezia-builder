@@ -1,4 +1,20 @@
 <script lang="ts">
+  import {
+    AlignCenterVertical,
+    AlignEndVertical,
+    AlignHorizontalDistributeCenter,
+    AlignHorizontalJustifyCenter,
+    AlignHorizontalJustifyEnd,
+    AlignHorizontalJustifyStart,
+    AlignHorizontalSpaceAround,
+    AlignHorizontalSpaceBetween,
+    AlignStartVertical,
+    ArrowDown,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    StretchVertical,
+  } from '@lucide/svelte';
   import { t } from '../../../i18n';
 
   interface Props {
@@ -9,198 +25,449 @@
   let { content, onchange }: Props = $props();
 
   const uid = $props.id();
+  const UNITS = ['px', '%', 'rem', 'em', 'vw', 'vh'] as const;
+  type LengthUnit = (typeof UNITS)[number];
+  const LENGTH_PATTERN = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|%|rem|em|vw|vh)$/;
+
+  const DIRECTION_OPTIONS = [
+    { value: 'column', labelKey: 'containerOption.column', icon: ArrowDown },
+    { value: 'row', labelKey: 'containerOption.row', icon: ArrowRight },
+    { value: 'row-reverse', labelKey: 'containerOption.rowReverse', icon: ArrowLeft },
+    { value: 'column-reverse', labelKey: 'containerOption.columnReverse', icon: ArrowUp },
+  ] as const;
+
+  const JUSTIFY_OPTIONS = [
+    {
+      value: 'flex-start',
+      labelKey: 'containerOption.start',
+      icon: AlignHorizontalJustifyStart,
+    },
+    { value: 'center', labelKey: 'containerOption.center', icon: AlignHorizontalJustifyCenter },
+    { value: 'flex-end', labelKey: 'containerOption.end', icon: AlignHorizontalJustifyEnd },
+    {
+      value: 'space-between',
+      labelKey: 'containerOption.spaceBetween',
+      icon: AlignHorizontalSpaceBetween,
+    },
+    {
+      value: 'space-around',
+      labelKey: 'containerOption.spaceAround',
+      icon: AlignHorizontalSpaceAround,
+    },
+    {
+      value: 'space-evenly',
+      labelKey: 'containerOption.spaceEvenly',
+      icon: AlignHorizontalDistributeCenter,
+    },
+  ] as const;
+
+  const ALIGN_OPTIONS = [
+    { value: 'flex-start', labelKey: 'containerOption.start', icon: AlignStartVertical },
+    { value: 'center', labelKey: 'containerOption.center', icon: AlignCenterVertical },
+    { value: 'flex-end', labelKey: 'containerOption.end', icon: AlignEndVertical },
+    { value: 'stretch', labelKey: 'containerOption.stretch', icon: StretchVertical },
+  ] as const;
+
+  const ALIGN_CONTENT_OPTIONS = [
+    { value: 'flex-start', labelKey: 'containerOption.start', icon: AlignHorizontalJustifyStart },
+    { value: 'center', labelKey: 'containerOption.center', icon: AlignHorizontalJustifyCenter },
+    { value: 'flex-end', labelKey: 'containerOption.end', icon: AlignHorizontalJustifyEnd },
+    {
+      value: 'space-between',
+      labelKey: 'containerOption.spaceBetween',
+      icon: AlignHorizontalSpaceBetween,
+    },
+    {
+      value: 'space-around',
+      labelKey: 'containerOption.spaceAround',
+      icon: AlignHorizontalSpaceAround,
+    },
+    {
+      value: 'space-evenly',
+      labelKey: 'containerOption.spaceEvenly',
+      icon: AlignHorizontalDistributeCenter,
+    },
+    { value: 'stretch', labelKey: 'containerOption.stretch', icon: StretchVertical },
+  ] as const;
+
+  let gapsLinked = $state(false);
 
   function valueOr(key: string, fallback: string): string {
     const raw = content[key];
     return typeof raw === 'string' ? raw : fallback;
   }
 
-  function updateLength(key: string, raw: string): void {
+  function parseLength(raw: string, fallbackNumber: string): { number: string; unit: LengthUnit } {
+    const match = LENGTH_PATTERN.exec(raw.trim());
+    if (!match) {
+      if (raw.trim() === '0') return { number: '0', unit: 'px' };
+      return { number: fallbackNumber, unit: 'px' };
+    }
+    return { number: match[1] ?? fallbackNumber, unit: (match[2] as LengthUnit) ?? 'px' };
+  }
+
+  const widthLength = $derived(parseLength(valueOr('width', '100%'), '100'));
+  const minHeightRaw = valueOr('minHeight', '');
+  const minHeightLength = $derived(
+    minHeightRaw === '' ? { number: '', unit: 'px' as LengthUnit } : parseLength(minHeightRaw, '0'),
+  );
+
+  function updateLength(key: string, numberValue: string, unit: LengthUnit): void {
+    const trimmed = numberValue.trim();
+    if (trimmed === '') {
+      onchange({ [key]: undefined });
+      return;
+    }
+    const numeric = Number(trimmed);
+    if (!Number.isFinite(numeric)) return;
+    onchange({ [key]: `${trimmed}${unit}` });
+  }
+
+  function updateUnit(key: string, currentNumber: string, unit: LengthUnit, optional = true): void {
+    const numberValue = currentNumber.trim();
+    if (numberValue === '') {
+      if (optional) return;
+      updateLength(key, '100', unit);
+      return;
+    }
+    updateLength(key, numberValue, unit);
+  }
+
+  function updateGap(key: 'gapRow' | 'gapColumn', raw: string): void {
     const trimmed = raw.trim();
-    onchange({ [key]: trimmed === '' ? undefined : trimmed });
+    const value = trimmed === '' ? undefined : trimmed;
+    if (gapsLinked) {
+      onchange({ gapRow: value, gapColumn: value });
+      return;
+    }
+    onchange({ [key]: value });
+  }
+
+  function setValue(key: string, value: string): void {
+    onchange({ [key]: value });
   }
 </script>
 
-<fieldset class="container-editor">
-  <legend class="container-editor__title">{t('properties.containerLayout')}</legend>
+<div class="container-editor">
+  <details class="container-editor__section" open>
+    <summary class="container-editor__summary">{t('properties.containerSection')}</summary>
+    <div class="container-editor__body">
+      <div class="container-editor__field">
+        <span class="container-editor__label">{t('properties.containerLayoutType')}</span>
+        <span class="container-editor__flexbox">{t('containerOption.flexbox')}</span>
+      </div>
 
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-direction`}>
-      {t('properties.containerDirection')}
-    </label>
-    <select
-      id={`${uid}-direction`}
-      class="container-editor__control"
-      value={valueOr('direction', 'column')}
-      onchange={(event) => onchange({ direction: event.currentTarget.value })}
-    >
-      <option value="column">{t('containerOption.column')}</option>
-      <option value="row">{t('containerOption.row')}</option>
-      <option value="row-reverse">{t('containerOption.rowReverse')}</option>
-      <option value="column-reverse">{t('containerOption.columnReverse')}</option>
-    </select>
-  </div>
+      <div class="container-editor__field">
+        <label class="container-editor__label" for={`${uid}-content-width`}>
+          {t('properties.containerContentWidth')}
+        </label>
+        <select
+          id={`${uid}-content-width`}
+          class="container-editor__control"
+          value={valueOr('contentWidth', 'boxed')}
+          onchange={(event) => setValue('contentWidth', event.currentTarget.value)}
+        >
+          <option value="boxed">{t('containerOption.boxed')}</option>
+          <option value="full">{t('containerOption.full')}</option>
+        </select>
+      </div>
 
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-content-width`}>
-      {t('properties.containerContentWidth')}
-    </label>
-    <select
-      id={`${uid}-content-width`}
-      class="container-editor__control"
-      value={valueOr('contentWidth', 'boxed')}
-      onchange={(event) => onchange({ contentWidth: event.currentTarget.value })}
-    >
-      <option value="boxed">{t('containerOption.boxed')}</option>
-      <option value="full">{t('containerOption.full')}</option>
-    </select>
-  </div>
+      <div class="container-editor__field">
+        <label class="container-editor__label" for={`${uid}-width-number`}>
+          {t('properties.containerWidth')}
+        </label>
+        <div class="container-editor__length">
+          <input
+            id={`${uid}-width-number`}
+            class="container-editor__control"
+            type="number"
+            step="any"
+            value={widthLength.number}
+            aria-label={t('properties.containerWidth')}
+            oninput={(event) => updateLength('width', event.currentTarget.value, widthLength.unit)}
+          />
+          <select
+            class="container-editor__control container-editor__unit"
+            value={widthLength.unit}
+            aria-label={`${t('properties.containerWidth')} ${t('properties.containerUnit')}`}
+            onchange={(event) =>
+              updateUnit(
+                'width',
+                widthLength.number,
+                event.currentTarget.value as LengthUnit,
+                false,
+              )}
+          >
+            {#each UNITS as unit (unit)}
+              <option value={unit}>{unit}</option>
+            {/each}
+          </select>
+        </div>
+      </div>
 
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-width`}>
-      {t('properties.containerWidth')}
-    </label>
-    <input
-      id={`${uid}-width`}
-      class="container-editor__control"
-      type="text"
-      value={valueOr('width', '100%')}
-      placeholder="100%"
-      oninput={(event) => updateLength('width', event.currentTarget.value)}
-    />
-  </div>
-
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-min-height`}>
-      {t('properties.containerMinHeight')}
-    </label>
-    <input
-      id={`${uid}-min-height`}
-      class="container-editor__control"
-      type="text"
-      value={valueOr('minHeight', '')}
-      placeholder="0px"
-      oninput={(event) => updateLength('minHeight', event.currentTarget.value)}
-    />
-  </div>
-
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-justify`}>
-      {t('properties.containerJustify')}
-    </label>
-    <select
-      id={`${uid}-justify`}
-      class="container-editor__control"
-      value={valueOr('justifyContent', 'flex-start')}
-      onchange={(event) => onchange({ justifyContent: event.currentTarget.value })}
-    >
-      <option value="flex-start">{t('containerOption.start')}</option>
-      <option value="center">{t('containerOption.center')}</option>
-      <option value="flex-end">{t('containerOption.end')}</option>
-      <option value="space-between">{t('containerOption.spaceBetween')}</option>
-      <option value="space-around">{t('containerOption.spaceAround')}</option>
-      <option value="space-evenly">{t('containerOption.spaceEvenly')}</option>
-    </select>
-  </div>
-
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-align-items`}>
-      {t('properties.containerAlignItems')}
-    </label>
-    <select
-      id={`${uid}-align-items`}
-      class="container-editor__control"
-      value={valueOr('alignItems', 'stretch')}
-      onchange={(event) => onchange({ alignItems: event.currentTarget.value })}
-    >
-      <option value="flex-start">{t('containerOption.start')}</option>
-      <option value="center">{t('containerOption.center')}</option>
-      <option value="flex-end">{t('containerOption.end')}</option>
-      <option value="stretch">{t('containerOption.stretch')}</option>
-    </select>
-  </div>
-
-  <div class="container-editor__gaps">
-    <div class="container-editor__field">
-      <label class="container-editor__label" for={`${uid}-gap-row`}>
-        {t('properties.containerGapRow')}
-      </label>
-      <input
-        id={`${uid}-gap-row`}
-        class="container-editor__control"
-        type="text"
-        value={valueOr('gapRow', '')}
-        placeholder="2rem"
-        oninput={(event) => updateLength('gapRow', event.currentTarget.value)}
-      />
+      <div class="container-editor__field">
+        <label class="container-editor__label" for={`${uid}-min-height-number`}>
+          {t('properties.containerMinHeight')}
+        </label>
+        <div class="container-editor__length">
+          <input
+            id={`${uid}-min-height-number`}
+            class="container-editor__control"
+            type="number"
+            step="any"
+            value={minHeightLength.number}
+            placeholder="0"
+            aria-label={t('properties.containerMinHeight')}
+            oninput={(event) =>
+              updateLength('minHeight', event.currentTarget.value, minHeightLength.unit)}
+          />
+          <select
+            class="container-editor__control container-editor__unit"
+            value={minHeightLength.unit}
+            aria-label={`${t('properties.containerMinHeight')} ${t('properties.containerUnit')}`}
+            onchange={(event) =>
+              updateUnit(
+                'minHeight',
+                minHeightLength.number,
+                event.currentTarget.value as LengthUnit,
+              )}
+          >
+            {#each UNITS as unit (unit)}
+              <option value={unit}>{unit}</option>
+            {/each}
+          </select>
+        </div>
+      </div>
     </div>
-    <div class="container-editor__field">
-      <label class="container-editor__label" for={`${uid}-gap-column`}>
-        {t('properties.containerGapColumn')}
-      </label>
-      <input
-        id={`${uid}-gap-column`}
-        class="container-editor__control"
-        type="text"
-        value={valueOr('gapColumn', '')}
-        placeholder="2rem"
-        oninput={(event) => updateLength('gapColumn', event.currentTarget.value)}
-      />
+  </details>
+
+  <details class="container-editor__section" open>
+    <summary class="container-editor__summary">{t('properties.containerElements')}</summary>
+    <div class="container-editor__body">
+      <div
+        class="container-editor__field"
+        role="group"
+        aria-label={t('properties.containerDirection')}
+      >
+        <span class="container-editor__label">{t('properties.containerDirection')}</span>
+        <div class="container-editor__segmented">
+          {#each DIRECTION_OPTIONS as option (option.value)}
+            {@const Icon = option.icon}
+            <button
+              type="button"
+              class="container-editor__icon-btn"
+              class:is-active={valueOr('direction', 'column') === option.value}
+              aria-pressed={valueOr('direction', 'column') === option.value}
+              aria-label={t(option.labelKey)}
+              title={t(option.labelKey)}
+              onclick={() => setValue('direction', option.value)}
+            >
+              <Icon size={16} aria-hidden="true" />
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div
+        class="container-editor__field"
+        role="group"
+        aria-label={t('properties.containerJustify')}
+      >
+        <span class="container-editor__label">{t('properties.containerJustify')}</span>
+        <div class="container-editor__segmented container-editor__segmented--wide">
+          {#each JUSTIFY_OPTIONS as option (option.value)}
+            {@const Icon = option.icon}
+            <button
+              type="button"
+              class="container-editor__icon-btn"
+              class:is-active={valueOr('justifyContent', 'flex-start') === option.value}
+              aria-pressed={valueOr('justifyContent', 'flex-start') === option.value}
+              aria-label={t(option.labelKey)}
+              title={t(option.labelKey)}
+              onclick={() => setValue('justifyContent', option.value)}
+            >
+              <Icon size={16} aria-hidden="true" />
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div
+        class="container-editor__field"
+        role="group"
+        aria-label={t('properties.containerAlignItems')}
+      >
+        <span class="container-editor__label">{t('properties.containerAlignItems')}</span>
+        <div class="container-editor__segmented">
+          {#each ALIGN_OPTIONS as option (option.value)}
+            {@const Icon = option.icon}
+            <button
+              type="button"
+              class="container-editor__icon-btn"
+              class:is-active={valueOr('alignItems', 'stretch') === option.value}
+              aria-pressed={valueOr('alignItems', 'stretch') === option.value}
+              aria-label={t(option.labelKey)}
+              title={t(option.labelKey)}
+              onclick={() => setValue('alignItems', option.value)}
+            >
+              <Icon size={16} aria-hidden="true" />
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="container-editor__gaps">
+        <div class="container-editor__field">
+          <label class="container-editor__label" for={`${uid}-gap-row`}>
+            {t('properties.containerGapRow')}
+          </label>
+          <input
+            id={`${uid}-gap-row`}
+            class="container-editor__control"
+            type="text"
+            value={valueOr('gapRow', '')}
+            placeholder="0px"
+            oninput={(event) => updateGap('gapRow', event.currentTarget.value)}
+          />
+        </div>
+        <div class="container-editor__field">
+          <label class="container-editor__label" for={`${uid}-gap-column`}>
+            {t('properties.containerGapColumn')}
+          </label>
+          <input
+            id={`${uid}-gap-column`}
+            class="container-editor__control"
+            type="text"
+            value={valueOr('gapColumn', '')}
+            placeholder="0px"
+            oninput={(event) => updateGap('gapColumn', event.currentTarget.value)}
+          />
+        </div>
+        <button
+          type="button"
+          class="container-editor__link-btn"
+          class:is-active={gapsLinked}
+          aria-pressed={gapsLinked}
+          aria-label={gapsLinked ? t('spacing.unlink') : t('spacing.link')}
+          title={gapsLinked ? t('spacing.unlink') : t('spacing.link')}
+          onclick={() => (gapsLinked = !gapsLinked)}
+        >
+          {gapsLinked ? '∞' : '↔'}
+        </button>
+      </div>
+
+      <div class="container-editor__field" role="group" aria-label={t('properties.containerWrap')}>
+        <span class="container-editor__label">{t('properties.containerWrap')}</span>
+        <div class="container-editor__segmented container-editor__segmented--text">
+          <button
+            type="button"
+            class="container-editor__text-btn"
+            class:is-active={valueOr('wrap', 'nowrap') === 'nowrap'}
+            aria-pressed={valueOr('wrap', 'nowrap') === 'nowrap'}
+            onclick={() => setValue('wrap', 'nowrap')}
+          >
+            {t('containerOption.nowrap')}
+          </button>
+          <button
+            type="button"
+            class="container-editor__text-btn"
+            class:is-active={valueOr('wrap', 'nowrap') === 'wrap'}
+            aria-pressed={valueOr('wrap', 'nowrap') === 'wrap'}
+            onclick={() => setValue('wrap', 'wrap')}
+          >
+            {t('containerOption.wrap')}
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
 
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-wrap`}>
-      {t('properties.containerWrap')}
-    </label>
-    <select
-      id={`${uid}-wrap`}
-      class="container-editor__control"
-      value={valueOr('wrap', 'nowrap')}
-      onchange={(event) => onchange({ wrap: event.currentTarget.value })}
-    >
-      <option value="nowrap">{t('containerOption.nowrap')}</option>
-      <option value="wrap">{t('containerOption.wrap')}</option>
-    </select>
-  </div>
-
-  <div class="container-editor__field">
-    <label class="container-editor__label" for={`${uid}-align-content`}>
-      {t('properties.containerAlignContent')}
-    </label>
-    <select
-      id={`${uid}-align-content`}
-      class="container-editor__control"
-      value={valueOr('alignContent', 'flex-start')}
-      onchange={(event) => onchange({ alignContent: event.currentTarget.value })}
-    >
-      <option value="flex-start">{t('containerOption.start')}</option>
-      <option value="center">{t('containerOption.center')}</option>
-      <option value="flex-end">{t('containerOption.end')}</option>
-      <option value="space-between">{t('containerOption.spaceBetween')}</option>
-      <option value="space-around">{t('containerOption.spaceAround')}</option>
-      <option value="space-evenly">{t('containerOption.spaceEvenly')}</option>
-      <option value="stretch">{t('containerOption.stretch')}</option>
-    </select>
-  </div>
-</fieldset>
+  <details class="container-editor__section">
+    <summary class="container-editor__summary">{t('properties.containerAdvanced')}</summary>
+    <div class="container-editor__body">
+      <div
+        class="container-editor__field"
+        role="group"
+        aria-label={t('properties.containerAlignContent')}
+      >
+        <span class="container-editor__label">{t('properties.containerAlignContent')}</span>
+        <div class="container-editor__segmented container-editor__segmented--wide">
+          {#each ALIGN_CONTENT_OPTIONS as option (option.value)}
+            {@const Icon = option.icon}
+            <button
+              type="button"
+              class="container-editor__icon-btn"
+              class:is-active={valueOr('alignContent', 'flex-start') === option.value}
+              aria-pressed={valueOr('alignContent', 'flex-start') === option.value}
+              aria-label={t(option.labelKey)}
+              title={t(option.labelKey)}
+              onclick={() => setValue('alignContent', option.value)}
+            >
+              <Icon size={16} aria-hidden="true" />
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </details>
+</div>
 
 <style>
   .container-editor {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    border: none;
+    gap: 0.5rem;
     min-width: 0;
   }
 
-  .container-editor__title {
-    padding: 0;
-    font-size: 0.75rem;
+  .container-editor__section {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .container-editor__summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    color: #1e293b;
+    font-size: 0.8125rem;
     font-weight: 700;
-    color: #475569;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .container-editor__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .container-editor__summary::after {
+    content: '›';
+    margin-left: auto;
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+
+  .container-editor__section[open] > .container-editor__summary::after {
+    transform: rotate(90deg);
+  }
+
+  .container-editor__summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
+  }
+
+  .container-editor__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-top: 1px solid #f1f5f9;
   }
 
   .container-editor__field {
@@ -210,16 +477,122 @@
     min-width: 0;
   }
 
-  .container-editor__gaps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
   .container-editor__label {
     font-size: 0.75rem;
     font-weight: 600;
     color: #475569;
+  }
+
+  .container-editor__flexbox {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.8125rem;
+  }
+
+  .container-editor__length {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 0.375rem;
+  }
+
+  .container-editor__unit {
+    text-transform: lowercase;
+  }
+
+  .container-editor__segmented {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+  }
+
+  .container-editor__segmented--wide {
+    flex-wrap: wrap;
+  }
+
+  .container-editor__icon-btn {
+    display: inline-flex;
+    flex: 1 0 32px;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .container-editor__icon-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .container-editor__icon-btn.is-active,
+  .container-editor__text-btn.is-active,
+  .container-editor__link-btn.is-active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .container-editor__segmented--text {
+    gap: 0.25rem;
+  }
+
+  .container-editor__text-btn {
+    flex: 1;
+    min-height: 36px;
+    padding: 0.25rem 0.5rem;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .container-editor__text-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .container-editor__gaps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+    gap: 0.5rem;
+    align-items: end;
+  }
+
+  .container-editor__link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .container-editor__link-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
   }
 
   .container-editor__control {
@@ -235,7 +608,10 @@
     box-sizing: border-box;
   }
 
-  .container-editor__control:focus-visible {
+  .container-editor__control:focus-visible,
+  .container-editor__icon-btn:focus-visible,
+  .container-editor__text-btn:focus-visible,
+  .container-editor__link-btn:focus-visible {
     outline: 3px solid #2563eb;
     outline-offset: 2px;
   }
@@ -245,8 +621,16 @@
       font-size: 0.8125rem;
     }
 
-    .container-editor__control {
+    .container-editor__control,
+    .container-editor__icon-btn,
+    .container-editor__text-btn,
+    .container-editor__link-btn {
       min-height: 44px;
+    }
+
+    .container-editor__icon-btn {
+      flex-basis: 44px;
+      min-width: 44px;
     }
   }
 </style>

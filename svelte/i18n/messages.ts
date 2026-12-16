@@ -231,6 +231,11 @@ export type MessageKey =
   | 'properties.animation.fadeIn'
   | 'properties.deleteBlock'
   | 'properties.containerLayout'
+  | 'properties.containerSection'
+  | 'properties.containerElements'
+  | 'properties.containerAdvanced'
+  | 'properties.containerLayoutType'
+  | 'properties.containerUnit'
   | 'properties.containerDirection'
   | 'properties.containerContentWidth'
   | 'properties.containerWidth'
@@ -242,6 +247,7 @@ export type MessageKey =
   | 'properties.containerWrap'
   | 'properties.containerAlignContent'
   | 'properties.containerHint'
+  | 'containerOption.flexbox'
   | 'containerOption.column'
   | 'containerOption.row'
   | 'containerOption.rowReverse'
@@ -578,6 +584,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.animation.fadeIn': 'Fade in',
     'properties.deleteBlock': 'Delete Block',
     'properties.containerLayout': 'Layout',
+    'properties.containerSection': 'Container',
+    'properties.containerElements': 'Elements',
+    'properties.containerAdvanced': 'Additional options',
+    'properties.containerLayoutType': 'Container layout',
+    'properties.containerUnit': 'unit',
     'properties.containerDirection': 'Direction',
     'properties.containerContentWidth': 'Content width',
     'properties.containerWidth': 'Width',
@@ -589,6 +600,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.containerWrap': 'Wrap',
     'properties.containerAlignContent': 'Align content',
     'properties.containerHint': 'Choose the layout, then add widgets from the palette.',
+    'containerOption.flexbox': 'Flexbox',
     'containerOption.column': 'Column',
     'containerOption.row': 'Row',
     'containerOption.rowReverse': 'Row (reverse)',
@@ -925,6 +937,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.animation.fadeIn': 'Aparecer',
     'properties.deleteBlock': 'Eliminar Bloque',
     'properties.containerLayout': 'Disposición',
+    'properties.containerSection': 'Contenedor',
+    'properties.containerElements': 'Elementos',
+    'properties.containerAdvanced': 'Opciones adicionales',
+    'properties.containerLayoutType': 'Disposición del contenedor',
+    'properties.containerUnit': 'unidad',
     'properties.containerDirection': 'Dirección',
     'properties.containerContentWidth': 'Ancho del contenido',
     'properties.containerWidth': 'Ancho',
@@ -936,6 +953,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.containerWrap': 'Envoltura',
     'properties.containerAlignContent': 'Alinear contenido',
     'properties.containerHint': 'Elige la disposición y añade widgets desde la paleta.',
+    'containerOption.flexbox': 'Flexbox',
     'containerOption.column': 'Columna',
     'containerOption.row': 'Fila',
     'containerOption.rowReverse': 'Fila (invertida)',
