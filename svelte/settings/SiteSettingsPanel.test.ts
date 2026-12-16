@@ -73,4 +73,21 @@ describe('svelte/settings/SiteSettingsPanel', () => {
       color: { source: 'global', tokenId: 'background' },
     });
   });
+
+  it('groups settings like Elementor and exposes save changes', async () => {
+    const onsave = vi.fn();
+    const { getByRole, getByText } = render(SiteSettingsPanel, {
+      props: { settings: createDefaultSettings(), onchange: vi.fn(), onsave },
+    });
+
+    expect(getByText('System design')).toBeTruthy();
+    expect(getByText('Theme style')).toBeTruthy();
+    expect(getByText('Settings')).toBeTruthy();
+    expect(getByText('Global colors')).toBeTruthy();
+    expect(getByText('Global fonts')).toBeTruthy();
+    expect(getByText('Layout & Spacing')).toBeTruthy();
+
+    await fireEvent.click(getByRole('button', { name: 'Save changes' }));
+    expect(onsave).toHaveBeenCalledTimes(1);
+  });
 });

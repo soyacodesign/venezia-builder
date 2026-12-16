@@ -16,6 +16,7 @@
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
   import { resolveContainerDirection } from '../../core/blocks/container/layout';
+  import { CONTAINER_PRESETS } from '../../core/blocks/container/presets';
   import { dropSide, isBlockDrag, readDraggedBlockType } from './blockDrag';
   import InlineEditor from './InlineEditor.svelte';
   import BlockContextMenu from './BlockContextMenu.svelte';
@@ -34,6 +35,7 @@
     onrequestinsert?: ((parentId: string | null, index: number) => void) | undefined;
     oninsert?: ((type: string, parentId: string | null, index: number) => void) | undefined;
     onupdatecontent?: ((id: string, patch: Record<string, unknown>) => void) | undefined;
+    onapplycontainerpreset?: ((id: string, widths: readonly number[]) => void) | undefined;
     parentId?: string | null;
     blockIndex?: number;
     canMoveUp?: boolean;
@@ -54,6 +56,7 @@
     onrequestinsert,
     oninsert,
     onupdatecontent,
+    onapplycontainerpreset,
     parentId = null,
     blockIndex = 0,
     canMoveUp = false,
@@ -422,6 +425,7 @@
               {onrequestinsert}
               {oninsert}
               {onupdatecontent}
+              {onapplycontainerpreset}
               parentId={block.id}
               blockIndex={index}
               canMoveUp={index > 0}
@@ -439,7 +443,40 @@
               ondragleave={handleEmptyDragLeave}
               ondrop={handleEmptyDrop}
             >
-              <p>{t('editor.canvas.emptyContainer')}</p>
+              {#if onapplycontainerpreset}
+                <div class="container-empty__picker">
+                  <p class="container-empty__heading">{t('editor.containerStructure')}</p>
+                  <div
+                    class="container-empty__presets"
+                    role="group"
+                    aria-label={t('editor.containerStructure')}
+                  >
+                    {#each CONTAINER_PRESETS as preset (preset.id)}
+                      {@const layout = preset.widths.map((width) => `${width}%`).join(' / ')}
+                      <button
+                        type="button"
+                        class="container-empty__preset"
+                        aria-label={t('editor.containerPreset', { layout })}
+                        title={layout}
+                        onclick={(event) => {
+                          event.stopPropagation();
+                          onapplycontainerpreset?.(block.id, preset.widths);
+                        }}
+                      >
+                        <span
+                          class="container-empty__bars"
+                          aria-hidden="true"
+                          style={`grid-template-columns: ${preset.widths.map((width) => `${width}fr`).join(' ')}`}
+                        >
+                          {#each preset.widths as _, index (index)}
+                            <span class="container-empty__bar"></span>
+                          {/each}
+                        </span>
+                      </button>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
               <button
                 type="button"
                 class="container-empty__add"
@@ -787,6 +824,66 @@
 
   .container-empty p {
     margin: 0;
+  }
+
+  .container-empty__picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+  }
+
+  .container-empty__heading {
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .container-empty__presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    gap: 0.375rem;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .container-empty__preset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.25rem;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+
+  .container-empty__preset:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .container-empty__preset:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .container-empty__bars {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    height: 22px;
+  }
+
+  .container-empty__bar {
+    border-radius: 2px;
+    background: #cbd5e1;
+  }
+
+  .container-empty__preset:hover .container-empty__bar {
+    background: #60a5fa;
   }
 
   .container-empty--drag-over {

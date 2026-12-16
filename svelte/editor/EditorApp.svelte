@@ -6,7 +6,7 @@
   import BlockPalette from './BlockPalette.svelte';
   import PropertiesPanel from './PropertiesPanel.svelte';
   import { t } from '../i18n';
-  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Layers, X } from '@lucide/svelte';
   import type { MediaAdapter, MediaAsset } from '../media/types';
   import MediaLibrary from '../media/MediaLibrary.svelte';
   import { setMediaPicker } from '../media/mediaContext';
@@ -45,6 +45,7 @@
   let seoOpen = $state(false);
   let versionsOpen = $state(false);
   let previewMode = $state(false);
+  let structureOpen = $state(false);
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
   let panelMode = $state<'widgets' | 'properties' | 'settings' | 'navigator'>('widgets');
   let panelCollapsed = $state(false);
@@ -173,6 +174,17 @@
     </div>
     <div class="topbar-actions">
       {#if !previewMode}
+        <button
+          type="button"
+          class="history-button history-button--icon"
+          class:is-active={structureOpen}
+          aria-pressed={structureOpen}
+          aria-label={t('editor.structure')}
+          title={t('editor.structure')}
+          onclick={() => (structureOpen = !structureOpen)}
+        >
+          <Layers size={18} aria-hidden="true" />
+        </button>
         <button
           type="button"
           class="history-button"
@@ -371,6 +383,11 @@
               open={panelMode === 'settings'}
               settings={store.settings}
               onchange={(updated) => store.updateSettings(updated)}
+              onsave={adapter
+                ? handlePublish
+                : versionedAdapter?.saveDraft
+                  ? handleSaveDraft
+                  : undefined}
             />
           </div>
           <div class="editor-panel-pane" hidden={panelMode !== 'navigator'}>
@@ -401,7 +418,25 @@
           panelCollapsed = false;
         }}
         onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
+        onapplycontainerpreset={(id, widths) => store.applyContainerPreset(id, widths)}
       />
+    {/if}
+    {#if structureOpen && !previewMode}
+      <aside class="structure-panel" aria-label={t('structure.title')}>
+        <header class="structure-panel__header">
+          <h2>{t('structure.title')}</h2>
+          <button
+            type="button"
+            class="structure-panel__close"
+            aria-label={t('structure.close')}
+            title={t('structure.close')}
+            onclick={() => (structureOpen = false)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </header>
+        <NavigatorPanel {store} showHeader={false} />
+      </aside>
     {/if}
   </div>
 
@@ -710,9 +745,74 @@
   }
 
   .editor-workspace {
+    position: relative;
     flex: 1;
     display: flex;
     overflow: hidden;
+  }
+
+  .history-button--icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+  }
+
+  .structure-panel {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    max-height: calc(100% - 2rem);
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgb(15 23 42 / 0.18);
+    overflow: hidden;
+  }
+
+  .structure-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+
+  .structure-panel__header h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .structure-panel__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  .structure-panel__close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .structure-panel :global(.navigator) {
+    max-height: 60vh;
   }
 
   @media (max-width: 1024px) {

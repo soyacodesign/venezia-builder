@@ -180,6 +180,34 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('#editor-canvas .blocks-flow > .builder-block')).toHaveCount(1);
   });
 
+  test('applies a structure preset from an empty container picker', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+
+    await expect(container.locator('.container-empty__heading')).toHaveText('Select structure');
+    await container.getByRole('button', { name: 'Apply layout 50% / 50%' }).click();
+
+    await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
+    const columns = container.locator(
+      '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
+    );
+    await expect(columns).toHaveCount(2);
+  });
+
+  test('opens and closes the floating Structure panel', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    await page.getByRole('button', { name: 'Structure', exact: true }).click();
+
+    const panel = page.getByRole('complementary', { name: 'Structure' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Container' })).toBeVisible();
+
+    await panel.getByRole('button', { name: 'Close structure' }).click();
+    await expect(panel).toHaveCount(0);
+  });
+
   test('configures classic Elementor container layout controls', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();

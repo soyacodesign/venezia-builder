@@ -10,9 +10,10 @@
 
   interface Props {
     store: EditorStore;
+    showHeader?: boolean;
   }
 
-  const { store }: Props = $props();
+  let { store, showHeader = true }: Props = $props();
 
   let collapsed = $state<Record<string, boolean>>({});
 
@@ -45,10 +46,12 @@
 </script>
 
 <div class="navigator">
-  <div class="navigator-header">
-    <h3>{t('navigator.title')}</h3>
-    <span class="navigator-count">{count}</span>
-  </div>
+  {#if showHeader}
+    <div class="navigator-header">
+      <h3>{t('navigator.title')}</h3>
+      <span class="navigator-count">{count}</span>
+    </div>
+  {/if}
 
   {#if store.blocks.length === 0}
     <p class="navigator-empty">{t('navigator.empty')}</p>

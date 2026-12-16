@@ -21,6 +21,8 @@ describe('BlockPalette', () => {
       }
     }
 
+    expect(getByText('Elements')).toBeTruthy();
+    expect(getByText('Widgets')).toBeTruthy();
     expect(getByText('Hero')).toBeTruthy();
     const widgets = document.querySelectorAll('.block-palette__widget');
     expect(widgets.length).toBe(35);

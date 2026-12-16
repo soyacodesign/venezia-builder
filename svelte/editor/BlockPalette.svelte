@@ -63,6 +63,10 @@
     <span class="block-palette__count">{visibleCount}</span>
   </div>
 
+  <div class="block-palette__tabs">
+    <span class="block-palette__tab is-active">{t('blockPalette.tabWidgets')}</span>
+  </div>
+
   <div class="block-palette__search">
     <span class="block-palette__search-icon" aria-hidden="true">
       <Search size={16} />
@@ -129,14 +133,14 @@
             disabled={isSearching}
             onclick={() => toggleGroup(group.id)}
           >
-            <span>{t(group.labelKey)}</span>
-            <span class="block-palette__group-count">{group.blocks.length}</span>
             <span
               class={`block-palette__chevron ${!isGroupOpen(group.id) ? 'is-collapsed' : ''}`}
               aria-hidden="true"
             >
               <ChevronDown size={16} />
             </span>
+            <span>{t(group.labelKey)}</span>
+            <span class="block-palette__group-count">{group.blocks.length}</span>
           </button>
 
           {#if isGroupOpen(group.id)}
@@ -206,6 +210,27 @@
     font-size: 0.6875rem;
     font-weight: 600;
     text-align: center;
+  }
+
+  .block-palette__tabs {
+    display: flex;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+
+  .block-palette__tab {
+    flex: 1;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 2px solid transparent;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .block-palette__tab.is-active {
+    border-bottom-color: #2563eb;
+    color: #1d4ed8;
   }
 
   .block-palette__search {
@@ -378,13 +403,13 @@
   }
 
   .block-palette__group-count {
+    margin-left: auto;
     color: #475569;
     font-size: 0.6875rem;
     font-weight: 600;
   }
 
   .block-palette__chevron {
-    margin-left: auto;
     transition: transform 0.15s ease;
   }
 

@@ -15,9 +15,10 @@
     settings: GlobalSettings;
     onchange: (updated: GlobalSettings) => void;
     open?: boolean;
+    onsave?: (() => void | Promise<void>) | undefined;
   }
 
-  let { settings, onchange, open = true }: Props = $props();
+  let { settings, onchange, open = true, onsave }: Props = $props();
 
   type TypographyRole = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'button';
   const TYPOGRAPHY_ROLES: TypographyRole[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body', 'button'];
@@ -181,244 +182,279 @@
 </script>
 
 <aside class="settings-panel" aria-label={t('settings.title')} hidden={!open}>
-  <h2>{t('settings.title')}</h2>
+  <header class="settings-panel__header">
+    <h2>{t('settings.title')}</h2>
+  </header>
 
-  <!-- Colors Section -->
-  <section class="settings-section">
-    <h3>{t('settings.colors')}</h3>
-    <ul class="color-list">
-      {#each settings.colors as color, index (color.id)}
-        <li class="color-row">
-          <label class="field-label" for={`color-val-${color.id}`}>
-            <span class="sr-only">{t('settings.colors.value')}: {color.name}</span>
-            <input
-              id={`color-val-${color.id}`}
-              type="color"
-              value={color.value}
-              oninput={(e) => updateColor(index, 'value', e.currentTarget.value)}
-              class="touch-target color-picker"
-            />
-          </label>
-          <label class="field-label" for={`color-name-${color.id}`}>
-            <span class="sr-only">{t('settings.colors.name')}</span>
-            <input
-              id={`color-name-${color.id}`}
-              type="text"
-              value={color.name}
-              oninput={(e) => updateColor(index, 'name', e.currentTarget.value)}
-              class="touch-target text-input"
-            />
-          </label>
-          <button
-            type="button"
-            class="touch-target btn-danger"
-            onclick={() => removeColor(index)}
-            aria-label={`${t('settings.colors.remove')} ${color.name}`}
-          >
-            ×
-          </button>
-        </li>
-      {/each}
-    </ul>
-    <button type="button" class="touch-target btn-primary" onclick={addColor}>
-      {t('settings.colors.add')}
-    </button>
-  </section>
+  <div class="settings-group">
+    <h3 class="settings-group__title">{t('settings.group.system')}</h3>
 
-  <!-- Fonts Section -->
-  <section class="settings-section">
-    <h3>{t('settings.fonts')}</h3>
-    <ul class="font-list">
-      {#each settings.fonts as font, index (font.id)}
-        <li class="font-row">
-          <label class="field-label" for={`font-name-${font.id}`}>
-            <span class="label-text">{t('settings.fonts.name')}</span>
-            <input
-              id={`font-name-${font.id}`}
-              type="text"
-              value={font.name}
-              oninput={(e) => updateFont(index, 'name', e.currentTarget.value)}
-              class="touch-target text-input"
-            />
-          </label>
-          <label class="field-label" for={`font-family-${font.id}`}>
-            <span class="label-text">{t('settings.fonts.family')}</span>
-            <input
-              id={`font-family-${font.id}`}
-              type="text"
-              value={font.family}
-              oninput={(e) => updateFont(index, 'family', e.currentTarget.value)}
-              class="touch-target text-input"
-            />
-          </label>
-          <label class="field-label" for={`font-fallback-${font.id}`}>
-            <span class="label-text">{t('settings.fonts.fallback')}</span>
-            <input
-              id={`font-fallback-${font.id}`}
-              type="text"
-              value={font.fallback}
-              oninput={(e) => updateFont(index, 'fallback', e.currentTarget.value)}
-              class="touch-target text-input"
-            />
-          </label>
-          <button
-            type="button"
-            class="touch-target btn-danger"
-            onclick={() => removeFont(index)}
-            aria-label={`${t('settings.fonts.remove')} ${font.name}`}
-          >
-            ×
-          </button>
-        </li>
-      {/each}
-    </ul>
-    <button type="button" class="touch-target btn-primary" onclick={addFont}>
-      {t('settings.fonts.add')}
-    </button>
-  </section>
-
-  <!-- Typography -->
-  <section class="settings-section">
-    <h3>{t('settings.typography')}</h3>
-    <label class="field-label" for="typography-role">
-      <span class="label-text">{t('settings.typography.role')}</span>
-      <select
-        id="typography-role"
-        class="touch-target text-input"
-        value={typographyRole}
-        onchange={(e) => (typographyRole = e.currentTarget.value as TypographyRole)}
-      >
-        {#each TYPOGRAPHY_ROLES as role (role)}
-          <option value={role}>{t(`settings.typography.role.${role}`)}</option>
-        {/each}
-      </select>
-    </label>
-    <TypographyControl
-      label={t(`settings.typography.role.${typographyRole}`)}
-      value={typographyValue}
-      {settings}
-      onchange={updateTypography}
-    />
-  </section>
-
-  <!-- Background -->
-  <section class="settings-section">
-    <h3>{t('settings.background')}</h3>
-    <ColorControl
-      label={t('settings.background.color')}
-      value={backgroundColor()}
-      {settings}
-      onchange={updateBackgroundColor}
-    />
-    <fieldset class="background-gradient">
-      <legend>{t('properties.gradient')}</legend>
-      <ColorControl
-        label={t('properties.gradientFrom')}
-        value={currentGradient().from}
-        {settings}
-        onchange={(value: TokenOrValue<CssColor>) => updateGradient({ from: value })}
-      />
-      <ColorControl
-        label={t('properties.gradientTo')}
-        value={currentGradient().to}
-        {settings}
-        onchange={(value: TokenOrValue<CssColor>) => updateGradient({ to: value })}
-      />
-      <label class="field-label" for="background-gradient-angle">
-        <span class="label-text">{t('properties.gradientAngle')}</span>
-        <input
-          id="background-gradient-angle"
-          type="number"
-          min="0"
-          max="360"
-          value={currentGradient().angle}
-          oninput={(e) => {
-            const value = Number(e.currentTarget.value);
-            updateGradient({
-              angle: Math.min(360, Math.max(0, Number.isFinite(value) ? value : 0)),
-            });
-          }}
-          class="touch-target text-input"
-        />
-      </label>
-      {#if settings.background?.gradient}
-        <button type="button" class="touch-target btn-secondary" onclick={clearGradient}>
-          {t('properties.clearGradient')}
+    <!-- Colors Section -->
+    <details class="settings-item" open>
+      <summary class="settings-item__summary">{t('settings.colors')}</summary>
+      <div class="settings-item__body">
+        <ul class="color-list">
+          {#each settings.colors as color, index (color.id)}
+            <li class="color-row">
+              <label class="field-label" for={`color-val-${color.id}`}>
+                <span class="sr-only">{t('settings.colors.value')}: {color.name}</span>
+                <input
+                  id={`color-val-${color.id}`}
+                  type="color"
+                  value={color.value}
+                  oninput={(e) => updateColor(index, 'value', e.currentTarget.value)}
+                  class="touch-target color-picker"
+                />
+              </label>
+              <label class="field-label" for={`color-name-${color.id}`}>
+                <span class="sr-only">{t('settings.colors.name')}</span>
+                <input
+                  id={`color-name-${color.id}`}
+                  type="text"
+                  value={color.name}
+                  oninput={(e) => updateColor(index, 'name', e.currentTarget.value)}
+                  class="touch-target text-input"
+                />
+              </label>
+              <button
+                type="button"
+                class="touch-target btn-danger"
+                onclick={() => removeColor(index)}
+                aria-label={`${t('settings.colors.remove')} ${color.name}`}
+              >
+                ×
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <button type="button" class="touch-target btn-primary" onclick={addColor}>
+          {t('settings.colors.add')}
         </button>
-      {/if}
-    </fieldset>
-  </section>
+      </div>
+    </details>
 
-  <!-- Layout & Styling -->
-  <section class="settings-section">
-    <h3>{t('settings.layout')}</h3>
-    <div class="layout-field">
-      <label class="field-label" for="layout-width">
-        <span class="label-text">{t('settings.layout.containerWidth')}</span>
-        <input
-          id="layout-width"
-          type="number"
-          value={settings.layout.containerWidth}
-          min="320"
-          max="3840"
-          oninput={(e) => updateLayoutWidth(Number(e.currentTarget.value))}
-          class="touch-target text-input"
+    <!-- Fonts Section -->
+    <details class="settings-item">
+      <summary class="settings-item__summary">{t('settings.fonts')}</summary>
+      <div class="settings-item__body">
+        <ul class="font-list">
+          {#each settings.fonts as font, index (font.id)}
+            <li class="font-row">
+              <label class="field-label" for={`font-name-${font.id}`}>
+                <span class="label-text">{t('settings.fonts.name')}</span>
+                <input
+                  id={`font-name-${font.id}`}
+                  type="text"
+                  value={font.name}
+                  oninput={(e) => updateFont(index, 'name', e.currentTarget.value)}
+                  class="touch-target text-input"
+                />
+              </label>
+              <label class="field-label" for={`font-family-${font.id}`}>
+                <span class="label-text">{t('settings.fonts.family')}</span>
+                <input
+                  id={`font-family-${font.id}`}
+                  type="text"
+                  value={font.family}
+                  oninput={(e) => updateFont(index, 'family', e.currentTarget.value)}
+                  class="touch-target text-input"
+                />
+              </label>
+              <label class="field-label" for={`font-fallback-${font.id}`}>
+                <span class="label-text">{t('settings.fonts.fallback')}</span>
+                <input
+                  id={`font-fallback-${font.id}`}
+                  type="text"
+                  value={font.fallback}
+                  oninput={(e) => updateFont(index, 'fallback', e.currentTarget.value)}
+                  class="touch-target text-input"
+                />
+              </label>
+              <button
+                type="button"
+                class="touch-target btn-danger"
+                onclick={() => removeFont(index)}
+                aria-label={`${t('settings.fonts.remove')} ${font.name}`}
+              >
+                ×
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <button type="button" class="touch-target btn-primary" onclick={addFont}>
+          {t('settings.fonts.add')}
+        </button>
+      </div>
+    </details>
+  </div>
+
+  <div class="settings-group">
+    <h3 class="settings-group__title">{t('settings.group.theme')}</h3>
+
+    <!-- Typography -->
+    <details class="settings-item" open>
+      <summary class="settings-item__summary">{t('settings.typography')}</summary>
+      <div class="settings-item__body">
+        <label class="field-label" for="typography-role">
+          <span class="label-text">{t('settings.typography.role')}</span>
+          <select
+            id="typography-role"
+            class="touch-target text-input"
+            value={typographyRole}
+            onchange={(e) => (typographyRole = e.currentTarget.value as TypographyRole)}
+          >
+            {#each TYPOGRAPHY_ROLES as role (role)}
+              <option value={role}>{t(`settings.typography.role.${role}`)}</option>
+            {/each}
+          </select>
+        </label>
+        <TypographyControl
+          label={t(`settings.typography.role.${typographyRole}`)}
+          value={typographyValue}
+          {settings}
+          onchange={updateTypography}
         />
-      </label>
+      </div>
+    </details>
+  </div>
+
+  <div class="settings-group">
+    <h3 class="settings-group__title">{t('settings.group.settings')}</h3>
+
+    <!-- Background -->
+    <details class="settings-item" open>
+      <summary class="settings-item__summary">{t('settings.background')}</summary>
+      <div class="settings-item__body">
+        <ColorControl
+          label={t('settings.background.color')}
+          value={backgroundColor()}
+          {settings}
+          onchange={updateBackgroundColor}
+        />
+        <fieldset class="background-gradient">
+          <legend>{t('properties.gradient')}</legend>
+          <ColorControl
+            label={t('properties.gradientFrom')}
+            value={currentGradient().from}
+            {settings}
+            onchange={(value: TokenOrValue<CssColor>) => updateGradient({ from: value })}
+          />
+          <ColorControl
+            label={t('properties.gradientTo')}
+            value={currentGradient().to}
+            {settings}
+            onchange={(value: TokenOrValue<CssColor>) => updateGradient({ to: value })}
+          />
+          <label class="field-label" for="background-gradient-angle">
+            <span class="label-text">{t('properties.gradientAngle')}</span>
+            <input
+              id="background-gradient-angle"
+              type="number"
+              min="0"
+              max="360"
+              value={currentGradient().angle}
+              oninput={(e) => {
+                const value = Number(e.currentTarget.value);
+                updateGradient({
+                  angle: Math.min(360, Math.max(0, Number.isFinite(value) ? value : 0)),
+                });
+              }}
+              class="touch-target text-input"
+            />
+          </label>
+          {#if settings.background?.gradient}
+            <button type="button" class="touch-target btn-secondary" onclick={clearGradient}>
+              {t('properties.clearGradient')}
+            </button>
+          {/if}
+        </fieldset>
+      </div>
+    </details>
+
+    <!-- Layout & Styling -->
+    <details class="settings-item" open>
+      <summary class="settings-item__summary">{t('settings.layout')}</summary>
+      <div class="settings-item__body">
+        <div class="layout-field">
+          <label class="field-label" for="layout-width">
+            <span class="label-text">{t('settings.layout.containerWidth')}</span>
+            <input
+              id="layout-width"
+              type="number"
+              value={settings.layout.containerWidth}
+              min="320"
+              max="3840"
+              oninput={(e) => updateLayoutWidth(Number(e.currentTarget.value))}
+              class="touch-target text-input"
+            />
+          </label>
+        </div>
+        <div class="layout-field">
+          <label class="field-label" for="layout-section-gap">
+            <span class="label-text">{t('settings.layout.sectionGap')}</span>
+            <input
+              id="layout-section-gap"
+              type="text"
+              value={settings.layout.sectionGap}
+              oninput={(e) => updateSectionGap(e.currentTarget.value)}
+              class="touch-target text-input"
+            />
+          </label>
+        </div>
+        <div class="layout-grid">
+          <label class="field-label" for="layout-tablet-breakpoint">
+            <span class="label-text">{t('settings.layout.tabletBreakpoint')}</span>
+            <input
+              id="layout-tablet-breakpoint"
+              type="number"
+              min="1"
+              value={settings.layout.breakpoints.tablet}
+              oninput={(e) => updateBreakpoint('tablet', Number(e.currentTarget.value))}
+              class="touch-target text-input"
+            />
+          </label>
+          <label class="field-label" for="layout-mobile-breakpoint">
+            <span class="label-text">{t('settings.layout.mobileBreakpoint')}</span>
+            <input
+              id="layout-mobile-breakpoint"
+              type="number"
+              min="1"
+              value={settings.layout.breakpoints.mobile}
+              oninput={(e) => updateBreakpoint('mobile', Number(e.currentTarget.value))}
+              class="touch-target text-input"
+            />
+          </label>
+        </div>
+        <div class="layout-field">
+          <label class="field-label" for="layout-radius">
+            <span class="label-text">{t('settings.layout.borderRadius')}</span>
+            <input
+              id="layout-radius"
+              type="text"
+              value={settings.borderRadius}
+              oninput={(e) => updateBorderRadius(e.currentTarget.value)}
+              class="touch-target text-input"
+            />
+          </label>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  {#if onsave}
+    <div class="settings-panel__footer">
+      <button type="button" class="settings-save" onclick={() => void onsave?.()}>
+        {t('settings.saveChanges')}
+      </button>
     </div>
-    <div class="layout-field">
-      <label class="field-label" for="layout-section-gap">
-        <span class="label-text">{t('settings.layout.sectionGap')}</span>
-        <input
-          id="layout-section-gap"
-          type="text"
-          value={settings.layout.sectionGap}
-          oninput={(e) => updateSectionGap(e.currentTarget.value)}
-          class="touch-target text-input"
-        />
-      </label>
-    </div>
-    <div class="layout-grid">
-      <label class="field-label" for="layout-tablet-breakpoint">
-        <span class="label-text">{t('settings.layout.tabletBreakpoint')}</span>
-        <input
-          id="layout-tablet-breakpoint"
-          type="number"
-          min="1"
-          value={settings.layout.breakpoints.tablet}
-          oninput={(e) => updateBreakpoint('tablet', Number(e.currentTarget.value))}
-          class="touch-target text-input"
-        />
-      </label>
-      <label class="field-label" for="layout-mobile-breakpoint">
-        <span class="label-text">{t('settings.layout.mobileBreakpoint')}</span>
-        <input
-          id="layout-mobile-breakpoint"
-          type="number"
-          min="1"
-          value={settings.layout.breakpoints.mobile}
-          oninput={(e) => updateBreakpoint('mobile', Number(e.currentTarget.value))}
-          class="touch-target text-input"
-        />
-      </label>
-    </div>
-    <div class="layout-field">
-      <label class="field-label" for="layout-radius">
-        <span class="label-text">{t('settings.layout.borderRadius')}</span>
-        <input
-          id="layout-radius"
-          type="text"
-          value={settings.borderRadius}
-          oninput={(e) => updateBorderRadius(e.currentTarget.value)}
-          class="touch-target text-input"
-        />
-      </label>
-    </div>
-  </section>
+  {/if}
 </aside>
 
 <style>
   .settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     padding: 1rem;
     background: #f8fafc;
     border-right: 1px solid #e2e8f0;
@@ -429,10 +465,117 @@
     box-sizing: border-box;
   }
 
-  .settings-section {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #e2e8f0;
+  .settings-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .settings-panel__header h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .settings-group__title {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .settings-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .settings-item__summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    color: #1e293b;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .settings-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .settings-item__summary::after {
+    content: '›';
+    margin-left: auto;
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+
+  .settings-item[open] > .settings-item__summary::after {
+    transform: rotate(90deg);
+  }
+
+  .settings-item__summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
+  }
+
+  .settings-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .settings-item__body .color-list,
+  .settings-item__body .font-list {
+    margin-bottom: 0.25rem;
+  }
+
+  .settings-panel__footer {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .settings-save {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: #2563eb;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .settings-save:hover {
+    background: #1d4ed8;
+  }
+
+  .settings-save:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 2px;
   }
 
   .color-list,

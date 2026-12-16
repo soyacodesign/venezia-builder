@@ -460,6 +460,50 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks).toHaveLength(0);
   });
 
+  it('applies a structure preset to an empty container in one undo step', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+
+    const firstColumn = store.applyContainerPreset(container.id, [33.333333, 66.666667]);
+
+    expect(firstColumn).not.toBeNull();
+    const updated = store.blocks.find((block) => block.id === container.id);
+    expect(updated?.content).toMatchObject({
+      direction: 'row',
+      width: '100%',
+      gapRow: '0px',
+      gapColumn: '0px',
+    });
+    expect(updated?.children?.map((child) => child.content.width)).toEqual([
+      '33.333333%',
+      '66.666667%',
+    ]);
+    expect(updated?.children?.every((child) => child.type === 'container')).toBe(true);
+    expect(store.selectedBlockId).toBe(firstColumn?.id);
+
+    expect(store.undo()).toBe(true);
+    expect(store.blocks[0]?.children ?? []).toHaveLength(0);
+    expect(store.blocks[0]?.content.direction).not.toBe('row');
+  });
+
+  it('rejects container presets for non-empty containers, invalid widths and depth limits', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+    expect(store.applyContainerPreset('missing', [50, 50])).toBeNull();
+    expect(store.applyContainerPreset(container.id, [60, 60])).toBeNull();
+
+    store.addBlock('text', container.id);
+    expect(store.applyContainerPreset(container.id, [50, 50])).toBeNull();
+
+    const root = store.addBlock('container');
+    let deepest = root;
+    for (let index = 0; index < 5; index += 1) {
+      const child = store.addBlock('container', deepest.id);
+      deepest = child;
+    }
+    expect(store.applyContainerPreset(deepest.id, [50, 50])).toBeNull();
+  });
+
   it('adds widgets inside the first quick column and supports a parent container', () => {
     const store = new EditorStore();
     store.addColumnsPreset(2);

@@ -22,6 +22,15 @@ describe('NavigatorPanel', () => {
     expect(getByRole('button', { name: 'Expand Container' })).toBeTruthy();
   });
 
+  it('can hide its own header when embedded in the floating structure panel', () => {
+    const store = new EditorStore();
+    store.addBlock('hero');
+
+    const { queryByRole } = render(NavigatorPanel, { props: { store, showHeader: false } });
+    expect(queryByRole('heading', { name: 'Navigator' })).toBeNull();
+    expect(queryByRole('button', { name: 'Hero' })).toBeTruthy();
+  });
+
   it('selects blocks and runs duplicate/delete from the selected actions', async () => {
     const store = new EditorStore();
     const hero = store.addBlock('hero');

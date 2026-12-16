@@ -21,6 +21,7 @@ import type { SeoResult } from '../../core/types/seo';
 import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
 
 import { getBlockSchema } from '../../core/blocks/registry';
+import { normalizeContainerWidths } from '../../core/blocks/container/presets';
 import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../../core/limits';
 
 export class EditorStore {
@@ -558,6 +559,48 @@ export class EditorStore {
     this.isDirty = true;
     this.recordSnapshot();
     return row;
+  }
+
+  applyContainerPreset(id: string, widths: readonly number[]): Block | null {
+    const target = this.findBlock(id);
+    if (!target || target.type !== 'container') return null;
+    if ((target.children?.length ?? 0) > 0) return null;
+
+    const widthValues = normalizeContainerWidths(widths);
+    if (!widthValues || widthValues.length > MAX_CHILDREN_PER_CONTAINER) return null;
+
+    const targetDepth = this.depthOf(id);
+    if (targetDepth < 0 || targetDepth + 1 > MAX_BLOCK_DEPTH) return null;
+
+    const currentCount = flattenBlocks(this.currentPage.blocks).length;
+    if (currentCount + widthValues.length > MAX_TOTAL_BLOCKS) return null;
+
+    const columns: Block[] = widthValues.map((width) => ({
+      id: `b_container_${crypto.randomUUID()}`,
+      type: 'container',
+      content: { direction: 'column', contentWidth: 'full', width },
+      styles: {},
+      advanced: {},
+    }));
+    const firstColumn = columns[0];
+    if (!firstColumn) return null;
+
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (block) => ({
+      ...block,
+      content: {
+        ...block.content,
+        direction: 'row',
+        width: typeof block.content['width'] === 'string' ? block.content['width'] : '100%',
+        gapRow: '0px',
+        gapColumn: '0px',
+      },
+      children: columns,
+    }));
+
+    this.selectedBlockId = firstColumn.id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return firstColumn;
   }
 
   removeBlock(id: string): void {

@@ -2,6 +2,10 @@
 
 export type MessageKey =
   | 'settings.title'
+  | 'settings.group.system'
+  | 'settings.group.theme'
+  | 'settings.group.settings'
+  | 'settings.saveChanges'
   | 'settings.colors'
   | 'settings.colors.add'
   | 'settings.colors.name'
@@ -47,6 +51,8 @@ export type MessageKey =
   | 'editor.canvas.label'
   | 'editor.canvas.selectBlock'
   | 'editor.canvas.emptyContainer'
+  | 'editor.containerStructure'
+  | 'editor.containerPreset'
   | 'editor.skipToCanvas'
   | 'editor.device.desktop'
   | 'editor.device.tablet'
@@ -73,6 +79,9 @@ export type MessageKey =
   | 'editor.panelBlock'
   | 'editor.panelSite'
   | 'editor.panelLayers'
+  | 'editor.structure'
+  | 'structure.title'
+  | 'structure.close'
   | 'editor.inlineEdit'
   | 'navigator.title'
   | 'navigator.tree'
@@ -270,6 +279,7 @@ export type MessageKey =
   | 'blocks.gallery.lightboxLabel'
   | 'blocks.gallery.closeLightbox'
   | 'blockPalette.title'
+  | 'blockPalette.tabWidgets'
   | 'blockPalette.add'
   | 'blockPalette.addBlock'
   | 'blockPalette.meta'
@@ -331,22 +341,26 @@ export type Locale = 'en' | 'es';
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {
   en: {
-    'settings.title': 'Global Site Settings',
-    'settings.colors': 'Colors',
+    'settings.title': 'Site Settings',
+    'settings.group.system': 'System design',
+    'settings.group.theme': 'Theme style',
+    'settings.group.settings': 'Settings',
+    'settings.saveChanges': 'Save changes',
+    'settings.colors': 'Global colors',
     'settings.colors.add': 'Add Color',
     'settings.colors.name': 'Color Name',
     'settings.colors.value': 'Color Value',
     'settings.colors.remove': 'Remove Color',
     'settings.background': 'Background',
     'settings.background.color': 'Page Background',
-    'settings.fonts': 'Fonts',
+    'settings.fonts': 'Global fonts',
     'settings.fonts.add': 'Add Font',
     'settings.fonts.name': 'Font Name',
     'settings.fonts.family': 'Font Family',
     'settings.fonts.fallback': 'Fallback Font',
     'settings.fonts.weights': 'Weights',
     'settings.fonts.remove': 'Remove Font',
-    'settings.typography': 'Typography Presets',
+    'settings.typography': 'Typography',
     'settings.typography.heading': 'Heading Preset',
     'settings.typography.body': 'Body Preset',
     'settings.typography.accent': 'Accent Preset',
@@ -377,6 +391,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.label': 'Page canvas',
     'editor.canvas.selectBlock': 'Select {type} block',
     'editor.canvas.emptyContainer': 'Select this container and add blocks from the palette',
+    'editor.containerStructure': 'Select structure',
+    'editor.containerPreset': 'Apply layout {layout}',
     'editor.skipToCanvas': 'Skip to canvas',
     'editor.device.desktop': 'Desktop',
     'editor.device.tablet': 'Tablet',
@@ -403,6 +419,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelBlock': 'Block',
     'editor.panelSite': 'Site',
     'editor.panelLayers': 'Layers',
+    'editor.structure': 'Structure',
+    'structure.title': 'Structure',
+    'structure.close': 'Close structure',
     'editor.inlineEdit': 'Edit {type} text',
     'navigator.title': 'Navigator',
     'navigator.tree': 'Block tree',
@@ -606,12 +625,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.carousel.region': 'Carousel',
     'blocks.gallery.lightboxLabel': 'Image {index}: {alt}',
     'blocks.gallery.closeLightbox': 'Close lightbox',
-    'blockPalette.title': 'Widgets',
+    'blockPalette.title': 'Elements',
+    'blockPalette.tabWidgets': 'Widgets',
     'blockPalette.add': 'Add',
     'blockPalette.addBlock': 'Add {name} block',
     'blockPalette.meta': '{category} · {count} fields',
     'blockPalette.search': 'Search widgets',
-    'blockPalette.searchPlaceholder': 'Search…',
+    'blockPalette.searchPlaceholder': 'Search widget...',
     'blockPalette.clearSearch': 'Clear search',
     'blockPalette.noResults': 'No widgets match your search.',
     'blockPalette.group.layout': 'Layout',
@@ -668,22 +688,26 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.invalidPage': 'The page could not be validated.',
   },
   es: {
-    'settings.title': 'Configuración Global del Sitio',
-    'settings.colors': 'Colores',
+    'settings.title': 'Ajustes del sitio',
+    'settings.group.system': 'Diseño del sistema',
+    'settings.group.theme': 'Estilo del tema',
+    'settings.group.settings': 'Ajustes',
+    'settings.saveChanges': 'Guardar cambios',
+    'settings.colors': 'Colores globales',
     'settings.colors.add': 'Añadir Color',
     'settings.colors.name': 'Nombre del Color',
     'settings.colors.value': 'Valor del Color',
     'settings.colors.remove': 'Eliminar Color',
     'settings.background': 'Fondo',
     'settings.background.color': 'Fondo de Página',
-    'settings.fonts': 'Tipografías',
+    'settings.fonts': 'Fuentes globales',
     'settings.fonts.add': 'Añadir Tipografía',
     'settings.fonts.name': 'Nombre de Tipografía',
     'settings.fonts.family': 'Familia Tipográfica',
     'settings.fonts.fallback': 'Tipografía de Respaldo',
     'settings.fonts.weights': 'Pesos',
     'settings.fonts.remove': 'Eliminar Tipografía',
-    'settings.typography': 'Ajustes de Tipografía',
+    'settings.typography': 'Tipografía',
     'settings.typography.heading': 'Encabezados',
     'settings.typography.body': 'Cuerpo de Texto',
     'settings.typography.accent': 'Texto de Acento',
@@ -714,6 +738,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.label': 'Lienzo de página',
     'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
     'editor.canvas.emptyContainer': 'Selecciona este contenedor y añade bloques desde la paleta',
+    'editor.containerStructure': 'Selecciona la estructura',
+    'editor.containerPreset': 'Aplicar diseño {layout}',
     'editor.skipToCanvas': 'Ir al lienzo',
     'editor.device.desktop': 'Escritorio',
     'editor.device.tablet': 'Tablet',
@@ -740,6 +766,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.panelBlock': 'Bloque',
     'editor.panelSite': 'Sitio',
     'editor.panelLayers': 'Capas',
+    'editor.structure': 'Estructura',
+    'structure.title': 'Estructura',
+    'structure.close': 'Cerrar estructura',
     'editor.inlineEdit': 'Editar texto de {type}',
     'navigator.title': 'Navegador',
     'navigator.tree': 'Árbol de bloques',
@@ -944,12 +973,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.carousel.region': 'Carrusel',
     'blocks.gallery.lightboxLabel': 'Imagen {index}: {alt}',
     'blocks.gallery.closeLightbox': 'Cerrar lightbox',
-    'blockPalette.title': 'Widgets',
+    'blockPalette.title': 'Elementos',
+    'blockPalette.tabWidgets': 'Widgets',
     'blockPalette.add': 'Añadir',
     'blockPalette.addBlock': 'Añadir bloque {name}',
     'blockPalette.meta': '{category} · {count} campos',
     'blockPalette.search': 'Buscar widgets',
-    'blockPalette.searchPlaceholder': 'Buscar…',
+    'blockPalette.searchPlaceholder': 'Buscar widget...',
     'blockPalette.clearSearch': 'Limpiar búsqueda',
     'blockPalette.noResults': 'Ningún widget coincide con la búsqueda.',
     'blockPalette.group.layout': 'Diseño',
