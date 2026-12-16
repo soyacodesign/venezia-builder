@@ -13,6 +13,7 @@
     oneditinline?: (() => void) | undefined;
     oninsertbefore?: (() => void) | undefined;
     oninsertafter?: (() => void) | undefined;
+    onaddcontainer?: (() => void) | undefined;
     onmoveup?: (() => void) | undefined;
     onmovedown?: (() => void) | undefined;
     onduplicate?: (() => void) | undefined;
@@ -31,6 +32,7 @@
     oneditinline,
     oninsertbefore,
     oninsertafter,
+    onaddcontainer,
     onmoveup,
     onmovedown,
     onduplicate,
@@ -42,6 +44,7 @@
   let previousFocus: HTMLElement | null = null;
 
   const showInlineEdit = $derived(inlineEditable && canEditInline && oneditinline !== undefined);
+  const showAddContainer = $derived(onaddcontainer !== undefined);
   const showInsertGroup = $derived(oninsertbefore !== undefined || oninsertafter !== undefined);
   const showManageGroup = $derived(
     onmoveup !== undefined || onmovedown !== undefined || onduplicate !== undefined,
@@ -162,6 +165,22 @@
       <Pencil size={16} aria-hidden="true" />
       <span>{t('editor.inlineEdit', { type: label })}</span>
     </button>
+  {/if}
+
+  {#if showAddContainer}
+    <button
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      class="block-context-menu__item"
+      onclick={() => choose(onaddcontainer)}
+    >
+      <Plus size={16} aria-hidden="true" />
+      <span>{t('editor.addChildContainer')}</span>
+    </button>
+  {/if}
+
+  {#if showInlineEdit || showAddContainer}
     <div class="block-context-menu__separator" role="separator"></div>
   {/if}
 

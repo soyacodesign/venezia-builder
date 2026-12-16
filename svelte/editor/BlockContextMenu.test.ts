@@ -96,6 +96,22 @@ describe('svelte/editor/BlockContextMenu', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('offers an add new container action when provided', async () => {
+    const actions = baseActions();
+    const onaddcontainer = vi.fn();
+    render(BlockContextMenu, {
+      props: { x: 20, y: 30, label: 'Container', ...actions, onaddcontainer },
+    });
+
+    const addContainer = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+    ).find((item) => item.textContent?.includes('Add new container'));
+    expect(addContainer).toBeTruthy();
+    await fireEvent.click(addContainer!);
+    expect(onaddcontainer).toHaveBeenCalledTimes(1);
+    expect(actions.onclose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes when clicking outside the menu', async () => {
     const actions = baseActions();
     render(BlockContextMenu, {

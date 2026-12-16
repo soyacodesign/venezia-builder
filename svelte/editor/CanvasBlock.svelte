@@ -36,6 +36,7 @@
     oninsert?: ((type: string, parentId: string | null, index: number) => void) | undefined;
     onupdatecontent?: ((id: string, patch: Record<string, unknown>) => void) | undefined;
     onapplycontainerpreset?: ((id: string, widths: readonly number[]) => void) | undefined;
+    onaddchildcontainer?: ((parentId: string) => void) | undefined;
     parentId?: string | null;
     blockIndex?: number;
     canMoveUp?: boolean;
@@ -57,6 +58,7 @@
     oninsert,
     onupdatecontent,
     onapplycontainerpreset,
+    onaddchildcontainer,
     parentId = null,
     blockIndex = 0,
     canMoveUp = false,
@@ -137,6 +139,10 @@
 
   function removeFromMenu(): void {
     onremove?.(block.id);
+  }
+
+  function addChildContainerFromMenu(): void {
+    onaddchildcontainer?.(block.id);
   }
 
   function closeMenu(): void {
@@ -426,6 +432,7 @@
               {oninsert}
               {onupdatecontent}
               {onapplycontainerpreset}
+              {onaddchildcontainer}
               parentId={block.id}
               blockIndex={index}
               canMoveUp={index > 0}
@@ -443,7 +450,7 @@
               ondragleave={handleEmptyDragLeave}
               ondrop={handleEmptyDrop}
             >
-              {#if onapplycontainerpreset}
+              {#if onapplycontainerpreset && depth === 0}
                 <div class="container-empty__picker">
                   <p class="container-empty__heading">{t('editor.containerStructure')}</p>
                   <div
@@ -476,19 +483,36 @@
                     {/each}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  class="container-empty__add"
+                  disabled={!onrequestinsert}
+                  onclick={(event) => {
+                    event.stopPropagation();
+                    onrequestinsert?.(block.id, 0);
+                  }}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  {t('editor.insertWidget')}
+                </button>
+              {:else}
+                <div class="container-empty__drop">
+                  <button
+                    type="button"
+                    class="container-empty__add container-empty__add--round"
+                    disabled={!onrequestinsert}
+                    aria-label={t('editor.insertWidget')}
+                    title={t('editor.insertWidget')}
+                    onclick={(event) => {
+                      event.stopPropagation();
+                      onrequestinsert?.(block.id, 0);
+                    }}
+                  >
+                    <Plus size={20} aria-hidden="true" />
+                  </button>
+                  <p class="container-empty__drop-hint">{t('editor.dropWidgetHere')}</p>
+                </div>
               {/if}
-              <button
-                type="button"
-                class="container-empty__add"
-                disabled={!onrequestinsert}
-                onclick={(event) => {
-                  event.stopPropagation();
-                  onrequestinsert?.(block.id, 0);
-                }}
-              >
-                <Plus size={16} aria-hidden="true" />
-                {t('editor.insertWidget')}
-              </button>
             </div>
           {/if}
         </div>
@@ -531,6 +555,7 @@
       oneditinline={inlineEditable && onupdatecontent ? editInlineFromMenu : undefined}
       oninsertbefore={onrequestinsert ? insertBeforeFromMenu : undefined}
       oninsertafter={onrequestinsert ? insertAfterFromMenu : undefined}
+      onaddcontainer={isContainer && onaddchildcontainer ? addChildContainerFromMenu : undefined}
       onmoveup={onmoveup ? moveUpFromMenu : undefined}
       onmovedown={onmovedown ? moveDownFromMenu : undefined}
       onduplicate={onduplicate ? duplicateFromMenu : undefined}
@@ -910,6 +935,29 @@
   .container-empty__add:hover {
     border-color: #2563eb;
     background: #eff6ff;
+  }
+
+  .container-empty__drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+
+  .container-empty__add--round {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 9999px;
+  }
+
+  .container-empty__drop-hint {
+    color: #64748b;
+    font-size: 0.8125rem;
+    font-style: italic;
   }
 
   .nested-flow {

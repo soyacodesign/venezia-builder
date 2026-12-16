@@ -23,6 +23,7 @@
     oninsert?: (type: string, parentId: string | null, index: number) => void;
     onupdatecontent?: (id: string, patch: Record<string, unknown>) => void;
     onapplycontainerpreset?: (id: string, widths: readonly number[]) => void;
+    onaddchildcontainer?: (parentId: string) => void;
   }
 
   let {
@@ -41,6 +42,7 @@
     oninsert,
     onupdatecontent,
     onapplycontainerpreset,
+    onaddchildcontainer,
   }: Props = $props();
 
   let emptyDragOver = $state(false);
@@ -140,6 +142,7 @@
             {oninsert}
             {onupdatecontent}
             {onapplycontainerpreset}
+            {onaddchildcontainer}
             parentId={null}
             blockIndex={index}
             canMoveUp={index > 0}

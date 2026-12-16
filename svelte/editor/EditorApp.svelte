@@ -6,6 +6,7 @@
   import BlockPalette from './BlockPalette.svelte';
   import PropertiesPanel from './PropertiesPanel.svelte';
   import { t } from '../i18n';
+  import { validationMessage } from '../i18n/validation';
   import { ChevronLeft, ChevronRight, Layers, X } from '@lucide/svelte';
   import type { MediaAdapter, MediaAsset } from '../media/types';
   import MediaLibrary from '../media/MediaLibrary.svelte';
@@ -51,6 +52,9 @@
   let panelCollapsed = $state(false);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
+  );
+  const validationDetails = $derived(
+    store.validationIssues.map((issue) => validationMessage(issue.code)).join(' · '),
   );
 
   // The picker context is intentionally created once from the initial adapter.
@@ -233,8 +237,9 @@
       </button>
       {#if !previewMode}
         {#if store.validationIssues.length > 0}
-          <span class="status-error" role="alert">
-            {t('validation.summary', { count: store.validationIssues.length })}
+          <span class="status-error" role="alert" title={validationDetails}>
+            {t('validation.summary', { count: store.validationIssues.length })} ·
+            {validationDetails}
           </span>
         {:else if store.lastError}
           <span class="status-error" role="alert">{store.lastError}</span>
@@ -409,6 +414,7 @@
         }}
         onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
         onapplycontainerpreset={(id, widths) => store.applyContainerPreset(id, widths)}
+        onaddchildcontainer={(id) => store.addChildContainer(id)}
       />
     {/if}
     {#if structureOpen && !previewMode}

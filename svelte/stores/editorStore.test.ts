@@ -419,6 +419,27 @@ describe('svelte/stores/editorStore', () => {
     expect(store.lastAutosavedAt).not.toBeNull();
   });
 
+  it('adds a child container inside a container and rejects missing or deep parents', () => {
+    const store = new EditorStore();
+    const root = store.addBlock('container');
+    const child = store.addChildContainer(root.id);
+
+    expect(child?.type).toBe('container');
+    expect(store.blocks[0]?.children?.[0]?.id).toBe(child?.id);
+    expect(store.selectedBlockId).toBe(child?.id);
+    expect(store.addChildContainer('missing')).toBeNull();
+
+    const leaf = store.addBlock('text', root.id);
+    expect(store.addChildContainer(leaf.id)).toBeNull();
+
+    let deepest = child!;
+    for (let index = 0; index < 5; index += 1) {
+      const next = store.addBlock('container', deepest.id);
+      deepest = next;
+    }
+    expect(store.addChildContainer(deepest.id)).toBeNull();
+  });
+
   it('applies a structure preset to an empty container in one undo step', () => {
     const store = new EditorStore();
     const container = store.addBlock('container');

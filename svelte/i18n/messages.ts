@@ -75,6 +75,8 @@ export type MessageKey =
   | 'editor.insertWidget'
   | 'editor.insertWidgetHint'
   | 'editor.insertContainer'
+  | 'editor.addChildContainer'
+  | 'editor.dropWidgetHere'
   | 'editor.insertBeforeBlock'
   | 'editor.insertAfterBlock'
   | 'editor.panelLabel'
@@ -433,6 +435,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.insertWidget': 'Insert widget',
     'editor.insertWidgetHint': 'Choose a widget to insert at this position.',
     'editor.insertContainer': 'Add container',
+    'editor.addChildContainer': 'Add new container',
+    'editor.dropWidgetHere': 'Drag a widget here',
     'editor.insertBeforeBlock': 'Insert before {type} block',
     'editor.insertAfterBlock': 'Insert after {type} block',
     'editor.panelLabel': 'Editor panel',
@@ -800,6 +804,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.insertWidget': 'Insertar widget',
     'editor.insertWidgetHint': 'Elige un widget para insertarlo en esta posición.',
     'editor.insertContainer': 'Añadir contenedor',
+    'editor.addChildContainer': 'Añadir nuevo contenedor',
+    'editor.dropWidgetHere': 'Arrastra aquí el widget',
     'editor.insertBeforeBlock': 'Insertar antes del bloque {type}',
     'editor.insertAfterBlock': 'Insertar después del bloque {type}',
     'editor.panelLabel': 'Panel del editor',

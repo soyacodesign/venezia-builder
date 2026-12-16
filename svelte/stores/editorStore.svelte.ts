@@ -504,6 +504,16 @@ export class EditorStore {
     return newBlock;
   }
 
+  addChildContainer(parentId: string): Block | null {
+    const parent = this.findBlock(parentId);
+    if (!parent || parent.type !== 'container') return null;
+    if ((parent.children?.length ?? 0) >= MAX_CHILDREN_PER_CONTAINER) return null;
+    const depth = this.depthOf(parentId);
+    if (depth < 0 || depth + 1 > MAX_BLOCK_DEPTH) return null;
+    if (flattenBlocks(this.currentPage.blocks).length >= MAX_TOTAL_BLOCKS) return null;
+    return this.addBlock('container', parentId);
+  }
+
   applyContainerPreset(id: string, widths: readonly number[]): Block | null {
     const target = this.findBlock(id);
     if (!target || target.type !== 'container') return null;

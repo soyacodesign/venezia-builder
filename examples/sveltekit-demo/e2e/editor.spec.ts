@@ -193,6 +193,33 @@ test.describe('Venezia Builder E2E', () => {
       '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
     );
     await expect(columns).toHaveCount(2);
+    for (const column of await columns.all()) {
+      await expect(column.locator('.container-empty__presets')).toHaveCount(0);
+      await expect(column.locator('.container-empty__drop-hint')).toHaveText('Drag a widget here');
+    }
+  });
+
+  test('adds a child container from the block context menu', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add container', exact: true }).click();
+
+    await page.getByRole('button', { name: 'More actions for Container' }).click();
+    await page.getByRole('menuitem', { name: 'Add new container' }).click();
+
+    const root = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+    const nested = root.locator(
+      '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
+    );
+    await expect(nested).toHaveCount(1);
+    await expect(nested.locator('.container-empty__drop-hint')).toHaveText('Drag a widget here');
+  });
+
+  test('explains page heading validation when publishing without an h1', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add container', exact: true }).click();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+
+    await expect(page.locator('.status-error')).toContainText(/heading/i);
   });
 
   test('opens and closes the floating Structure panel', async ({ page }) => {
