@@ -16,6 +16,7 @@
 .sb-video-player {
   display: block;
   width: 100%;
+  border: 0;
   border-radius: var(--sb-border-radius, 0.375rem);
   background: #000000;
 }

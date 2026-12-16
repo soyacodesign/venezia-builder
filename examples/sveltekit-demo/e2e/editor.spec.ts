@@ -636,6 +636,32 @@ test.describe('Venezia Builder E2E', () => {
     }
   });
 
+  test('renders privacy-enhanced video embeds from allowlisted providers', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Media');
+    await page.getByRole('button', { name: /Add Video block/i }).click();
+
+    const videoBlock = page.locator('.builder-block-video');
+    await expect(videoBlock.locator('video')).toBeVisible();
+    await expect(videoBlock.locator('iframe')).toHaveCount(0);
+
+    await page.getByLabel('Video Source').selectOption('youtube-nocookie');
+    await page.getByLabel('Video ID').fill('dQw4w9WgXcQ');
+    const iframe = videoBlock.locator('iframe.sb-video-player');
+    await expect(iframe).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+    );
+    await expect(iframe).toHaveAttribute('title', 'Watch our gym tour');
+    await expect(iframe).toHaveAttribute('loading', 'lazy');
+    await expect(iframe).toHaveAttribute('allowfullscreen', '');
+
+    await page.getByLabel('Video Source').selectOption('vimeo');
+    await page.getByLabel('Video ID').fill('76979871');
+    await expect(iframe).toHaveAttribute('src', 'https://player.vimeo.com/video/76979871?dnt=1');
+    await expect(videoBlock.locator('video')).toHaveCount(0);
+  });
+
   test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');

@@ -272,6 +272,7 @@ export type MessageKey =
   | 'validation.invalidScheme'
   | 'validation.invalidImage'
   | 'validation.invalidHeading'
+  | 'validation.invalidEmbed'
   | 'validation.invalidClass'
   | 'validation.invalidLength'
   | 'validation.invalidColor'
@@ -563,6 +564,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.invalidImage': 'Use an https:// image with alt text, width and height.',
     'validation.invalidHeading':
       'Fix the heading level; the page needs one h1 and no skipped levels.',
+    'validation.invalidEmbed':
+      'Use a valid video ID (letters, numbers, hyphens or underscores; 6–64 characters).',
     'validation.invalidClass': 'Use valid CSS class names.',
     'validation.invalidLength': 'The value is outside the allowed range.',
     'validation.invalidColor': 'Use a valid CSS color.',
@@ -853,6 +856,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.invalidImage': 'Usa una imagen https:// con texto alternativo, ancho y alto.',
     'validation.invalidHeading':
       'Corrige el nivel de encabezado; la página necesita un h1 y sin saltos.',
+    'validation.invalidEmbed':
+      'Usa un ID de vídeo válido (letras, números, guiones o guiones bajos; 6–64 caracteres).',
     'validation.invalidClass': 'Usa nombres de clase CSS válidos.',
     'validation.invalidLength': 'El valor está fuera del rango permitido.',
     'validation.invalidColor': 'Usa un color CSS válido.',

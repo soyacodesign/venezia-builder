@@ -99,6 +99,19 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el embed de vídeo con iframe titulado no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.block-palette__group-toggle', { hasText: 'Media' }).click();
+    await page.getByRole('button', { name: /Add Video block/i }).click();
+    await page.getByLabel('Video Source').selectOption('youtube-nocookie');
+    await page.getByLabel('Video ID').fill('dQw4w9WgXcQ');
+    await expect(page.locator('.builder-block-video iframe')).toHaveAttribute(
+      'title',
+      'Watch our gym tour',
+    );
+    await expectNoViolations(page);
+  });
+
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();

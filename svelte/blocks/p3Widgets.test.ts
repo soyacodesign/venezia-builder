@@ -14,7 +14,6 @@ import VideoRenderer from './video/VideoRenderer.svelte';
 function expectNoRuntime(body: string): void {
   expect(body).not.toContain('<script');
   expect(body).not.toMatch(/\son[a-z]+\s*=/i);
-  expect(body).not.toContain('<iframe');
 }
 
 describe('P3 catalog renderers (SSR, no JS)', () => {
@@ -276,5 +275,68 @@ describe('P3 catalog renderers (SSR, no JS)', () => {
     expect(body).toContain('<figcaption');
     expect(body).not.toContain('<iframe');
     expectNoRuntime(body);
+  });
+
+  it('renders privacy-enhanced video embeds with allowlisted URLs and no scripts', () => {
+    const youtube = render(VideoRenderer, {
+      props: {
+        id: 'video_embed_1',
+        content: {
+          title: 'YouTube tour',
+          source: 'youtube-nocookie',
+          videoId: 'dQw4w9WgXcQ',
+          videoUrl: 'https://example.com/ignored.mp4',
+          aspectRatio: '16:9',
+        },
+        styles: {},
+        advanced: {},
+      },
+    }).body;
+
+    expect(youtube).toContain('class="sb-video sb-video--16-9 sb-video_embed_1"');
+    expect(youtube).toContain('<iframe');
+    expect(youtube).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0"');
+    expect(youtube).toContain('title="YouTube tour"');
+    expect(youtube).toContain('loading="lazy"');
+    expect(youtube).toContain('referrerpolicy="strict-origin-when-cross-origin"');
+    expect(youtube).toContain('allowfullscreen');
+    expect(youtube).not.toContain('<video');
+    expectNoRuntime(youtube);
+
+    const vimeo = render(VideoRenderer, {
+      props: {
+        id: 'video_embed_2',
+        content: {
+          title: 'Vimeo tour',
+          source: 'vimeo',
+          videoId: '76979871',
+          aspectRatio: '4:3',
+        },
+        styles: {},
+        advanced: {},
+      },
+    }).body;
+
+    expect(vimeo).toContain('src="https://player.vimeo.com/video/76979871?dnt=1"');
+    expect(vimeo).toContain('class="sb-video sb-video--4-3 sb-video_embed_2"');
+    expect(vimeo).toContain('title="Vimeo tour"');
+    expectNoRuntime(vimeo);
+
+    const invalid = render(VideoRenderer, {
+      props: {
+        id: 'video_embed_3',
+        content: {
+          title: 'Invalid embed',
+          source: 'youtube-nocookie',
+          videoId: 'bad<>',
+          videoUrl: 'https://example.com/ignored.mp4',
+        },
+        styles: {},
+        advanced: {},
+      },
+    }).body;
+
+    expect(invalid).not.toContain('<iframe');
+    expect(invalid).not.toContain('<video');
   });
 });

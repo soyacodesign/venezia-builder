@@ -1435,6 +1435,64 @@ describe('core/validators/validatePage', () => {
     }
   });
 
+  it('valida IDs de embed de vídeo con allowlist y rechaza IDs inseguros', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push(
+      {
+        id: 'video_file_1',
+        type: 'video',
+        content: {
+          headingLevel: 1,
+          source: 'file',
+          videoUrl: 'https://example.com/video.mp4',
+        },
+      },
+      {
+        id: 'video_yt_1',
+        type: 'video',
+        content: {
+          headingLevel: 2,
+          source: 'youtube-nocookie',
+          videoId: 'dQw4w9WgXcQ',
+        },
+      },
+      {
+        id: 'video_vimeo_1',
+        type: 'video',
+        content: {
+          headingLevel: 2,
+          source: 'vimeo',
+          videoId: '76979871',
+        },
+      },
+    );
+    expect(() => validatePage(page)).not.toThrow();
+
+    for (const videoId of ['', 'short', 'bad<>', '../evil', 'a'.repeat(65)]) {
+      const invalid = createDefaultPage(validSettings);
+      invalid.blocks.push({
+        id: 'video_embed_invalid',
+        type: 'video',
+        content: {
+          headingLevel: 1,
+          source: 'youtube-nocookie',
+          videoId,
+        },
+      });
+      expect(() => validatePage(invalid)).toThrow(PageValidationError);
+      try {
+        validatePage(invalid);
+      } catch (error) {
+        const err = error as PageValidationError;
+        expect(
+          err.issues.some(
+            (issue) => issue.code === 'invalid_embed' && issue.path === 'blocks[0].content.videoId',
+          ),
+        ).toBe(true);
+      }
+    }
+  });
+
   it('valida tokens de hover en estilos responsive por dispositivo', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push({

@@ -38,6 +38,7 @@ export type ValidationCode =
   | 'invalid_richtext'
   | 'duplicate_block_id'
   | 'invalid_heading_level'
+  | 'invalid_embed'
   | 'unsupported_schema_version';
 
 const VALIDATION_CODES: readonly string[] = [
@@ -59,6 +60,7 @@ const VALIDATION_CODES: readonly string[] = [
   'invalid_richtext',
   'duplicate_block_id',
   'invalid_heading_level',
+  'invalid_embed',
   'unsupported_schema_version',
 ];
 
@@ -1324,6 +1326,20 @@ export function validatePage(input: unknown): ValidatedPage {
           path: `${basePath}.content.${issue.path.join('.')}`,
           message: 'Invalid block content',
         });
+      }
+    }
+
+    if (parsedBlock.type === 'video') {
+      const source = parsedBlock.content['source'];
+      if (source === 'youtube-nocookie' || source === 'vimeo') {
+        const videoId = parsedBlock.content['videoId'];
+        if (typeof videoId !== 'string' || !/^[A-Za-z0-9_-]{6,64}$/.test(videoId)) {
+          issues.push({
+            code: 'invalid_embed',
+            path: `${basePath}.content.videoId`,
+            message: 'Video embed id must match ^[A-Za-z0-9_-]{6,64}$',
+          });
+        }
       }
     }
 

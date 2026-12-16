@@ -6,6 +6,7 @@ const MESSAGE_KEYS: Partial<Record<ValidationCode, MessageKey>> = {
   invalid_scheme: 'validation.invalidScheme',
   invalid_image: 'validation.invalidImage',
   invalid_heading_level: 'validation.invalidHeading',
+  invalid_embed: 'validation.invalidEmbed',
   invalid_custom_class: 'validation.invalidClass',
   invalid_length: 'validation.invalidLength',
   out_of_range: 'validation.invalidLength',

@@ -39,7 +39,7 @@ the published output. All blocks are schema-driven in the editor.
 | `alert` | `<section>`, `<aside role="note">` | Static notice in `info`, `success`, `warning` or `error` style |
 | `progress` | `<section>`, `<progress>` | Native progress element clamped to 0–100 with label and percentage |
 | `star_rating` | `<section>`, `role="img"` | Five visual stars with accessible value, optional caption and alignment |
-| `video` | `<section>`, `<figure>`, `<video>` | Native HTML5 video with HTTPS src/poster, captions track and aspect ratio; no iframe |
+| `video` | `<section>`, `<figure>`, `<video>` / `<iframe>` | Native HTML5 video with HTTPS src/poster and captions track, or privacy-enhanced YouTube `youtube-nocookie` / Vimeo `dnt=1` embed from a validated video ID (ADR-014) |
 
 ## CSS Architecture
 

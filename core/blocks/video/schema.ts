@@ -20,6 +20,19 @@ export const videoSchema: BlockSchema = {
       defaultValue: 2,
     },
     {
+      name: 'source',
+      label: 'Video Source',
+      type: 'select',
+      options: ['file', 'youtube-nocookie', 'vimeo'],
+      defaultValue: 'file',
+    },
+    {
+      name: 'videoId',
+      label: 'Video ID',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
       name: 'videoUrl',
       label: 'Video URL',
       type: 'url',
@@ -54,6 +67,8 @@ export const videoSchema: BlockSchema = {
   defaults: {
     title: 'Watch our gym tour',
     headingLevel: 2,
+    source: 'file',
+    videoId: '',
     videoUrl: 'https://example.com/gym-tour.mp4',
     posterUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48',
     captionsUrl: 'https://example.com/gym-tour.vtt',

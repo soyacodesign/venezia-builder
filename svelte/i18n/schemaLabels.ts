@@ -140,6 +140,8 @@ export const propertyLabelTranslations: Translations = {
   'Toggle Items': { en: 'Toggle Items', es: 'Elementos Desplegables' },
   'Alert Type': { en: 'Alert Type', es: 'Tipo de Alerta' },
   Rating: { en: 'Rating', es: 'Valoración' },
+  'Video Source': { en: 'Video Source', es: 'Fuente de Vídeo' },
+  'Video ID': { en: 'Video ID', es: 'ID de Vídeo' },
   'Video URL': { en: 'Video URL', es: 'URL de Vídeo' },
   'Poster URL': { en: 'Poster URL', es: 'URL del Póster' },
   'Captions URL': { en: 'Captions URL', es: 'URL de Subtítulos' },
