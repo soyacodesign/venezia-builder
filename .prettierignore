@@ -9,12 +9,8 @@ playwright-report
 examples/published-output
 .github
 docs
-specs
-PLAYBOOK.md
 README.md
 CONTRIBUTING.md
-AGENTS.md
-STATUS.md
 LICENSE
 pnpm-lock.yaml
 pnpm-workspace.yaml

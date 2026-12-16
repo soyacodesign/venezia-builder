@@ -12,7 +12,7 @@ the published output. All blocks are schema-driven in the editor.
 | `faq` | `<section>`, `<details>`, `<summary>` | Native `<details>` accordion, RichText answers, `headingLevel` |
 | `plans` | `<section>`, `<ul>`, `<li>` | Plan cards, highlighted state, price/period, features, CTA |
 | `schedules` | `<section>`, `<table>`, `<caption>` | Semantic table with `<th scope="col">` |
-| `gallery` | `<section>`, `<figure>`, `<img>` | Explicit `width`/`height`, `loading="lazy"`; optional CSS-only `:target` lightbox per gallery (ADR-018) |
+| `gallery` | `<section>`, `<figure>`, `<img>` | Explicit `width`/`height`, `loading="lazy"`; optional CSS-only `:target` lightbox per gallery |
 | `testimonials` | `<section>`, `<figure>`, `<blockquote>` | `<figcaption>` and `<cite>` author credit |
 | `contact_info` | `<section>`, `<address>` | `<address>`, `tel:`, `mailto:`, hours |
 | `lead_form` | `<section>`, `<form>` | Native form, HTTPS-only external `action`, configurable fields |
@@ -39,9 +39,9 @@ the published output. All blocks are schema-driven in the editor.
 | `alert` | `<section>`, `<aside role="note">` | Static notice in `info`, `success`, `warning` or `error` style |
 | `progress` | `<section>`, `<progress>` | Native progress element clamped to 0–100 with label and percentage |
 | `star_rating` | `<section>`, `role="img"` | Five visual stars with accessible value, optional caption and alignment |
-| `video` | `<section>`, `<figure>`, `<video>` / `<iframe>` | Native HTML5 video with HTTPS src/poster and captions track, or privacy-enhanced YouTube `youtube-nocookie` / Vimeo `dnt=1` embed from a validated video ID (ADR-014) |
-| `audio` | `<section>`, `<figure>`, `<audio>` | Native HTML5 audio with controls, preload metadata, captions track and optional caption (ADR-015) |
-| `map` | `<section>`, `<address>`, `<a>` / `<iframe>` | Privacy-safe location card with address and external maps link; optional opt-in OpenStreetMap embed from validated latitude/longitude/zoom (`loading="lazy"`, ADR-015/ADR-017) |
+| `video` | `<section>`, `<figure>`, `<video>` / `<iframe>` | Native HTML5 video with HTTPS src/poster and captions track, or privacy-enhanced YouTube `youtube-nocookie` / Vimeo `dnt=1` embed from a validated video ID |
+| `audio` | `<section>`, `<figure>`, `<audio>` | Native HTML5 audio with controls, preload metadata, captions track and optional caption |
+| `map` | `<section>`, `<address>`, `<a>` / `<iframe>` | Privacy-safe location card with address and external maps link; optional opt-in OpenStreetMap embed from validated latitude/longitude/zoom (`loading="lazy"`) |
 
 ## CSS Architecture
 
