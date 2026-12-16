@@ -112,10 +112,10 @@
           <button
             type="button"
             class="canvas-empty__add"
-            onclick={() => onrequestinsert?.(null, 0)}
+            onclick={() => oninsert?.('container', null, 0)}
           >
             <Plus size={16} aria-hidden="true" />
-            {t('editor.insertWidget')}
+            {t('editor.insertContainer')}
           </button>
         {/if}
       </div>

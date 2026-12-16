@@ -74,6 +74,7 @@ export type MessageKey =
   | 'editor.exitPreview'
   | 'editor.insertWidget'
   | 'editor.insertWidgetHint'
+  | 'editor.insertContainer'
   | 'editor.insertBeforeBlock'
   | 'editor.insertAfterBlock'
   | 'editor.panelLabel'
@@ -311,8 +312,6 @@ export type MessageKey =
   | 'blockPalette.group.content'
   | 'blockPalette.group.media'
   | 'blockPalette.group.form'
-  | 'blockPalette.quickColumns'
-  | 'blockPalette.addColumns'
   | 'repeater.add'
   | 'repeater.addShort'
   | 'repeater.empty'
@@ -407,7 +406,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.error.save': 'Failed to save page data',
     'editor.undo': 'Undo',
     'editor.redo': 'Redo',
-    'editor.canvas.empty': 'Start designing by adding blocks',
+    'editor.canvas.empty': 'Start designing by adding a container',
     'editor.canvas.label': 'Page canvas',
     'editor.canvas.selectBlock': 'Select {type} block',
     'editor.canvas.emptyContainer': 'Select this container and add blocks from the palette',
@@ -433,6 +432,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.exitPreview': 'Exit preview',
     'editor.insertWidget': 'Insert widget',
     'editor.insertWidgetHint': 'Choose a widget to insert at this position.',
+    'editor.insertContainer': 'Add container',
     'editor.insertBeforeBlock': 'Insert before {type} block',
     'editor.insertAfterBlock': 'Insert after {type} block',
     'editor.panelLabel': 'Editor panel',
@@ -679,8 +679,6 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blockPalette.group.content': 'Content',
     'blockPalette.group.media': 'Media',
     'blockPalette.group.form': 'Forms',
-    'blockPalette.quickColumns': 'Quick columns',
-    'blockPalette.addColumns': 'Add {count} columns',
     'repeater.add': 'Add item',
     'repeater.addShort': '+ Add',
     'repeater.empty': 'No items',
@@ -775,7 +773,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.error.save': 'Error al guardar los datos de la página',
     'editor.undo': 'Deshacer',
     'editor.redo': 'Rehacer',
-    'editor.canvas.empty': 'Comienza a diseñar agregando bloques',
+    'editor.canvas.empty': 'Empieza añadiendo un contenedor',
     'editor.canvas.label': 'Lienzo de página',
     'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
     'editor.canvas.emptyContainer': 'Selecciona este contenedor y añade bloques desde la paleta',
@@ -801,6 +799,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.exitPreview': 'Salir de vista previa',
     'editor.insertWidget': 'Insertar widget',
     'editor.insertWidgetHint': 'Elige un widget para insertarlo en esta posición.',
+    'editor.insertContainer': 'Añadir contenedor',
     'editor.insertBeforeBlock': 'Insertar antes del bloque {type}',
     'editor.insertAfterBlock': 'Insertar después del bloque {type}',
     'editor.panelLabel': 'Panel del editor',
@@ -1048,8 +1047,6 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blockPalette.group.content': 'Contenido',
     'blockPalette.group.media': 'Medios',
     'blockPalette.group.form': 'Formularios',
-    'blockPalette.quickColumns': 'Columnas rápidas',
-    'blockPalette.addColumns': 'Añadir {count} columnas',
     'repeater.add': 'Añadir elemento',
     'repeater.addShort': '+ Añadir',
     'repeater.empty': 'Sin elementos',

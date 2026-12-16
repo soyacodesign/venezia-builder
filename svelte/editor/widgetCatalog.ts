@@ -15,7 +15,7 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
   {
     id: 'layout',
     labelKey: 'blockPalette.group.layout',
-    types: ['container', 'columns', 'navbar'],
+    types: ['container'],
   },
   {
     id: 'basic',
@@ -36,6 +36,7 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
       'alert',
       'progress',
       'cta',
+      'navbar',
     ],
   },
   {
@@ -44,6 +45,7 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
     types: [
       'hero',
       'features',
+      'columns',
       'faq',
       'tabs',
       'toggle',

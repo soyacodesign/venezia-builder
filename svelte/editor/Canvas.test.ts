@@ -62,11 +62,15 @@ describe('svelte/editor/Canvas', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('renders empty canvas placeholder when blocks array is empty', () => {
-    render(Canvas, { blocks: [] });
+  it('renders empty canvas placeholder and adds a container from the empty state', async () => {
+    const oninsert = vi.fn();
+    render(Canvas, { blocks: [], oninsert });
 
-    const emptyMsg = screen.getByText(/Start designing by adding blocks/i);
-    expect(emptyMsg.textContent).toContain('Start designing by adding blocks');
+    const emptyMsg = screen.getByText(/Start designing by adding a container/i);
+    expect(emptyMsg.textContent).toContain('Start designing by adding a container');
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Add container' }));
+    expect(oninsert).toHaveBeenCalledWith('container', null, 0);
   });
 
   it('opens the block context menu on right click and runs actions', async () => {

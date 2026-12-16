@@ -62,18 +62,14 @@ describe('BlockPalette', () => {
     expect(queryByLabelText('Add Hero block')).toBeNull();
   });
 
-  it('renders quick column buttons and delegates counts 2, 3 and 4', async () => {
-    const onaddcolumns = vi.fn();
-    const { getByRole } = render(BlockPalette, {
-      props: { onadd: vi.fn(), onaddcolumns },
+  it('does not render quick column buttons and shows Container under Layout', () => {
+    const { queryByText, getByLabelText, queryByLabelText } = render(BlockPalette, {
+      props: { onadd: vi.fn() },
     });
 
-    expect(getByRole('group', { name: 'Quick columns' })).toBeTruthy();
-    for (const count of [2, 3, 4] as const) {
-      await fireEvent.click(getByRole('button', { name: `Add ${count} columns` }));
-      expect(onaddcolumns).toHaveBeenLastCalledWith(count);
-    }
-    expect(onaddcolumns).toHaveBeenCalledTimes(3);
+    expect(queryByText('Quick columns')).toBeNull();
+    expect(getByLabelText('Add Container block')).toBeTruthy();
+    expect(queryByLabelText('Add Columns block')).toBeNull();
   });
 
   it('translates block metadata into Spanish', async () => {

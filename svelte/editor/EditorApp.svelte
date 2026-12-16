@@ -363,16 +363,6 @@
                 panelMode = 'properties';
                 panelCollapsed = false;
               }}
-              onaddcolumns={(count) => {
-                const selected = store.selectedBlock;
-                const created = store.addColumnsPreset(
-                  count,
-                  selected?.type === 'container' ? selected.id : null,
-                );
-                if (!created) return;
-                panelMode = 'properties';
-                panelCollapsed = false;
-              }}
             />
           </div>
           <div class="editor-panel-pane" hidden={panelMode !== 'properties'}>

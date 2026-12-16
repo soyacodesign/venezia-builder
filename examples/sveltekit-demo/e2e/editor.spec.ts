@@ -319,47 +319,18 @@ test.describe('Venezia Builder E2E', () => {
     await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--column/);
   });
 
-  test('creates quick 2, 3 and 4 column rows that accept widgets', async ({ page }) => {
+  test('adds a Container from the empty canvas instead of inserting a widget directly', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const isMobile = test.info().project.name === 'mobile';
 
-    for (const count of [2, 3, 4] as const) {
-      await showWidgetsPanel(page);
-      await page.getByRole('button', { name: `Add ${count} columns` }).click();
+    await page.getByRole('button', { name: 'Add container', exact: true }).click();
 
-      const rows = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
-      const row = rows.last();
-      await expect(row.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
-      const columns = row.locator(
-        '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
-      );
-      await expect(columns).toHaveCount(count);
-      const positions = await columns.evaluateAll((elements) =>
-        elements.map((element) => {
-          const rect = element.getBoundingClientRect();
-          return { left: rect.left, top: rect.top, width: rect.width };
-        }),
-      );
-      for (let index = 1; index < positions.length; index += 1) {
-        if (isMobile) {
-          expect(positions[index]!.top).toBeGreaterThan(positions[index - 1]!.top);
-        } else {
-          expect(Math.abs(positions[index]!.top - positions[0]!.top)).toBeLessThan(3);
-          expect(positions[index]!.left).toBeGreaterThan(positions[index - 1]!.left);
-        }
-        expect(Math.abs(positions[index]!.width - positions[0]!.width)).toBeLessThan(3);
-      }
-
-      await showWidgetsPanel(page);
-      await expandPaletteGroup(page, 'Content');
-      await page.getByRole('button', { name: /Add Text block/i }).click();
-      await expect(columns.first().locator('.builder-block-text')).toHaveCount(1);
-
-      await columns.nth(1).locator('.container-empty__add').click();
-      const insertDialog = page.getByRole('dialog', { name: 'Insert widget' });
-      await insertDialog.getByRole('button', { name: 'Add Heading block' }).click();
-      await expect(columns.nth(1).locator('.builder-block-heading')).toHaveCount(1);
-    }
+    await expect(
+      page.locator('#editor-canvas .blocks-flow > .builder-block-container'),
+    ).toHaveCount(1);
+    await expect(page.getByRole('dialog', { name: 'Insert widget' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Edit Container' })).toBeVisible();
   });
 
   test('applies a starter template from the template gallery', async ({ page }) => {
