@@ -46,7 +46,7 @@ test.describe('Venezia Builder a11y', () => {
     await page.getByRole('tab', { name: 'Advanced' }).click();
     await expectNoViolations(page);
 
-    await page.getByRole('button', { name: 'Widgets', exact: true }).click();
+    await page.getByRole('button', { name: 'Elements', exact: true }).click();
     const groupToggles = page.locator('.block-palette__group-toggle');
     const groupCount = await groupToggles.count();
     for (let index = 0; index < groupCount; index += 1) {
@@ -59,7 +59,7 @@ test.describe('Venezia Builder a11y', () => {
     const addButtons = page.locator('.block-palette__widget');
     const count = await addButtons.count();
     for (let index = 0; index < count; index += 1) {
-      await page.getByRole('button', { name: 'Widgets', exact: true }).click();
+      await page.getByRole('button', { name: 'Elements', exact: true }).click();
       await addButtons.nth(index).click();
     }
     await expectNoViolations(page);
@@ -78,7 +78,7 @@ test.describe('Venezia Builder a11y', () => {
     await expect(page.getByText('Use a valid https:// URL.').first()).toBeVisible();
     await expectNoViolations(page);
 
-    await page.getByRole('button', { name: 'Widgets', exact: true }).click();
+    await page.getByRole('button', { name: 'Elements', exact: true }).click();
     await page.locator('.block-palette__group-toggle', { hasText: 'Forms' }).click();
     await page.getByRole('button', { name: /Add Lead Form Block/i }).click();
     await page.getByRole('button', { name: 'Select Lead Form block' }).click();

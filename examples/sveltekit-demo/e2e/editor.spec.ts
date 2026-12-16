@@ -9,7 +9,7 @@ async function expandPaletteGroup(page: Page, label: string): Promise<void> {
 }
 
 async function showWidgetsPanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Widgets', exact: true }).click();
+  await page.getByRole('button', { name: 'Elements', exact: true }).click();
 }
 
 test.describe('Venezia Builder E2E', () => {
@@ -202,7 +202,7 @@ test.describe('Venezia Builder E2E', () => {
 
     const panel = page.getByRole('complementary', { name: 'Structure' });
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole('button', { name: 'Container' })).toBeVisible();
+    await expect(panel.locator('.navigator-select', { hasText: 'Container' })).toBeVisible();
 
     await panel.getByRole('button', { name: 'Close structure' }).click();
     await expect(panel).toHaveCount(0);
