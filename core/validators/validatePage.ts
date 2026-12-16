@@ -1,5 +1,13 @@
 import { z } from 'zod';
 import { getBlockSchema } from '../blocks/registry.js';
+import {
+  CONTAINER_ALIGN_CONTENT,
+  CONTAINER_ALIGN_ITEMS,
+  CONTAINER_CONTENT_WIDTHS,
+  CONTAINER_DIRECTIONS,
+  CONTAINER_JUSTIFY_CONTENT,
+  CONTAINER_WRAPS,
+} from '../blocks/container/layout.js';
 import { BLOCK_TYPES, type PropertySchema } from '../types/schema.js';
 import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page.js';
 import type {
@@ -448,6 +456,29 @@ function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
       return z.union([ImageValueSchema, z.null()]).optional();
     case 'richtext':
       return z.unknown().optional();
+    case 'container-responsive': {
+      const override = z
+        .object({
+          direction: z.enum(CONTAINER_DIRECTIONS).optional(),
+          contentWidth: z.enum(CONTAINER_CONTENT_WIDTHS).optional(),
+          width: CssLengthSchema.optional(),
+          minHeight: CssLengthSchema.optional(),
+          justifyContent: z.enum(CONTAINER_JUSTIFY_CONTENT).optional(),
+          alignItems: z.enum(CONTAINER_ALIGN_ITEMS).optional(),
+          alignContent: z.enum(CONTAINER_ALIGN_CONTENT).optional(),
+          gapRow: CssLengthSchema.optional(),
+          gapColumn: CssLengthSchema.optional(),
+          wrap: z.enum(CONTAINER_WRAPS).optional(),
+        })
+        .strict();
+      return z
+        .object({
+          tablet: override.optional(),
+          mobile: override.optional(),
+        })
+        .strict()
+        .optional();
+    }
     case 'repeater': {
       const itemShape: Record<string, z.ZodTypeAny> = {
         id: CssIdentifierSchema.optional(),

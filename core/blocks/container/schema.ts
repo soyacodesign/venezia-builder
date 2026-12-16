@@ -85,6 +85,11 @@ export const containerSchema: BlockSchema = {
       ],
       defaultValue: 'flex-start',
     },
+    {
+      name: 'responsive',
+      label: 'Responsive layout',
+      type: 'container-responsive',
+    },
   ],
   defaults: {
     direction: 'column',

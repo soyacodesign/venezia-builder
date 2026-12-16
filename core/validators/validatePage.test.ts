@@ -966,6 +966,39 @@ describe('core/validators/validatePage', () => {
     expect(() => validatePage(unsafe)).toThrow(PageValidationError);
   });
 
+  it('container responsive: acepta overrides válidos y rechaza claves o valores inválidos', () => {
+    const valid = createDefaultPage(validSettings);
+    valid.blocks.push(
+      { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+      {
+        id: 'row_responsive',
+        type: 'container',
+        content: {
+          direction: 'row',
+          responsive: {
+            tablet: { width: '80%', direction: 'column' },
+            mobile: { wrap: 'wrap', gapRow: '12px' },
+          },
+        },
+      },
+    );
+    expect(() => validatePage(valid)).not.toThrow();
+
+    const invalidContents: Array<Record<string, unknown>> = [
+      { responsive: { tablet: { bogus: true } } },
+      { responsive: { mobile: { width: 'calc(100% - 1px)' } } },
+      { responsive: { tablet: { direction: 'sideways' } } },
+    ];
+    for (const content of invalidContents) {
+      const page = createDefaultPage(validSettings);
+      page.blocks.push(
+        { id: 'h_hero', type: 'hero', content: { headingLevel: 1 } },
+        { id: 'row_responsive', type: 'container', content },
+      );
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+    }
+  });
+
   describe('schemaVersion validation (I8-25)', () => {
     it('acepta schemaVersion: 1', () => {
       const page = createDefaultPage(validSettings);

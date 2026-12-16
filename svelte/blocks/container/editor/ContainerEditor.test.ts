@@ -96,4 +96,36 @@ describe('ContainerEditor', () => {
     await fireEvent.input(getByLabelText('Row gap'), { target: { value: '2rem' } });
     expect(onchange).toHaveBeenLastCalledWith({ gapRow: '2rem', gapColumn: '2rem' });
   });
+
+  it('writes tablet and mobile layout overrides into content.responsive', async () => {
+    const onchange = vi.fn();
+    const { getByRole, getByText, getByLabelText, rerender } = render(ContainerEditor, {
+      props: {
+        content: {
+          direction: 'row',
+          width: '50%',
+          responsive: { tablet: { direction: 'column' } },
+        },
+        onchange,
+        device: 'tablet',
+      },
+    });
+
+    expect(getByText(/Editing Tablet layout/)).toBeTruthy();
+    const direction = getByRole('group', { name: 'Direction' });
+    expect(
+      within(direction).getByRole('button', { name: 'Column' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    await fireEvent.click(within(direction).getByRole('button', { name: 'Row' }));
+    expect(onchange).toHaveBeenLastCalledWith({ responsive: { tablet: { direction: 'row' } } });
+
+    await rerender({
+      content: { direction: 'row', width: '50%' },
+      onchange,
+      device: 'mobile',
+    });
+    expect(getByText(/Editing Mobile layout/)).toBeTruthy();
+    await fireEvent.input(getByLabelText('Width'), { target: { value: '90' } });
+    expect(onchange).toHaveBeenLastCalledWith({ responsive: { mobile: { width: '90%' } } });
+  });
 });

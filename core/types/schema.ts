@@ -14,6 +14,7 @@ export type PropertyType =
   | 'boolean'
   | 'image'
   | 'richtext'
+  | 'container-responsive'
   | 'repeater';
 
 export interface ImageValue {

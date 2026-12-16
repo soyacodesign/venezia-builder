@@ -203,7 +203,11 @@
             </p>
           {/if}
           {#if selectedBlock.type === 'container'}
-            <ContainerEditor content={selectedBlock.content} onchange={updateContent} />
+            <ContainerEditor
+              content={selectedBlock.content}
+              onchange={updateContent}
+              device={store.device}
+            />
             <p class="properties-panel__hint">{t('properties.containerHint')}</p>
           {:else if selectedBlock.type === 'hero'}
             <HeroEditor

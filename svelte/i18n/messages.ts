@@ -238,6 +238,7 @@ export type MessageKey =
   | 'properties.containerAdvanced'
   | 'properties.containerLayoutType'
   | 'properties.containerUnit'
+  | 'properties.containerResponsiveHint'
   | 'properties.containerDirection'
   | 'properties.containerContentWidth'
   | 'properties.containerWidth'
@@ -603,6 +604,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.containerAdvanced': 'Additional options',
     'properties.containerLayoutType': 'Container layout',
     'properties.containerUnit': 'unit',
+    'properties.containerResponsiveHint':
+      'Editing {device} layout. Changes are saved only for this device.',
     'properties.containerDirection': 'Direction',
     'properties.containerContentWidth': 'Content width',
     'properties.containerWidth': 'Width',
@@ -969,6 +972,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.containerAdvanced': 'Opciones adicionales',
     'properties.containerLayoutType': 'Disposición del contenedor',
     'properties.containerUnit': 'unidad',
+    'properties.containerResponsiveHint':
+      'Editando el diseño {device}. Los cambios se guardan solo para este dispositivo.',
     'properties.containerDirection': 'Dirección',
     'properties.containerContentWidth': 'Ancho del contenido',
     'properties.containerWidth': 'Ancho',

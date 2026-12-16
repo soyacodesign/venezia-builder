@@ -46,6 +46,45 @@ describe('core/compiler/containerLayout', () => {
     expect(css).toContain('.sb-container_1 > .sb-container-inner {');
     expect(css).toContain('flex-direction: column;');
     expect(css).toContain('@media (max-width: 480px)');
+    expect(css).not.toContain('@media (max-width: 768px)');
+  });
+
+  it('compiles tablet and mobile layout overrides in cascade', () => {
+    const css = compileContainerLayoutCss(
+      'container_responsive',
+      {
+        direction: 'row',
+        width: '50%',
+        wrap: 'nowrap',
+        responsive: {
+          tablet: { width: '80%', direction: 'column', justifyContent: 'center' },
+          mobile: { width: '100%', wrap: 'wrap', gapRow: '12px' },
+        },
+      },
+      settings,
+    );
+
+    expect(css).toMatch(
+      /@media \(max-width: 768px\)[\s\S]*width: 80%;[\s\S]*flex-direction: column;[\s\S]*justify-content: center;/,
+    );
+    expect(css).toMatch(/@media \(max-width: 480px\)[\s\S]*width: 100%;[\s\S]*flex-wrap: wrap;/);
+    expect(css).toMatch(/@media \(max-width: 480px\)[\s\S]*row-gap: 12px;/);
+  });
+
+  it('lets an explicit mobile override beat the automatic mobile collapse', () => {
+    const css = compileContainerLayoutCss(
+      'container_mobile_override',
+      {
+        direction: 'row',
+        width: '50%',
+        wrap: 'nowrap',
+        responsive: { mobile: { width: '90%', wrap: 'wrap' } },
+      },
+      settings,
+    );
+
+    expect(css).toMatch(/@media \(max-width: 480px\)[\s\S]*width: 90%;/);
+    expect(css).not.toMatch(/@media \(max-width: 480px\)[\s\S]*width: 100%;/);
   });
 
   it('compiles Elementor-style flex layout options and gaps', () => {

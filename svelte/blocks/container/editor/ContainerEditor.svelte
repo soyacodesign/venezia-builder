@@ -16,13 +16,18 @@
     StretchVertical,
   } from '@lucide/svelte';
   import { t } from '../../../i18n';
+  import {
+    resolveContainerLayout,
+    type ContainerDevice,
+  } from '../../../../core/blocks/container/layout';
 
   interface Props {
     content: Record<string, unknown>;
     onchange: (patch: Record<string, unknown>) => void;
+    device?: ContainerDevice;
   }
 
-  let { content, onchange }: Props = $props();
+  let { content, onchange, device = 'desktop' }: Props = $props();
 
   const uid = $props.id();
   const UNITS = ['px', '%', 'rem', 'em', 'vw', 'vh'] as const;
@@ -91,10 +96,28 @@
   ] as const;
 
   let gapsLinked = $state(false);
+  const layout = $derived(resolveContainerLayout(content, device));
 
-  function valueOr(key: string, fallback: string): string {
-    const raw = content[key];
-    return typeof raw === 'string' ? raw : fallback;
+  function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  function emitPatch(patch: Record<string, unknown>): void {
+    if (device === 'desktop') {
+      onchange(patch);
+      return;
+    }
+    const rawResponsive = content['responsive'];
+    const responsive: Record<string, unknown> = isRecord(rawResponsive) ? { ...rawResponsive } : {};
+    const rawDevice = responsive[device];
+    const deviceOverrides: Record<string, unknown> = isRecord(rawDevice) ? { ...rawDevice } : {};
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) delete deviceOverrides[key];
+      else deviceOverrides[key] = value;
+    }
+    if (Object.keys(deviceOverrides).length > 0) responsive[device] = deviceOverrides;
+    else delete responsive[device];
+    onchange({ responsive });
   }
 
   function parseLength(raw: string, fallbackNumber: string): { number: string; unit: LengthUnit } {
@@ -106,8 +129,8 @@
     return { number: match[1] ?? fallbackNumber, unit: (match[2] as LengthUnit) ?? 'px' };
   }
 
-  const widthLength = $derived(parseLength(valueOr('width', '100%'), '100'));
-  const minHeightRaw = valueOr('minHeight', '');
+  const widthLength = $derived(parseLength(layout.width, '100'));
+  const minHeightRaw = $derived(layout.minHeight ?? '');
   const minHeightLength = $derived(
     minHeightRaw === '' ? { number: '', unit: 'px' as LengthUnit } : parseLength(minHeightRaw, '0'),
   );
@@ -115,12 +138,12 @@
   function updateLength(key: string, numberValue: string, unit: LengthUnit): void {
     const trimmed = numberValue.trim();
     if (trimmed === '') {
-      onchange({ [key]: undefined });
+      emitPatch({ [key]: undefined });
       return;
     }
     const numeric = Number(trimmed);
     if (!Number.isFinite(numeric)) return;
-    onchange({ [key]: `${trimmed}${unit}` });
+    emitPatch({ [key]: `${trimmed}${unit}` });
   }
 
   function updateUnit(key: string, currentNumber: string, unit: LengthUnit, optional = true): void {
@@ -137,18 +160,24 @@
     const trimmed = raw.trim();
     const value = trimmed === '' ? undefined : trimmed;
     if (gapsLinked) {
-      onchange({ gapRow: value, gapColumn: value });
+      emitPatch({ gapRow: value, gapColumn: value });
       return;
     }
-    onchange({ [key]: value });
+    emitPatch({ [key]: value });
   }
 
   function setValue(key: string, value: string): void {
-    onchange({ [key]: value });
+    emitPatch({ [key]: value });
   }
 </script>
 
 <div class="container-editor">
+  {#if device !== 'desktop'}
+    <p class="container-editor__device-hint">
+      {t('properties.containerResponsiveHint', { device: t(`editor.device.${device}`) })}
+    </p>
+  {/if}
+
   <details class="container-editor__section" open>
     <summary class="container-editor__summary">{t('properties.containerSection')}</summary>
     <div class="container-editor__body">
@@ -164,7 +193,7 @@
         <select
           id={`${uid}-content-width`}
           class="container-editor__control"
-          value={valueOr('contentWidth', 'boxed')}
+          value={layout.contentWidth}
           onchange={(event) => setValue('contentWidth', event.currentTarget.value)}
         >
           <option value="boxed">{t('containerOption.boxed')}</option>
@@ -256,8 +285,8 @@
             <button
               type="button"
               class="container-editor__icon-btn"
-              class:is-active={valueOr('direction', 'column') === option.value}
-              aria-pressed={valueOr('direction', 'column') === option.value}
+              class:is-active={layout.direction === option.value}
+              aria-pressed={layout.direction === option.value}
               aria-label={t(option.labelKey)}
               title={t(option.labelKey)}
               onclick={() => setValue('direction', option.value)}
@@ -280,8 +309,8 @@
             <button
               type="button"
               class="container-editor__icon-btn"
-              class:is-active={valueOr('justifyContent', 'flex-start') === option.value}
-              aria-pressed={valueOr('justifyContent', 'flex-start') === option.value}
+              class:is-active={(layout.justifyContent ?? 'flex-start') === option.value}
+              aria-pressed={(layout.justifyContent ?? 'flex-start') === option.value}
               aria-label={t(option.labelKey)}
               title={t(option.labelKey)}
               onclick={() => setValue('justifyContent', option.value)}
@@ -304,8 +333,8 @@
             <button
               type="button"
               class="container-editor__icon-btn"
-              class:is-active={valueOr('alignItems', 'stretch') === option.value}
-              aria-pressed={valueOr('alignItems', 'stretch') === option.value}
+              class:is-active={(layout.alignItems ?? 'stretch') === option.value}
+              aria-pressed={(layout.alignItems ?? 'stretch') === option.value}
               aria-label={t(option.labelKey)}
               title={t(option.labelKey)}
               onclick={() => setValue('alignItems', option.value)}
@@ -325,7 +354,7 @@
             id={`${uid}-gap-row`}
             class="container-editor__control"
             type="text"
-            value={valueOr('gapRow', '')}
+            value={layout.gapRow ?? ''}
             placeholder="0px"
             oninput={(event) => updateGap('gapRow', event.currentTarget.value)}
           />
@@ -338,7 +367,7 @@
             id={`${uid}-gap-column`}
             class="container-editor__control"
             type="text"
-            value={valueOr('gapColumn', '')}
+            value={layout.gapColumn ?? ''}
             placeholder="0px"
             oninput={(event) => updateGap('gapColumn', event.currentTarget.value)}
           />
@@ -362,8 +391,8 @@
           <button
             type="button"
             class="container-editor__text-btn"
-            class:is-active={valueOr('wrap', 'nowrap') === 'nowrap'}
-            aria-pressed={valueOr('wrap', 'nowrap') === 'nowrap'}
+            class:is-active={(layout.wrap ?? 'nowrap') === 'nowrap'}
+            aria-pressed={(layout.wrap ?? 'nowrap') === 'nowrap'}
             onclick={() => setValue('wrap', 'nowrap')}
           >
             {t('containerOption.nowrap')}
@@ -371,8 +400,8 @@
           <button
             type="button"
             class="container-editor__text-btn"
-            class:is-active={valueOr('wrap', 'nowrap') === 'wrap'}
-            aria-pressed={valueOr('wrap', 'nowrap') === 'wrap'}
+            class:is-active={(layout.wrap ?? 'nowrap') === 'wrap'}
+            aria-pressed={(layout.wrap ?? 'nowrap') === 'wrap'}
             onclick={() => setValue('wrap', 'wrap')}
           >
             {t('containerOption.wrap')}
@@ -397,8 +426,8 @@
             <button
               type="button"
               class="container-editor__icon-btn"
-              class:is-active={valueOr('alignContent', 'flex-start') === option.value}
-              aria-pressed={valueOr('alignContent', 'flex-start') === option.value}
+              class:is-active={(layout.alignContent ?? 'flex-start') === option.value}
+              aria-pressed={(layout.alignContent ?? 'flex-start') === option.value}
               aria-label={t(option.labelKey)}
               title={t(option.labelKey)}
               onclick={() => setValue('alignContent', option.value)}
@@ -418,6 +447,17 @@
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
+  }
+
+  .container-editor__device-hint {
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.375rem;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
 
   .container-editor__section {
