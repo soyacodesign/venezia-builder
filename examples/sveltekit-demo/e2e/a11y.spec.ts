@@ -112,6 +112,19 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el lightbox CSS-only abierto no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.block-palette__group-toggle', { hasText: 'Media' }).click();
+    await page.getByRole('button', { name: /Add Gallery block/i }).click();
+    await page.getByLabel('Lightbox').check();
+    await page
+      .locator('.builder-block-gallery .sb-gallery-trigger')
+      .first()
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(page.locator('.builder-block-gallery .sb-gallery-lightbox').first()).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();

@@ -26,6 +26,12 @@ export const gallerySchema: BlockSchema = {
       defaultValue: 'Take a virtual tour through our modern training zones.',
     },
     {
+      name: 'lightbox',
+      label: 'Lightbox',
+      type: 'boolean',
+      defaultValue: false,
+    },
+    {
       name: 'images',
       label: 'Gallery Images',
       type: 'repeater',
@@ -61,6 +67,7 @@ export const gallerySchema: BlockSchema = {
     title: 'Our Facilities',
     headingLevel: 2,
     subtitle: 'Take a virtual tour through our modern training zones.',
+    lightbox: false,
     images: [
       {
         id: 'g1',

@@ -128,6 +128,7 @@ export const propertyLabelTranslations: Translations = {
   Columns: { en: 'Columns', es: 'Columnas' },
   Image: { en: 'Image', es: 'Imagen' },
   Caption: { en: 'Caption', es: 'Leyenda' },
+  Lightbox: { en: 'Lightbox', es: 'Lightbox' },
   Slides: { en: 'Slides', es: 'Diapositivas' },
   'Stats Items': { en: 'Stats Items', es: 'Elementos de Estadísticas' },
   Value: { en: 'Value', es: 'Valor' },

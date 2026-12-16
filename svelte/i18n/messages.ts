@@ -231,6 +231,8 @@ export type MessageKey =
   | 'blocks.navbar.primaryNav'
   | 'blocks.navbar.menu'
   | 'blocks.carousel.region'
+  | 'blocks.gallery.lightboxLabel'
+  | 'blocks.gallery.closeLightbox'
   | 'blockPalette.title'
   | 'blockPalette.add'
   | 'blockPalette.addBlock'
@@ -528,6 +530,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Primary',
     'blocks.navbar.menu': 'Menu',
     'blocks.carousel.region': 'Carousel',
+    'blocks.gallery.lightboxLabel': 'Image {index}: {alt}',
+    'blocks.gallery.closeLightbox': 'Close lightbox',
     'blockPalette.title': 'Widgets',
     'blockPalette.add': 'Add',
     'blockPalette.addBlock': 'Add {name} block',
@@ -826,6 +830,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Principal',
     'blocks.navbar.menu': 'Menú',
     'blocks.carousel.region': 'Carrusel',
+    'blocks.gallery.lightboxLabel': 'Imagen {index}: {alt}',
+    'blocks.gallery.closeLightbox': 'Cerrar lightbox',
     'blockPalette.title': 'Widgets',
     'blockPalette.add': 'Añadir',
     'blockPalette.addBlock': 'Añadir bloque {name}',

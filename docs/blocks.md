@@ -12,7 +12,7 @@ the published output. All blocks are schema-driven in the editor.
 | `faq` | `<section>`, `<details>`, `<summary>` | Native `<details>` accordion, RichText answers, `headingLevel` |
 | `plans` | `<section>`, `<ul>`, `<li>` | Plan cards, highlighted state, price/period, features, CTA |
 | `schedules` | `<section>`, `<table>`, `<caption>` | Semantic table with `<th scope="col">` |
-| `gallery` | `<section>`, `<figure>`, `<img>` | Explicit `width`/`height`, `loading="lazy"` |
+| `gallery` | `<section>`, `<figure>`, `<img>` | Explicit `width`/`height`, `loading="lazy"`; optional CSS-only `:target` lightbox per gallery (ADR-018) |
 | `testimonials` | `<section>`, `<figure>`, `<blockquote>` | `<figcaption>` and `<cite>` author credit |
 | `contact_info` | `<section>`, `<address>` | `<address>`, `tel:`, `mailto:`, hours |
 | `lead_form` | `<section>`, `<form>` | Native form, HTTPS-only external `action`, configurable fields |

@@ -662,6 +662,31 @@ test.describe('Venezia Builder E2E', () => {
     await expect(videoBlock.locator('video')).toHaveCount(0);
   });
 
+  test('enables a CSS-only gallery lightbox via hash targets', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Media');
+    await page.getByRole('button', { name: /Add Gallery block/i }).click();
+    await page.getByLabel('Lightbox').check();
+
+    const gallery = page.locator('.builder-block-gallery');
+    await expect(gallery.locator('.sb-gallery-trigger')).toHaveCount(2);
+    const overlay = gallery.locator('.sb-gallery-lightbox').first();
+    await expect(overlay).toBeHidden();
+
+    await gallery
+      .locator('.sb-gallery-trigger')
+      .first()
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveAttribute('role', 'dialog');
+    await expect(overlay).toHaveAttribute('aria-label', /Image 1:/);
+
+    await overlay
+      .locator('.sb-gallery-close')
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(overlay).toBeHidden();
+  });
+
   test('configures CSS transitions from the Style tab', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Heading block/i }).click();
