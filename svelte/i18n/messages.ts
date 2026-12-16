@@ -191,6 +191,11 @@ export type MessageKey =
   | 'properties.gradientTo'
   | 'properties.gradientAngle'
   | 'properties.clearGradient'
+  | 'properties.transition'
+  | 'properties.transitionDuration'
+  | 'properties.transitionEasing'
+  | 'properties.transitionDelay'
+  | 'properties.clearTransition'
   | 'properties.shadow.none'
   | 'properties.shadow.sm'
   | 'properties.shadow.md'
@@ -482,6 +487,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.gradientTo': 'To',
     'properties.gradientAngle': 'Angle (deg)',
     'properties.clearGradient': 'Remove gradient',
+    'properties.transition': 'Transition',
+    'properties.transitionDuration': 'Duration (ms)',
+    'properties.transitionEasing': 'Easing',
+    'properties.transitionDelay': 'Delay (ms)',
+    'properties.clearTransition': 'Remove transition',
     'properties.shadow.none': 'None',
     'properties.shadow.sm': 'Small',
     'properties.shadow.md': 'Medium',
@@ -772,6 +782,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.gradientTo': 'Hasta',
     'properties.gradientAngle': 'Ángulo (grados)',
     'properties.clearGradient': 'Quitar gradiente',
+    'properties.transition': 'Transición',
+    'properties.transitionDuration': 'Duración (ms)',
+    'properties.transitionEasing': 'Curva de animación',
+    'properties.transitionDelay': 'Retardo (ms)',
+    'properties.clearTransition': 'Quitar transición',
     'properties.shadow.none': 'Ninguna',
     'properties.shadow.sm': 'Pequeña',
     'properties.shadow.md': 'Mediana',

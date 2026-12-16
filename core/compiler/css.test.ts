@@ -459,4 +459,38 @@ describe('core/compiler/css', () => {
     expect(css).toContain('opacity: 0.5;');
     expect(css).not.toMatch(/@media \(max-width: 768px\) \{\n\s{2}\.sb-block_2 \{/);
   });
+
+  it('compiles configurable transitions for base and responsive styles', () => {
+    const css = compileBlockCss(
+      'block_transition',
+      { transition: { duration: 300, easing: 'ease-out', delay: 50 } },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      { mobile: { transition: { duration: 0, easing: 'linear' } } },
+    );
+
+    expect(css).toContain(
+      'transition-property: color, background-color, border-color, border-radius, box-shadow, opacity;',
+    );
+    expect(css).toContain('transition-duration: 300ms;');
+    expect(css).toContain('transition-timing-function: ease-out;');
+    expect(css).toContain('transition-delay: 50ms;');
+    expect(css).toContain('@media (max-width: 480px)');
+    expect(css).toContain('transition: none;');
+  });
+
+  it('ignores out-of-range or unknown transition values defensively', () => {
+    const css = compileBlockCss(
+      'block_transition_invalid',
+      {
+        transition: {
+          duration: 9000,
+          easing: 'ease' as const,
+        },
+      },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+    );
+    expect(css).not.toContain('transition');
+  });
 });

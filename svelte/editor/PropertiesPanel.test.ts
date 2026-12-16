@@ -179,6 +179,39 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(store.selectedBlock?.styles?.borderRadius).toBeUndefined();
   });
 
+  it('edits CSS transitions in base style and hides them in hover mode', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('heading');
+    store.selectBlock(block.id);
+
+    const { getByRole, getByLabelText, queryByLabelText } = render(PropertiesPanel, {
+      props: { store },
+    });
+    await fireEvent.click(getByRole('tab', { name: 'Style' }));
+
+    const duration = getByLabelText('Duration (ms)') as HTMLInputElement;
+    await fireEvent.change(duration, { target: { value: '300' } });
+    await tick();
+    const easing = getByLabelText('Easing') as HTMLSelectElement;
+    await fireEvent.change(easing, { target: { value: 'linear' } });
+    await tick();
+    const delay = getByLabelText('Delay (ms)') as HTMLInputElement;
+    await fireEvent.change(delay, { target: { value: '50' } });
+
+    expect(store.selectedBlock?.styles?.transition).toEqual({
+      duration: 300,
+      easing: 'linear',
+      delay: 50,
+    });
+
+    await fireEvent.click(getByRole('button', { name: 'Hover' }));
+    expect(queryByLabelText('Duration (ms)')).toBeNull();
+
+    await fireEvent.click(getByRole('button', { name: 'Normal' }));
+    await fireEvent.click(getByRole('button', { name: 'Remove transition' }));
+    expect(store.selectedBlock?.styles?.transition).toBeUndefined();
+  });
+
   it('edits responsive hover overrides for the active device', async () => {
     const store = new EditorStore();
     const block = store.addBlock('heading');

@@ -8,6 +8,8 @@
     TokenOrValue,
     Shadow,
     StyleProps,
+    TransitionEasing,
+    TransitionProps,
   } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
@@ -124,6 +126,14 @@
       ...selectedBlock.advanced,
       animation: value as 'none' | 'fade-up' | 'fade-in',
     });
+  }
+
+  function currentTransition(): TransitionProps {
+    return activeStyles.transition ?? { duration: 200, easing: 'ease', delay: 0 };
+  }
+
+  function updateTransition(patch: Partial<TransitionProps>): void {
+    updateStyles({ transition: { ...currentTransition(), ...patch } });
   }
 
   function currentGradient() {
@@ -272,6 +282,76 @@
               settings={store.settings}
               onchange={(val) => updateStyles({ typography: val })}
             />
+            <fieldset class="style-fieldset">
+              <legend>{t('properties.transition')}</legend>
+              <div class="form-group">
+                <label class="form-label" for="block-transition-duration"
+                  >{t('properties.transitionDuration')}</label
+                >
+                <input
+                  id="block-transition-duration"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="50"
+                  class="form-input"
+                  value={currentTransition().duration}
+                  onchange={(e) => {
+                    const raw = Number(e.currentTarget.value);
+                    updateTransition({
+                      duration: Number.isFinite(raw) ? Math.min(5000, Math.max(0, raw)) : 0,
+                    });
+                  }}
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="block-transition-easing"
+                  >{t('properties.transitionEasing')}</label
+                >
+                <select
+                  id="block-transition-easing"
+                  class="form-input"
+                  value={currentTransition().easing}
+                  onchange={(e) =>
+                    updateTransition({ easing: e.currentTarget.value as TransitionEasing })}
+                >
+                  <option value="ease">ease</option>
+                  <option value="linear">linear</option>
+                  <option value="ease-in">ease-in</option>
+                  <option value="ease-out">ease-out</option>
+                  <option value="ease-in-out">ease-in-out</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="block-transition-delay"
+                  >{t('properties.transitionDelay')}</label
+                >
+                <input
+                  id="block-transition-delay"
+                  type="number"
+                  min="0"
+                  max="5000"
+                  step="50"
+                  class="form-input"
+                  value={currentTransition().delay ?? 0}
+                  onchange={(e) => {
+                    const raw = Number(e.currentTarget.value);
+                    updateTransition({
+                      delay: Number.isFinite(raw) ? Math.min(5000, Math.max(0, raw)) : 0,
+                    });
+                  }}
+                />
+              </div>
+              {#if activeStyles.transition}
+                <button
+                  type="button"
+                  class="properties-panel__btn-secondary"
+                  onclick={() => updateStyles({ transition: undefined })}
+                >
+                  {t('properties.clearTransition')}
+                </button>
+              {/if}
+            </fieldset>
           {/if}
           <BorderControl
             label={t('properties.border')}

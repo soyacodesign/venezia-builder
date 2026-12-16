@@ -3,6 +3,8 @@ import type {
   GlobalSettings,
   StyleProps,
   HoverStyleProps,
+  TransitionProps,
+  TransitionEasing,
   TokenOrValue,
   CssColor,
   CssFontFamily,
@@ -276,6 +278,45 @@ function compileMargin(mar: MarginValue, decls: Declarations): void {
   decls.desktop.push(`margin-left: ${mar.left};`);
 }
 
+const TRANSITION_EASINGS: ReadonlySet<TransitionEasing> = new Set([
+  'ease',
+  'linear',
+  'ease-in',
+  'ease-out',
+  'ease-in-out',
+]);
+
+function compileTransition(transition: TransitionProps, bucket: string[]): void {
+  if (
+    !Number.isFinite(transition.duration) ||
+    transition.duration < 0 ||
+    transition.duration > 5000
+  ) {
+    return;
+  }
+  if (!TRANSITION_EASINGS.has(transition.easing)) return;
+  if (
+    transition.delay !== undefined &&
+    (!Number.isFinite(transition.delay) || transition.delay < 0 || transition.delay > 5000)
+  ) {
+    return;
+  }
+
+  if (transition.duration === 0) {
+    bucket.push('transition: none;');
+    return;
+  }
+
+  bucket.push(
+    'transition-property: color, background-color, border-color, border-radius, box-shadow, opacity;',
+  );
+  bucket.push(`transition-duration: ${transition.duration}ms;`);
+  bucket.push(`transition-timing-function: ${transition.easing};`);
+  if (transition.delay !== undefined && transition.delay > 0) {
+    bucket.push(`transition-delay: ${transition.delay}ms;`);
+  }
+}
+
 function compileResponsiveStyles(
   styles: StyleProps,
   settings: GlobalSettings,
@@ -331,6 +372,7 @@ function compileResponsiveStyles(
     if (color) bucket.push(`border: ${styles.border.width} ${styles.border.style} ${color};`);
   }
   if (styles.opacity !== undefined) bucket.push(`opacity: ${styles.opacity};`);
+  if (styles.transition) compileTransition(styles.transition, bucket);
   if (styles.shadow && styles.shadow !== 'none') {
     const shadows: Record<string, string> = {
       sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
@@ -475,6 +517,8 @@ export function compileBlockCss(
   if (styles.opacity !== undefined) {
     decls.desktop.push(`opacity: ${styles.opacity};`);
   }
+
+  if (styles.transition) compileTransition(styles.transition, decls.desktop);
 
   if (styles.shadow && styles.shadow !== 'none') {
     const shadows: Record<string, string> = {

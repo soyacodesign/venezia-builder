@@ -1495,6 +1495,40 @@ describe('core/validators/validatePage', () => {
     }
   });
 
+  it('valida transiciones CSS y rechaza rangos o easings inválidos', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_transition',
+      type: 'hero',
+      content: {},
+      styles: {
+        transition: { duration: 250, easing: 'ease-in-out', delay: 50 },
+      },
+    });
+    const validated = validatePage(page);
+    expect(validated.blocks[0]?.styles?.transition).toEqual({
+      duration: 250,
+      easing: 'ease-in-out',
+      delay: 50,
+    });
+
+    for (const transition of [
+      { duration: -1, easing: 'ease' as const },
+      { duration: 5001, easing: 'ease' as const },
+      { duration: 200, easing: 'ease' as const, delay: 5001 },
+      { duration: 200, easing: 'bounce' as unknown as 'ease' },
+    ]) {
+      const invalid = createDefaultPage(validSettings);
+      invalid.blocks.push({
+        id: 'b_transition_invalid',
+        type: 'hero',
+        content: {},
+        styles: { transition },
+      });
+      expect(() => validatePage(invalid)).toThrow(PageValidationError);
+    }
+  });
+
   it('valida tokens de hover en estilos responsive por dispositivo', () => {
     const page = createDefaultPage(validSettings);
     page.blocks.push({

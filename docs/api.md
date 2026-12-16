@@ -83,7 +83,7 @@ It exposes:
 - `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
   `GlobalSettings`, `GlobalBackground`, `StyleProps`, `HoverStyleProps`,
-  `AdvancedProps`, `SeoResult`, `JsonLdNode`.
+  `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
 
 Svelte components (`EditorApp`, `EditorStore`, renderers) live in the package
 root and require the `svelte` condition (SvelteKit/Vite).

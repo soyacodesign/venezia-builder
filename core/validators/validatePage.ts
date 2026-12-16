@@ -258,6 +258,21 @@ const HoverStylePropsSchema = z.object({
     .optional(),
 });
 
+const TransitionEasingSchema = z.enum(['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out']);
+
+const TransitionSchema = z.object({
+  duration: z.number().refine((value) => Number.isFinite(value) && value >= 0 && value <= 5000, {
+    params: { code: 'out_of_range' },
+  }),
+  easing: TransitionEasingSchema,
+  delay: z
+    .number()
+    .refine((value) => Number.isFinite(value) && value >= 0 && value <= 5000, {
+      params: { code: 'out_of_range' },
+    })
+    .optional(),
+});
+
 const StylePropsSchema = z.object({
   color: createTokenOrValueSchema(SafeColorSchema).optional(),
   backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
@@ -280,6 +295,7 @@ const StylePropsSchema = z.object({
       params: { code: 'out_of_range' },
     })
     .optional(),
+  transition: TransitionSchema.optional(),
   hover: HoverStylePropsSchema.optional(),
 });
 
@@ -690,6 +706,15 @@ function buildStyleProps(parsed: ParsedStyleProps): StyleProps {
 
   if (parsed.shadow !== undefined) styles.shadow = parsed.shadow;
   if (parsed.opacity !== undefined) styles.opacity = parsed.opacity;
+  if (parsed.transition !== undefined) {
+    styles.transition = {
+      duration: parsed.transition.duration,
+      easing: parsed.transition.easing,
+    };
+    if (parsed.transition.delay !== undefined) {
+      styles.transition.delay = parsed.transition.delay;
+    }
+  }
   if (parsed.hover !== undefined) {
     const hover: NonNullable<StyleProps['hover']> = {};
     if (parsed.hover.color !== undefined) hover.color = parsed.hover.color;

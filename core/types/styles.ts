@@ -49,6 +49,14 @@ export interface MarginValue {
   left: CssLengthOrAuto;
 }
 
+export type TransitionEasing = 'ease' | 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out';
+
+export interface TransitionProps {
+  duration: number; // ms, 0..5000
+  easing: TransitionEasing;
+  delay?: number; // ms, 0..5000
+}
+
 export interface HoverStyleProps {
   color?: TokenOrValue<CssColor>;
   backgroundColor?: TokenOrValue<CssColor>;
@@ -70,6 +78,7 @@ export interface StyleProps {
   border?: { width: CssLength; style: BorderStyle; color: TokenOrValue<CssColor> };
   shadow?: Shadow;
   opacity?: number; // 0..1
+  transition?: TransitionProps;
   hover?: HoverStyleProps;
 }
 

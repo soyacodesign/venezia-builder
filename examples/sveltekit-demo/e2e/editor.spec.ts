@@ -662,6 +662,31 @@ test.describe('Venezia Builder E2E', () => {
     await expect(videoBlock.locator('video')).toHaveCount(0);
   });
 
+  test('configures CSS transitions from the Style tab', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('tab', { name: 'Style' }).click();
+
+    await page.locator('#block-transition-duration').fill('300');
+    await page.locator('#block-transition-duration').press('Tab');
+    await page.locator('#block-transition-easing').selectOption('linear');
+    await page.locator('#block-transition-delay').fill('50');
+    await page.locator('#block-transition-delay').press('Tab');
+
+    const hasTransitionRule = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('head style')).some(
+        (style) =>
+          style.textContent?.includes('transition-duration: 300ms;') &&
+          style.textContent?.includes('transition-timing-function: linear;') &&
+          style.textContent?.includes('transition-delay: 50ms;'),
+      ),
+    );
+    expect(hasTransitionRule).toBe(true);
+
+    await page.getByRole('button', { name: 'Hover', exact: true }).click();
+    await expect(page.locator('#block-transition-duration')).toHaveCount(0);
+  });
+
   test('adds native audio and privacy-safe map widgets', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Media');
