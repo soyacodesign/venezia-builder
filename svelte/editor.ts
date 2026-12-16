@@ -3,6 +3,7 @@
 // renderer entry so consumers can import the editor without pulling publish
 // helpers and vice versa (tree-shaking still works from the root entry).
 export { default as EditorApp } from './editor/EditorApp.svelte';
+export { default as PagePreview } from './preview/PagePreview.svelte';
 export { default as RichText } from './components/RichText.svelte';
 export { EditorStore } from './stores/editorStore.svelte';
 export { LocalMediaAdapter } from './media/localMediaAdapter';

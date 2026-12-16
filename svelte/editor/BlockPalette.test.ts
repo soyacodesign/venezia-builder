@@ -60,6 +60,20 @@ describe('BlockPalette', () => {
     expect(queryByLabelText('Add Hero block')).toBeNull();
   });
 
+  it('renders quick column buttons and delegates counts 2, 3 and 4', async () => {
+    const onaddcolumns = vi.fn();
+    const { getByRole } = render(BlockPalette, {
+      props: { onadd: vi.fn(), onaddcolumns },
+    });
+
+    expect(getByRole('group', { name: 'Quick columns' })).toBeTruthy();
+    for (const count of [2, 3, 4] as const) {
+      await fireEvent.click(getByRole('button', { name: `Add ${count} columns` }));
+      expect(onaddcolumns).toHaveBeenLastCalledWith(count);
+    }
+    expect(onaddcolumns).toHaveBeenCalledTimes(3);
+  });
+
   it('translates block metadata into Spanish', async () => {
     setLocale('es');
     const { getByRole, getByLabelText, getByText } = render(BlockPalette, {

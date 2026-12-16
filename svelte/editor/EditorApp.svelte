@@ -11,6 +11,7 @@
   import MediaLibrary from '../media/MediaLibrary.svelte';
   import { setMediaPicker } from '../media/mediaContext';
   import TemplateGallery from '../templates/TemplateGallery.svelte';
+  import PagePreview from '../preview/PagePreview.svelte';
   import SeoPanel from './SeoPanel.svelte';
   import VersionsPanel from './VersionsPanel.svelte';
   import InsertPicker from './InsertPicker.svelte';
@@ -26,9 +27,18 @@
     store?: EditorStore;
     mediaAdapter?: MediaAdapter | undefined;
     autosave?: boolean;
+    previewUrl?: string | undefined;
+    iframePreview?: boolean;
   }
 
-  let { adapter, store = new EditorStore(), mediaAdapter, autosave = true }: Props = $props();
+  let {
+    adapter,
+    store = new EditorStore(),
+    mediaAdapter,
+    autosave = true,
+    previewUrl,
+    iframePreview = true,
+  }: Props = $props();
   let mediaOpen = $state(false);
   let mediaCallback: ((asset: MediaAsset) => void) | null = null;
   let templatesOpen = $state(false);
@@ -152,7 +162,11 @@
 </svelte:head>
 
 <div class="editor-app" class:is-preview={previewMode}>
-  <a class="skip-link" href="#editor-canvas">{t('editor.skipToCanvas')}</a>
+  {#if previewMode && iframePreview}
+    <a class="skip-link" href="#editor-preview">{t('editor.skipToCanvas')}</a>
+  {:else}
+    <a class="skip-link" href="#editor-canvas">{t('editor.skipToCanvas')}</a>
+  {/if}
   <header class="editor-topbar">
     <div class="topbar-branding">
       <span class="builder-logo">Venezia Builder</span>
@@ -337,6 +351,16 @@
                 panelMode = 'properties';
                 panelCollapsed = false;
               }}
+              onaddcolumns={(count) => {
+                const selected = store.selectedBlock;
+                const created = store.addColumnsPreset(
+                  count,
+                  selected?.type === 'container' ? selected.id : null,
+                );
+                if (!created) return;
+                panelMode = 'properties';
+                panelCollapsed = false;
+              }}
             />
           </div>
           <div class="editor-panel-pane" hidden={panelMode !== 'properties'}>
@@ -355,26 +379,30 @@
         </div>
       </aside>
     </div>
-    <Canvas
-      blocks={store.blocks}
-      selectedId={store.selectedBlockId}
-      device={store.device}
-      preview={previewMode}
-      onselect={handleSelectBlock}
-      onreorder={(blocks) => store.reorderBlocks(blocks)}
-      onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
-      onmoveup={(id) => store.moveBlockUp(id)}
-      onmovedown={(id) => store.moveBlockDown(id)}
-      onduplicate={(id) => store.duplicateBlock(id)}
-      onremove={(id) => store.removeBlock(id)}
-      onrequestinsert={(parentId, index) => (insertTarget = { parentId, index })}
-      oninsert={(type, parentId, index) => {
-        store.addBlock(type, parentId, index);
-        panelMode = 'properties';
-        panelCollapsed = false;
-      }}
-      onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
-    />
+    {#if previewMode && iframePreview}
+      <PagePreview page={store.currentPage} device={store.device} {previewUrl} />
+    {:else}
+      <Canvas
+        blocks={store.blocks}
+        selectedId={store.selectedBlockId}
+        device={store.device}
+        preview={previewMode}
+        onselect={handleSelectBlock}
+        onreorder={(blocks) => store.reorderBlocks(blocks)}
+        onmove={(id, parentId, index) => store.moveBlock(id, parentId, index)}
+        onmoveup={(id) => store.moveBlockUp(id)}
+        onmovedown={(id) => store.moveBlockDown(id)}
+        onduplicate={(id) => store.duplicateBlock(id)}
+        onremove={(id) => store.removeBlock(id)}
+        onrequestinsert={(parentId, index) => (insertTarget = { parentId, index })}
+        oninsert={(type, parentId, index) => {
+          store.addBlock(type, parentId, index);
+          panelMode = 'properties';
+          panelCollapsed = false;
+        }}
+        onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
+      />
+    {/if}
   </div>
 
   {#if mediaAdapter}

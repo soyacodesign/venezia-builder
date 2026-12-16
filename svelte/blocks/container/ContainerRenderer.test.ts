@@ -29,4 +29,16 @@ describe('svelte/blocks/container/ContainerRenderer (SSR)', () => {
     expect(body).toContain('Nested copy');
     expect(body).not.toContain('<script');
   });
+
+  it('renders column by default and row when direction is row', () => {
+    const defaultBody = render(ContainerRenderer, {
+      props: { id: 'container-default', content: {}, children: [] },
+    }).body;
+    const rowBody = render(ContainerRenderer, {
+      props: { id: 'container-row', content: { direction: 'row' }, children: [] },
+    }).body;
+
+    expect(defaultBody).toContain('sb-container--column');
+    expect(rowBody).toContain('sb-container--row');
+  });
 });

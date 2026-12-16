@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 async function expandPaletteGroup(page: Page, label: string): Promise<void> {
   const toggle = page.locator('.block-palette__group-toggle', { hasText: label });
@@ -124,6 +124,154 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('.builder-block-container')).toHaveCount(1);
   });
 
+  test('adds a widget inside an empty container with the empty-state button', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+    await expect(container).toHaveCount(1);
+
+    await container.locator('.container-empty__add').click();
+    const dialog = page.getByRole('dialog', { name: 'Insert widget' });
+    await dialog.getByRole('button', { name: 'Add Heading block' }).click();
+
+    await expect(container.locator('.builder-block-heading')).toHaveCount(1);
+    await expect(page.locator('#editor-canvas .blocks-flow > .builder-block')).toHaveCount(1);
+  });
+
+  test('drags widgets into an empty container and onto a nested child', async ({ page }) => {
+    test.skip(test.info().project.name === 'mobile', 'Desktop drag verification');
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+
+    async function dragWidgetTo(widget: Locator, target: Locator) {
+      await widget.scrollIntoViewIfNeeded();
+      await target.scrollIntoViewIfNeeded();
+      const source = await widget.boundingBox();
+      const box = await target.boundingBox();
+      expect(source).not.toBeNull();
+      expect(box).not.toBeNull();
+      await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(source!.x + source!.width / 2 + 10, source!.y + source!.height / 2, {
+        steps: 4,
+      });
+      await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2, { steps: 15 });
+      await page.mouse.up();
+    }
+
+    await dragWidgetTo(
+      page.locator('.block-palette__widget[aria-label="Add Text block"]'),
+      container.locator('.container-empty'),
+    );
+    await expect(container.locator('.builder-block-text')).toHaveCount(1);
+    await expect(page.locator('#editor-canvas .blocks-flow > .builder-block')).toHaveCount(1);
+
+    await showWidgetsPanel(page);
+    await dragWidgetTo(
+      page.locator('.block-palette__widget[aria-label="Add Heading block"]'),
+      container.locator('.builder-block-text'),
+    );
+    await expect(container.locator('.builder-block-text')).toHaveCount(1);
+    await expect(container.locator('.builder-block-heading')).toHaveCount(1);
+    await expect(page.locator('#editor-canvas .blocks-flow > .builder-block')).toHaveCount(1);
+  });
+
+  test('configures classic Elementor container layout controls', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+
+    await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--column/);
+    await page.getByLabel('Direction', { exact: true }).selectOption('row');
+    await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
+    await page.getByLabel('Content width', { exact: true }).selectOption('full');
+    await page.getByRole('textbox', { name: 'Width', exact: true }).fill('50%');
+    await page.getByRole('textbox', { name: 'Min height', exact: true }).fill('120px');
+    await page.getByLabel('Justify content', { exact: true }).selectOption('center');
+    await page.getByLabel('Align items', { exact: true }).selectOption('center');
+    await page.getByRole('textbox', { name: 'Row gap', exact: true }).fill('1rem');
+    await page.getByRole('textbox', { name: 'Column gap', exact: true }).fill('24px');
+    await page.getByLabel('Wrap', { exact: true }).selectOption('wrap');
+    await page.getByLabel('Align content', { exact: true }).selectOption('flex-end');
+
+    const inner = container.locator('.sb-container > .sb-container-inner').first();
+    const computed = await inner.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        flexDirection: style.flexDirection,
+        flexWrap: style.flexWrap,
+        justifyContent: style.justifyContent,
+        alignItems: style.alignItems,
+        rowGap: style.rowGap,
+        columnGap: style.columnGap,
+        maxWidth: style.maxWidth,
+        alignContent: style.alignContent,
+      };
+    });
+    expect(computed.flexDirection).toBe('row');
+    expect(computed.flexWrap).toBe('wrap');
+    expect(computed.justifyContent).toBe('center');
+    expect(computed.alignItems).toBe('center');
+    expect(computed.rowGap).toBe('16px');
+    expect(computed.columnGap).toBe('24px');
+    expect(computed.maxWidth).toBe('none');
+    expect(computed.alignContent).toBe('flex-end');
+    expect(await container.evaluate((element) => getComputedStyle(element).minHeight)).toBe(
+      '120px',
+    );
+    expect(await container.evaluate((element) => getComputedStyle(element).width)).not.toBe('0px');
+
+    await page.getByLabel('Direction', { exact: true }).selectOption('column');
+    await expect(container.locator('.sb-container').first()).toHaveClass(/sb-container--column/);
+  });
+
+  test('creates quick 2, 3 and 4 column rows that accept widgets', async ({ page }) => {
+    await page.goto('/');
+    const isMobile = test.info().project.name === 'mobile';
+
+    for (const count of [2, 3, 4] as const) {
+      await showWidgetsPanel(page);
+      await page.getByRole('button', { name: `Add ${count} columns` }).click();
+
+      const rows = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+      const row = rows.last();
+      await expect(row.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
+      const columns = row.locator(
+        '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
+      );
+      await expect(columns).toHaveCount(count);
+      const positions = await columns.evaluateAll((elements) =>
+        elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, top: rect.top, width: rect.width };
+        }),
+      );
+      for (let index = 1; index < positions.length; index += 1) {
+        if (isMobile) {
+          expect(positions[index]!.top).toBeGreaterThan(positions[index - 1]!.top);
+        } else {
+          expect(Math.abs(positions[index]!.top - positions[0]!.top)).toBeLessThan(3);
+          expect(positions[index]!.left).toBeGreaterThan(positions[index - 1]!.left);
+        }
+        expect(Math.abs(positions[index]!.width - positions[0]!.width)).toBeLessThan(3);
+      }
+
+      await showWidgetsPanel(page);
+      await expandPaletteGroup(page, 'Content');
+      await page.getByRole('button', { name: /Add Text block/i }).click();
+      await expect(columns.first().locator('.builder-block-text')).toHaveCount(1);
+
+      await columns.nth(1).locator('.container-empty__add').click();
+      const insertDialog = page.getByRole('dialog', { name: 'Insert widget' });
+      await insertDialog.getByRole('button', { name: 'Add Heading block' }).click();
+      await expect(columns.nth(1).locator('.builder-block-heading')).toHaveCount(1);
+    }
+  });
+
   test('applies a starter template from the template gallery', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Templates' }).click();
@@ -173,6 +321,21 @@ test.describe('Venezia Builder E2E', () => {
     expect(download.suggestedFilename()).toBe('venezia-page.json');
   });
 
+  test('rejects oversized JSON imports before parsing', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Templates' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Templates' });
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: 'oversized.json',
+      mimeType: 'application/json',
+      buffer: Buffer.alloc(512 * 1024 + 1, 120),
+    });
+
+    await expect(dialog.getByRole('alert')).toContainText('512 KB');
+    await expect(dialog).toBeVisible();
+  });
+
   test('edits SEO fields and shows Google and WhatsApp previews', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'SEO', exact: true }).click();
@@ -219,12 +382,18 @@ test.describe('Venezia Builder E2E', () => {
     const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
     await expect(dialog).toBeVisible();
 
+    await dialog.getByRole('button', { name: /Rename version/ }).click();
+    await dialog.getByRole('textbox', { name: 'Version label' }).fill('Launch candidate');
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog.getByText('Launch candidate')).toBeVisible();
+
     const compareButton = dialog.getByRole('button', { name: 'Compare', exact: true });
     await expect(compareButton).toHaveAttribute('aria-expanded', 'false');
     await compareButton.click();
     const hideDiffButton = dialog.getByRole('button', { name: 'Hide diff', exact: true });
     await expect(hideDiffButton).toHaveAttribute('aria-expanded', 'true');
 
+    await expect(dialog.getByText('Diff against Launch candidate')).toBeVisible();
     await expect(dialog.getByText('Added: 1')).toBeVisible();
     await expect(dialog.getByText('Modified: 1')).toBeVisible();
     await expect(dialog.locator('.versions-diff-item--added')).toContainText('Text');
@@ -434,10 +603,53 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('.block-select')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Exit preview' })).toBeVisible();
 
+    const previewFrame = page.locator('iframe.preview-frame');
+    await expect(previewFrame).toHaveAttribute('title', 'Page preview');
+    await expect(previewFrame).toHaveAttribute('sandbox', '');
+    const previewContent = page.frameLocator('iframe.preview-frame');
+    await expect(previewContent.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
+
+    await page.getByRole('button', { name: 'Mobile', exact: true }).click();
+    await expect(previewFrame).toHaveClass(/preview-frame--mobile/);
+    expect(
+      await previewContent
+        .locator('body')
+        .evaluate(() => window.matchMedia('(max-width: 480px)').matches),
+    ).toBe(true);
+
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await expect(previewFrame).toHaveClass(/preview-frame--desktop/);
+    expect(
+      await previewContent
+        .locator('body')
+        .evaluate(() => window.matchMedia('(max-width: 480px)').matches),
+    ).toBe(false);
+
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible();
+    await expect(page.locator('iframe.preview-frame')).toHaveCount(0);
     await expect(page.locator('.editor-side-panel')).toBeVisible();
     await expect(page.locator('.properties-panel')).toBeVisible();
+  });
+
+  test('preview iframe evaluates responsive visibility against its frame width', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('tab', { name: 'Advanced' }).click();
+    await page.getByLabel('Hide on tablet').check();
+
+    await page.getByRole('button', { name: 'Preview' }).click();
+    const previewContent = page.frameLocator('iframe.preview-frame');
+    const heading = previewContent.locator('.sb-heading');
+
+    await expect(heading).toBeVisible();
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(page.locator('iframe.preview-frame')).toHaveClass(/preview-frame--tablet/);
+    await expect(heading).toBeHidden();
   });
 
   test('block toolbar and shortcuts duplicate, reorder, delete and undo with keyboard', async ({

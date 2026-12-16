@@ -95,6 +95,7 @@ import {
   isSafeUrl,
   TIME_OF_DAY_REGEX,
 } from '../security/cssValues.js';
+import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../limits.js';
 
 const BLOCK_TYPE_SET: ReadonlySet<string> = new Set(BLOCK_TYPES);
 
@@ -391,7 +392,7 @@ const BlockSchema = z.lazy(() =>
       })
       .optional(),
     advanced: AdvancedPropsSchema.optional(),
-    children: z.array(BlockSchema).max(50).optional(),
+    children: z.array(BlockSchema).max(MAX_CHILDREN_PER_CONTAINER).optional(),
   }),
 ) as unknown as z.ZodType<ParsedBlock>;
 
@@ -435,6 +436,8 @@ function buildPropertySchema(property: PropertySchema): z.ZodTypeAny {
           params: { code: 'out_of_range' },
         })
         .optional();
+    case 'length':
+      return CssLengthSchema.optional();
     case 'icon':
       return z
         .string()
@@ -1317,8 +1320,6 @@ export function validatePage(input: unknown): ValidatedPage {
   const blocks: Block[] = [];
   const seenBlockIds = new Set<string>();
   const headingSequence: Array<{ level: number; path: string }> = [];
-  const MAX_BLOCK_DEPTH = 3;
-  const MAX_TOTAL_BLOCKS = 200;
   let totalBlocks = 0;
 
   const validateBlock = (parsedBlock: ParsedBlock, basePath: string, depth: number): void => {

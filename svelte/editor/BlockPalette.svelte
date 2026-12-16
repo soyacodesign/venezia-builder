@@ -15,9 +15,10 @@
 
   interface Props {
     onadd: (type: string) => void;
+    onaddcolumns?: ((count: 2 | 3 | 4) => void) | undefined;
   }
 
-  const { onadd }: Props = $props();
+  const { onadd, onaddcolumns }: Props = $props();
 
   let query = $state('');
   let openGroups = $state<Record<string, boolean>>({ ...DEFAULT_OPEN_GROUPS });
@@ -84,6 +85,35 @@
       </button>
     {/if}
   </div>
+
+  {#if onaddcolumns}
+    <div class="block-palette__quick" role="group" aria-label={t('blockPalette.quickColumns')}>
+      <span class="block-palette__quick-title">{t('blockPalette.quickColumns')}</span>
+      <div class="block-palette__quick-buttons">
+        {#each [2, 3, 4] as const as count (count)}
+          {@const label = t('blockPalette.addColumns', { count })}
+          <button
+            type="button"
+            class="block-palette__quick-btn"
+            aria-label={label}
+            title={label}
+            onclick={() => onaddcolumns(count)}
+          >
+            <span
+              class="block-palette__quick-bars"
+              aria-hidden="true"
+              style={`grid-template-columns: repeat(${count}, 1fr)`}
+            >
+              {#each Array.from({ length: count }) as _, index (index)}
+                <span class="block-palette__quick-bar"></span>
+              {/each}
+            </span>
+            <span class="block-palette__quick-count">{count}</span>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
 
   {#if filteredGroups.length === 0}
     <p class="block-palette__empty">{t('blockPalette.noResults')}</p>
@@ -232,6 +262,76 @@
     background: #e2e8f0;
   }
 
+  .block-palette__quick {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .block-palette__quick-title {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .block-palette__quick-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .block-palette__quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 36px;
+    padding: 0.25rem 0.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .block-palette__quick-btn:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .block-palette__quick-btn:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .block-palette__quick-bars {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .block-palette__quick-bar {
+    height: 12px;
+    border-radius: 2px;
+    background: #93c5fd;
+  }
+
+  .block-palette__quick-btn:hover .block-palette__quick-bar {
+    background: #2563eb;
+  }
+
+  .block-palette__quick-count {
+    line-height: 1;
+  }
+
   .block-palette__groups {
     flex: 1;
     overflow-y: auto;
@@ -368,6 +468,12 @@
 
     .block-palette__grid {
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    }
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .block-palette__quick-btn {
+      min-height: 44px;
     }
   }
 </style>

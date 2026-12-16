@@ -2,6 +2,7 @@
   import { advancedClasses } from '../advancedClasses';
   import type { Block, StyleProps, AdvancedProps } from '../../../core/types';
   import { blockRenderers } from '../registry';
+  import { resolveContainerDirection } from '../../../core/blocks/container/layout';
 
   interface Props {
     id?: string;
@@ -11,10 +12,14 @@
     children?: Block[];
   }
 
-  let { id, content: _content, styles: _styles, advanced, children = [] }: Props = $props();
+  let { id, content, styles: _styles, advanced, children = [] }: Props = $props();
+  const direction = $derived(resolveContainerDirection(content));
 </script>
 
-<section {id} class={`sb-container ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}>
+<section
+  {id}
+  class={`sb-container sb-container--${direction} ${id ? `sb-${id}` : ''} ${advancedClasses(advanced)}`.trim()}
+>
   <div class="sb-container-inner">
     {#each children as child (child.id)}
       {@const Renderer = blockRenderers[child.type]}

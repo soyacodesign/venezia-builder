@@ -1,5 +1,6 @@
 // svelte/index.ts
 export { default as EditorApp } from './editor/EditorApp.svelte';
+export { default as PagePreview } from './preview/PagePreview.svelte';
 export { default as RichText } from './components/RichText.svelte';
 export { EditorStore } from './stores/editorStore.svelte';
 export { LocalMediaAdapter } from './media/localMediaAdapter';
@@ -67,6 +68,7 @@ export {
 export * from '../core/types';
 export {
   isVersionedStorageAdapter,
+  MAX_VERSION_LABEL_LENGTH,
   type PageVersionInfo,
   type PageVersionStatus,
   type VersionedStorageAdapter,

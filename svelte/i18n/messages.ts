@@ -63,6 +63,7 @@ export type MessageKey =
   | 'editor.editBlock'
   | 'editor.dragBlock'
   | 'editor.preview'
+  | 'editor.preview.frameTitle'
   | 'editor.exitPreview'
   | 'editor.insertWidget'
   | 'editor.insertWidgetHint'
@@ -108,6 +109,7 @@ export type MessageKey =
   | 'templates.errorSave'
   | 'templates.errorExport'
   | 'templates.errorImport'
+  | 'templates.errorImportTooLarge'
   | 'templates.traditional_gym.name'
   | 'templates.traditional_gym.description'
   | 'templates.crossfit_box.name'
@@ -144,6 +146,14 @@ export type MessageKey =
   | 'versions.loading'
   | 'versions.empty'
   | 'versions.restore'
+  | 'versions.rename'
+  | 'versions.renameVersion'
+  | 'versions.labelInput'
+  | 'versions.labelPlaceholder'
+  | 'versions.saveLabel'
+  | 'versions.cancelLabel'
+  | 'versions.renameError'
+  | 'versions.diffAgainst'
   | 'versions.note'
   | 'versions.compare'
   | 'versions.hideDiff'
@@ -211,7 +221,33 @@ export type MessageKey =
   | 'properties.animation.fadeUp'
   | 'properties.animation.fadeIn'
   | 'properties.deleteBlock'
+  | 'properties.containerLayout'
+  | 'properties.containerDirection'
+  | 'properties.containerContentWidth'
+  | 'properties.containerWidth'
+  | 'properties.containerMinHeight'
+  | 'properties.containerJustify'
+  | 'properties.containerAlignItems'
+  | 'properties.containerGapRow'
+  | 'properties.containerGapColumn'
+  | 'properties.containerWrap'
+  | 'properties.containerAlignContent'
   | 'properties.containerHint'
+  | 'containerOption.column'
+  | 'containerOption.row'
+  | 'containerOption.rowReverse'
+  | 'containerOption.columnReverse'
+  | 'containerOption.boxed'
+  | 'containerOption.full'
+  | 'containerOption.start'
+  | 'containerOption.center'
+  | 'containerOption.end'
+  | 'containerOption.spaceBetween'
+  | 'containerOption.spaceAround'
+  | 'containerOption.spaceEvenly'
+  | 'containerOption.stretch'
+  | 'containerOption.nowrap'
+  | 'containerOption.wrap'
   | 'blocks.hero.title'
   | 'blocks.hero.titlePlaceholder'
   | 'blocks.hero.subtitle'
@@ -246,6 +282,8 @@ export type MessageKey =
   | 'blockPalette.group.content'
   | 'blockPalette.group.media'
   | 'blockPalette.group.form'
+  | 'blockPalette.quickColumns'
+  | 'blockPalette.addColumns'
   | 'repeater.add'
   | 'repeater.addShort'
   | 'repeater.empty'
@@ -355,6 +393,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.editBlock': 'Edit {type} block',
     'editor.dragBlock': 'Drag {type} block',
     'editor.preview': 'Preview',
+    'editor.preview.frameTitle': 'Page preview',
     'editor.exitPreview': 'Exit preview',
     'editor.insertWidget': 'Insert widget',
     'editor.insertWidgetHint': 'Choose a widget to insert at this position.',
@@ -400,6 +439,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'templates.errorSave': 'The page is not valid and cannot be saved as a template.',
     'templates.errorExport': 'The page is not valid and cannot be exported.',
     'templates.errorImport': 'Could not import the JSON file.',
+    'templates.errorImportTooLarge': 'The JSON file exceeds the {size} KB limit.',
     'templates.traditional_gym.name': 'Traditional gym',
     'templates.traditional_gym.description':
       'Full-service gym with classes, plans, coaches and contact details.',
@@ -441,6 +481,14 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.loading': 'Loading versions…',
     'versions.empty': 'No published versions yet.',
     'versions.restore': 'Restore',
+    'versions.rename': 'Rename',
+    'versions.renameVersion': 'Rename version {date}',
+    'versions.labelInput': 'Version label',
+    'versions.labelPlaceholder': 'e.g. Home launch',
+    'versions.saveLabel': 'Save',
+    'versions.cancelLabel': 'Cancel',
+    'versions.renameError': 'Could not rename this version.',
+    'versions.diffAgainst': 'Diff against {version}',
     'versions.note':
       'Restoring loads the version into the editor. Publish it to make it the current page.',
     'versions.compare': 'Compare',
@@ -510,7 +558,33 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.animation.fadeUp': 'Fade up',
     'properties.animation.fadeIn': 'Fade in',
     'properties.deleteBlock': 'Delete Block',
-    'properties.containerHint': 'With this container selected, add blocks from the palette.',
+    'properties.containerLayout': 'Layout',
+    'properties.containerDirection': 'Direction',
+    'properties.containerContentWidth': 'Content width',
+    'properties.containerWidth': 'Width',
+    'properties.containerMinHeight': 'Min height',
+    'properties.containerJustify': 'Justify content',
+    'properties.containerAlignItems': 'Align items',
+    'properties.containerGapRow': 'Row gap',
+    'properties.containerGapColumn': 'Column gap',
+    'properties.containerWrap': 'Wrap',
+    'properties.containerAlignContent': 'Align content',
+    'properties.containerHint': 'Choose the layout, then add widgets from the palette.',
+    'containerOption.column': 'Column',
+    'containerOption.row': 'Row',
+    'containerOption.rowReverse': 'Row (reverse)',
+    'containerOption.columnReverse': 'Column (reverse)',
+    'containerOption.boxed': 'Boxed',
+    'containerOption.full': 'Full width',
+    'containerOption.start': 'Start',
+    'containerOption.center': 'Center',
+    'containerOption.end': 'End',
+    'containerOption.spaceBetween': 'Space between',
+    'containerOption.spaceAround': 'Space around',
+    'containerOption.spaceEvenly': 'Space evenly',
+    'containerOption.stretch': 'Stretch',
+    'containerOption.nowrap': 'No wrap',
+    'containerOption.wrap': 'Wrap',
     'blocks.hero.title': 'Title',
     'blocks.hero.titlePlaceholder': 'Enter headline...',
     'blocks.hero.subtitle': 'Subtitle',
@@ -545,6 +619,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blockPalette.group.content': 'Content',
     'blockPalette.group.media': 'Media',
     'blockPalette.group.form': 'Forms',
+    'blockPalette.quickColumns': 'Quick columns',
+    'blockPalette.addColumns': 'Add {count} columns',
     'repeater.add': 'Add item',
     'repeater.addShort': '+ Add',
     'repeater.empty': 'No items',
@@ -654,6 +730,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.editBlock': 'Editar bloque {type}',
     'editor.dragBlock': 'Arrastrar bloque {type}',
     'editor.preview': 'Vista previa',
+    'editor.preview.frameTitle': 'Vista previa de la página',
     'editor.exitPreview': 'Salir de vista previa',
     'editor.insertWidget': 'Insertar widget',
     'editor.insertWidgetHint': 'Elige un widget para insertarlo en esta posición.',
@@ -699,6 +776,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'templates.errorSave': 'La página no es válida y no se puede guardar como plantilla.',
     'templates.errorExport': 'La página no es válida y no se puede exportar.',
     'templates.errorImport': 'No se pudo importar el archivo JSON.',
+    'templates.errorImportTooLarge': 'El archivo JSON supera el límite de {size} KB.',
     'templates.traditional_gym.name': 'Gimnasio tradicional',
     'templates.traditional_gym.description':
       'Gimnasio completo con clases, planes, entrenadores y contacto.',
@@ -740,6 +818,14 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.loading': 'Cargando versiones…',
     'versions.empty': 'Todavía no hay versiones publicadas.',
     'versions.restore': 'Restaurar',
+    'versions.rename': 'Renombrar',
+    'versions.renameVersion': 'Renombrar versión {date}',
+    'versions.labelInput': 'Etiqueta de versión',
+    'versions.labelPlaceholder': 'Ej. Lanzamiento inicio',
+    'versions.saveLabel': 'Guardar',
+    'versions.cancelLabel': 'Cancelar',
+    'versions.renameError': 'No se pudo renombrar esta versión.',
+    'versions.diffAgainst': 'Diff respecto a {version}',
     'versions.note':
       'Restaurar carga la versión en el editor. Publícala para convertirla en la página actual.',
     'versions.compare': 'Comparar',
@@ -809,7 +895,33 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.animation.fadeUp': 'Aparecer subiendo',
     'properties.animation.fadeIn': 'Aparecer',
     'properties.deleteBlock': 'Eliminar Bloque',
-    'properties.containerHint': 'Con este contenedor seleccionado, añade bloques desde la paleta.',
+    'properties.containerLayout': 'Disposición',
+    'properties.containerDirection': 'Dirección',
+    'properties.containerContentWidth': 'Ancho del contenido',
+    'properties.containerWidth': 'Ancho',
+    'properties.containerMinHeight': 'Altura mínima',
+    'properties.containerJustify': 'Contenido justificado',
+    'properties.containerAlignItems': 'Alinear elementos',
+    'properties.containerGapRow': 'Hueco de fila',
+    'properties.containerGapColumn': 'Hueco de columna',
+    'properties.containerWrap': 'Envoltura',
+    'properties.containerAlignContent': 'Alinear contenido',
+    'properties.containerHint': 'Elige la disposición y añade widgets desde la paleta.',
+    'containerOption.column': 'Columna',
+    'containerOption.row': 'Fila',
+    'containerOption.rowReverse': 'Fila (invertida)',
+    'containerOption.columnReverse': 'Columna (invertida)',
+    'containerOption.boxed': 'Caja',
+    'containerOption.full': 'Ancho completo',
+    'containerOption.start': 'Inicio',
+    'containerOption.center': 'Centro',
+    'containerOption.end': 'Fin',
+    'containerOption.spaceBetween': 'Espacio intermedio',
+    'containerOption.spaceAround': 'Espaciado alrededor',
+    'containerOption.spaceEvenly': 'Espaciado uniforme',
+    'containerOption.stretch': 'Estirar',
+    'containerOption.nowrap': 'Sin envoltura',
+    'containerOption.wrap': 'Envoltura',
     'blocks.hero.title': 'Título',
     'blocks.hero.titlePlaceholder': 'Escribe el titular...',
     'blocks.hero.subtitle': 'Subtítulo',
@@ -845,6 +957,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blockPalette.group.content': 'Contenido',
     'blockPalette.group.media': 'Medios',
     'blockPalette.group.form': 'Formularios',
+    'blockPalette.quickColumns': 'Columnas rápidas',
+    'blockPalette.addColumns': 'Añadir {count} columnas',
     'repeater.add': 'Añadir elemento',
     'repeater.addShort': '+ Añadir',
     'repeater.empty': 'Sin elementos',

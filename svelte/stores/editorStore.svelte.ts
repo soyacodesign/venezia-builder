@@ -12,6 +12,7 @@ import {
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
 import { compileBlockCss, compileGlobalCss, compileVisibilityCss } from '../../core/compiler/css';
+import { compileContainerLayoutCss } from '../../core/compiler/containerLayout';
 import { extractSeo } from '../../core/seo/extractSeo';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { diffPageVersions, type PageDiff } from '../../core/history/pageDiff';
@@ -20,6 +21,7 @@ import type { SeoResult } from '../../core/types/seo';
 import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
 
 import { getBlockSchema } from '../../core/blocks/registry';
+import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../../core/limits';
 
 export class EditorStore {
   currentPage = $state<SavedPage>(createDefaultPage(createDefaultSettings()));
@@ -230,7 +232,7 @@ export class EditorStore {
     }
 
     const targetDepth = targetParentId ? this.depthOf(targetParentId) + 1 : 0;
-    if (targetDepth < 0 || targetDepth + this.subtreeHeight(block) - 1 > 3) {
+    if (targetDepth < 0 || targetDepth + this.subtreeHeight(block) - 1 > MAX_BLOCK_DEPTH) {
       return false;
     }
 
@@ -364,7 +366,33 @@ export class EditorStore {
     const settings = this.currentPage.globalSettings;
     const globalCss = compileGlobalCss(settings);
     const visibilityCss = compileVisibilityCss(settings);
-    const blockCss = flattenBlocks(this.currentPage.blocks)
+    const allBlocks = flattenBlocks(this.currentPage.blocks);
+    const containers = allBlocks.filter((block) => block.type === 'container');
+    const containerLayoutCss = containers.map((block) =>
+      compileContainerLayoutCss(block.id, block.content, settings, {
+        root: `.builder-block[data-block-id="${block.id}"]`,
+        inner: `.sb-${block.id} > .sb-container-inner`,
+      }),
+    );
+    const containerSupportCss =
+      containers.length > 0
+        ? [
+            `.sb-container--row > .sb-container-inner > .builder-block,
+.sb-container--row-reverse > .sb-container-inner > .builder-block {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.sb-container--row > .sb-container-inner > .builder-block:not(.builder-block-container),
+.sb-container--row-reverse > .sb-container-inner > .builder-block:not(.builder-block-container) {
+  flex: 1 1 0;
+}
+.sb-container--row > .sb-container-inner > .builder-block-container,
+.sb-container--row-reverse > .sb-container-inner > .builder-block-container {
+  flex: 0 1 auto;
+}`,
+          ]
+        : [];
+    const blockCss = allBlocks
       .map((block) =>
         compileBlockCss(
           block.id,
@@ -376,7 +404,7 @@ export class EditorStore {
       )
       .filter((css) => css.trim().length > 0);
 
-    const hoverPreviewCss = flattenBlocks(this.currentPage.blocks)
+    const hoverPreviewCss = allBlocks
       .map((block) => {
         const tabletHover = block.responsive?.tablet?.hover;
         const mobileHover = block.responsive?.mobile?.hover;
@@ -397,7 +425,14 @@ export class EditorStore {
       })
       .filter((css) => css.trim().length > 0);
 
-    return [globalCss, visibilityCss, ...blockCss, ...hoverPreviewCss]
+    return [
+      globalCss,
+      visibilityCss,
+      ...containerLayoutCss,
+      ...containerSupportCss,
+      ...blockCss,
+      ...hoverPreviewCss,
+    ]
       .filter((css) => css.length > 0)
       .join('\n\n');
   }
@@ -466,6 +501,63 @@ export class EditorStore {
     this.isDirty = true;
     this.recordSnapshot();
     return newBlock;
+  }
+
+  addColumnsPreset(count: 2 | 3 | 4, parentId: string | null = null): Block | null {
+    if (count !== 2 && count !== 3 && count !== 4) return null;
+    if (flattenBlocks(this.currentPage.blocks).length + 1 + count > MAX_TOTAL_BLOCKS) return null;
+
+    const sizes =
+      count === 2
+        ? ['50%', '50%']
+        : count === 3
+          ? ['33.333333%', '33.333333%', '33.333333%']
+          : ['25%', '25%', '25%', '25%'];
+
+    const columns: Block[] = Array.from({ length: count }, (_, index) => ({
+      id: `b_container_${crypto.randomUUID()}`,
+      type: 'container',
+      content: { direction: 'column', contentWidth: 'full', width: sizes[index] },
+      styles: {},
+      advanced: {},
+    }));
+    const firstColumn = columns[0];
+    if (!firstColumn) return null;
+
+    const row: Block = {
+      id: `b_container_${crypto.randomUUID()}`,
+      type: 'container',
+      content: { direction: 'row', width: '100%', gapRow: '0px', gapColumn: '0px' },
+      styles: {},
+      advanced: {},
+      children: columns,
+    };
+
+    const parent = parentId ? this.findBlock(parentId) : null;
+    const canUseParent =
+      parent !== null &&
+      getBlockSchema(parent.type)?.allowsChildren === true &&
+      this.depthOf(parent.id) <= 2 &&
+      (parent.children?.length ?? 0) < MAX_CHILDREN_PER_CONTAINER;
+
+    if (canUseParent && parent) {
+      this.currentPage.blocks = this.updateBlockTree(
+        this.currentPage.blocks,
+        parent.id,
+        (block) => ({
+          ...block,
+          children: [...(block.children ?? []), row],
+        }),
+      );
+    } else {
+      if (this.currentPage.blocks.length >= 100) return null;
+      this.currentPage.blocks = [...this.currentPage.blocks, row];
+    }
+
+    this.selectedBlockId = firstColumn.id;
+    this.isDirty = true;
+    this.recordSnapshot();
+    return row;
   }
 
   removeBlock(id: string): void {
@@ -843,6 +935,22 @@ export class EditorStore {
       return true;
     } catch (err: unknown) {
       this.recordError(err, 'Unknown version delete error');
+      return false;
+    }
+  }
+
+  async renameVersion(
+    adapter: VersionedStorageAdapter,
+    id: string,
+    label: string,
+  ): Promise<boolean> {
+    if (!adapter.renameVersion) return false;
+    try {
+      await adapter.renameVersion(id, label);
+      await this.loadVersions(adapter);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version rename error');
       return false;
     }
   }

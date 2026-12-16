@@ -43,7 +43,13 @@ public contract: read it before shipping a page built with the library.
 - Autosave writes a **draft** to the adapter. Drafts are not public and are separate from the
   published page.
 - `LocalStorageAdapter` is a browser convenience, not a multi-user backend: it stores the
-  published page, one draft and up to 20 versions in the same browser profile.
+  published page, one draft, a version index and up to 20 version snapshots in the same
+  browser profile.
+- Page JSON imports are capped at 512 KB before parsing. Larger files are rejected in the
+  editor before they are read.
+- `LocalStorageAdapter` does not silently discard the oldest version when the browser quota is
+  exhausted. It rolls back the failed write, throws `StorageQuotaError` and surfaces the alert
+  in the editor; free space or delete old versions before retrying.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   backups and retention policies remain your responsibility.
 
@@ -55,6 +61,9 @@ public contract: read it before shipping a page built with the library.
 - No server, database or queue is included. Persistence is delegated to the storage adapter you choose; the
   included `SupabaseAdapter` uses **your** authenticated session and **your** row-level security policies —
   it never creates tables or RPCs, and a `service_role` key must never be used in front-end code.
+- The editor's `PagePreview` iframe is sandboxed with no scripts, forms or top navigation. If you pass
+  `previewUrl`, your route owns authentication, read-only behavior and headers; the iframe sandbox is not a
+  substitute for server-side access control.
 
 ## Platform scope
 

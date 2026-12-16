@@ -2,7 +2,7 @@
 
 ## Entries
 
-- `venezia-builder/editor` — `EditorApp`, `EditorStore`, media adapters and i18n.
+- `venezia-builder/editor` — `EditorApp`, `PagePreview`, `EditorStore`, media adapters and i18n.
 - `venezia-builder/renderer` — SSR renderers, `renderPublishedPage`, CSS helpers,
   templates and validation.
 - `venezia-builder` — combined export kept for backwards compatibility.
@@ -92,14 +92,32 @@ root and require the `svelte` condition (SvelteKit/Vite).
 
 ## Editor API (`venezia-builder`)
 
-### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} autosave={true} />`
+### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} autosave={true} previewUrl={undefined} iframePreview={true} />`
 
 - `adapter?: StorageAdapter` — storage implementation for load/save.
 - `store?: EditorStore` — store instance; a new one is created if omitted.
 - `mediaAdapter?: MediaAdapter` — enables the media picker for image fields.
 - `autosave?: boolean` — debounces draft saves to versioned adapters (default `true`).
+- `previewUrl?: string` — optional consumer-owned read-only route loaded in the
+  preview iframe instead of the generated `srcdoc`.
+- `iframePreview?: boolean` — when `true` (default), Preview mode renders an
+  isolated `PagePreview` iframe; set `false` to keep the legacy in-editor canvas
+  as fallback.
 
 `EditorApp` does not load automatically. Call `store.load(adapter)` from `onMount` in your route.
+
+### `<PagePreview page={page} device="desktop" previewUrl={undefined} title={undefined} />`
+
+Optional isolated preview component, also exported from `./editor` and the
+package root. Without `previewUrl`, it renders the page into a sandboxed
+`srcdoc` iframe (`sandbox=""`, `referrerpolicy="no-referrer"`, no scripts or
+forms) using the same block renderers and `compilePublishedCss()` assembly as
+`renderPublishedPage()`. The iframe uses real device widths — mobile
+`min(390, breakpoint.mobile)`, tablet `breakpoint.tablet`, desktop
+`max(1200, containerWidth, breakpoint.tablet + 1)` — so `@media` queries
+evaluate against the frame viewport and match the published layout; the wrapper
+scrolls horizontally when needed. `previewUrl` swaps `srcdoc` for your own
+route, whose authentication and read-only behavior are your responsibility.
 
 ### `EditorStore`
 
@@ -173,6 +191,7 @@ interface VersionedStorageAdapter extends StorageAdapter {
   listVersions?(): Promise<PageVersionInfo[]>;
   loadVersion?(id: string): Promise<SavedPage | null>;
   deleteVersion?(id: string): Promise<void>;
+  renameVersion?(id: string, label: string): Promise<void>;
 }
 ```
 
@@ -180,12 +199,30 @@ interface VersionedStorageAdapter extends StorageAdapter {
 
 - published page at the configured key;
 - autosaved draft at `<key>:draft`;
-- the last 20 published versions at `<key>:versions` (configurable with
-  `maxVersions`, 1–100).
+- version metadata index at `<key>:versions` (no page snapshots);
+- each version snapshot at `<key>:version:<id>`, loaded on demand;
+- up to the last 20 published versions (configurable with `maxVersions`, 1–100).
+  Pruning deletes the index entry and the old snapshot key.
 
-`PageVersionInfo` includes `id`, `createdAt`, `status`, optional `label` and
-`blockCount`. The version panel shows the current page size and lets you compare,
-restore or delete individual versions.
+Legacy inline histories stored as `{ info, page }[]` under `<key>:versions` are
+migrated on read: snapshots are written first and the index is rewritten last,
+so a failed migration leaves the previous index intact.
+
+Quota failures (`QuotaExceededError`) are reported as `StorageQuotaError`, a
+subclass of `StorageUnavailableError`. The adapter fails closed and never
+silently evicts the oldest version when storage is full: a failed snapshot
+write keeps the previous index and versions, a failed index write removes the
+new snapshot, and a failed version append during `publish()` restores the
+previous published page and keeps the draft. The editor shows the error in
+`lastError`; free space or delete versions and retry. Retention pruning only
+removes the oldest snapshot after the new snapshot and index are persisted.
+
+`PageVersionInfo` includes `id`, `createdAt`, `status`, optional `label`, and
+`blockCount`. `renameVersion(id, label)` updates only the index; labels are
+trimmed, capped at `MAX_VERSION_LABEL_LENGTH` (80), and an empty label clears
+it. `deleteVersion(id)` removes both the index entry and its snapshot. The
+version panel shows the current page size, editable labels, and lets you
+compare, restore or delete individual versions.
 
 Other adapters can implement the same optional methods. `EditorApp` only shows
 draft/history controls when it detects a versioned adapter; otherwise
@@ -216,6 +253,12 @@ store.applyTemplate(template!.page);
 
 Always run imported JSON through `validatePage()` before saving it. Templates
 are data, not trusted code, and may lag behind schema changes.
+
+Exported pages include `schemaVersion: 1`. JSON import rejects payloads above
+512 KB before `JSON.parse()`; the template gallery checks `file.size` before
+reading the file. Unsupported `schemaVersion` values fail closed with
+`PageValidationError`, so future format migrations must run before
+`validatePage()`.
 
 ---
 

@@ -1103,6 +1103,27 @@ describe('core/validators/validatePage', () => {
       expect(() => validatePage(skipped)).toThrow(PageValidationError);
     });
 
+    it('valida la dirección fila/columna de los containers', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'container_row',
+          type: 'container',
+          content: { direction: 'row' },
+          children: [{ id: 'row_child', type: 'text', content: { text: 'Row child' } }],
+        },
+        { id: 'container_column', type: 'container', content: { direction: 'column' } },
+        { id: 'container_legacy', type: 'container', content: {} },
+      );
+
+      expect(() => validatePage(page)).not.toThrow();
+
+      const invalid = structuredClone(page);
+      invalid.blocks[1]!.content['direction'] = 'diagonal';
+      expect(() => validatePage(invalid)).toThrow(PageValidationError);
+    });
+
     it('rechaza hijos en bloques que no son container y profundidad excesiva', () => {
       const page = createDefaultPage(structuredClone(validSettings));
       page.blocks.push({
@@ -1135,7 +1156,21 @@ describe('core/validators/validatePage', () => {
                       id: 'c4',
                       type: 'container',
                       content: {},
-                      children: [{ id: 'c5', type: 'text', content: {} }],
+                      children: [
+                        {
+                          id: 'c5',
+                          type: 'container',
+                          content: {},
+                          children: [
+                            {
+                              id: 'c6',
+                              type: 'container',
+                              content: {},
+                              children: [{ id: 'c7', type: 'text', content: {} }],
+                            },
+                          ],
+                        },
+                      ],
                     },
                   ],
                 },
@@ -1145,6 +1180,72 @@ describe('core/validators/validatePage', () => {
         },
       );
       expect(() => validatePage(deep)).toThrow(PageValidationError);
+    });
+
+    it('acepta containers anidados en fila/columna hasta la profundidad 5', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'row_root',
+          type: 'container',
+          content: { direction: 'row', gapRow: '0px', gapColumn: '0px' },
+          children: [
+            {
+              id: 'col_one',
+              type: 'container',
+              content: { direction: 'column', contentWidth: 'full', width: '35%' },
+              children: [
+                {
+                  id: 'nested_row',
+                  type: 'container',
+                  content: {
+                    direction: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    wrap: 'wrap',
+                  },
+                  children: [
+                    {
+                      id: 'nested_col',
+                      type: 'container',
+                      content: { direction: 'column', width: '350px', minHeight: '0px' },
+                      children: [{ id: 'leaf_text', type: 'text', content: { text: 'Leaf' } }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      );
+
+      expect(() => validatePage(page)).not.toThrow();
+    });
+
+    it('rechaza valores inválidos de layout en Container', () => {
+      const page = createDefaultPage(structuredClone(validSettings));
+      page.blocks.push(
+        { id: 'hero_root', type: 'hero', content: { headingLevel: 1 } },
+        {
+          id: 'invalid_container',
+          type: 'container',
+          content: {
+            direction: 'diagonal',
+            contentWidth: 'wide',
+            width: 'calc(100% - 1px)',
+            minHeight: 'auto',
+            justifyContent: 'start',
+            alignItems: 'baseline',
+            gapRow: '1vh; color:red',
+            gapColumn: 'url(x)',
+            wrap: 'wrap-reverse',
+            alignContent: 'normal',
+          },
+        },
+      );
+
+      expect(() => validatePage(page)).toThrow(PageValidationError);
     });
 
     it('conserva el código del schema y marca campos desconocidos', () => {

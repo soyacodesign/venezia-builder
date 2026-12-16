@@ -56,6 +56,18 @@ class MockVersionedAdapter extends MockStorageAdapter implements VersionedStorag
   async deleteVersion(id: string): Promise<void> {
     this.versionList = this.versionList.filter((version) => version.id !== id);
   }
+
+  async renameVersion(id: string, label: string): Promise<void> {
+    if (this.shouldFail) throw new Error('Rename failed');
+    this.versionList = this.versionList.map((version) => {
+      if (version.id !== id) return version;
+      const next = { ...version };
+      const trimmed = label.trim();
+      if (trimmed) next.label = trimmed;
+      else delete next.label;
+      return next;
+    });
+  }
 }
 
 describe('svelte/stores/editorStore', () => {
@@ -309,7 +321,7 @@ describe('svelte/stores/editorStore', () => {
     expect(store.blocks[0]?.id).toBe(hero.id);
   });
 
-  it('rejects moving a container into itself, a descendant or beyond depth 3', () => {
+  it('rejects moving a container into itself, a descendant or beyond depth 5', () => {
     const store = new EditorStore();
     const outer = store.addBlock('container');
     const inner = store.addBlock('container', outer.id);
@@ -319,9 +331,12 @@ describe('svelte/stores/editorStore', () => {
     expect(store.moveBlock(outer.id, leaf.id, 0)).toBe(false);
 
     const other = store.addBlock('container');
-    const otherInner = store.addBlock('container', other.id);
-    const otherLeaf = store.addBlock('container', otherInner.id);
-    expect(store.moveBlock(outer.id, otherLeaf.id, 0)).toBe(false);
+    const chain = [other];
+    for (let index = 0; index < 4; index += 1) {
+      chain.push(store.addBlock('container', chain[index]!.id));
+    }
+    // Outer subtree has height 3; a parent at depth 4 gives target depth 5 and exceeds depth 5.
+    expect(store.moveBlock(outer.id, chain[4]!.id, 0)).toBe(false);
   });
 
   it('adds, selects, updates and removes nested blocks', () => {
@@ -402,6 +417,78 @@ describe('svelte/stores/editorStore', () => {
     expect(adapter.published).toBeNull();
     expect(store.isDirty).toBe(false);
     expect(store.lastAutosavedAt).not.toBeNull();
+  });
+
+  it('adds quick column presets as row containers with weighted column children', () => {
+    const widths = { 2: '50%', 3: '33.333333%', 4: '25%' } as const;
+    for (const count of [2, 3, 4] as const) {
+      const store = new EditorStore();
+      const row = store.addColumnsPreset(count);
+
+      expect(row).not.toBeNull();
+      expect(row?.type).toBe('container');
+      expect(row?.content).toEqual({
+        direction: 'row',
+        width: '100%',
+        gapRow: '0px',
+        gapColumn: '0px',
+      });
+      expect(row?.styles).toEqual({});
+      expect(row?.advanced).toEqual({});
+      expect(row?.children).toHaveLength(count);
+      for (const column of row?.children ?? []) {
+        expect(column.type).toBe('container');
+        expect(column.content).toEqual({
+          direction: 'column',
+          contentWidth: 'full',
+          width: widths[count],
+        });
+        expect(column.children ?? []).toHaveLength(0);
+      }
+      expect(store.blocks).toHaveLength(1);
+      expect(store.selectedBlockId).toBe(row?.children?.[0]?.id);
+      expect(store.isDirty).toBe(true);
+    }
+  });
+
+  it('adds a single undo step for a quick column preset', () => {
+    const store = new EditorStore();
+    store.addColumnsPreset(3);
+
+    expect(store.blocks).toHaveLength(1);
+    expect(store.undo()).toBe(true);
+    expect(store.blocks).toHaveLength(0);
+  });
+
+  it('adds widgets inside the first quick column and supports a parent container', () => {
+    const store = new EditorStore();
+    store.addColumnsPreset(2);
+    const heading = store.addBlock('heading', store.selectedBlockId);
+
+    const row = store.blocks[0]!;
+    expect(row.children?.[0]?.children?.[0]?.id).toBe(heading.id);
+    expect(row.children?.[1]?.children ?? []).toHaveLength(0);
+
+    store.undo();
+    store.undo();
+    const container = store.addBlock('container');
+    store.selectBlock(container.id);
+    const nested = store.addColumnsPreset(4, container.id);
+    expect(store.blocks[0]?.children?.[0]?.id).toBe(nested?.id);
+    expect(nested?.children).toHaveLength(4);
+  });
+
+  it('includes container layout and editor flex rules in previewCss', () => {
+    const store = new EditorStore();
+    const row = store.addColumnsPreset(2)!;
+
+    const css = store.previewCss;
+    expect(css).toContain(`.builder-block[data-block-id="${row.id}"]`);
+    expect(css).toContain(`.sb-${row.id} > .sb-container-inner`);
+    expect(css).toContain('flex-direction: row;');
+    expect(css).toContain('gap: 0px 0px;');
+    expect(css).toContain('flex: 1 1 0;');
+    expect(css).toContain('flex: 0 1 auto;');
   });
 
   it('publishes and loads the persistent version list', async () => {
@@ -488,6 +575,21 @@ describe('svelte/stores/editorStore', () => {
 
     expect(await store.deleteVersion(adapter, 'v1')).toBe(true);
     expect(store.versions).toEqual([]);
+  });
+
+  it('renames a published version and refreshes the version list', async () => {
+    const store = new EditorStore();
+    const adapter = new MockVersionedAdapter();
+    adapter.versionList = [
+      { id: 'v1', createdAt: '2026-12-15T10:00:00.000Z', status: 'published' },
+    ];
+
+    expect(await store.renameVersion(adapter, 'v1', '  Launch  ')).toBe(true);
+    expect(store.versions[0]?.label).toBe('Launch');
+
+    adapter.shouldFail = true;
+    expect(await store.renameVersion(adapter, 'v1', 'Broken')).toBe(false);
+    expect(store.lastError).toContain('Rename failed');
   });
 
   it('applies a template and keeps an undo step', () => {

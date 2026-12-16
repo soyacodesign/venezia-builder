@@ -16,6 +16,7 @@
   import { validationMessage } from '../i18n/validation';
   import HeroEditor from '../blocks/hero/editor/HeroEditor.svelte';
   import FeaturesEditor from '../blocks/features/editor/FeaturesEditor.svelte';
+  import ContainerEditor from '../blocks/container/editor/ContainerEditor.svelte';
   import ColorControl from '../controls/ColorControl.svelte';
   import SpacingControl from '../controls/SpacingControl.svelte';
   import TypographyControl from '../controls/TypographyControl.svelte';
@@ -190,6 +191,7 @@
             </p>
           {/if}
           {#if selectedBlock.type === 'container'}
+            <ContainerEditor content={selectedBlock.content} onchange={updateContent} />
             <p class="properties-panel__hint">{t('properties.containerHint')}</p>
           {:else if selectedBlock.type === 'hero'}
             <HeroEditor

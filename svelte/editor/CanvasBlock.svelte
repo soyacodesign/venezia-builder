@@ -15,6 +15,7 @@
   import { getBlockSchema } from '../../core/blocks/registry';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
+  import { resolveContainerDirection } from '../../core/blocks/container/layout';
   import { dropSide, isBlockDrag, readDraggedBlockType } from './blockDrag';
   import InlineEditor from './InlineEditor.svelte';
   import BlockContextMenu from './BlockContextMenu.svelte';
@@ -62,6 +63,7 @@
   }: Props = $props();
   const isSelected = $derived(block.id === selectedId);
   const isContainer = $derived(block.type === 'container');
+  const containerDirection = $derived(resolveContainerDirection(block.content));
   const Renderer = $derived(blockRenderers[block.type]);
   const children = $derived(block.children ?? []);
   const blockLabel = $derived(translateBlockLabel(getBlockSchema(block.type)?.label ?? block.type));
@@ -400,7 +402,7 @@
 
   {#if isContainer}
     <div class="block-content block-content--container">
-      <div class="sb-container">
+      <div class={`sb-container sb-container--${containerDirection} sb-${block.id}`}>
         <div
           class="sb-container-inner nested-flow"
           use:dragHandleZone={{ items: shownChildren, flipDurationMs: 150 }}
@@ -738,6 +740,14 @@
     padding: 1rem;
     border: 1px solid #e2e8f0;
     border-radius: 0.375rem;
+  }
+
+  .builder-block-container > .block-select {
+    z-index: 0;
+  }
+
+  .builder-block-container > .block-content--container {
+    z-index: 1;
   }
 
   .block-preview-placeholder {

@@ -125,6 +125,16 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el preview en iframe titulado no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();
+    await page.getByRole('button', { name: /Add Hero Block/i }).click();
+    await page.getByRole('button', { name: 'Preview' }).click();
+    const previewContent = page.frameLocator('iframe.preview-frame');
+    await expect(previewContent.locator('.sb-hero-title')).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();

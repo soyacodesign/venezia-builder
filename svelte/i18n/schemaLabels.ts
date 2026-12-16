@@ -155,6 +155,15 @@ export const propertyLabelTranslations: Translations = {
   'Captions URL': { en: 'Captions URL', es: 'URL de Subtítulos' },
   'Aspect Ratio': { en: 'Aspect Ratio', es: 'Relación de Aspecto' },
   'Accessible Label': { en: 'Accessible Label', es: 'Etiqueta Accesible' },
+  Direction: { en: 'Direction', es: 'Dirección' },
+  'Content Width': { en: 'Content Width', es: 'Ancho del Contenido' },
+  'Min Height': { en: 'Min Height', es: 'Altura Mínima' },
+  'Justify Content': { en: 'Justify Content', es: 'Contenido Justificado' },
+  'Align Items': { en: 'Align Items', es: 'Alinear Elementos' },
+  'Row Gap': { en: 'Row Gap', es: 'Hueco de Fila' },
+  'Column Gap': { en: 'Column Gap', es: 'Hueco de Columna' },
+  Wrap: { en: 'Wrap', es: 'Envoltura' },
+  'Align Content': { en: 'Align Content', es: 'Alinear Contenido' },
 };
 
 function pick(map: Translations, source: string): string {

@@ -5,6 +5,7 @@ import * as rendererEntry from './renderer';
 describe('split editor/renderer entries', () => {
   it('exposes the editor API from the editor entry', () => {
     expect(editorEntry.EditorApp).toBeDefined();
+    expect(editorEntry.PagePreview).toBeDefined();
     expect(editorEntry.EditorStore).toBeDefined();
     expect(editorEntry.LocalMediaAdapter).toBeDefined();
   });

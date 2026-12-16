@@ -1,5 +1,8 @@
 .sb-container {
   padding: 1rem 1.5rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .sb-container-inner {
   display: flex;
@@ -7,4 +10,30 @@
   gap: var(--sb-section-gap, 2rem);
   max-width: var(--sb-container-width, 1200px);
   margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sb-container--row > .sb-container-inner {
+  flex-direction: row;
+  align-items: stretch;
+}
+.sb-container--row-reverse > .sb-container-inner {
+  flex-direction: row-reverse;
+  align-items: stretch;
+}
+.sb-container--column-reverse > .sb-container-inner {
+  flex-direction: column-reverse;
+}
+.sb-container--row > .sb-container-inner > *,
+.sb-container--row-reverse > .sb-container-inner > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.sb-container--row > .sb-container-inner > .sb-container,
+.sb-container--row-reverse > .sb-container-inner > .sb-container {
+  flex: 0 1 auto;
+}
+.sb-container--row > .sb-container-inner > :not(.sb-container),
+.sb-container--row-reverse > .sb-container-inner > :not(.sb-container) {
+  flex: 1 1 0;
 }

@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { EditorStore } from '../stores/editorStore.svelte';
-  import type { VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
+  import {
+    MAX_VERSION_LABEL_LENGTH,
+    type VersionedStorageAdapter,
+  } from '../../core/storage/versionedAdapter';
   import type { PageBlockDiff, PageDiff } from '../../core/history/pageDiff';
   import { flattenBlocks } from '../../core/page/flattenBlocks';
   import { getBlockSchema } from '../../core/blocks/registry';
@@ -21,6 +24,10 @@
   let compareDiff = $state<PageDiff | null>(null);
   let compareError = $state<string | null>(null);
   let isComparing = $state(false);
+  let editingId = $state<string | null>(null);
+  let labelDraft = $state('');
+  let renameError = $state<string | null>(null);
+  let isRenaming = $state(false);
   const currentBlockCount = $derived(flattenBlocks(store.currentPage.blocks).length);
 
   $effect(() => {
@@ -135,8 +142,44 @@
     return labels;
   }
 
+  function resetRename(): void {
+    editingId = null;
+    labelDraft = '';
+    renameError = null;
+    isRenaming = false;
+  }
+
+  function startRename(id: string, label: string | undefined): void {
+    editingId = id;
+    labelDraft = label ?? '';
+    renameError = null;
+    isRenaming = false;
+  }
+
+  function cancelRename(): void {
+    resetRename();
+  }
+
+  async function submitRename(id: string): Promise<void> {
+    if (isRenaming) return;
+    isRenaming = true;
+    renameError = null;
+    const label = labelDraft;
+    const success = await store.renameVersion(adapter, id, label);
+    if (editingId !== id) return;
+    isRenaming = false;
+    if (success) {
+      editingId = null;
+      labelDraft = '';
+      renameError = null;
+    } else {
+      renameError = t('versions.renameError');
+    }
+  }
+
   function closePanel(): void {
     clearCompare();
+    resetRename();
     onclose();
   }
 
@@ -150,6 +193,7 @@
 
   async function removeVersion(id: string): Promise<void> {
     if (compareId === id) clearCompare();
+    if (editingId === id) resetRename();
     await store.deleteVersion(adapter, id);
   }
 </script>
@@ -213,6 +257,9 @@
             <li class="versions-item">
               <div class="versions-item-main">
                 <div>
+                  {#if version.label}
+                    <p class="versions-label">{version.label}</p>
+                  {/if}
                   <p class="versions-date">{formatDate(version.createdAt)}</p>
                   <p class="versions-status">{t('versions.statusPublished')}</p>
                   {#if version.blockCount !== undefined}
@@ -231,6 +278,20 @@
                       onclick={() => toggleCompare(version.id)}
                     >
                       {compareId === version.id ? t('versions.hideDiff') : t('versions.compare')}
+                    </button>
+                  {/if}
+                  {#if adapter.renameVersion}
+                    <button
+                      type="button"
+                      class="versions-secondary"
+                      aria-label={t('versions.renameVersion', {
+                        date: formatDate(version.createdAt),
+                      })}
+                      title={t('versions.renameVersion', { date: formatDate(version.createdAt) })}
+                      disabled={isRenaming && editingId === version.id}
+                      onclick={() => startRename(version.id, version.label)}
+                    >
+                      {t('versions.rename')}
                     </button>
                   {/if}
                   <button
@@ -254,8 +315,49 @@
                 </div>
               </div>
 
+              {#if editingId === version.id}
+                <form
+                  class="versions-rename"
+                  onsubmit={(event) => {
+                    event.preventDefault();
+                    void submitRename(version.id);
+                  }}
+                >
+                  <input
+                    type="text"
+                    class="versions-rename-input"
+                    aria-label={t('versions.labelInput')}
+                    placeholder={t('versions.labelPlaceholder')}
+                    maxlength={MAX_VERSION_LABEL_LENGTH}
+                    bind:value={labelDraft}
+                    disabled={isRenaming}
+                  />
+                  <div class="versions-rename-actions">
+                    <button type="submit" class="versions-primary" disabled={isRenaming}>
+                      {t('versions.saveLabel')}
+                    </button>
+                    <button
+                      type="button"
+                      class="versions-secondary"
+                      disabled={isRenaming}
+                      onclick={cancelRename}
+                    >
+                      {t('versions.cancelLabel')}
+                    </button>
+                  </div>
+                  {#if renameError}
+                    <p class="versions-rename-error" role="alert">{renameError}</p>
+                  {/if}
+                </form>
+              {/if}
+
               {#if compareId === version.id}
                 <div class="versions-diff" id={`${uid}-diff-${index}`} aria-live="polite">
+                  <p class="versions-diff-against">
+                    {t('versions.diffAgainst', {
+                      version: version.label || formatDate(version.createdAt),
+                    })}
+                  </p>
                   {#if isComparing}
                     <p class="versions-diff-status">{t('versions.comparing')}</p>
                   {:else if compareError}
@@ -439,6 +541,14 @@
     gap: 1rem;
   }
 
+  .versions-label {
+    margin: 0 0 0.125rem;
+    color: #0f172a;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
   .versions-date {
     margin: 0;
     font-size: 0.875rem;
@@ -492,12 +602,73 @@
     cursor: pointer;
   }
 
+  .versions-rename {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .versions-rename-input {
+    min-height: 44px;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #94a3b8;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .versions-rename-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .versions-primary {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #1d4ed8;
+    border-radius: 0.375rem;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .versions-primary:hover:not(:disabled) {
+    background: #1e40af;
+  }
+
+  .versions-secondary:disabled,
+  .versions-primary:disabled,
+  .versions-rename-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .versions-rename-error {
+    margin: 0;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
   .versions-diff {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     padding-top: 0.75rem;
     border-top: 1px solid #e2e8f0;
+  }
+
+  .versions-diff-against {
+    margin: 0;
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .versions-diff-status,
@@ -659,6 +830,11 @@
 
     .versions-actions {
       justify-content: flex-start;
+    }
+
+    .versions-rename-actions {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 </style>

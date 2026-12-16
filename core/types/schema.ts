@@ -9,6 +9,7 @@ export type PropertyType =
   | 'typography'
   | 'spacing'
   | 'border'
+  | 'length'
   | 'select'
   | 'boolean'
   | 'image'

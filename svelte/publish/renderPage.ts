@@ -1,10 +1,9 @@
 import { render } from 'svelte/server';
 import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
-import { compileGlobalCss, compileBlockCss, compileVisibilityCss } from '../../core/compiler/css';
 import { getBlockRenderer } from '../blocks/registry';
-import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { getPageBlockCss } from './blockCss';
+import { compilePublishedCss } from './pageCss';
 
 export interface RenderResult {
   html: string;
@@ -25,26 +24,7 @@ export function renderPublishedPage(
   settings: GlobalSettings,
   blockCss: string = getPageBlockCss(page),
 ): RenderResult {
-  const globalCss = compileGlobalCss(settings);
-  const visibilityCss = compileVisibilityCss(settings);
-
-  let compiledBlocksCss = '';
   let blocksHtml = '';
-
-  for (const block of flattenBlocks(page.blocks)) {
-    if (block.styles) {
-      const blockCssRule = compileBlockCss(
-        block.id,
-        block.styles,
-        settings.layout.breakpoints,
-        settings,
-        block.responsive,
-      );
-      if (blockCssRule.trim()) {
-        compiledBlocksCss += '\n' + blockCssRule;
-      }
-    }
-  }
 
   for (const block of page.blocks) {
     const Renderer = getBlockRenderer(block.type);
@@ -71,10 +51,7 @@ export function renderPublishedPage(
     }
   }
 
-  // Orden: :root global -> visibilidad -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>)
-  const totalCss = [globalCss, visibilityCss, blockCss.trim(), compiledBlocksCss.trim()]
-    .filter((part) => part.length > 0)
-    .join('\n\n');
+  const totalCss = compilePublishedCss(page, settings, blockCss);
 
   // Generar marcado JSON-LD si existe
   let jsonLdScript = '';

@@ -36,4 +36,4 @@ This document establishes the technical contracts, invariant enforcement, and gu
 
 ## 6. Storage Adapters
 - `StorageAdapter` implementations live outside `core/` (in `adapters/`).
-- `LocalStorageAdapter` provides dependency injection for testability (`StorageLike`), fails closed with typed errors (`StorageReadError`, `StorageUnavailableError`), never logs or exposes raw user data, and never mutates or overwrites user data on parse failure.
+- `LocalStorageAdapter` provides dependency injection for testability (`StorageLike`), fails closed with typed errors (`StorageReadError`, `StorageUnavailableError`, and `StorageQuotaError` for quota exhaustion), never logs or exposes raw user data, and never mutates or overwrites user data on parse failure. On quota errors it preserves the previous index, versions, draft and published page instead of pruning the oldest version.

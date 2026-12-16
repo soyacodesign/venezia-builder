@@ -29,6 +29,26 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(titleInput.value).toBe('Build Beautiful High-Performance Pages');
   });
 
+  it('shows container layout controls and updates the block', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('container');
+    store.selectBlock(block.id);
+
+    const { getByLabelText } = render(PropertiesPanel, { props: { store } });
+
+    expect((getByLabelText('Direction') as HTMLSelectElement).value).toBe('column');
+    await fireEvent.change(getByLabelText('Direction'), { target: { value: 'row' } });
+    expect(store.selectedBlock?.content['direction']).toBe('row');
+    expect((getByLabelText('Direction') as HTMLSelectElement).value).toBe('row');
+
+    await fireEvent.change(getByLabelText('Content width'), { target: { value: 'full' } });
+    await fireEvent.input(getByLabelText('Width'), { target: { value: '50%' } });
+    await fireEvent.input(getByLabelText('Row gap'), { target: { value: '1rem' } });
+    expect(store.selectedBlock?.content['contentWidth']).toBe('full');
+    expect(store.selectedBlock?.content['width']).toBe('50%');
+    expect(store.selectedBlock?.content['gapRow']).toBe('1rem');
+  });
+
   it('switches to Style tab and displays style controls', async () => {
     const store = new EditorStore();
     store.addBlock('hero');

@@ -4,6 +4,8 @@ import type { StorageAdapter } from './adapter.js';
 
 export type PageVersionStatus = 'draft' | 'published';
 
+export const MAX_VERSION_LABEL_LENGTH = 80;
+
 export interface PageVersionInfo {
   id: string;
   createdAt: string;
@@ -23,6 +25,7 @@ export interface VersionedStorageAdapter extends StorageAdapter {
   listVersions?(): Promise<PageVersionInfo[]>;
   loadVersion?(id: string): Promise<SavedPage | null>;
   deleteVersion?(id: string): Promise<void>;
+  renameVersion?(id: string, label: string): Promise<void>;
 }
 
 export function isVersionedStorageAdapter(

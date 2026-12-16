@@ -7,7 +7,12 @@
   import { t } from '../i18n';
   import { blockTemplates, type BlockTemplate } from './registry';
   import { deleteCustomTemplate, loadCustomTemplates, saveCustomTemplate } from './customTemplates';
-  import { exportPageJson, importPageJson } from './pageJson';
+  import {
+    exportPageJson,
+    importPageJson,
+    MAX_PAGE_JSON_BYTES,
+    PageJsonTooLargeError,
+  } from './pageJson';
   import TemplatePreview from './TemplatePreview.svelte';
 
   interface Props {
@@ -169,12 +174,20 @@
     if (!file) return;
     actionError = null;
     try {
+      if (file.size > MAX_PAGE_JSON_BYTES) {
+        actionError = t('templates.errorImportTooLarge', { size: MAX_PAGE_JSON_BYTES / 1024 });
+        return;
+      }
       const text = await file.text();
       const page = importPageJson(text);
       onapply(page);
       onclose();
-    } catch {
-      actionError = t('templates.errorImport');
+    } catch (err: unknown) {
+      if (err instanceof PageJsonTooLargeError) {
+        actionError = t('templates.errorImportTooLarge', { size: MAX_PAGE_JSON_BYTES / 1024 });
+      } else {
+        actionError = t('templates.errorImport');
+      }
     } finally {
       input.value = '';
     }
