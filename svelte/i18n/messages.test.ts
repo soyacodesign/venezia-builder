@@ -16,13 +16,13 @@ describe('svelte/i18n', () => {
   });
 
   it('returns translation in default English', () => {
-    expect(t('settings.title')).toBe('Global Site Settings');
+    expect(t('settings.title')).toBe('Site Settings');
   });
 
   it('switches locale and returns Spanish translation', () => {
     setLocale('es');
     expect(getLocale()).toBe('es');
-    expect(t('settings.title')).toBe('Configuración Global del Sitio');
+    expect(t('settings.title')).toBe('Ajustes del sitio');
   });
 
   it('interpolates parameters when provided', () => {
