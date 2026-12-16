@@ -91,6 +91,14 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el panel de Container responsive no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(page.getByText(/Editing Tablet layout/)).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('site settings con fondo global no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Site settings' }).click();

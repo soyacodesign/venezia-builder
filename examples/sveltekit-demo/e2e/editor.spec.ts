@@ -208,6 +208,49 @@ test.describe('Venezia Builder E2E', () => {
     await expect(panel).toHaveCount(0);
   });
 
+  test('edits responsive container layout overrides per device', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+
+    await page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Row', exact: true })
+      .click();
+
+    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await expect(page.getByText(/Editing Tablet layout/)).toBeVisible();
+    await page
+      .getByRole('group', { name: 'Direction' })
+      .getByRole('button', { name: 'Column', exact: true })
+      .click();
+    await page.getByRole('spinbutton', { name: 'Width', exact: true }).fill('80');
+
+    const tabletCss = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent ?? '')
+        .join('\n'),
+    );
+    expect(tabletCss).toMatch(
+      /@media \(max-width: 768px\)[\s\S]*\.builder-block\[data-block-id="[^"]+"\][\s\S]*width: 80%;/,
+    );
+    expect(tabletCss).toMatch(
+      /@media \(max-width: 768px\)[\s\S]*\.sb-[^ ]+ > \.sb-container-inner[\s\S]*flex-direction: column;/,
+    );
+
+    await page.getByRole('button', { name: 'Mobile', exact: true }).click();
+    await expect(page.getByText(/Editing Mobile layout/)).toBeVisible();
+    await page.getByRole('spinbutton', { name: 'Width', exact: true }).fill('90');
+
+    const mobileCss = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent ?? '')
+        .join('\n'),
+    );
+    expect(mobileCss).toMatch(
+      /@media \(max-width: 480px\)[\s\S]*\.builder-block\[data-block-id="[^"]+"\][\s\S]*width: 90%;/,
+    );
+  });
+
   test('configures classic Elementor container layout controls', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();
