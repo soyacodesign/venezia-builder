@@ -21,6 +21,7 @@ export type MessageKey =
   | 'settings.fonts.weights'
   | 'settings.fonts.remove'
   | 'settings.typography'
+  | 'settings.buttons'
   | 'settings.typography.heading'
   | 'settings.typography.body'
   | 'settings.typography.accent'
@@ -378,6 +379,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.fonts.weights': 'Weights',
     'settings.fonts.remove': 'Remove Font',
     'settings.typography': 'Typography',
+    'settings.buttons': 'Buttons',
     'settings.typography.heading': 'Heading Preset',
     'settings.typography.body': 'Body Preset',
     'settings.typography.accent': 'Accent Preset',
@@ -743,6 +745,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.fonts.weights': 'Pesos',
     'settings.fonts.remove': 'Eliminar Tipografía',
     'settings.typography': 'Tipografía',
+    'settings.buttons': 'Botones',
     'settings.typography.heading': 'Encabezados',
     'settings.typography.body': 'Cuerpo de Texto',
     'settings.typography.accent': 'Texto de Acento',

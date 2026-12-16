@@ -85,9 +85,22 @@ describe('svelte/settings/SiteSettingsPanel', () => {
     expect(getByText('Settings')).toBeTruthy();
     expect(getByText('Global colors')).toBeTruthy();
     expect(getByText('Global fonts')).toBeTruthy();
+    expect(getByText('Buttons', { selector: 'summary' })).toBeTruthy();
     expect(getByText('Layout & Spacing')).toBeTruthy();
 
     await fireEvent.click(getByRole('button', { name: 'Save changes' }));
     expect(onsave).toHaveBeenCalledTimes(1);
+  });
+
+  it('edits the button typography preset from its own section', async () => {
+    const onchange = vi.fn();
+    render(SiteSettingsPanel, {
+      props: { settings: createDefaultSettings(), onchange },
+    });
+
+    const buttonSize = document.getElementById('typo-size-Buttons') as HTMLInputElement;
+    expect(buttonSize.value).toBe('1rem');
+    await fireEvent.input(buttonSize, { target: { value: '1.125rem' } });
+    expect(lastSettings(onchange).typographyPresets.button?.size.desktop).toBe('1.125rem');
   });
 });

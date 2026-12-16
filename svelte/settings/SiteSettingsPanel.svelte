@@ -21,10 +21,13 @@
   let { settings, onchange, open = true, onsave }: Props = $props();
 
   type TypographyRole = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'button';
-  const TYPOGRAPHY_ROLES: TypographyRole[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body', 'button'];
+  const TYPOGRAPHY_ROLES: TypographyRole[] = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body'];
   let typographyRole = $state<TypographyRole>('h2');
   const typographyValue = $derived(
     settings.typographyPresets[typographyRole] ?? settings.typographyPresets.body,
+  );
+  const buttonTypographyValue = $derived(
+    settings.typographyPresets.button ?? settings.typographyPresets.body,
   );
 
   function updateTypography(value: TypographyValue): void {
@@ -33,6 +36,16 @@
       typographyPresets: {
         ...settings.typographyPresets,
         [typographyRole]: value,
+      },
+    });
+  }
+
+  function updateButtonTypography(value: TypographyValue): void {
+    onchange({
+      ...settings,
+      typographyPresets: {
+        ...settings.typographyPresets,
+        button: value,
       },
     });
   }
@@ -313,6 +326,18 @@
           value={typographyValue}
           {settings}
           onchange={updateTypography}
+        />
+      </div>
+    </details>
+
+    <details class="settings-item">
+      <summary class="settings-item__summary">{t('settings.buttons')}</summary>
+      <div class="settings-item__body">
+        <TypographyControl
+          label={t('settings.buttons')}
+          value={buttonTypographyValue}
+          {settings}
+          onchange={updateButtonTypography}
         />
       </div>
     </details>
