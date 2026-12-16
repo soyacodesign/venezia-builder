@@ -7,7 +7,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **0 KB client JS**: the publish flow emits semantic HTML and CSS with no JavaScript runtime, inline handlers or third-party scripts.
 - **Validated content**: strict `validatePage()` with scheme allowlists, CSS value validation, size limits and branded `ValidatedPage`.
 - **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS, one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets on the generated fixture.
-- **33 block renderers**: Hero, Features, FAQ, Tabs, Toggle, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns, Container, Icon Box, Icon List, Image Box, Icon, Social Icons, Carousel, CTA, Stats, Team, Alert, Progress, Star Rating and Video.
+- **35 block renderers**: Hero, Features, FAQ, Tabs, Toggle, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns, Container, Icon Box, Icon List, Image Box, Icon, Social Icons, Carousel, CTA, Stats, Team, Alert, Progress, Star Rating, Video, Audio and Map.
 - **Site Settings**: global colors, fonts, typography roles, page background (color/gradient), layout, breakpoints and radius compiled to CSS variables.
 - **Media picker**: optional `MediaAdapter` for image fields; `LocalMediaAdapter` stores HTTPS assets locally and `SupabaseMediaAdapter` uploads with AVIF/WebP conversion.
 - **Templates and history**: starter template gallery with live preview, autosaved drafts, published version history, restore and per-version visual diff.
@@ -16,7 +16,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **Split entries**: `venezia-builder/editor` for authoring, `venezia-builder/renderer` for SSR/publish, plus the combined root export.
 - **CSS budget**: CSS gzip ≤ 10 KB, CSS raw ≤ 14 KB, HTML + CSS gzip ≤ 8 KB and HTML ≤ 50 KB. See `docs/performance.md`.
 
-> All 33 blocks are schema-driven and editable in the editor. Internal operating notes are not published in this repository.
+> All 35 blocks are schema-driven and editable in the editor. Internal operating notes are not published in this repository.
 
 ## Installation
 

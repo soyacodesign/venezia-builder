@@ -32,6 +32,8 @@ import AlertRenderer from './alert/AlertRenderer.svelte';
 import ProgressRenderer from './progress/ProgressRenderer.svelte';
 import StarRatingRenderer from './star_rating/StarRatingRenderer.svelte';
 import VideoRenderer from './video/VideoRenderer.svelte';
+import AudioRenderer from './audio/AudioRenderer.svelte';
+import MapRenderer from './map/MapRenderer.svelte';
 
 export const blockRenderers: Record<string, Component<Record<string, unknown>>> = {
   hero: HeroRenderer as unknown as Component<Record<string, unknown>>,
@@ -67,6 +69,8 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
   progress: ProgressRenderer as unknown as Component<Record<string, unknown>>,
   star_rating: StarRatingRenderer as unknown as Component<Record<string, unknown>>,
   video: VideoRenderer as unknown as Component<Record<string, unknown>>,
+  audio: AudioRenderer as unknown as Component<Record<string, unknown>>,
+  map: MapRenderer as unknown as Component<Record<string, unknown>>,
 };
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {

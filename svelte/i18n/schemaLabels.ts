@@ -43,6 +43,8 @@ export const blockLabelTranslations: Translations = {
   Progress: { en: 'Progress', es: 'Progreso' },
   'Star Rating': { en: 'Star Rating', es: 'Valoración con Estrellas' },
   Video: { en: 'Video', es: 'Vídeo' },
+  Audio: { en: 'Audio', es: 'Audio' },
+  Map: { en: 'Map', es: 'Mapa' },
 };
 
 export const categoryTranslations: Translations = {
@@ -143,6 +145,7 @@ export const propertyLabelTranslations: Translations = {
   'Video Source': { en: 'Video Source', es: 'Fuente de Vídeo' },
   'Video ID': { en: 'Video ID', es: 'ID de Vídeo' },
   'Video URL': { en: 'Video URL', es: 'URL de Vídeo' },
+  'Audio URL': { en: 'Audio URL', es: 'URL de Audio' },
   'Poster URL': { en: 'Poster URL', es: 'URL del Póster' },
   'Captions URL': { en: 'Captions URL', es: 'URL de Subtítulos' },
   'Aspect Ratio': { en: 'Aspect Ratio', es: 'Relación de Aspecto' },

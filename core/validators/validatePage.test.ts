@@ -122,6 +122,8 @@ describe('core/validators/validatePage', () => {
       'progress',
       'star_rating',
       'video',
+      'audio',
+      'map',
     ] as const) {
       const schema = blockRegistry[type];
       expect(schema, `${type} must be registered`).toBeDefined();

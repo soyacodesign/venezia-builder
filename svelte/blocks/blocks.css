@@ -32,4 +32,6 @@
 @import './progress/progress.styles.css';
 @import './star_rating/star_rating.styles.css';
 @import './video/video.styles.css';
+@import './audio/audio.styles.css';
+@import './map/map.styles.css';
 @import './typography.styles.css';

@@ -40,6 +40,8 @@ import alertCss from '../blocks/alert/alert.styles.css?raw';
 import progressCss from '../blocks/progress/progress.styles.css?raw';
 import starRatingCss from '../blocks/star_rating/star_rating.styles.css?raw';
 import videoCss from '../blocks/video/video.styles.css?raw';
+import audioCss from '../blocks/audio/audio.styles.css?raw';
+import mapCss from '../blocks/map/map.styles.css?raw';
 import typographyCss from '../blocks/typography.styles.css?raw';
 
 export const blockCssByType: Record<BlockType, string> = {
@@ -76,6 +78,8 @@ export const blockCssByType: Record<BlockType, string> = {
   progress: progressCss,
   star_rating: starRatingCss,
   video: videoCss,
+  audio: audioCss,
+  map: mapCss,
 };
 
 export function getBlockCss(types: Iterable<string>): string {

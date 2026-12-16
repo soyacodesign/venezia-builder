@@ -1,0 +1,23 @@
+.sb-audio {
+  padding: 1.5rem;
+}
+.sb-audio-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.sb-audio-title {
+  margin: 0 0 0.75rem;
+  color: var(--sb-c-text, #0f172a);
+}
+.sb-audio-figure {
+  margin: 0;
+}
+.sb-audio-player {
+  display: block;
+  width: 100%;
+}
+.sb-audio-caption {
+  margin-top: 0.5rem;
+  color: var(--sb-c-secondary, #475569);
+  font-size: 0.875rem;
+}

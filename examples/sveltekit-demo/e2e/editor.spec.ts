@@ -662,6 +662,26 @@ test.describe('Venezia Builder E2E', () => {
     await expect(videoBlock.locator('video')).toHaveCount(0);
   });
 
+  test('adds native audio and privacy-safe map widgets', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Media');
+    await page.getByRole('button', { name: /Add Audio block/i }).click();
+    await expect(page.locator('.builder-block-audio audio')).toHaveAttribute('controls', '');
+    await expect(page.locator('.builder-block-audio audio track')).toHaveAttribute(
+      'kind',
+      'captions',
+    );
+
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Map block/i }).click();
+    await expect(page.locator('.builder-block-map address')).toContainText('123 Training Blvd');
+    await expect(page.locator('.builder-block-map a')).toHaveAttribute(
+      'href',
+      /openstreetmap\.org/,
+    );
+    await expect(page.locator('.builder-block-map iframe')).toHaveCount(0);
+  });
+
   test('adds P3 catalog widgets and interacting tabs/toggle works without JS', async ({ page }) => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');

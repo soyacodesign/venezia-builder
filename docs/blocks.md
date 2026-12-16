@@ -1,6 +1,6 @@
 # Blocks Documentation — Venezia Builder
 
-Venezia Builder ships **33 semantic renderers** with zero-runtime JavaScript in
+Venezia Builder ships **35 semantic renderers** with zero-runtime JavaScript in
 the published output. All blocks are schema-driven in the editor.
 
 ## Catalog
@@ -40,6 +40,8 @@ the published output. All blocks are schema-driven in the editor.
 | `progress` | `<section>`, `<progress>` | Native progress element clamped to 0–100 with label and percentage |
 | `star_rating` | `<section>`, `role="img"` | Five visual stars with accessible value, optional caption and alignment |
 | `video` | `<section>`, `<figure>`, `<video>` / `<iframe>` | Native HTML5 video with HTTPS src/poster and captions track, or privacy-enhanced YouTube `youtube-nocookie` / Vimeo `dnt=1` embed from a validated video ID (ADR-014) |
+| `audio` | `<section>`, `<figure>`, `<audio>` | Native HTML5 audio with controls, preload metadata, captions track and optional caption (ADR-015) |
+| `map` | `<section>`, `<address>`, `<a>` | Privacy-safe location card with address and external maps link; no automatic map iframe (ADR-015) |
 
 ## CSS Architecture
 

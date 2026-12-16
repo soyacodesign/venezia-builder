@@ -58,7 +58,7 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
   {
     id: 'media',
     labelKey: 'blockPalette.group.media',
-    types: ['gallery', 'carousel', 'video'],
+    types: ['gallery', 'carousel', 'video', 'audio', 'map'],
   },
   { id: 'form', labelKey: 'blockPalette.group.form', types: ['lead_form'] },
 ];
@@ -100,6 +100,8 @@ export const widgetIcons: Record<string, Component> = {
   gauge: icons.Gauge as unknown as Component,
   'share-2': icons.Share2 as unknown as Component,
   video: icons.Video as unknown as Component,
+  headphones: icons.Headphones as unknown as Component,
+  map: icons.Map as unknown as Component,
 };
 
 export const FallbackWidgetIcon = icons.Box as unknown as Component;

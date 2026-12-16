@@ -75,6 +75,8 @@ export const BLOCK_TYPES = [
   'progress',
   'star_rating',
   'video',
+  'audio',
+  'map',
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];

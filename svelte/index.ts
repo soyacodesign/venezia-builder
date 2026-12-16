@@ -49,6 +49,8 @@ export { default as AlertRenderer } from './blocks/alert/AlertRenderer.svelte';
 export { default as ProgressRenderer } from './blocks/progress/ProgressRenderer.svelte';
 export { default as StarRatingRenderer } from './blocks/star_rating/StarRatingRenderer.svelte';
 export { default as VideoRenderer } from './blocks/video/VideoRenderer.svelte';
+export { default as AudioRenderer } from './blocks/audio/AudioRenderer.svelte';
+export { default as MapRenderer } from './blocks/map/MapRenderer.svelte';
 export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';

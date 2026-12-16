@@ -33,6 +33,8 @@ import { alertSchema } from './alert/schema.js';
 import { progressSchema } from './progress/schema.js';
 import { starRatingSchema } from './star_rating/schema.js';
 import { videoSchema } from './video/schema.js';
+import { audioSchema } from './audio/schema.js';
+import { mapSchema } from './map/schema.js';
 
 export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   hero: heroSchema,
@@ -68,6 +70,8 @@ export const blockRegistry: Record<BlockType, BlockSchema | undefined> = {
   progress: progressSchema,
   star_rating: starRatingSchema,
   video: videoSchema,
+  audio: audioSchema,
+  map: mapSchema,
 };
 
 export function getBlockSchema(type: string): BlockSchema | undefined {
