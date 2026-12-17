@@ -1649,6 +1649,14 @@ test.describe('Venezia Builder E2E', () => {
     await homeItem.getByRole('button', { name: 'Create copy', exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    const copyId = await page.evaluate(() => {
+      const index = JSON.parse(
+        localStorage.getItem('venezia_builder_demo_pages:index') ?? '[]',
+      ) as Array<{ id: string; slug: string }>;
+      return index.find((entry) => entry.slug === 'home-copia')?.id ?? null;
+    });
+    expect(copyId).not.toBeNull();
+    await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe(copyId);
 
     await page.getByRole('button', { name: 'Pages', exact: true }).click();
     const copyItem = dialog.locator('.pages-item', { hasText: '/home-copia' });
@@ -1664,13 +1672,19 @@ test.describe('Venezia Builder E2E', () => {
     await homeAgain.getByLabel('Slug', { exact: true }).fill('home-copia');
     await homeAgain.getByRole('button', { name: 'Create copy', exact: true }).click();
     await expect(homeAgain.getByRole('alert')).toContainText('Could not duplicate the page');
+    await expect(page.locator('.editor-topbar .status-error')).toHaveCount(0);
     await homeAgain.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
     await page.reload();
+    await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe(copyId);
     await page.getByRole('button', { name: 'Pages', exact: true }).click();
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toBeVisible();
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home-copia$/ })).toBeVisible();
+    const copyAfterReload = dialog.locator('.pages-item', {
+      has: page.locator('.pages-item-slug', { hasText: /^\/home-copia$/ }),
+    });
+    await expect(copyAfterReload.getByText('Current page')).toBeVisible();
   });
 });
