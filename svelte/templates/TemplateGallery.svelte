@@ -92,6 +92,7 @@
           settings.layout.breakpoints,
           settings,
           block.responsive,
+          block.customCss,
         ),
       )
       .filter((css) => css.trim().length > 0);
