@@ -111,6 +111,9 @@
   bottom: 0.35rem;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   gap: var(--sb-carousel-dot-gap, 0.5rem);
   transform: translateX(-50%);
 }
@@ -118,14 +121,23 @@
   bottom: 0.25rem;
 }
 .sb-carousel-dot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+}
+.sb-carousel-dot-mark {
   display: block;
   width: var(--sb-carousel-dot-size, 0.625rem);
   height: var(--sb-carousel-dot-size, 0.625rem);
   border-radius: 9999px;
   background: color-mix(in srgb, var(--sb-c-secondary, #475569) 35%, transparent);
 }
-.sb-carousel-dot--active,
-.sb-carousel-dot:hover {
+.sb-carousel-dot--active .sb-carousel-dot-mark,
+.sb-carousel-dot:hover .sb-carousel-dot-mark {
   background: var(--sb-c-primary, #2563eb);
 }
 .sb-carousel-arrow:focus-visible,
@@ -176,8 +188,8 @@
 .sb-carousel--autoplay:has(.sb-carousel-slide:target) .sb-carousel-slide--clone {
   display: none;
 }
-.sb-carousel--autoplay.sb-carousel--pause-on-hover .sb-carousel-track:hover,
-.sb-carousel--autoplay .sb-carousel-track:focus-within {
+.sb-carousel--autoplay.sb-carousel--pause-on-hover:hover .sb-carousel-track,
+.sb-carousel--autoplay:focus-within .sb-carousel-track {
   animation-play-state: paused;
 }
 @keyframes sb-carousel-marquee {

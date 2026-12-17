@@ -1084,6 +1084,39 @@ test.describe('Venezia Builder E2E', () => {
     );
     expect(autoplayAnimation).toBe('sb-carousel-marquee');
 
+    const dots = autonav.locator('.sb-carousel-dot');
+    const dotBox = await dots.first().boundingBox();
+    expect(dotBox?.width ?? 0).toBeGreaterThanOrEqual(24);
+    expect(dotBox?.height ?? 0).toBeGreaterThanOrEqual(24);
+    const markBox = await dots.first().locator('.sb-carousel-dot-mark').boundingBox();
+    expect(markBox?.width ?? 0).toBeLessThan(dotBox?.width ?? 0);
+
+    const client = await page.context().newCDPSession(page);
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    const { root } = await client.send('DOM.getDocument');
+    const { nodeId } = await client.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: '.builder-block-carousel .sb-carousel',
+    });
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
+      'paused',
+    );
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
+      'running',
+    );
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus-within'] });
+    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
+      'paused',
+    );
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
+      'running',
+    );
+    await client.detach();
+
     await autonav
       .locator('.sb-carousel-arrow--next')
       .evaluate((element) => (element as HTMLElement).click());
