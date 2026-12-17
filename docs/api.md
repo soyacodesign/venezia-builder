@@ -182,6 +182,13 @@ Svelte 5 runes-powered store:
   loads a stored draft; `discardRepositoryDraft(repository, pageId)` removes
   the draft (reloading the published page if it is active); `deleteRepositoryPage(repository, id)` deletes with
   version/draft cascade and falls back to the remaining page or a blank page.
+- `exportRepositoryBackup(repository)` saves pending edits as a draft when needed and
+  returns a JSON backup of every page (metadata, committed content and stored draft)
+  or `null` on failure; `importRepositoryBackup(repository, text)` validates the
+  backup fail-closed (2 MB / 200 pages, validated pages), rejects slug conflicts
+  without changing existing pages, restores published/draft pages and drafts with new
+  page ids, and rolls back pages created if a write fails. Version history is not
+  part of the backup.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.

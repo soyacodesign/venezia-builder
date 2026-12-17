@@ -32,6 +32,12 @@ import {
   type PageRepository,
   type VersionedPageRepository,
 } from '../../core/storage/pageRepository';
+import {
+  exportPagesBackupJson,
+  importPagesBackupJson,
+  PagesBackupInvalidError,
+  type PagesBackupInputEntry,
+} from '../pages/pageBackup';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 import { normalizeContainerWidths } from '../../core/blocks/container/presets';
@@ -769,6 +775,14 @@ export class EditorStore {
     this.lastError = null;
   }
 
+  private generatePageId(): string {
+    const suffix =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}`;
+    return `page-${suffix}`;
+  }
+
   private prepareValidatedPage(): ValidatedPage {
     const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
     const currentSeo = this.currentPage.seo;
@@ -1125,11 +1139,7 @@ export class EditorStore {
           ...(description ? { description } : {}),
         },
       });
-      const suffix =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now()}`;
-      const id = `page-${suffix}`;
+      const id = this.generatePageId();
       const settings = await repository.savePage(id, {
         slug: input.slug,
         ...(input.title !== undefined ? { title: input.title } : {}),
@@ -1250,11 +1260,7 @@ export class EditorStore {
           ...(description ? { description } : {}),
         },
       });
-      const suffix =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `${Date.now()}`;
-      const id = `page-${suffix}`;
+      const id = this.generatePageId();
       const settings = await repository.savePage(id, {
         slug: input.slug,
         ...(title ? { title } : {}),
@@ -1331,6 +1337,120 @@ export class EditorStore {
       return true;
     } catch (err: unknown) {
       this.recordError(err, 'Unknown page metadata error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async exportRepositoryBackup(repository: PageRepository): Promise<string | null> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      if (this.currentPageId && this.isDirty) {
+        const saved = await this.saveRepositoryPage(repository);
+        if (!saved) return null;
+      }
+      const summaries = await repository.listPages();
+      const versioned = isVersionedPageRepository(repository) ? repository : null;
+      const entries: PagesBackupInputEntry[] = [];
+      for (const summary of summaries) {
+        const document = await repository.loadPage(summary.id);
+        if (!document) {
+          this.lastError = 'Page not found';
+          return null;
+        }
+        const entry: PagesBackupInputEntry = {
+          slug: summary.slug,
+          title: summary.title,
+          description: summary.description,
+          status: summary.status,
+          page: document.page,
+        };
+        if (versioned?.loadDraft) {
+          const draft = await versioned.loadDraft(summary.id);
+          if (draft) entry.draft = draft;
+        }
+        entries.push(entry);
+      }
+      return exportPagesBackupJson(entries);
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page backup error');
+      return null;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async importRepositoryBackup(repository: PageRepository, backupText: string): Promise<boolean> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const entries = importPagesBackupJson(backupText);
+      const existing = await repository.listPages();
+      const existingSlugs = existing.map((page) => page.slug);
+      const conflicts = entries
+        .filter((entry) => existingSlugs.includes(entry.slug))
+        .map((entry) => entry.slug);
+      if (conflicts.length > 0) {
+        throw new PagesBackupInvalidError(`Backup slug is already in use: ${conflicts.join(', ')}`);
+      }
+      const versioned = isVersionedPageRepository(repository) ? repository : null;
+      if (entries.some((entry) => entry.status === 'published') && !versioned?.publishPage) {
+        throw new PagesBackupInvalidError('Published pages cannot be restored by this repository');
+      }
+      if (entries.some((entry) => entry.draft !== undefined) && !versioned?.saveDraft) {
+        throw new PagesBackupInvalidError('Page drafts cannot be restored by this repository');
+      }
+      const createdIds: string[] = [];
+      try {
+        for (const entry of entries) {
+          const id = this.generatePageId();
+          const input: PageWriteInput = {
+            slug: entry.slug,
+            title: entry.title,
+            description: entry.description,
+            page: entry.page,
+          };
+          const settings =
+            entry.status === 'published' && versioned?.publishPage
+              ? await versioned.publishPage(id, input)
+              : await repository.savePage(id, input);
+          createdIds.push(settings.id);
+          if (entry.draft && versioned?.saveDraft) {
+            await versioned.saveDraft(settings.id, {
+              slug: entry.slug,
+              title: entry.title,
+              description: entry.description,
+              page: entry.draft,
+            });
+          }
+        }
+      } catch (err: unknown) {
+        for (const id of createdIds) {
+          try {
+            await repository.deletePage(id);
+          } catch {
+            // Best-effort rollback; surface the original failure.
+          }
+        }
+        this.pages = await repository.listPages().catch(() => this.pages);
+        throw err;
+      }
+      this.pages = await repository.listPages();
+      if (!this.currentPageId) {
+        const [firstEntry] = entries;
+        const firstSummary = firstEntry
+          ? this.pages.find((page) => page.slug === firstEntry.slug)
+          : undefined;
+        if (firstSummary) {
+          const document = await this.resolveRepositoryDocument(repository, firstSummary.id);
+          if (document) this.applyRepositoryDocument(document);
+        }
+      }
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page import error');
       return false;
     } finally {
       this.isSaving = false;

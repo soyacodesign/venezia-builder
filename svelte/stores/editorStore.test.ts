@@ -1211,4 +1211,95 @@ describe('svelte/stores/editorStore', () => {
     invalid.clearError();
     expect(invalid.lastError).toBeNull();
   });
+
+  it('exports pages as a backup and restores them into another repository', async () => {
+    const source = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_source',
+    });
+    const sourceStore = new EditorStore();
+    await sourceStore.initializeRepository(source);
+    await sourceStore.createRepositoryPage(source, {
+      slug: 'home',
+      title: 'Home',
+      description: 'Main page',
+    });
+    const homeHero = sourceStore.addBlock('hero');
+    sourceStore.updateBlockContent(homeHero.id, { title: 'Published hero' });
+    expect(await sourceStore.publishRepositoryPage(source)).toBe(true);
+
+    await sourceStore.createRepositoryPage(source, { slug: 'about', title: 'About' });
+    const aboutHero = sourceStore.addBlock('hero');
+    sourceStore.updateBlockContent(aboutHero.id, { title: 'Saved draft hero' });
+    expect(await sourceStore.saveRepositoryPage(source)).toBe(true);
+    sourceStore.updateBlockContent(aboutHero.id, { title: 'Unsaved draft hero' });
+
+    const backup = await sourceStore.exportRepositoryBackup(source);
+    expect(backup).not.toBeNull();
+    const parsed = JSON.parse(backup ?? '') as {
+      pages: Array<{ slug: string; status: string; draft?: unknown }>;
+    };
+    expect(parsed.pages.map((page) => [page.slug, page.status])).toEqual([
+      ['home', 'published'],
+      ['about', 'draft'],
+    ]);
+    expect(parsed.pages[1]?.draft).toBeDefined();
+
+    const target = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_target',
+    });
+    const targetStore = new EditorStore();
+    await targetStore.initializeRepository(target);
+    expect(await targetStore.importRepositoryBackup(target, backup ?? '')).toBe(true);
+    expect(targetStore.pages.map((page) => [page.slug, page.status, page.title])).toEqual([
+      ['home', 'published', 'Home'],
+      ['about', 'draft', 'About'],
+    ]);
+    expect(targetStore.currentPageId).toBe(targetStore.pages[0]?.id);
+    expect(targetStore.currentPage.blocks[0]?.content['title']).toBe('Published hero');
+    const restoredHomeId = targetStore.pages[0]?.id ?? '';
+    const restoredAboutId = targetStore.pages[1]?.id ?? '';
+    expect(await target.listVersions(restoredHomeId)).toHaveLength(1);
+    expect((await target.loadPage(restoredAboutId))?.page.blocks).toHaveLength(0);
+    expect((await target.loadDraft(restoredAboutId))?.blocks[0]?.content['title']).toBe(
+      'Unsaved draft hero',
+    );
+    expect(await targetStore.openRepositoryPage(target, restoredAboutId)).toBe(true);
+    expect(targetStore.currentPage.blocks[0]?.content['title']).toBe('Unsaved draft hero');
+
+    expect(await targetStore.importRepositoryBackup(target, backup ?? '')).toBe(false);
+    expect(targetStore.pages).toHaveLength(2);
+    expect(targetStore.lastError).toContain('in use');
+    expect(await targetStore.importRepositoryBackup(target, '{"format":"other"}')).toBe(false);
+    expect(targetStore.pages).toHaveLength(2);
+  });
+
+  it('rolls back pages created during a failed backup import', async () => {
+    const source = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_rollback_source',
+    });
+    const sourceStore = new EditorStore();
+    await sourceStore.initializeRepository(source);
+    await sourceStore.createRepositoryPage(source, { slug: 'home', title: 'Home' });
+    await sourceStore.publishRepositoryPage(source);
+    await sourceStore.createRepositoryPage(source, { slug: 'about', title: 'About' });
+    const backup = await sourceStore.exportRepositoryBackup(source);
+    expect(backup).not.toBeNull();
+
+    const failing = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_rollback_target',
+    });
+    failing.savePage = async () => {
+      throw new Error('Write failed');
+    };
+    const failingStore = new EditorStore();
+    await failingStore.initializeRepository(failing);
+    expect(await failingStore.importRepositoryBackup(failing, backup ?? '')).toBe(false);
+    expect(failingStore.lastError).toContain('Write failed');
+    expect(await failing.listPages()).toEqual([]);
+    expect(failingStore.pages).toEqual([]);
+  });
 });
