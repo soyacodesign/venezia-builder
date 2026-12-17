@@ -1345,6 +1345,13 @@ describe('core/validators/validatePage', () => {
       page.blocks.push({ id: 'h_features', type: 'features', content: { headingLevel: 2 } });
 
       expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (error) {
+        const issues = (error as PageValidationError).issues;
+        expect(issues).toHaveLength(1);
+        expect(issues[0]?.code).toBe('invalid_heading_level');
+      }
     });
 
     it('rechaza más de un h1', () => {

@@ -193,6 +193,25 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(getByRole('textbox', { name: 'Button URL' }).getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('shows field errors for a nested selected block', () => {
+    const store = new EditorStore();
+    const container = store.addBlock('container');
+    const button = store.addBlock('button', container.id);
+    store.selectBlock(button.id);
+    store.validationIssues = [
+      {
+        code: 'invalid_scheme',
+        path: 'blocks[0].children[0].content.url',
+        message: 'Invalid URL',
+      },
+    ];
+
+    const { getByText, getByRole } = render(PropertiesPanel, { props: { store } });
+
+    expect(getByText('Use a valid https:// URL.')).toBeTruthy();
+    expect(getByRole('textbox', { name: 'URL' }).getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('renders schema-driven fields for FAQ and edits the section title', async () => {
     const store = new EditorStore();
     store.addBlock('faq');

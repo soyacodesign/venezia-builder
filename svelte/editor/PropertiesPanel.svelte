@@ -2,6 +2,7 @@
   import { tick } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { EditorStore } from '../stores/editorStore.svelte';
+  import type { Block } from '../../core/types/block';
   import type {
     SpacingValue,
     CssColor,
@@ -63,16 +64,26 @@
       styleMode = 'base';
     }
   });
-  const blockIndex = $derived(
-    selectedBlock
-      ? store.currentPage.blocks.findIndex((block) => block.id === selectedBlock.id)
-      : -1,
+  function findBlockPath(blocks: Block[], id: string, base = 'blocks'): string | null {
+    const index = blocks.findIndex((block) => block.id === id);
+    if (index >= 0) return `${base}[${index}]`;
+    for (let childIndex = 0; childIndex < blocks.length; childIndex += 1) {
+      const children = blocks[childIndex]?.children;
+      if (!children?.length) continue;
+      const found = findBlockPath(children, id, `${base}[${childIndex}].children`);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  const selectedBlockPath = $derived(
+    selectedBlock ? findBlockPath(store.currentPage.blocks, selectedBlock.id) : null,
   );
   const fieldErrors = $derived.by(() => {
     const errors = new SvelteMap<string, string>();
-    if (blockIndex < 0) return errors;
+    if (!selectedBlockPath) return errors;
 
-    const prefix = `blocks[${blockIndex}].content.`;
+    const prefix = `${selectedBlockPath}.content.`;
     for (const issue of store.validationIssues) {
       if (!issue.path.startsWith(prefix)) continue;
       const fieldPath = issue.path.slice(prefix.length);

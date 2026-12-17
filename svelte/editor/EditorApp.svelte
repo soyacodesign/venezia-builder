@@ -54,7 +54,9 @@
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
   const validationDetails = $derived(
-    store.validationIssues.map((issue) => validationMessage(issue.code)).join(' · '),
+    Array.from(new Set(store.validationIssues.map((issue) => validationMessage(issue.code)))).join(
+      ' · ',
+    ),
   );
 
   // The picker context is intentionally created once from the initial adapter.

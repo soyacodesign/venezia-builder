@@ -219,7 +219,10 @@ test.describe('Venezia Builder E2E', () => {
     await page.getByRole('button', { name: 'Add container', exact: true }).click();
     await page.getByRole('button', { name: /^Publish$/i }).click();
 
-    await expect(page.locator('.status-error')).toContainText(/heading/i);
+    const alert = page.locator('.status-error');
+    await expect(alert).toContainText('1 field(s) need attention before saving');
+    await expect(alert).toContainText(/heading/i);
+    expect((await alert.innerText()).match(/Fix the heading level/g)?.length).toBe(1);
   });
 
   test('opens and closes the floating Structure panel', async ({ page }) => {

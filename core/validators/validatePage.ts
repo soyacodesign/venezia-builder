@@ -1546,7 +1546,7 @@ export function validatePage(input: unknown): ValidatedPage {
         message: 'Page must contain exactly one h1',
       });
     }
-    if (headingSequence.length > 0 && headingSequence[0]!.level !== 1) {
+    if (h1Count > 0 && headingSequence.length > 0 && headingSequence[0]!.level !== 1) {
       issues.push({
         code: 'invalid_heading_level',
         path: headingSequence[0]!.path,
