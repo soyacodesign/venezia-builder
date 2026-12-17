@@ -62,8 +62,15 @@ public contract: read it before shipping a page built with the library.
   version loads it into the editor as dirty changes until you Publish. It is browser-local
   convenience storage, not a multi-user backend; routing, authentication, domains and tenancy
   are not provided.
+- The `Pages` panel can export/import a `venezia-pages-backup` JSON file (format version 1,
+  capped at 2 MB and 200 pages, validated fail-closed). It includes each page's slug, title,
+  description, status, committed content and stored per-page draft. Import adds pages with
+  new ids, fails without changes when a slug already exists or when the repository cannot
+  restore a published page/draft, and rolls back pages created if a write fails. Version
+  history, labels, timestamps, media files and hosting are not part of the backup and remain
+  your responsibility.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
-  backups and retention policies remain your responsibility.
+  media files and retention policies remain your responsibility.
 - The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven
   step-by-step Swiper) and keeps running when arrows/dots are enabled: controls overlay the
   marquee and, once a control is clicked, the carousel switches to manual scroll-snap via
