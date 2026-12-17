@@ -19,6 +19,14 @@ export interface GlobalBackground {
   };
 }
 
+export interface GlobalButtonStyles {
+  color?: TokenOrValue<CssColor>;
+  backgroundColor?: TokenOrValue<CssColor>;
+  borderRadius?: CssLength;
+  paddingY?: CssLength;
+  paddingX?: CssLength;
+}
+
 export interface GlobalSettings {
   colors: Array<{ id: CssIdentifier; name: string; value: CssColor }>;
   fonts: Array<{
@@ -47,4 +55,5 @@ export interface GlobalSettings {
   };
   borderRadius: CssLength;
   background?: GlobalBackground;
+  buttons?: GlobalButtonStyles;
 }

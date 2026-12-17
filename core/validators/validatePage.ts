@@ -136,6 +136,10 @@ const CssLengthSchema = z
     params: { code: 'invalid_length' },
   });
 
+const NonNegativeCssLengthSchema = CssLengthSchema.refine((value) => !value.startsWith('-'), {
+  params: { code: 'invalid_length' },
+});
+
 const CssLengthOrAutoSchema = z
   .string()
   .max(32)
@@ -526,6 +530,16 @@ function buildContentSchema(type: string): z.ZodTypeAny {
   return built;
 }
 
+const GlobalButtonStylesSchema = z
+  .object({
+    color: createTokenOrValueSchema(SafeColorSchema).optional(),
+    backgroundColor: createTokenOrValueSchema(SafeColorSchema).optional(),
+    borderRadius: NonNegativeCssLengthSchema.optional(),
+    paddingY: NonNegativeCssLengthSchema.optional(),
+    paddingX: NonNegativeCssLengthSchema.optional(),
+  })
+  .strict();
+
 const GlobalSettingsSchema = z.object({
   colors: z.array(GlobalColorItemSchema).max(32),
   fonts: z.array(GlobalFontItemSchema).max(16),
@@ -555,6 +569,7 @@ const GlobalSettingsSchema = z.object({
   }),
   borderRadius: CssLengthSchema,
   background: GlobalBackgroundSchema.optional(),
+  buttons: GlobalButtonStylesSchema.optional(),
 });
 
 const JsonLdTextSchema = z
@@ -1257,6 +1272,20 @@ function buildSettings(parsed: ParsedPage['globalSettings']): GlobalSettings {
     settings.background = background;
   }
 
+  if (parsed.buttons !== undefined) {
+    const buttons: NonNullable<GlobalSettings['buttons']> = {};
+    if (parsed.buttons.color !== undefined) buttons.color = parsed.buttons.color;
+    if (parsed.buttons.backgroundColor !== undefined) {
+      buttons.backgroundColor = parsed.buttons.backgroundColor;
+    }
+    if (parsed.buttons.borderRadius !== undefined) {
+      buttons.borderRadius = parsed.buttons.borderRadius;
+    }
+    if (parsed.buttons.paddingY !== undefined) buttons.paddingY = parsed.buttons.paddingY;
+    if (parsed.buttons.paddingX !== undefined) buttons.paddingX = parsed.buttons.paddingX;
+    settings.buttons = buttons;
+  }
+
   return settings;
 }
 
@@ -1358,6 +1387,24 @@ export function validatePage(input: unknown): ValidatedPage {
       settings.background.gradient.to,
       'color',
       'globalSettings.background.gradient.to',
+      settings,
+      issues,
+    );
+  }
+  if (settings.buttons?.color !== undefined) {
+    verifyTokenReferentialIntegrity(
+      settings.buttons.color,
+      'color',
+      'globalSettings.buttons.color',
+      settings,
+      issues,
+    );
+  }
+  if (settings.buttons?.backgroundColor !== undefined) {
+    verifyTokenReferentialIntegrity(
+      settings.buttons.backgroundColor,
+      'color',
+      'globalSettings.buttons.backgroundColor',
       settings,
       issues,
     );

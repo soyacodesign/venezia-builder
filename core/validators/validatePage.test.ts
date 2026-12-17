@@ -1875,4 +1875,52 @@ describe('core/validators/validatePage', () => {
       ).toBe(true);
     }
   });
+
+  it('acepta y valida botones globales con tokens y longitudes no negativas', () => {
+    const buttons = {
+      color: { source: 'global' as const, tokenId: 'primary' },
+      backgroundColor: { source: 'custom' as const, value: '#112233' },
+      borderRadius: '8px',
+      paddingY: '0.5rem',
+      paddingX: '1rem',
+    };
+    const page = createDefaultPage({ ...validSettings, buttons });
+    const validated = validatePage(page);
+    expect(validated.globalSettings.buttons).toEqual(buttons);
+
+    const invalidCases: Array<[Record<string, unknown>, string, string]> = [
+      [
+        { color: { source: 'global', tokenId: 'missing' } },
+        'unknown_global_token',
+        'globalSettings.buttons.color',
+      ],
+      [
+        { backgroundColor: { source: 'global', tokenId: 'missing' } },
+        'unknown_global_token',
+        'globalSettings.buttons.backgroundColor',
+      ],
+      [
+        { color: { source: 'custom', value: 'red' } },
+        'invalid_color',
+        'globalSettings.buttons.color.value',
+      ],
+      [{ borderRadius: '-4px' }, 'invalid_length', 'globalSettings.buttons.borderRadius'],
+      [{ paddingY: '-1rem' }, 'invalid_length', 'globalSettings.buttons.paddingY'],
+      [{ paddingX: 'calc(1rem + 1px)' }, 'invalid_length', 'globalSettings.buttons.paddingX'],
+      [{ extra: '1rem' }, 'unknown_property', 'globalSettings.buttons'],
+    ];
+    for (const [invalidButtons, code, path] of invalidCases) {
+      const invalid = createDefaultPage({
+        ...validSettings,
+        buttons: invalidButtons as NonNullable<GlobalSettings['buttons']>,
+      });
+      expect(() => validatePage(invalid)).toThrow(PageValidationError);
+      try {
+        validatePage(invalid);
+      } catch (error) {
+        const err = error as PageValidationError;
+        expect(err.issues.some((issue) => issue.code === code && issue.path === path)).toBe(true);
+      }
+    }
+  });
 });
