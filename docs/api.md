@@ -170,7 +170,10 @@ Svelte 5 runes-powered store:
   loads the page (resuming its draft if present);
   `createRepositoryPage(repository, { slug, title?, description? })` creates
   a page (preserving unsaved edits when creating the first page) and makes it
-  current; `updateRepositoryPageMetadata(repository, id, { slug, title, description })`
+  current; `duplicateRepositoryPage(repository, sourceId, { slug, title?, description? })`
+  clones a page's content/SEO (saving dirty source edits as draft first) into a
+  new page with a new id/slug and opens the copy;
+  `updateRepositoryPageMetadata(repository, id, { slug, title, description })`
   updates an existing page's slug/title/description (syncing `seo.title`/`seo.description`
   and validating unique slugs); `saveRepositoryPage(repository)` saves the current
   page as a per-page draft when `saveDraft` exists (otherwise falls back to
@@ -335,8 +338,8 @@ existing index (even `[]`) prevents re-migration.
 
 `EditorApp` integrates the repository through an optional `repository` prop
 (plus optional `pageId`): it shows a `Pages` panel to list, create, edit
-metadata (slug/title/description inline), open and delete pages (two-step
-delete), initializes the store from the repository, autosaves via `saveDraft()`
+metadata (slug/title/description inline), duplicate (new id/slug with copied
+content), open and delete pages (two-step delete), initializes the store from the repository, autosaves via `saveDraft()`
 when available (otherwise `savePage()`) and publishes via `publishPage()` when
 available (the page index then records `status: 'published'`, records a per-page
 version and discards the draft). Opening/reloading a page resumes its draft if

@@ -32,6 +32,12 @@
   let editDescription = $state('');
   let editError = $state<string | null>(null);
   let savingEdit = $state(false);
+  let duplicatingFromId = $state<string | null>(null);
+  let duplicateSlug = $state('');
+  let duplicateTitle = $state('');
+  let duplicateDescription = $state('');
+  let duplicateError = $state<string | null>(null);
+  let duplicating = $state(false);
 
   $effect(() => {
     if (!open) return;
@@ -39,6 +45,8 @@
     pendingDeleteId = null;
     editingId = null;
     editError = null;
+    duplicatingFromId = null;
+    duplicateError = null;
     error = null;
   });
 
@@ -57,6 +65,8 @@
     pendingDeleteId = null;
     editingId = null;
     editError = null;
+    duplicatingFromId = null;
+    duplicateError = null;
     error = null;
     onclose();
   }
@@ -66,7 +76,9 @@
   }
 
   function startEdit(page: { id: string; slug: string; title: string; description: string }): void {
-    if (creating || openingId || deletingId || savingEdit) return;
+    if (creating || openingId || deletingId || savingEdit || duplicating || duplicatingFromId) {
+      return;
+    }
     editingId = page.id;
     editSlug = page.slug;
     editTitle = page.title;
@@ -79,6 +91,58 @@
   function cancelEdit(): void {
     editingId = null;
     editError = null;
+  }
+
+  function startDuplicate(page: {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+  }): void {
+    if (creating || openingId || deletingId || savingEdit || duplicating || editingId) return;
+    duplicatingFromId = page.id;
+    duplicateSlug = `${page.slug}-${t('pages.duplicateSlugSuffix')}`.slice(0, MAX_PAGE_SLUG_LENGTH);
+    duplicateTitle = `${pageLabel(page)} (${t('pages.copySuffix')})`.slice(
+      0,
+      MAX_PAGE_TITLE_LENGTH,
+    );
+    duplicateDescription = page.description.slice(0, MAX_PAGE_DESCRIPTION_LENGTH);
+    duplicateError = null;
+    pendingDeleteId = null;
+    error = null;
+  }
+
+  function cancelDuplicate(): void {
+    duplicatingFromId = null;
+    duplicateError = null;
+  }
+
+  async function saveDuplicate(event: SubmitEvent, id: string): Promise<void> {
+    event.preventDefault();
+    if (duplicating) return;
+    duplicateError = null;
+    error = null;
+    const normalized = normalizePageSlug(duplicateSlug);
+    if (!normalized) {
+      duplicateError = t('pages.errorSlug');
+      return;
+    }
+    duplicating = true;
+    try {
+      const ok = await store.duplicateRepositoryPage(repository, id, {
+        slug: normalized,
+        title: duplicateTitle.trim(),
+        description: duplicateDescription.trim(),
+      });
+      if (!ok) {
+        duplicateError = t('pages.errorDuplicate');
+        return;
+      }
+      duplicatingFromId = null;
+      closePanel();
+    } finally {
+      duplicating = false;
+    }
   }
 
   async function saveEdit(event: SubmitEvent, id: string): Promise<void> {
@@ -109,7 +173,17 @@
   }
 
   async function openPage(id: string): Promise<void> {
-    if (openingId || deletingId || creating || savingEdit || editingId) return;
+    if (
+      openingId ||
+      deletingId ||
+      creating ||
+      savingEdit ||
+      duplicating ||
+      editingId ||
+      duplicatingFromId
+    ) {
+      return;
+    }
     error = null;
     openingId = id;
     const ok = await store.openRepositoryPage(repository, id);
@@ -122,7 +196,17 @@
   }
 
   async function deletePage(id: string): Promise<void> {
-    if (openingId || deletingId || creating || savingEdit || editingId) return;
+    if (
+      openingId ||
+      deletingId ||
+      creating ||
+      savingEdit ||
+      duplicating ||
+      editingId ||
+      duplicatingFromId
+    ) {
+      return;
+    }
     if (pendingDeleteId !== id) {
       pendingDeleteId = id;
       return;
@@ -139,7 +223,17 @@
 
   async function createPage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (creating || openingId || deletingId || savingEdit || editingId) return;
+    if (
+      creating ||
+      openingId ||
+      deletingId ||
+      savingEdit ||
+      duplicating ||
+      editingId ||
+      duplicatingFromId
+    ) {
+      return;
+    }
     error = null;
     const normalized = normalizePageSlug(slug);
     if (!normalized) {
@@ -217,7 +311,9 @@
                 openingId !== null ||
                 deletingId !== null ||
                 savingEdit ||
-                editingId !== null}
+                duplicating ||
+                editingId !== null ||
+                duplicatingFromId !== null}
               <li class="pages-item" class:is-current={isCurrent}>
                 <div class="pages-item-main">
                   <p class="pages-item-title">{label}</p>
@@ -288,6 +384,63 @@
                       </button>
                     </div>
                   </form>
+                {:else if duplicatingFromId === page.id}
+                  <form class="pages-edit" onsubmit={(event) => saveDuplicate(event, page.id)}>
+                    <p class="pages-edit-heading">{t('pages.duplicateTitle')}</p>
+                    <div class="pages-field">
+                      <label for={`${uid}-dup-slug-${index}`}>{t('pages.slugLabel')}</label>
+                      <input
+                        id={`${uid}-dup-slug-${index}`}
+                        type="text"
+                        required
+                        maxlength={MAX_PAGE_SLUG_LENGTH}
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder={t('pages.slugPlaceholder')}
+                        bind:value={duplicateSlug}
+                        disabled={duplicating}
+                      />
+                    </div>
+                    <div class="pages-field">
+                      <label for={`${uid}-dup-title-${index}`}>{t('pages.titleLabel')}</label>
+                      <input
+                        id={`${uid}-dup-title-${index}`}
+                        type="text"
+                        maxlength={MAX_PAGE_TITLE_LENGTH}
+                        placeholder={t('pages.titlePlaceholder')}
+                        bind:value={duplicateTitle}
+                        disabled={duplicating}
+                      />
+                    </div>
+                    <div class="pages-field">
+                      <label for={`${uid}-dup-description-${index}`}>
+                        {t('pages.descriptionLabel')}
+                      </label>
+                      <textarea
+                        id={`${uid}-dup-description-${index}`}
+                        rows="2"
+                        maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
+                        placeholder={t('pages.descriptionPlaceholder')}
+                        bind:value={duplicateDescription}
+                        disabled={duplicating}></textarea>
+                    </div>
+                    {#if duplicateError}
+                      <p class="pages-error" role="alert">{duplicateError}</p>
+                    {/if}
+                    <div class="pages-item-actions">
+                      <button type="submit" class="pages-primary" disabled={duplicating}>
+                        {duplicating ? t('pages.duplicating') : t('pages.duplicateSave')}
+                      </button>
+                      <button
+                        type="button"
+                        class="pages-secondary"
+                        disabled={duplicating}
+                        onclick={cancelDuplicate}
+                      >
+                        {t('pages.cancel')}
+                      </button>
+                    </div>
+                  </form>
                 {:else}
                   <div class="pages-item-actions">
                     {#if isCurrent}
@@ -311,6 +464,15 @@
                       onclick={() => startEdit(page)}
                     >
                       {t('pages.editShort')}
+                    </button>
+                    <button
+                      type="button"
+                      class="pages-secondary"
+                      aria-label={t('pages.duplicate', { title: label, slug: page.slug })}
+                      disabled={locked}
+                      onclick={() => startDuplicate(page)}
+                    >
+                      {t('pages.duplicateShort')}
                     </button>
                     <button
                       type="button"
@@ -348,7 +510,7 @@
               spellcheck="false"
               placeholder={t('pages.slugPlaceholder')}
               bind:value={slug}
-              disabled={creating || editingId !== null}
+              disabled={creating || editingId !== null || duplicatingFromId !== null}
             />
           </div>
           <div class="pages-field">
@@ -359,7 +521,7 @@
               maxlength={MAX_PAGE_TITLE_LENGTH}
               placeholder={t('pages.titlePlaceholder')}
               bind:value={title}
-              disabled={creating || editingId !== null}
+              disabled={creating || editingId !== null || duplicatingFromId !== null}
             />
           </div>
           <div class="pages-field">
@@ -370,9 +532,13 @@
               maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
               placeholder={t('pages.descriptionPlaceholder')}
               bind:value={description}
-              disabled={creating || editingId !== null}></textarea>
+              disabled={creating || editingId !== null || duplicatingFromId !== null}></textarea>
           </div>
-          <button type="submit" class="pages-primary" disabled={creating || editingId !== null}>
+          <button
+            type="submit"
+            class="pages-primary"
+            disabled={creating || editingId !== null || duplicatingFromId !== null}
+          >
             {creating ? t('pages.creating') : t('pages.create')}
           </button>
         </form>
@@ -582,6 +748,13 @@
     width: 100%;
     padding-top: 0.5rem;
     border-top: 1px solid #e2e8f0;
+  }
+
+  .pages-edit-heading {
+    margin: 0;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   .pages-edit .pages-item-actions {

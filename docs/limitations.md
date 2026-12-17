@@ -57,7 +57,7 @@ public contract: read it before shipping a page built with the library.
   Publishing creates a version and discards the draft, and deleting a page removes its draft.
   It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
   once without deleting the legacy key. With a `PageRepository`, `EditorApp` exposes the
-  `Pages` panel (list/create/edit metadata/open/delete pages) and a per-page `History` panel
+  `Pages` panel (list/create/edit metadata/duplicate/open/delete pages) and a per-page `History` panel
   (draft card with Open/Discard draft, compare, restore, rename and delete versions for the active page); restoring a
   version loads it into the editor as dirty changes until you Publish. It is browser-local
   convenience storage, not a multi-user backend; routing, authentication, domains and tenancy

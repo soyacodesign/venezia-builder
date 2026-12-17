@@ -1029,6 +1029,64 @@ describe('svelte/stores/editorStore', () => {
     expect((await repository.loadDraft(aboutId))?.blocks).toHaveLength(1);
   });
 
+  it('duplicates a repository page with a unique slug and opens the copy', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_duplicate_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, {
+      slug: 'home',
+      title: 'Home',
+      description: 'Original',
+    });
+    const homeId = store.currentPageId!;
+    const hero = store.addBlock('hero');
+    store.updateBlockContent(hero.id, { title: 'Source hero' });
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+
+    expect(
+      await store.duplicateRepositoryPage(repository, homeId, {
+        slug: '  Home-Copy ',
+        title: 'Home copy',
+        description: 'Copied page',
+      }),
+    ).toBe(true);
+    const copyId = store.currentPageId!;
+    expect(copyId).not.toBe(homeId);
+    expect(store.pageSettings).toMatchObject({
+      id: copyId,
+      slug: 'home-copy',
+      title: 'Home copy',
+      description: 'Copied page',
+      status: 'draft',
+    });
+    expect(store.pages).toHaveLength(2);
+    expect(store.currentPage.blocks[0]?.content['title']).toBe('Source hero');
+    expect(store.currentPage.seo.title).toBe('Home copy');
+    const copyDocument = await repository.loadPage(copyId);
+    expect(copyDocument?.page.blocks[0]?.content['title']).toBe('Source hero');
+    expect(await repository.listVersions(copyId)).toEqual([]);
+    expect(await repository.listVersions(homeId)).toHaveLength(1);
+
+    expect(
+      await store.duplicateRepositoryPage(repository, homeId, {
+        slug: 'home-copy',
+        title: 'Conflict',
+        description: '',
+      }),
+    ).toBe(false);
+    expect(store.currentPageId).toBe(copyId);
+    expect(
+      await store.duplicateRepositoryPage(repository, homeId, {
+        slug: 'Bad Slug',
+        title: 'Bad',
+        description: '',
+      }),
+    ).toBe(false);
+  });
+
   it('discards a repository page draft and restores the published content', async () => {
     const repository = new LocalPageRepository({
       storage: new MockPageStorage(),

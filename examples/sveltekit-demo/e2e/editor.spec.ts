@@ -1615,4 +1615,62 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
   });
+
+  test('duplicates a page from the pages panel', async ({ page }) => {
+    await page.goto('/pages');
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+    await dialog.getByLabel('Slug', { exact: true }).fill('home');
+    await dialog.getByLabel('Title', { exact: true }).fill('Home');
+    await dialog.getByLabel('Description', { exact: true }).fill('Original description');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect(page.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
+
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const homeItem = dialog.locator('.pages-item', { hasText: '/home' });
+    await homeItem.getByRole('button', { name: /Duplicate page/ }).click();
+    await expect(homeItem.getByText('Duplicate page', { exact: true })).toBeVisible();
+    await expect(homeItem.getByLabel('Slug', { exact: true })).toHaveValue('home-copy');
+    await expect(homeItem.getByLabel('Title', { exact: true })).toHaveValue('Home (copy)');
+    await expect(homeItem.getByLabel('Description', { exact: true })).toHaveValue(
+      'Original description',
+    );
+    await homeItem.getByLabel('Slug', { exact: true }).fill('home-copia');
+    await homeItem.getByLabel('Title', { exact: true }).fill('Home copia');
+    await homeItem.getByRole('button', { name: 'Create copy', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const copyItem = dialog.locator('.pages-item', { hasText: '/home-copia' });
+    await expect(copyItem.locator('.pages-item-title')).toHaveText('Home copia');
+    await expect(copyItem.getByText('Current page')).toBeVisible();
+    const originalItem = dialog.locator('.pages-item', { hasText: /^Home\s*$/ });
+    await expect(originalItem).toHaveCount(0);
+
+    const homeAgain = dialog.locator('.pages-item', {
+      has: page.locator('.pages-item-slug', { hasText: /^\/home$/ }),
+    });
+    await homeAgain.getByRole('button', { name: /Duplicate page/ }).click();
+    await homeAgain.getByLabel('Slug', { exact: true }).fill('home-copia');
+    await homeAgain.getByRole('button', { name: 'Create copy', exact: true }).click();
+    await expect(homeAgain.getByRole('alert')).toContainText('Could not duplicate the page');
+    await homeAgain.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toBeVisible();
+    await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home-copia$/ })).toBeVisible();
+  });
 });

@@ -78,6 +78,14 @@ export type MessageKey =
   | 'pages.openShort'
   | 'pages.edit'
   | 'pages.editShort'
+  | 'pages.duplicate'
+  | 'pages.duplicateShort'
+  | 'pages.duplicateTitle'
+  | 'pages.duplicateSlugSuffix'
+  | 'pages.copySuffix'
+  | 'pages.duplicateSave'
+  | 'pages.duplicating'
+  | 'pages.errorDuplicate'
   | 'pages.save'
   | 'pages.saving'
   | 'pages.cancel'
@@ -480,6 +488,14 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.openShort': 'Open',
     'pages.edit': 'Edit page {title} (/{slug})',
     'pages.editShort': 'Edit',
+    'pages.duplicate': 'Duplicate page {title} (/{slug})',
+    'pages.duplicateShort': 'Duplicate',
+    'pages.duplicateTitle': 'Duplicate page',
+    'pages.duplicateSlugSuffix': 'copy',
+    'pages.copySuffix': 'copy',
+    'pages.duplicateSave': 'Create copy',
+    'pages.duplicating': 'Duplicating...',
+    'pages.errorDuplicate': 'Could not duplicate the page.',
     'pages.save': 'Save',
     'pages.saving': 'Saving...',
     'pages.cancel': 'Cancel',
@@ -891,6 +907,14 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.openShort': 'Abrir',
     'pages.edit': 'Editar página {title} (/{slug})',
     'pages.editShort': 'Editar',
+    'pages.duplicate': 'Duplicar página {title} (/{slug})',
+    'pages.duplicateShort': 'Duplicar',
+    'pages.duplicateTitle': 'Duplicar página',
+    'pages.duplicateSlugSuffix': 'copia',
+    'pages.copySuffix': 'copia',
+    'pages.duplicateSave': 'Crear copia',
+    'pages.duplicating': 'Duplicando...',
+    'pages.errorDuplicate': 'No se pudo duplicar la página.',
     'pages.save': 'Guardar',
     'pages.saving': 'Guardando...',
     'pages.cancel': 'Cancelar',

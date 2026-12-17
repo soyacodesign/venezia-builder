@@ -1213,6 +1213,68 @@ export class EditorStore {
     }
   }
 
+  async duplicateRepositoryPage(
+    repository: PageRepository,
+    sourceId: string,
+    input: { slug: string; title?: string; description?: string },
+  ): Promise<boolean> {
+    if (this.currentPageId === sourceId && this.isDirty) {
+      const saved = await this.saveRepositoryPage(repository);
+      if (!saved) return false;
+    }
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      let base: ValidatedPage;
+      if (this.currentPageId === sourceId) {
+        base = this.prepareValidatedPage();
+      } else {
+        const document = await this.resolveRepositoryDocument(repository, sourceId);
+        if (!document) {
+          this.lastError = 'Page not found';
+          return false;
+        }
+        base = validatePage(document.page);
+      }
+      const title = input.title?.trim();
+      const description = input.description?.trim();
+      const page = validatePage({
+        ...base,
+        seo: {
+          ...base.seo,
+          ...(title ? { title } : {}),
+          ...(description ? { description } : {}),
+        },
+      });
+      const suffix =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now()}`;
+      const id = `page-${suffix}`;
+      const settings = await repository.savePage(id, {
+        slug: input.slug,
+        ...(title ? { title } : {}),
+        ...(description ? { description } : {}),
+        page,
+      });
+      this.currentPage = page;
+      this.currentPageId = settings.id;
+      this.pageSettings = settings;
+      this.selectedBlockId = null;
+      this.history = [];
+      this.historyIndex = -1;
+      this.isDirty = false;
+      this.recordSnapshot();
+      this.upsertPageSummary(settings, flattenBlocks(page.blocks).length);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page duplicate error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
   async updateRepositoryPageMetadata(
     repository: PageRepository,
     id: string,
