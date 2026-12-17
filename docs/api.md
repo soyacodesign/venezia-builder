@@ -13,6 +13,23 @@
 
 Validates unknown input against the strict schema. Returns a branded `ValidatedPage` or throws `PageValidationError` with machine-readable issues. Block content and repeater items reject unknown fields (`unknown_property`).
 
+### Safe custom CSS (`Block.customCss?: string`)
+
+Each block accepts optional CSS **declarations only** (no selectors, braces, at-rules,
+`url()`, functions, quotes, escapes or `!important`). Allowed properties are a visual
+subset: colors (`hex`/`rgb`/`hsl`/`var(--sb-c-*)`), `font-size`, `font-weight`,
+`font-style`, `line-height`, `letter-spacing`, `word-spacing`, `text-align`,
+`text-transform`, `text-decoration-*`, `opacity`, `border-radius`, `border-*`,
+`outline-*`, padding/margin sides, `gap`/`row-gap`/`column-gap`, `width`/`height`,
+`min-*`/`max-*`. Limits: 2,000 characters and 24 declarations per block (120 per
+value). `validatePage()` canonicalizes valid declarations, rejects invalid ones with
+`invalid_custom_css` and unknown color tokens with `unknown_global_token`.
+`compileBlockCss()` re-validates defensively and appends the declarations inside
+`.sb-<id> { … }` after the block styles/responsive/hover rules (invalid input is
+omitted, so the live preview never emits unsafe CSS). Published CSS still has 0 KB JS;
+these declarations count toward the page CSS budget and color tokens they reference
+are preserved by token pruning.
+
 ### `createDefaultPage(settings: GlobalSettings): SavedPage`
 
 Creates a clean default page with `schemaVersion: 1` and an empty block list.
@@ -91,6 +108,11 @@ It exposes:
   `GlobalCssOptions`, `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`,
   `PageWriteInput`, `PageRepository`, `VersionedPageRepository`,
   `PageRepositoryErrorCode`.
+
+The editor's `PropertiesPanel` exposes `Custom CSS` in the **Advanced** tab: it edits
+`Block.customCss` through `updateBlockCustomCss(id, value)` (empty clears it), shows the
+allowed-declarations hint and displays the localized `invalid_custom_css` error after a
+failed validation.
 
 `compileGlobalCss(settings, options?)` emits the `:root` variables. Without
 `options` it keeps every color/font token (backwards compatible). When

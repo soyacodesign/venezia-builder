@@ -47,6 +47,19 @@ public contract: read it before shipping a page built with the library.
   browser profile.
 - Page JSON imports are capped at 512 KB before parsing. Larger files are rejected in the
   editor before they are read.
+- **Custom CSS** (`Block.customCss`) is intentionally not free-form: only the validated
+  declaration allowlist (colors/tokens, visual typography, spacing, borders, radius,
+  opacity, widths/heights and enums) is accepted; selectors, at-rules, `url()`, CSS
+  functions, quotes, escapes and `!important` are rejected fail-closed
+  (`invalid_custom_css`), with limits of 2,000 characters and 24 declarations per block.
+  It is scoped to `.sb-<id>`, counts toward page CSS size and is not a substitute for
+  site-wide themes or arbitrary selectors.
+- **Elementor-style site settings scope:** global button typography exists today and
+  richer global button colors/background/radius/padding are planned as a later phase.
+  Global image sizes/quality/format conversion belong to the consumer `MediaAdapter`
+  (not the core), site identity (logo, favicon, site name) belongs to the consumer's
+  layout/head, global form-field styling is deferred until `lead_form` grows validation
+  states, and WooCommerce/ecommerce is out of scope for the MIT core.
 - `LocalStorageAdapter` does not silently discard the oldest version when the browser quota is
   exhausted. It rolls back the failed write, throws `StorageQuotaError` and surfaces the alert
   in the editor; free space or delete old versions before retrying.
