@@ -13,6 +13,7 @@
     TransitionProps,
   } from '../../core/types/styles';
   import { getBlockSchema } from '../../core/blocks/registry';
+  import { getBlockEditor } from '../blocks/registry';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
   import { validationMessage } from '../i18n/validation';
@@ -46,6 +47,7 @@
 
   const selectedBlock = $derived(store.selectedBlock);
   const blockSchema = $derived(selectedBlock ? getBlockSchema(selectedBlock.type) : undefined);
+  const customEditor = $derived(selectedBlock ? getBlockEditor(selectedBlock.type) : undefined);
   const selectedBlockLabel = $derived(
     selectedBlock
       ? translateBlockLabel(getBlockSchema(selectedBlock.type)?.label ?? selectedBlock.type)
@@ -241,6 +243,13 @@
             />
           {:else if selectedBlock.type === 'heading'}
             <HeadingEditor
+              content={selectedBlock.content}
+              onchange={updateContent}
+              errors={fieldErrors}
+            />
+          {:else if customEditor}
+            {@const CustomEditor = customEditor}
+            <CustomEditor
               content={selectedBlock.content}
               onchange={updateContent}
               errors={fieldErrors}

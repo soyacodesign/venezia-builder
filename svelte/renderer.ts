@@ -3,7 +3,14 @@
 // editor application code.
 export { renderPublishedPage, type RenderResult } from './publish/renderPage';
 export { blockCssByType, getBlockCss, getPageBlockCss } from './publish/blockCss';
-export { blockRenderers, getBlockRenderer } from './blocks/registry';
+export {
+  blockRenderers,
+  getBlockRenderer,
+  registerBlockPack,
+  type BlockExtension,
+  type BlockRendererProps,
+  type BlockEditorProps,
+} from './blocks/registry';
 export { default as HeroRenderer } from './blocks/hero/HeroRenderer.svelte';
 export { default as FeaturesRenderer } from './blocks/features/FeaturesRenderer.svelte';
 export { default as FaqRenderer } from './blocks/faq/FaqRenderer.svelte';
@@ -40,8 +47,16 @@ export { default as VideoRenderer } from './blocks/video/VideoRenderer.svelte';
 export { default as AudioRenderer } from './blocks/audio/AudioRenderer.svelte';
 export { default as MapRenderer } from './blocks/map/MapRenderer.svelte';
 export { blockTemplates, getBlockTemplate, type BlockTemplate } from './templates/registry';
-export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
-export { validatePage } from '../core/validators/validatePage';
+export {
+  blockRegistry,
+  getBlockSchema,
+  registerBlockSchemas,
+  createBlockSchemaLookup,
+  BlockRegistryError,
+  type BlockRegistryErrorCode,
+  type BlockSchemaLookup,
+} from '../core/blocks/registry';
+export { validatePage, type ValidatePageOptions } from '../core/validators/validatePage';
 export { extractSeo } from '../core/seo/extractSeo';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';

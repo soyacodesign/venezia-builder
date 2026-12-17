@@ -1,11 +1,53 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { tick } from 'svelte';
 import { render, fireEvent, within } from '@testing-library/svelte';
 import PropertiesPanel from './PropertiesPanel.svelte';
 import { EditorStore } from '../stores/editorStore.svelte';
+import { registerBlockPack } from '../blocks/registry';
+import HeroRenderer from '../blocks/hero/HeroRenderer.svelte';
+import type { BlockSchema } from '../../core/types/schema';
+
+const panelDisposers: Array<() => void> = [];
+
+afterEach(() => {
+  while (panelDisposers.length > 0) {
+    panelDisposers.pop()?.();
+  }
+});
 
 describe('svelte/editor/PropertiesPanel', () => {
+  it('renders the generic schema editor for registered pack blocks without a custom editor', async () => {
+    const schema: BlockSchema = {
+      type: 'promo_panel_test',
+      label: 'Promo Panel Test',
+      icon: 'megaphone',
+      category: 'content',
+      properties: [{ name: 'title', label: 'Title', type: 'text', defaultValue: 'Promo title' }],
+      defaults: { title: 'Promo title' },
+    };
+    panelDisposers.push(
+      registerBlockPack([
+        {
+          schema,
+          renderer: HeroRenderer as unknown as Parameters<
+            typeof registerBlockPack
+          >[0][number]['renderer'],
+        },
+      ]),
+    );
+    const store = new EditorStore();
+    const block = store.addBlock('promo_panel_test');
+    store.selectBlock(block.id);
+    const { getByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+
+    expect(getByRole('heading', { name: 'Edit Promo Panel Test' })).toBeTruthy();
+    const title = getByLabelText('Title') as HTMLInputElement;
+    expect(title.value).toBe('Promo title');
+    await fireEvent.input(title, { target: { value: 'Updated promo' } });
+    expect(store.selectedBlock?.content['title']).toBe('Updated promo');
+  });
+
   it('renders empty message when no block is selected', () => {
     const store = new EditorStore();
     const { getByText } = render(PropertiesPanel, { props: { store } });

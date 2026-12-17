@@ -43,6 +43,7 @@ import videoCss from '../blocks/video/video.styles.css?raw';
 import audioCss from '../blocks/audio/audio.styles.css?raw';
 import mapCss from '../blocks/map/map.styles.css?raw';
 import typographyCss from '../blocks/typography.styles.css?raw';
+import { getRegisteredBlockCss } from '../blocks/cssRegistry';
 
 export const blockCssByType: Record<BlockType, string> = {
   hero: heroCss,
@@ -94,7 +95,7 @@ export function getBlockCss(types: Iterable<string>): string {
     if (seen.has(type)) continue;
     seen.add(type);
 
-    const css = blockCssByType[type as BlockType];
+    const css = blockCssByType[type as BlockType] ?? getRegisteredBlockCss(type);
     if (css && css.trim()) parts.push(css.trim());
   }
 

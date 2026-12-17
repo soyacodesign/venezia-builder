@@ -138,3 +138,32 @@ export function filterCatalogBlocks(query: string): BlockSchema[] {
   if (needle.length === 0) return allBlocks;
   return allBlocks.filter((block) => catalogSearchText(block).includes(needle));
 }
+
+const GROUP_BY_CATEGORY: Record<BlockSchema['category'], string> = {
+  layout: 'layout',
+  content: 'content',
+  media: 'media',
+  form: 'form',
+};
+
+/** Adds a registered pack block to the palette catalog. Returns a disposer. */
+export function registerCatalogBlock(block: BlockSchema): () => void {
+  if (blockByType.has(block.type)) return () => {};
+  blockByType.set(block.type, block);
+  allBlocks.push(block);
+  const groupId = GROUP_BY_CATEGORY[block.category];
+  const group = PALETTE_GROUPS.find((entry) => entry.id === groupId);
+  if (group && !group.types.includes(block.type)) {
+    group.types.push(block.type);
+  }
+  return () => {
+    if (blockByType.get(block.type) !== block) return;
+    blockByType.delete(block.type);
+    const blockIndex = allBlocks.indexOf(block);
+    if (blockIndex >= 0) allBlocks.splice(blockIndex, 1);
+    if (group) {
+      const typeIndex = group.types.indexOf(block.type);
+      if (typeIndex >= 0) group.types.splice(typeIndex, 1);
+    }
+  };
+}

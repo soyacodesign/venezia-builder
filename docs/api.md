@@ -9,9 +9,32 @@
 
 ## Public API (`venezia-builder`)
 
-### `validatePage(input: unknown): ValidatedPage`
+### `validatePage(input: unknown, options?: ValidatePageOptions): ValidatedPage`
 
 Validates unknown input against the strict schema. Returns a branded `ValidatedPage` or throws `PageValidationError` with machine-readable issues. Block content and repeater items reject unknown fields (`unknown_property`).
+
+Optional `options.blocks` accepts extra `BlockSchema[]` for that call only
+(built-ins plus extras, without globally registered pack schemas). Without it,
+built-ins plus schemas registered with `registerBlockPack()`/`registerBlockSchemas()`
+are accepted. Missing types still fail with `unknown_block_type`.
+
+### Extensible block registry
+
+- `registerBlockSchemas(schemas: readonly BlockSchema[]): () => void` (core) —
+  registers additional schemas globally, atomically; rejects collisions with
+  built-ins/registered types via `BlockRegistryError` (`invalid_block_schema`,
+  `block_type_exists`). Returns a disposer.
+- `createBlockSchemaLookup(extraSchemas?: readonly BlockSchema[])` — isolated
+  lookup helper (built-ins + extras).
+- `registerBlockPack(extensions: readonly BlockExtension[]): () => void`
+  (Svelte entries) — registers `{ schema, renderer, css?, editor? }` atomically,
+  including the palette catalog, extension CSS and optional custom editor.
+  Throws `BlockRegistryError` (`invalid_block_extension` for malformed
+  renderer/editor) on failure and returns a disposer.
+- `getBlockEditor(type)` — returns a registered custom editor component, if any.
+- Extension `css` is included by `getBlockCss`/`getPageBlockCss`; pack code and
+  CSS are trusted application code (not validated like `Block.customCss`). See
+  `docs/custom-blocks.md`.
 
 ### Safe custom CSS (`Block.customCss?: string`)
 
@@ -107,9 +130,11 @@ const page = validatePage(input);
 
 It exposes:
 
-- `validatePage`, `PageValidationError`
+- `validatePage`, `PageValidationError`, `ValidatePageOptions`
 - `createDefaultPage`, `createDefaultSettings`
-- `blockRegistry`, `getBlockSchema`, `BLOCK_TYPES`
+- `blockRegistry`, `getBlockSchema`, `createBlockSchemaLookup`,
+  `registerBlockSchemas`, `BlockRegistryError`, `BlockRegistryErrorCode`,
+  `BlockSchemaLookup`, `BLOCK_TYPES`
 - `extractSeo`
 - `diffPageVersions`, `valuesEqual`, and diff types (`PageDiff`, `PageBlockDiff`,
   `PageBlockChangeKind`, `PageDiffArea`)

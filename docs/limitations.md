@@ -47,6 +47,14 @@ public contract: read it before shipping a page built with the library.
   browser profile.
 - Page JSON imports are capped at 512 KB before parsing. Larger files are rejected in the
   editor before they are read.
+- **Block packs (extension registry):** `registerBlockPack()`/`validatePage(..., { blocks })`
+  accept blocks from trusted application/pack code. Schema validation, strict
+  content validation, safe URLs, heading rules and `Block.customCss` validation
+  still apply, but the extension renderer, custom editor and CSS string are not
+  sandboxed or passed through the `customCss` parser. Packs own their 0 KB JS
+  guarantee, accessibility, styling and CSS budget; built-in output gates only
+  audit the built-in fixture. Custom palette labels/property labels fall back to
+  the schema source strings until translated.
 - **Custom CSS** (`Block.customCss`) is intentionally not free-form: only the validated
   declaration allowlist (colors/tokens, visual typography, spacing, borders, radius,
   opacity, widths/heights and enums) is accepted; selectors, at-rules, `url()`, CSS

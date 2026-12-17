@@ -3,12 +3,21 @@
 export {
   validatePage,
   PageValidationError,
+  type ValidatePageOptions,
   type ValidationIssue,
   type ValidationCode,
 } from './validators/validatePage.js';
 export { createDefaultPage } from './page/defaultPage.js';
 export { createDefaultSettings } from './page/defaultSettings.js';
-export { blockRegistry, getBlockSchema } from './blocks/registry.js';
+export {
+  blockRegistry,
+  getBlockSchema,
+  createBlockSchemaLookup,
+  registerBlockSchemas,
+  BlockRegistryError,
+  type BlockRegistryErrorCode,
+  type BlockSchemaLookup,
+} from './blocks/registry.js';
 export { extractSeo } from './seo/extractSeo.js';
 export {
   diffPageVersions,

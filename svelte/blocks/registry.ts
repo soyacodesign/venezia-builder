@@ -1,4 +1,12 @@
 import type { Component } from 'svelte';
+import type { Block } from '../../core/types/block';
+import type { BlockSchema } from '../../core/types/schema';
+import type { AdvancedProps, StyleProps } from '../../core/types/styles';
+import { BlockRegistryError, registerBlockSchemas } from '../../core/blocks/registry';
+
+export { BlockRegistryError } from '../../core/blocks/registry';
+import { registerCatalogBlock } from '../editor/widgetCatalog';
+import { registerBlockCss } from './cssRegistry';
 import HeroRenderer from './hero/HeroRenderer.svelte';
 import FeaturesRenderer from './features/FeaturesRenderer.svelte';
 import FaqRenderer from './faq/FaqRenderer.svelte';
@@ -75,4 +83,114 @@ export const blockRenderers: Record<string, Component<Record<string, unknown>>> 
 
 export function getBlockRenderer(type: string): Component<Record<string, unknown>> | undefined {
   return blockRenderers[type];
+}
+
+export interface BlockRendererProps {
+  id?: string | undefined;
+  content: Record<string, unknown>;
+  styles?: StyleProps | undefined;
+  advanced?: AdvancedProps | undefined;
+  children?: Block[] | undefined;
+}
+
+export interface BlockEditorProps {
+  content: Record<string, unknown>;
+  onchange: (content: Record<string, unknown>) => void;
+  errors?: ReadonlyMap<string, string> | undefined;
+}
+
+export interface BlockExtension {
+  schema: BlockSchema;
+  renderer: Component<BlockRendererProps>;
+  css?: string | undefined;
+  editor?: Component<BlockEditorProps> | undefined;
+}
+
+const blockEditors = new Map<string, Component<BlockEditorProps>>();
+
+export function getBlockEditor(type: string): Component<BlockEditorProps> | undefined {
+  return blockEditors.get(type);
+}
+
+/**
+ * Registers an external block pack atomically (schema, renderer, optional CSS
+ * and optional editor) and adds its blocks to the palette catalog. Built-in
+ * block types and already registered types cannot be overridden. Returns a
+ * disposer that removes exactly what this call registered.
+ */
+export function registerBlockPack(extensions: readonly BlockExtension[]): () => void {
+  const typesInBatch = new Set<string>();
+  for (const extension of extensions) {
+    if (
+      !extension ||
+      typeof extension !== 'object' ||
+      !extension.schema ||
+      typeof extension.schema.type !== 'string'
+    ) {
+      throw new BlockRegistryError(
+        'invalid_block_extension',
+        'Block extension must provide a valid schema',
+      );
+    }
+    const { schema, renderer, editor } = extension;
+    if (typeof renderer !== 'function') {
+      throw new BlockRegistryError(
+        'invalid_block_extension',
+        `Block "${schema.type}" needs a renderer component`,
+      );
+    }
+    if (editor !== undefined && typeof editor !== 'function') {
+      throw new BlockRegistryError(
+        'invalid_block_extension',
+        `Block "${schema.type}" has an invalid editor component`,
+      );
+    }
+    if (
+      typesInBatch.has(schema.type) ||
+      Object.prototype.hasOwnProperty.call(blockRenderers, schema.type)
+    ) {
+      throw new BlockRegistryError(
+        'block_type_exists',
+        `Block type "${schema.type}" is already registered`,
+      );
+    }
+    typesInBatch.add(schema.type);
+  }
+
+  const unregisterSchemas = registerBlockSchemas(extensions.map((extension) => extension.schema));
+  const disposers: Array<() => void> = [];
+  try {
+    for (const extension of extensions) {
+      const type = extension.schema.type;
+      const renderer = extension.renderer as unknown as Component<Record<string, unknown>>;
+      blockRenderers[type] = renderer;
+      disposers.push(() => {
+        if (blockRenderers[type] === renderer) delete blockRenderers[type];
+      });
+
+      disposers.push(registerBlockCss(type, extension.css));
+
+      const editor = extension.editor;
+      if (editor) {
+        blockEditors.set(type, editor);
+        disposers.push(() => {
+          if (blockEditors.get(type) === editor) blockEditors.delete(type);
+        });
+      }
+
+      disposers.push(registerCatalogBlock(extension.schema));
+    }
+  } catch (error) {
+    for (const dispose of disposers.reverse()) dispose();
+    unregisterSchemas();
+    throw error;
+  }
+
+  let disposed = false;
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    for (const dispose of disposers.reverse()) dispose();
+    unregisterSchemas();
+  };
 }

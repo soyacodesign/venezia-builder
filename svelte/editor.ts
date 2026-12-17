@@ -19,5 +19,15 @@ export {
   type SupabaseStorageClientLike,
 } from './media/supabaseMediaAdapter';
 export type { MediaAdapter, MediaAsset } from './media/types';
+export {
+  blockRenderers,
+  getBlockRenderer,
+  registerBlockPack,
+  getBlockEditor,
+  BlockRegistryError,
+  type BlockExtension,
+  type BlockRendererProps,
+  type BlockEditorProps,
+} from './blocks/registry';
 export { getLocale, setLocale, t } from './i18n';
 export type { Locale, MessageKey } from './i18n';

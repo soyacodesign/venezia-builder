@@ -20,7 +20,16 @@ export { getLocale, setLocale, t } from './i18n';
 export type { Locale, MessageKey } from './i18n';
 export { renderPublishedPage } from './publish/renderPage';
 export { blockCssByType, getBlockCss, getPageBlockCss } from './publish/blockCss';
-export { blockRenderers, getBlockRenderer } from './blocks/registry';
+export {
+  blockRenderers,
+  getBlockRenderer,
+  registerBlockPack,
+  getBlockEditor,
+  BlockRegistryError,
+  type BlockExtension,
+  type BlockRendererProps,
+  type BlockEditorProps,
+} from './blocks/registry';
 export { blockTemplates, getBlockTemplate, type BlockTemplate } from './templates/registry';
 export { default as HeroRenderer } from './blocks/hero/HeroRenderer.svelte';
 export { default as FeaturesRenderer } from './blocks/features/FeaturesRenderer.svelte';
@@ -57,10 +66,15 @@ export { default as StarRatingRenderer } from './blocks/star_rating/StarRatingRe
 export { default as VideoRenderer } from './blocks/video/VideoRenderer.svelte';
 export { default as AudioRenderer } from './blocks/audio/AudioRenderer.svelte';
 export { default as MapRenderer } from './blocks/map/MapRenderer.svelte';
-export { blockRegistry, getBlockSchema } from '../core/blocks/registry';
+export {
+  blockRegistry,
+  getBlockSchema,
+  registerBlockSchemas,
+  createBlockSchemaLookup,
+} from '../core/blocks/registry';
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';
-export { validatePage } from '../core/validators/validatePage';
+export { validatePage, type ValidatePageOptions } from '../core/validators/validatePage';
 export { extractSeo } from '../core/seo/extractSeo';
 export {
   diffPageVersions,

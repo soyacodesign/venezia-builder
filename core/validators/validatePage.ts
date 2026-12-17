@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getBlockSchema } from '../blocks/registry.js';
+import { createBlockSchemaLookup, getBlockSchema } from '../blocks/registry.js';
 import {
   extractCustomCssColorTokens,
   parseCustomCss,
@@ -13,7 +13,7 @@ import {
   CONTAINER_JUSTIFY_CONTENT,
   CONTAINER_WRAPS,
 } from '../blocks/container/layout.js';
-import { BLOCK_TYPES, type PropertySchema } from '../types/schema.js';
+import type { BlockSchema, PropertySchema } from '../types/schema.js';
 import { CURRENT_SCHEMA_VERSION, type ValidatedPage, type SavedPage } from '../types/page.js';
 import type {
   GlobalSettings,
@@ -87,6 +87,14 @@ export interface ValidationIssue {
   message: string;
 }
 
+export interface ValidatePageOptions {
+  /**
+   * Extra block schemas for this validation call only (built-ins + extras).
+   * When omitted, built-ins plus globally registered pack schemas are used.
+   */
+  blocks?: readonly BlockSchema[];
+}
+
 export class PageValidationError extends Error {
   readonly issues: ValidationIssue[];
 
@@ -111,8 +119,6 @@ import {
   TIME_OF_DAY_REGEX,
 } from '../security/cssValues.js';
 import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../limits.js';
-
-const BLOCK_TYPE_SET: ReadonlySet<string> = new Set(BLOCK_TYPES);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -392,15 +398,10 @@ type ParsedBlock = {
   children?: ParsedBlock[] | undefined;
 };
 
-const BlockSchema = z.lazy(() =>
+const BlockSchemaZod = z.lazy(() =>
   z.object({
     id: CssIdentifierSchema,
-    type: z
-      .string()
-      .max(64)
-      .refine((value) => BLOCK_TYPE_SET.has(value), {
-        params: { code: 'unknown_block_type' },
-      }),
+    type: z.string().max(64),
     content: z.record(z.string(), z.unknown()).refine((value) => Object.keys(value).length <= 200, {
       params: { code: 'out_of_range' },
     }),
@@ -413,11 +414,9 @@ const BlockSchema = z.lazy(() =>
       .optional(),
     advanced: AdvancedPropsSchema.optional(),
     customCss: z.string().optional(),
-    children: z.array(BlockSchema).max(MAX_CHILDREN_PER_CONTAINER).optional(),
+    children: z.array(BlockSchemaZod).max(MAX_CHILDREN_PER_CONTAINER).optional(),
   }),
 ) as unknown as z.ZodType<ParsedBlock>;
-
-const BLOCK_CONTENT_SCHEMA_CACHE = new Map<string, z.ZodTypeAny>();
 
 function contentIssueCode(issue: { code: string; params?: unknown }): ValidationCode {
   if (issue.code === 'unrecognized_keys') return 'unknown_property';
@@ -514,11 +513,13 @@ function isValidCoordinate(value: unknown, min: number, max: number): boolean {
   return Number.isFinite(parsed) && parsed >= min && parsed <= max;
 }
 
-function buildContentSchema(type: string): z.ZodTypeAny {
-  const cached = BLOCK_CONTENT_SCHEMA_CACHE.get(type);
+function buildContentSchema(
+  type: string,
+  schema: BlockSchema | undefined,
+  cache: Map<string, z.ZodTypeAny>,
+): z.ZodTypeAny {
+  const cached = cache.get(type);
   if (cached) return cached;
-
-  const schema = getBlockSchema(type);
   if (!schema) return z.record(z.string(), z.unknown());
 
   const shape: Record<string, z.ZodTypeAny> = {};
@@ -526,7 +527,7 @@ function buildContentSchema(type: string): z.ZodTypeAny {
     shape[property.name] = buildPropertySchema(property);
   }
   const built = z.object(shape).strict();
-  BLOCK_CONTENT_SCHEMA_CACHE.set(type, built);
+  cache.set(type, built);
   return built;
 }
 
@@ -655,7 +656,7 @@ const PageSchema = z.object({
     params: { code: 'unsupported_schema_version' },
   }),
   globalSettings: GlobalSettingsSchema,
-  blocks: z.array(BlockSchema).max(100),
+  blocks: z.array(BlockSchemaZod).max(100),
   seo: SeoSchema,
 });
 
@@ -1319,7 +1320,7 @@ function buildBlock(parsed: ParsedBlock): Block {
   return block;
 }
 
-export function validatePage(input: unknown): ValidatedPage {
+export function validatePage(input: unknown, options?: ValidatePageOptions): ValidatedPage {
   if (!isRecord(input)) {
     throw new PageValidationError([
       { code: 'invalid_page', path: '', message: 'Page data must be a non-null plain object' },
@@ -1334,6 +1335,8 @@ export function validatePage(input: unknown): ValidatedPage {
   const parsed = parseResult.data;
   const issues: ValidationIssue[] = [];
   const settings = buildSettings(parsed.globalSettings);
+  const resolveSchema = options?.blocks ? createBlockSchemaLookup(options.blocks) : getBlockSchema;
+  const contentSchemaCache = new Map<string, z.ZodTypeAny>();
 
   checkStyleTokens(
     { typography: settings.typographyPresets.heading },
@@ -1447,7 +1450,21 @@ export function validatePage(input: unknown): ValidatedPage {
       seenBlockIds.add(parsedBlock.id);
     }
 
-    const contentResult = buildContentSchema(parsedBlock.type).safeParse(parsedBlock.content);
+    const blockSchema = resolveSchema(parsedBlock.type);
+    if (!blockSchema) {
+      issues.push({
+        code: 'unknown_block_type',
+        path: `${basePath}.type`,
+        message: `Unknown block type: ${parsedBlock.type}`,
+      });
+      return;
+    }
+
+    const contentResult = buildContentSchema(
+      parsedBlock.type,
+      blockSchema,
+      contentSchemaCache,
+    ).safeParse(parsedBlock.content);
     if (!contentResult.success) {
       for (const issue of contentResult.error.issues) {
         issues.push({
@@ -1578,7 +1595,6 @@ export function validatePage(input: unknown): ValidatedPage {
       }
     }
 
-    const blockSchema = getBlockSchema(parsedBlock.type);
     const explicitHeading = parsedBlock.content['headingLevel'];
     const defaultHeading = blockSchema?.defaults['headingLevel'];
     const headingLevel =

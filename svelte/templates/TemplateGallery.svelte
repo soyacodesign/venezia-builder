@@ -14,6 +14,7 @@
     PageJsonTooLargeError,
   } from './pageJson';
   import TemplatePreview from './TemplatePreview.svelte';
+  import { getExtensionBlockCss } from '../blocks/cssRegistry';
 
   interface Props {
     open: boolean;
@@ -96,7 +97,12 @@
         ),
       )
       .filter((css) => css.trim().length > 0);
-    const css = [`@scope (.template-preview) {`, globalCss, ...blockCss, '}'].join('\n');
+    const extensionCss = getExtensionBlockCss(
+      flattenBlocks(previewBlocks).map((block) => block.type),
+    );
+    const css = ['@scope (.template-preview) {', globalCss, extensionCss, ...blockCss, '}']
+      .filter((part) => part.trim().length > 0)
+      .join('\n');
 
     if (!previewStyle) {
       previewStyle = document.createElement('style');

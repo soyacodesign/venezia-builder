@@ -40,6 +40,7 @@ import {
 } from '../pages/pageBackup';
 
 import { getBlockSchema } from '../../core/blocks/registry';
+import { getExtensionBlockCss } from '../blocks/cssRegistry';
 import { normalizeContainerWidths } from '../../core/blocks/container/presets';
 import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../../core/limits';
 
@@ -451,9 +452,12 @@ export class EditorStore {
       })
       .filter((css) => css.trim().length > 0);
 
+    const extensionBlockCss = getExtensionBlockCss(allBlocks.map((block) => block.type));
+
     return [
       globalCss,
       visibilityCss,
+      extensionBlockCss,
       ...containerLayoutCss,
       ...containerSupportCss,
       ...blockCss,
