@@ -1714,6 +1714,17 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
 
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    const historyDialog = page.getByRole('dialog', { name: 'Page history' });
+    await expect(historyDialog).toBeVisible();
+    const historyVersion = historyDialog.locator('.versions-item').first();
+    await historyVersion.getByRole('button', { name: /Rename version/ }).click();
+    await historyVersion.getByLabel('Version label').fill('Launch backup');
+    await historyVersion.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(historyVersion.locator('.versions-label')).toHaveText('Launch backup');
+    await page.keyboard.press('Escape');
+    await expect(historyDialog).toBeHidden();
+
     await pagesButton.click();
     await expect(dialog).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
@@ -1726,13 +1737,27 @@ test.describe('Venezia Builder E2E', () => {
     const backup = JSON.parse(readFileSync(backupPath ?? '', 'utf8')) as {
       format: string;
       version: number;
-      pages: Array<{ slug: string; status: string; title: string }>;
+      pages: Array<{
+        slug: string;
+        status: string;
+        title: string;
+        versions?: Array<{
+          info: { status: string; label?: string; blockCount?: number };
+          page: unknown;
+        }>;
+      }>;
     };
     expect(backup.format).toBe('venezia-pages-backup');
-    expect(backup.version).toBe(1);
+    expect(backup.version).toBe(2);
     expect(backup.pages.map((entry) => [entry.slug, entry.status, entry.title])).toEqual([
       ['home', 'published', 'Home'],
     ]);
+    expect(backup.pages[0]?.versions).toHaveLength(1);
+    expect(backup.pages[0]?.versions?.[0]?.info).toMatchObject({
+      status: 'published',
+      label: 'Launch backup',
+      blockCount: 1,
+    });
 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
@@ -1757,6 +1782,14 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('.sb-hero-title')).toHaveText(
       'Build Beautiful High-Performance Pages',
     );
+
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await expect(historyDialog).toBeVisible();
+    await expect(historyDialog.locator('.versions-item')).toHaveCount(1);
+    await expect(historyDialog.locator('.versions-label')).toHaveText('Launch backup');
+    await expect(historyDialog.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(historyDialog).toBeHidden();
   });
 
   test('filters pages by title and slug in the pages panel', async ({ page }) => {

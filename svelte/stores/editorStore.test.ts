@@ -1227,6 +1227,11 @@ describe('svelte/stores/editorStore', () => {
     const homeHero = sourceStore.addBlock('hero');
     sourceStore.updateBlockContent(homeHero.id, { title: 'Published hero' });
     expect(await sourceStore.publishRepositoryPage(source)).toBe(true);
+    const sourceHomeId = sourceStore.currentPageId ?? '';
+    const [sourceVersion] = await source.listVersions(sourceHomeId);
+    expect(sourceVersion).toBeDefined();
+    await source.renameVersion(sourceHomeId, sourceVersion?.id ?? '', 'Launch');
+    const labeledVersion = (await source.listVersions(sourceHomeId))[0];
 
     await sourceStore.createRepositoryPage(source, { slug: 'about', title: 'About' });
     const aboutHero = sourceStore.addBlock('hero');
@@ -1237,13 +1242,31 @@ describe('svelte/stores/editorStore', () => {
     const backup = await sourceStore.exportRepositoryBackup(source);
     expect(backup).not.toBeNull();
     const parsed = JSON.parse(backup ?? '') as {
-      pages: Array<{ slug: string; status: string; draft?: unknown }>;
+      version: number;
+      pages: Array<{
+        slug: string;
+        status: string;
+        draft?: unknown;
+        versions?: Array<{
+          info: { id: string; createdAt: string; label?: string; status: string };
+          page: unknown;
+        }>;
+      }>;
     };
+    expect(parsed.version).toBe(2);
     expect(parsed.pages.map((page) => [page.slug, page.status])).toEqual([
       ['home', 'published'],
       ['about', 'draft'],
     ]);
     expect(parsed.pages[1]?.draft).toBeDefined();
+    expect(parsed.pages[0]?.versions).toHaveLength(1);
+    expect(parsed.pages[0]?.versions?.[0]?.info).toMatchObject({
+      id: sourceVersion?.id,
+      createdAt: sourceVersion?.createdAt,
+      status: 'published',
+      label: 'Launch',
+      blockCount: 1,
+    });
 
     const target = new LocalPageRepository({
       storage: new MockPageStorage(),
@@ -1260,7 +1283,15 @@ describe('svelte/stores/editorStore', () => {
     expect(targetStore.currentPage.blocks[0]?.content['title']).toBe('Published hero');
     const restoredHomeId = targetStore.pages[0]?.id ?? '';
     const restoredAboutId = targetStore.pages[1]?.id ?? '';
-    expect(await target.listVersions(restoredHomeId)).toHaveLength(1);
+    expect(labeledVersion).toBeDefined();
+    const restoredVersions = await target.listVersions(restoredHomeId);
+    expect(restoredVersions).toHaveLength(1);
+    expect(restoredVersions[0]).toEqual(labeledVersion);
+    expect(
+      (await target.loadVersion(restoredHomeId, restoredVersions[0]?.id ?? ''))?.blocks[0]?.content[
+        'title'
+      ],
+    ).toBe('Published hero');
     expect((await target.loadPage(restoredAboutId))?.page.blocks).toHaveLength(0);
     expect((await target.loadDraft(restoredAboutId))?.blocks[0]?.content['title']).toBe(
       'Unsaved draft hero',
@@ -1301,5 +1332,30 @@ describe('svelte/stores/editorStore', () => {
     expect(failingStore.lastError).toContain('Write failed');
     expect(await failing.listPages()).toEqual([]);
     expect(failingStore.pages).toEqual([]);
+  });
+
+  it('fails closed when a backup with versions targets a repository without importVersion', async () => {
+    const source = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_no_import_source',
+    });
+    const sourceStore = new EditorStore();
+    await sourceStore.initializeRepository(source);
+    await sourceStore.createRepositoryPage(source, { slug: 'home', title: 'Home' });
+    await sourceStore.publishRepositoryPage(source);
+    const backup = await sourceStore.exportRepositoryBackup(source);
+    expect(backup).not.toBeNull();
+
+    const target = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_backup_no_import_target',
+    });
+    (target as unknown as { importVersion?: unknown }).importVersion = undefined;
+    const targetStore = new EditorStore();
+    await targetStore.initializeRepository(target);
+    expect(await targetStore.importRepositoryBackup(target, backup ?? '')).toBe(false);
+    expect(targetStore.lastError).toContain('version history');
+    expect(await target.listPages()).toEqual([]);
+    expect(targetStore.pages).toEqual([]);
   });
 });

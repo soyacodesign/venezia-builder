@@ -1371,6 +1371,19 @@ export class EditorStore {
           const draft = await versioned.loadDraft(summary.id);
           if (draft) entry.draft = draft;
         }
+        const versionInfos = await repository.listVersions(summary.id);
+        if (versionInfos.length > 0) {
+          const versions: NonNullable<PagesBackupInputEntry['versions']> = [];
+          for (const info of versionInfos) {
+            const snapshot = await repository.loadVersion(summary.id, info.id);
+            if (!snapshot) {
+              this.lastError = 'Version snapshot not found';
+              return null;
+            }
+            versions.push({ info, page: snapshot });
+          }
+          entry.versions = versions;
+        }
         entries.push(entry);
       }
       return exportPagesBackupJson(entries);
@@ -1402,6 +1415,21 @@ export class EditorStore {
       if (entries.some((entry) => entry.draft !== undefined) && !versioned?.saveDraft) {
         throw new PagesBackupInvalidError('Page drafts cannot be restored by this repository');
       }
+      if (entries.some((entry) => (entry.versions?.length ?? 0) > 0) && !versioned?.importVersion) {
+        throw new PagesBackupInvalidError(
+          'Page version history cannot be restored by this repository',
+        );
+      }
+      if (
+        entries.some(
+          (entry) => entry.status === 'published' && (entry.versions?.length ?? 0) > 0,
+        ) &&
+        (!versioned?.publishPage || !versioned?.deleteVersion || !versioned?.importVersion)
+      ) {
+        throw new PagesBackupInvalidError(
+          'Published page history cannot be restored by this repository',
+        );
+      }
       const createdIds: string[] = [];
       try {
         for (const entry of entries) {
@@ -1412,11 +1440,38 @@ export class EditorStore {
             description: entry.description,
             page: entry.page,
           };
-          const settings =
-            entry.status === 'published' && versioned?.publishPage
-              ? await versioned.publishPage(id, input)
-              : await repository.savePage(id, input);
-          createdIds.push(settings.id);
+          const backupVersions = entry.versions ?? [];
+          let settings: PageSettings;
+          if (entry.status === 'published' && versioned?.publishPage) {
+            settings = await versioned.publishPage(id, input);
+            createdIds.push(settings.id);
+            if (backupVersions.length > 0) {
+              if (!versioned.deleteVersion || !versioned.importVersion) {
+                throw new PagesBackupInvalidError(
+                  'Published page history cannot be restored by this repository',
+                );
+              }
+              const generated = await repository.listVersions(settings.id);
+              const generatedVersion = generated[0];
+              if (generated.length !== 1 || !generatedVersion) {
+                throw new PagesBackupInvalidError(
+                  'Repository returned an unexpected version history after publish',
+                );
+              }
+              await versioned.deleteVersion(settings.id, generatedVersion.id);
+              for (const version of [...backupVersions].reverse()) {
+                await versioned.importVersion(settings.id, version.info, version.page);
+              }
+            }
+          } else {
+            settings = await repository.savePage(id, input);
+            createdIds.push(settings.id);
+            if (backupVersions.length > 0 && versioned?.importVersion) {
+              for (const version of [...backupVersions].reverse()) {
+                await versioned.importVersion(settings.id, version.info, version.page);
+              }
+            }
+          }
           if (entry.draft && versioned?.saveDraft) {
             await versioned.saveDraft(settings.id, {
               slug: entry.slug,
