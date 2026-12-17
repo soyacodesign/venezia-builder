@@ -29,6 +29,18 @@
   const buttonTypographyValue = $derived(
     settings.typographyPresets.button ?? settings.typographyPresets.body,
   );
+  const buttonColorValue = $derived<TokenOrValue<CssColor>>(
+    settings.buttons?.color ?? { source: 'custom', value: '#ffffff' },
+  );
+  const buttonBackgroundValue = $derived<TokenOrValue<CssColor>>(
+    settings.buttons?.backgroundColor ?? {
+      source: 'global',
+      tokenId:
+        settings.colors.find((color) => color.id === 'primary')?.id ??
+        settings.colors[0]?.id ??
+        'primary',
+    },
+  );
 
   function updateTypography(value: TypographyValue): void {
     onchange({
@@ -48,6 +60,43 @@
         button: value,
       },
     });
+  }
+
+  function updateButtonColor(value: TokenOrValue<CssColor>): void {
+    onchange({
+      ...settings,
+      buttons: { ...(settings.buttons ?? {}), color: value },
+    });
+  }
+
+  function updateButtonBackground(value: TokenOrValue<CssColor>): void {
+    onchange({
+      ...settings,
+      buttons: { ...(settings.buttons ?? {}), backgroundColor: value },
+    });
+  }
+
+  function updateButtonLength(key: 'borderRadius' | 'paddingY' | 'paddingX', value: string): void {
+    const next = { ...(settings.buttons ?? {}) };
+    const trimmed = value.trim();
+    if (trimmed.length === 0) {
+      delete next[key];
+    } else {
+      next[key] = trimmed;
+    }
+    const nextSettings: GlobalSettings = { ...settings };
+    if (Object.keys(next).length > 0) {
+      nextSettings.buttons = next;
+    } else {
+      delete nextSettings.buttons;
+    }
+    onchange(nextSettings);
+  }
+
+  function resetButtons(): void {
+    const nextSettings: GlobalSettings = { ...settings };
+    delete nextSettings.buttons;
+    onchange(nextSettings);
   }
 
   function updateColor(index: number, key: 'name' | 'value', val: string): void {
@@ -339,6 +388,62 @@
           {settings}
           onchange={updateButtonTypography}
         />
+        <ColorControl
+          label={t('settings.buttons.color')}
+          value={buttonColorValue}
+          {settings}
+          onchange={updateButtonColor}
+        />
+        <ColorControl
+          label={t('settings.buttons.backgroundColor')}
+          value={buttonBackgroundValue}
+          {settings}
+          onchange={updateButtonBackground}
+        />
+        <div class="buttons-lengths">
+          <label class="field-label" for="button-border-radius">
+            <span class="label-text">{t('settings.buttons.borderRadius')}</span>
+            <input
+              id="button-border-radius"
+              type="text"
+              inputmode="decimal"
+              placeholder="0.375rem"
+              value={settings.buttons?.borderRadius ?? ''}
+              oninput={(e) => updateButtonLength('borderRadius', e.currentTarget.value)}
+              class="touch-target text-input"
+            />
+          </label>
+          <label class="field-label" for="button-padding-y">
+            <span class="label-text">{t('settings.buttons.paddingY')}</span>
+            <input
+              id="button-padding-y"
+              type="text"
+              inputmode="decimal"
+              placeholder="0.75rem"
+              value={settings.buttons?.paddingY ?? ''}
+              oninput={(e) => updateButtonLength('paddingY', e.currentTarget.value)}
+              class="touch-target text-input"
+            />
+          </label>
+          <label class="field-label" for="button-padding-x">
+            <span class="label-text">{t('settings.buttons.paddingX')}</span>
+            <input
+              id="button-padding-x"
+              type="text"
+              inputmode="decimal"
+              placeholder="1.5rem"
+              value={settings.buttons?.paddingX ?? ''}
+              oninput={(e) => updateButtonLength('paddingX', e.currentTarget.value)}
+              class="touch-target text-input"
+            />
+          </label>
+        </div>
+        <p class="buttons-hint">{t('settings.buttons.hint')}</p>
+        {#if settings.buttons}
+          <button type="button" class="touch-target btn-secondary" onclick={resetButtons}>
+            {t('settings.buttons.reset')}
+          </button>
+        {/if}
       </div>
     </details>
   </div>
@@ -626,6 +731,18 @@
     color: #334155;
     font-size: 0.75rem;
     font-weight: 600;
+  }
+
+  .buttons-lengths {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .buttons-hint {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.75rem;
   }
 
   .layout-field {

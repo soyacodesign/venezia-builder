@@ -22,6 +22,13 @@ export type MessageKey =
   | 'settings.fonts.remove'
   | 'settings.typography'
   | 'settings.buttons'
+  | 'settings.buttons.color'
+  | 'settings.buttons.backgroundColor'
+  | 'settings.buttons.borderRadius'
+  | 'settings.buttons.paddingY'
+  | 'settings.buttons.paddingX'
+  | 'settings.buttons.hint'
+  | 'settings.buttons.reset'
   | 'settings.typography.heading'
   | 'settings.typography.body'
   | 'settings.typography.accent'
@@ -451,6 +458,13 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.fonts.remove': 'Remove Font',
     'settings.typography': 'Typography',
     'settings.buttons': 'Buttons',
+    'settings.buttons.color': 'Button text color',
+    'settings.buttons.backgroundColor': 'Button background',
+    'settings.buttons.borderRadius': 'Button border radius',
+    'settings.buttons.paddingY': 'Vertical padding',
+    'settings.buttons.paddingX': 'Horizontal padding',
+    'settings.buttons.hint': 'Leave measurements empty to keep each block default.',
+    'settings.buttons.reset': 'Reset button styles',
     'settings.typography.heading': 'Heading Preset',
     'settings.typography.body': 'Body Preset',
     'settings.typography.accent': 'Accent Preset',
@@ -891,6 +905,14 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'settings.fonts.remove': 'Eliminar Tipografía',
     'settings.typography': 'Tipografía',
     'settings.buttons': 'Botones',
+    'settings.buttons.color': 'Color de texto de botones',
+    'settings.buttons.backgroundColor': 'Fondo de botones',
+    'settings.buttons.borderRadius': 'Radio de borde de botones',
+    'settings.buttons.paddingY': 'Padding vertical',
+    'settings.buttons.paddingX': 'Padding horizontal',
+    'settings.buttons.hint':
+      'Deja las medidas vacías para mantener el valor por defecto de cada bloque.',
+    'settings.buttons.reset': 'Restablecer botones',
     'settings.typography.heading': 'Encabezados',
     'settings.typography.body': 'Cuerpo de Texto',
     'settings.typography.accent': 'Texto de Acento',

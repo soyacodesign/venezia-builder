@@ -103,4 +103,59 @@ describe('svelte/settings/SiteSettingsPanel', () => {
     await fireEvent.input(buttonSize, { target: { value: '1.125rem' } });
     expect(lastSettings(onchange).typographyPresets.button?.size.desktop).toBe('1.125rem');
   });
+
+  it('edits global button colors from the Buttons section', async () => {
+    const onchange = vi.fn();
+    render(SiteSettingsPanel, {
+      props: { settings: createDefaultSettings(), onchange },
+    });
+
+    const hex = document.getElementById('color-hex-Button text color') as HTMLInputElement;
+    expect(hex.value).toBe('#ffffff');
+    await fireEvent.input(hex, { target: { value: '#ffee00' } });
+    expect(lastSettings(onchange).buttons?.color).toEqual({
+      source: 'custom',
+      value: '#ffee00',
+    });
+
+    const background = document.getElementById(
+      'token-select-Button background',
+    ) as HTMLSelectElement;
+    await fireEvent.change(background, { target: { value: 'secondary' } });
+    expect(lastSettings(onchange).buttons?.backgroundColor).toEqual({
+      source: 'global',
+      tokenId: 'secondary',
+    });
+  });
+
+  it('edits button radius and padding fields and resets global button styles', async () => {
+    const onchange = vi.fn();
+    const settings: GlobalSettings = {
+      ...createDefaultSettings(),
+      buttons: {
+        color: { source: 'custom', value: '#ffee00' },
+        backgroundColor: { source: 'global', tokenId: 'secondary' },
+        borderRadius: '4px',
+      },
+    };
+    const { getByRole } = render(SiteSettingsPanel, { props: { settings, onchange } });
+
+    const radius = document.getElementById('button-border-radius') as HTMLInputElement;
+    expect(radius.value).toBe('4px');
+    await fireEvent.input(radius, { target: { value: '12px' } });
+    expect(lastSettings(onchange).buttons).toEqual({ ...settings.buttons, borderRadius: '12px' });
+
+    const paddingY = document.getElementById('button-padding-y') as HTMLInputElement;
+    await fireEvent.input(paddingY, { target: { value: '0.5rem' } });
+    expect(lastSettings(onchange).buttons).toMatchObject({ paddingY: '0.5rem' });
+
+    const paddingX = document.getElementById('button-padding-x') as HTMLInputElement;
+    await fireEvent.input(paddingX, { target: { value: '1.25rem' } });
+    expect(lastSettings(onchange).buttons).toMatchObject({ paddingX: '1.25rem' });
+    await fireEvent.input(paddingX, { target: { value: '  ' } });
+    expect(lastSettings(onchange).buttons?.paddingX).toBeUndefined();
+
+    await fireEvent.click(getByRole('button', { name: 'Reset button styles' }));
+    expect(lastSettings(onchange).buttons).toBeUndefined();
+  });
 });
