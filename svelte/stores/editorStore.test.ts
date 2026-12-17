@@ -116,6 +116,22 @@ describe('svelte/stores/editorStore', () => {
     expect(css).toContain('background-color: #ff0000;');
   });
 
+  it('updates block custom CSS and includes validated rules in preview CSS', () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.updateBlockCustomCss(block.id, 'letter-spacing: 0.05em;\ncolor: var(--sb-c-primary);');
+    expect(store.blocks.find((entry) => entry.id === block.id)?.customCss).toBe(
+      'letter-spacing: 0.05em;\ncolor: var(--sb-c-primary);',
+    );
+    expect(store.previewCss).toContain(
+      `.sb-${block.id} {\n  letter-spacing: 0.05em;\n  color: var(--sb-c-primary);\n}`,
+    );
+    store.updateBlockCustomCss(block.id, 'position: fixed;');
+    expect(store.previewCss).not.toContain('position: fixed');
+    store.updateBlockCustomCss(block.id, '   ');
+    expect(store.blocks.find((entry) => entry.id === block.id)?.customCss).toBeUndefined();
+  });
+
   it('updates settings and flags isDirty', () => {
     const store = new EditorStore();
     const newSettings = createDefaultSettings();

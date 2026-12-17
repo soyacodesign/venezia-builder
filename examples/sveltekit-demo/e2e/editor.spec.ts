@@ -620,6 +620,45 @@ test.describe('Venezia Builder E2E', () => {
     expect(classes[1]).toContain('builder-block-text');
   });
 
+  test('applies safe custom CSS per block and rejects invalid declarations', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Heading block/i }).click();
+    await page.getByRole('tab', { name: 'Advanced' }).click();
+
+    const customCss = page.getByLabel('Custom CSS', { exact: true });
+    await customCss.fill('letter-spacing: 0.05em;\ncolor: var(--sb-c-primary);');
+    const heading = page.locator('.builder-block-heading .sb-heading');
+    await expect
+      .poll(() => heading.evaluate((element) => getComputedStyle(element).letterSpacing))
+      .not.toBe('normal');
+    const styleText = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('head style'))
+        .map((style) => style.textContent ?? '')
+        .join('\n'),
+    );
+    expect(styleText).toContain('letter-spacing: 0.05em;');
+    expect(styleText).toContain('color: var(--sb-c-primary);');
+
+    await customCss.fill('position: fixed; color: #fff;');
+    const styleAfterInvalid = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('head style'))
+        .map((style) => style.textContent ?? '')
+        .join('\n'),
+    );
+    expect(styleAfterInvalid).not.toContain('position: fixed');
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect(page.locator('.properties-panel__error')).toContainText(
+      'Use only allowed CSS declarations',
+    );
+
+    await customCss.fill('padding-top: 1rem;');
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect(page.locator('.properties-panel__error')).toHaveCount(0);
+    await expect
+      .poll(() => heading.evaluate((element) => getComputedStyle(element).paddingTop))
+      .toBe('16px');
+  });
+
   test('edits hover state in Style tab and previews on canvas hover', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Heading block/i }).click();
