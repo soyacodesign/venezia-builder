@@ -115,6 +115,60 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('#layout-mobile-breakpoint')).toHaveValue('500');
   });
 
+  test('applies global button styles from site settings and resets them', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Button block/i }).click();
+    const buttonLink = page.locator('.builder-block-button .sb-button-link');
+    await expect(buttonLink).toBeVisible();
+
+    await page.getByRole('button', { name: 'Site settings' }).click();
+    const buttonsDetails = page
+      .locator('details.settings-item')
+      .filter({ has: page.locator('summary', { hasText: 'Buttons' }) });
+    await buttonsDetails.locator('summary').click();
+
+    await page
+      .locator('.control-group')
+      .filter({ hasText: 'Button background' })
+      .locator('select')
+      .selectOption('secondary');
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .toBe('rgb(71, 85, 105)');
+
+    await page
+      .locator('.control-group')
+      .filter({ hasText: 'Button text color' })
+      .locator('input[type="text"]')
+      .fill('#ffee00');
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).color))
+      .toBe('rgb(255, 238, 0)');
+
+    await page.locator('#button-border-radius').fill('12px');
+    await page.locator('#button-padding-y').fill('1rem');
+    await page.locator('#button-padding-x').fill('2rem');
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).borderRadius))
+      .toBe('12px');
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).paddingTop))
+      .toBe('16px');
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).paddingLeft))
+      .toBe('32px');
+
+    await buttonsDetails.getByRole('button', { name: 'Reset button styles' }).click();
+    await expect
+      .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .toBe('rgb(37, 99, 235)');
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--sb-button-bg'),
+      ),
+    ).toBe('');
+  });
+
   test('adds a block inside a container', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();

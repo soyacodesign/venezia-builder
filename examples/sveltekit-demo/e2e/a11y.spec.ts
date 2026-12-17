@@ -105,6 +105,15 @@ test.describe('Venezia Builder a11y', () => {
     await page.locator('#background-gradient-angle').fill('45');
     await expect(page.getByRole('button', { name: 'Remove gradient' })).toBeVisible();
     await expectNoViolations(page);
+
+    await page
+      .locator('details.settings-item')
+      .filter({ has: page.locator('summary', { hasText: 'Buttons' }) })
+      .locator('summary')
+      .click();
+    await page.locator('#button-border-radius').fill('8px');
+    await expect(page.getByRole('button', { name: 'Reset button styles' })).toBeVisible();
+    await expectNoViolations(page);
   });
 
   test('el embed de vídeo con iframe titulado no introduce violaciones axe', async ({ page }) => {
