@@ -69,6 +69,22 @@
     display: flex;
     justify-content: safe center;
     align-items: stretch;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
+  }
+
+  .page-preview::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .page-preview::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .page-preview::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: #94a3b8;
   }
 
   .page-preview:focus {

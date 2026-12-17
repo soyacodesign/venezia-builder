@@ -37,6 +37,7 @@ export function buildPreviewDocument(
     '<meta name="viewport" content="width=device-width, initial-scale=1" />',
     `<title>${title}</title>`,
     `<style>${safeCss}</style>`,
+    '<style>html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar{width:0;height:0;display:none}</style>',
     '</head>',
     `<body><main>${bodyHtml}</main></body>`,
     '</html>',
