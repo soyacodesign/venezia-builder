@@ -7,6 +7,7 @@
     normalizePageSlug,
     type PageRepository,
   } from '../../core/storage/pageRepository';
+  import { MAX_PAGES_BACKUP_BYTES } from '../pages/pageBackup';
   import { getLocale, t } from '../i18n';
 
   interface Props {
@@ -38,6 +39,20 @@
   let duplicateDescription = $state('');
   let duplicateError = $state<string | null>(null);
   let duplicating = $state(false);
+  let backupAction = $state<'export' | 'import' | null>(null);
+  let backupNotice = $state<string | null>(null);
+  const backupBusy = $derived(backupAction !== null);
+  const backupDisabled = $derived(
+    backupBusy ||
+      creating ||
+      openingId !== null ||
+      deletingId !== null ||
+      savingEdit ||
+      duplicating ||
+      editingId !== null ||
+      duplicatingFromId !== null ||
+      store.isLoadingPages,
+  );
 
   $effect(() => {
     if (!open) return;
@@ -48,6 +63,8 @@
     duplicatingFromId = null;
     duplicateError = null;
     error = null;
+    backupAction = null;
+    backupNotice = null;
   });
 
   function formatDate(iso: string): string {
@@ -62,12 +79,15 @@
   }
 
   function closePanel(): void {
+    if (backupBusy) return;
     pendingDeleteId = null;
     editingId = null;
     editError = null;
     duplicatingFromId = null;
     duplicateError = null;
     error = null;
+    backupNotice = null;
+    backupAction = null;
     onclose();
   }
 
@@ -76,7 +96,15 @@
   }
 
   function startEdit(page: { id: string; slug: string; title: string; description: string }): void {
-    if (creating || openingId || deletingId || savingEdit || duplicating || duplicatingFromId) {
+    if (
+      backupBusy ||
+      creating ||
+      openingId ||
+      deletingId ||
+      savingEdit ||
+      duplicating ||
+      duplicatingFromId
+    ) {
       return;
     }
     editingId = page.id;
@@ -99,7 +127,8 @@
     title: string;
     description: string;
   }): void {
-    if (creating || openingId || deletingId || savingEdit || duplicating || editingId) return;
+    if (backupBusy || creating || openingId || deletingId || savingEdit || duplicating || editingId)
+      return;
     duplicatingFromId = page.id;
     duplicateSlug = `${page.slug}-${t('pages.duplicateSlugSuffix')}`.slice(0, MAX_PAGE_SLUG_LENGTH);
     duplicateTitle = `${pageLabel(page)} (${t('pages.copySuffix')})`.slice(
@@ -176,6 +205,7 @@
 
   async function openPage(id: string): Promise<void> {
     if (
+      backupBusy ||
       openingId ||
       deletingId ||
       creating ||
@@ -200,6 +230,7 @@
 
   async function deletePage(id: string): Promise<void> {
     if (
+      backupBusy ||
       openingId ||
       deletingId ||
       creating ||
@@ -228,6 +259,7 @@
   async function createPage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (
+      backupBusy ||
       creating ||
       openingId ||
       deletingId ||
@@ -272,6 +304,67 @@
       creating = false;
     }
   }
+
+  async function handleExportBackup(): Promise<void> {
+    if (backupDisabled || store.pages.length === 0) return;
+    error = null;
+    backupNotice = null;
+    backupAction = 'export';
+    try {
+      const json = await store.exportRepositoryBackup(repository);
+      if (!json) {
+        error = t('pages.errorExport');
+        store.clearError();
+        return;
+      }
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'venezia-pages-backup.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      backupNotice = t('pages.exported');
+    } finally {
+      backupAction = null;
+    }
+  }
+
+  async function handleImportBackupFile(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || backupDisabled) {
+      input.value = '';
+      return;
+    }
+    error = null;
+    backupNotice = null;
+    backupAction = 'import';
+    try {
+      if (file.size > MAX_PAGES_BACKUP_BYTES) {
+        error = t('pages.errorImportTooLarge', {
+          size: MAX_PAGES_BACKUP_BYTES / (1024 * 1024),
+        });
+        return;
+      }
+      const text = await file.text();
+      const ok = await store.importRepositoryBackup(repository, text);
+      if (!ok) {
+        error = t('pages.errorImport');
+        store.clearError();
+        return;
+      }
+      backupNotice = t('pages.imported');
+    } catch {
+      error = t('pages.errorImport');
+      store.clearError();
+    } finally {
+      backupAction = null;
+      input.value = '';
+    }
+  }
 </script>
 
 <svelte:window
@@ -302,6 +395,10 @@
         <p class="pages-error" role="alert">{error}</p>
       {/if}
 
+      {#if backupNotice}
+        <p class="pages-notice" role="status">{backupNotice}</p>
+      {/if}
+
       <section class="pages-section" aria-label={t('pages.listLabel')}>
         {#if store.isLoadingPages}
           <p class="pages-empty">{t('pages.loading')}</p>
@@ -313,6 +410,7 @@
               {@const isCurrent = store.currentPageId === page.id}
               {@const label = pageLabel(page)}
               {@const locked =
+                backupBusy ||
                 creating ||
                 openingId !== null ||
                 deletingId !== null ||
@@ -502,6 +600,31 @@
         {/if}
       </section>
 
+      <section class="pages-section" aria-label={t('pages.backupTitle')}>
+        <h3 class="pages-subtitle">{t('pages.backupTitle')}</h3>
+        <p class="pages-backup-hint">{t('pages.backupHint')}</p>
+        <div class="pages-backup-actions">
+          <button
+            type="button"
+            class="pages-secondary"
+            disabled={backupDisabled || store.pages.length === 0}
+            onclick={handleExportBackup}
+          >
+            {backupAction === 'export' ? t('pages.exporting') : t('pages.exportBackup')}
+          </button>
+          <label class={['pages-secondary pages-file-label', { 'is-disabled': backupDisabled }]}>
+            {backupAction === 'import' ? t('pages.importing') : t('pages.importBackup')}
+            <input
+              type="file"
+              class="pages-file-input"
+              accept=".json,application/json"
+              disabled={backupDisabled}
+              onchange={handleImportBackupFile}
+            />
+          </label>
+        </div>
+      </section>
+
       <section class="pages-section">
         <h3 class="pages-subtitle">{t('pages.createTitle')}</h3>
         <form class="pages-create" onsubmit={createPage}>
@@ -516,7 +639,7 @@
               spellcheck="false"
               placeholder={t('pages.slugPlaceholder')}
               bind:value={slug}
-              disabled={creating || editingId !== null || duplicatingFromId !== null}
+              disabled={creating || editingId !== null || duplicatingFromId !== null || backupBusy}
             />
           </div>
           <div class="pages-field">
@@ -527,7 +650,7 @@
               maxlength={MAX_PAGE_TITLE_LENGTH}
               placeholder={t('pages.titlePlaceholder')}
               bind:value={title}
-              disabled={creating || editingId !== null || duplicatingFromId !== null}
+              disabled={creating || editingId !== null || duplicatingFromId !== null || backupBusy}
             />
           </div>
           <div class="pages-field">
@@ -538,12 +661,13 @@
               maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
               placeholder={t('pages.descriptionPlaceholder')}
               bind:value={description}
-              disabled={creating || editingId !== null || duplicatingFromId !== null}></textarea>
+              disabled={creating || editingId !== null || duplicatingFromId !== null || backupBusy}
+            ></textarea>
           </div>
           <button
             type="submit"
             class="pages-primary"
-            disabled={creating || editingId !== null || duplicatingFromId !== null}
+            disabled={creating || editingId !== null || duplicatingFromId !== null || backupBusy}
           >
             {creating ? t('pages.creating') : t('pages.create')}
           </button>
@@ -617,6 +741,62 @@
     border-radius: 0.5rem;
     background: #fef2f2;
     color: #991b1b;
+  }
+
+  .pages-notice {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #ecfdf5;
+    color: #166534;
+  }
+
+  .pages-backup-hint {
+    margin: 0;
+    color: #475569;
+    font-size: 0.875rem;
+  }
+
+  .pages-backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pages-file-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .pages-file-label.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .pages-file-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .pages-file-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .pages-file-label:focus-within {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .pages-file-input:focus-visible {
+    outline: none;
   }
 
   .pages-section {

@@ -108,6 +108,17 @@ export type MessageKey =
   | 'pages.errorCreate'
   | 'pages.errorOpen'
   | 'pages.errorDelete'
+  | 'pages.backupTitle'
+  | 'pages.backupHint'
+  | 'pages.exportBackup'
+  | 'pages.exporting'
+  | 'pages.importBackup'
+  | 'pages.importing'
+  | 'pages.exported'
+  | 'pages.imported'
+  | 'pages.errorExport'
+  | 'pages.errorImport'
+  | 'pages.errorImportTooLarge'
   | 'editor.blockActions'
   | 'editor.blockMenu'
   | 'editor.editBlock'
@@ -518,6 +529,17 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.errorCreate': 'Could not create the page.',
     'pages.errorOpen': 'Could not open the page.',
     'pages.errorDelete': 'Could not delete the page.',
+    'pages.backupTitle': 'Backup',
+    'pages.backupHint': 'Download or restore all pages as a JSON file.',
+    'pages.exportBackup': 'Export backup',
+    'pages.exporting': 'Exporting...',
+    'pages.importBackup': 'Import backup',
+    'pages.importing': 'Importing...',
+    'pages.exported': 'Pages backup downloaded.',
+    'pages.imported': 'Pages restored from the backup.',
+    'pages.errorExport': 'Could not export the pages backup.',
+    'pages.errorImport': 'Could not import the pages backup.',
+    'pages.errorImportTooLarge': 'The backup file exceeds the {size} MB limit.',
     'editor.blockActions': 'Actions for {type}',
     'editor.blockMenu': 'More actions for {type}',
     'editor.editBlock': 'Edit {type} block',
@@ -937,6 +959,17 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.errorCreate': 'No se pudo crear la página.',
     'pages.errorOpen': 'No se pudo abrir la página.',
     'pages.errorDelete': 'No se pudo eliminar la página.',
+    'pages.backupTitle': 'Copia de seguridad',
+    'pages.backupHint': 'Descarga o restaura todas las páginas en un archivo JSON.',
+    'pages.exportBackup': 'Exportar copia',
+    'pages.exporting': 'Exportando...',
+    'pages.importBackup': 'Importar copia',
+    'pages.importing': 'Importando...',
+    'pages.exported': 'Copia de páginas descargada.',
+    'pages.imported': 'Páginas restauradas desde la copia.',
+    'pages.errorExport': 'No se pudo exportar la copia de las páginas.',
+    'pages.errorImport': 'No se pudo importar la copia de las páginas.',
+    'pages.errorImportTooLarge': 'El archivo de copia supera el límite de {size} MB.',
     'editor.blockActions': 'Acciones para {type}',
     'editor.blockMenu': 'Más acciones para {type}',
     'editor.editBlock': 'Editar bloque {type}',

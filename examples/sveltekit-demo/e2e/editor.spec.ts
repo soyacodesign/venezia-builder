@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
@@ -1686,5 +1687,75 @@ test.describe('Venezia Builder E2E', () => {
       has: page.locator('.pages-item-slug', { hasText: /^\/home-copia$/ }),
     });
     await expect(copyAfterReload.getByText('Current page')).toBeVisible();
+  });
+
+  test('exports all pages as a backup and restores them into an empty repository', async ({
+    page,
+  }) => {
+    await page.goto('/pages');
+    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
+    await pagesButton.click();
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Export backup' })).toBeDisabled();
+
+    await dialog.getByLabel('Slug', { exact: true }).fill('home');
+    await dialog.getByLabel('Title', { exact: true }).fill('Home');
+    await dialog.getByLabel('Description', { exact: true }).fill('Main page');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect(page.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
+
+    await pagesButton.click();
+    await expect(dialog).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Export backup' }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('venezia-pages-backup.json');
+    const backupPath = await download.path();
+    expect(backupPath).not.toBeNull();
+    await expect(dialog.getByRole('status')).toHaveText('Pages backup downloaded.');
+    const backup = JSON.parse(readFileSync(backupPath ?? '', 'utf8')) as {
+      format: string;
+      version: number;
+      pages: Array<{ slug: string; status: string; title: string }>;
+    };
+    expect(backup.format).toBe('venezia-pages-backup');
+    expect(backup.version).toBe(1);
+    expect(backup.pages.map((entry) => [entry.slug, entry.status, entry.title])).toEqual([
+      ['home', 'published', 'Home'],
+    ]);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await pagesButton.click();
+    await expect(dialog.getByText('No pages yet. Create the first page below.')).toBeVisible();
+
+    const fileInput = dialog.locator('input[type="file"]');
+    await fileInput.setInputFiles(backupPath ?? '');
+    await expect(dialog.getByRole('status')).toHaveText('Pages restored from the backup.');
+    const restoredItem = dialog.locator('.pages-item', { hasText: '/home' });
+    await expect(restoredItem).toBeVisible();
+    await expect(restoredItem).toContainText('Published');
+    await expect(restoredItem).toContainText('Current page');
+
+    await fileInput.setInputFiles(backupPath ?? '');
+    await expect(dialog.getByRole('alert')).toContainText('Could not import the pages backup.');
+    await expect(page.locator('.editor-topbar .status-error')).toHaveCount(0);
+    await expect(dialog.locator('.pages-item')).toHaveCount(1);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
   });
 });
