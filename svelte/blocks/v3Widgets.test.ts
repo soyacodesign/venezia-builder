@@ -213,6 +213,63 @@ describe('v3 widgets (SSR)', () => {
     expect(body.match(/sb-carousel-slide"/g)?.length).toBe(2);
     expect(body).toContain('loading="lazy"');
     expect(body).toContain('decoding="async"');
+    expect(body).toContain('sb-carousel--manual');
+  });
+
+  it('carousel autoplay config emits marquee variables and accessible clones', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-carousel',
+        content: {
+          title: 'Inside our space',
+          slidesPerView: 3,
+          gap: '2rem',
+          autoplay: true,
+          pauseOnHover: true,
+          autoplaySpeed: 5000,
+          direction: 'right',
+          items: [
+            { id: 's1', title: 'One', text: 'First' },
+            { id: 's2', title: 'Two', text: 'Second' },
+          ],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--autoplay');
+    expect(body).toContain('sb-carousel--pause-on-hover');
+    expect(body).toContain('--sb-carousel-cols: 3');
+    expect(body).toContain('--sb-carousel-cols-tablet: 3');
+    expect(body).toContain('--sb-carousel-gap: 2rem');
+    expect(body).toContain('--sb-carousel-direction: reverse');
+    expect(body).toContain('sb-carousel-slide--clone');
+    expect(body).toContain('aria-hidden="true"');
+  });
+
+  it('carousel clamps responsive slides, gap and speed settings', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-carousel-clamped',
+        content: {
+          title: 'Inside our space',
+          slidesPerView: 99,
+          slidesPerViewTablet: 2,
+          slidesPerViewMobile: 1,
+          gap: 'calc(1px)',
+          autoplay: false,
+          autoplaySpeed: 999999,
+          items: [{ id: 's1', title: 'One' }],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--manual');
+    expect(body).toContain('--sb-carousel-cols: 10');
+    expect(body).toContain('--sb-carousel-cols-tablet: 2');
+    expect(body).toContain('--sb-carousel-cols-mobile: 1');
+    expect(body).toContain('--sb-carousel-gap: 1rem');
+    expect(body).not.toContain('sb-carousel-slide--clone');
+    expect(body).not.toContain('aria-hidden="true"');
   });
 
   it('cta renders a heading, subtitle and button', () => {

@@ -26,7 +26,7 @@ the published output. All blocks are schema-driven in the editor.
 | `columns` | `<section>`, `<article>` | Section heading + 2–4 column cards |
 | `container` | `<section>` | Nested flex Container: `direction` (`column` default, `row`, `row-reverse`, `column-reverse`), `contentWidth` (`boxed`/`full`), `width`, `minHeight`, `justifyContent`, `alignItems`, `gapRow`, `gapColumn`, `wrap`, `alignContent`, opcional `responsive.tablet`/`responsive.mobile` con los mismos campos de layout; max depth 5, 50 children, 200 blocks/page; structure presets in an empty Container use a row container with percentage-width column containers (Elementor classic Container model, not atomic) |
 | `icon_box` | `<section>`, `<article>` | Icon, heading, text and optional CTA; left/center alignment |
-| `carousel` | `<section>`, `<article>` | Native horizontal scroll with scroll-snap; no JS |
+| `carousel` | `<section>`, `<article>` | CSS-only carousel: `slidesPerView` (+ tablet/mobile, 0 = inherit), `gap`, `autoplay`, `pauseOnHover`, `autoplaySpeed`, `direction`; manual mode uses native scroll with scroll-snap and smooth behavior; autoplay uses a continuous CSS marquee with accessible `aria-hidden` clones and pauses on hover/focus or `prefers-reduced-motion`; no JS |
 | `cta` | `<section>` | Highlighted banner with heading, subtitle and CTA button |
 | `stats` | `<section>`, `<dl>` | Semantic metric list with `<dt>`/`<dd>` pairs |
 | `team` | `<section>`, `<article>` | Member cards with lazy portraits, name and role |

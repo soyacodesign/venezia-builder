@@ -1045,6 +1045,39 @@ test.describe('Venezia Builder E2E', () => {
     await expect(overlay).toBeHidden();
   });
 
+  test('configures CSS-only carousel autoplay and scroll settings', async ({ page }) => {
+    await page.goto('/');
+    await expandPaletteGroup(page, 'Media');
+    await page.getByRole('button', { name: /Add Carousel block/i }).click();
+
+    const carousel = page.locator('.builder-block-carousel .sb-carousel');
+    await expect(carousel).toHaveClass(/sb-carousel--autoplay/);
+    await expect(carousel.locator('.sb-carousel-slide--clone').first()).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    const track = carousel.locator('.sb-carousel-track');
+    const animation = await track.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        name: style.animationName,
+        duration: style.animationDuration,
+      };
+    });
+    expect(animation.name).toBe('sb-carousel-marquee');
+    expect(animation.duration).toBe('15s');
+
+    await page.getByLabel('Slides per view', { exact: true }).fill('2');
+    await page.getByLabel('Gap', { exact: true }).fill('2rem');
+    await expect(carousel).toHaveAttribute('style', /--sb-carousel-cols: 2/);
+    await expect(carousel).toHaveAttribute('style', /--sb-carousel-gap: 2rem/);
+
+    await page.getByLabel('Autoplay', { exact: true }).uncheck();
+    await expect(carousel).toHaveClass(/sb-carousel--manual/);
+    await expect(carousel.locator('.sb-carousel-slide--clone')).toHaveCount(0);
+    await expect(track).toHaveCSS('scroll-snap-type', 'x mandatory');
+  });
+
   test('configures CSS transitions from the Style tab', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Heading block/i }).click();

@@ -52,6 +52,10 @@ public contract: read it before shipping a page built with the library.
   in the editor; free space or delete old versions before retrying.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   backups and retention policies remain your responsibility.
+- The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven
+  step-by-step Swiper): there are no arrow/dot controls, fade effect or per-swipe
+  `slidesToScroll` setting. With `autoplay` disabled it becomes a native horizontal scroll with
+  scroll-snap; `prefers-reduced-motion` disables the marquee and keeps manual scrolling.
 
 ## Security boundaries
 
