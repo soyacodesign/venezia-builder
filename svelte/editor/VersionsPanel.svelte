@@ -4,6 +4,10 @@
     MAX_VERSION_LABEL_LENGTH,
     type VersionedStorageAdapter,
   } from '../../core/storage/versionedAdapter';
+  import {
+    isVersionedPageRepository,
+    type PageRepository,
+  } from '../../core/storage/pageRepository';
   import type { PageBlockDiff, PageDiff } from '../../core/history/pageDiff';
   import { flattenBlocks } from '../../core/page/flattenBlocks';
   import { getBlockSchema } from '../../core/blocks/registry';
@@ -13,12 +17,28 @@
   interface Props {
     open: boolean;
     store: EditorStore;
-    adapter: VersionedStorageAdapter;
+    adapter?: VersionedStorageAdapter;
+    repository?: PageRepository;
+    pageId?: string;
     onclose: () => void;
   }
 
-  let { open, store, adapter, onclose }: Props = $props();
+  let { open, store, adapter, repository, pageId, onclose }: Props = $props();
   const uid = $props.id();
+  const versionedRepository = $derived(
+    repository && isVersionedPageRepository(repository) ? repository : null,
+  );
+  const hasRepositoryContext = $derived(Boolean(repository && pageId));
+  const canCompare = $derived(hasRepositoryContext || Boolean(adapter?.loadVersion));
+  const canRename = $derived(
+    Boolean(versionedRepository?.renameVersion) || Boolean(adapter?.renameVersion),
+  );
+  const canDelete = $derived(
+    Boolean(versionedRepository?.deleteVersion) || Boolean(adapter?.deleteVersion),
+  );
+  const dialogTitle = $derived(
+    hasRepositoryContext ? t('versions.pageTitle') : t('versions.title'),
+  );
   let draftExists = $state(false);
   let compareId = $state<string | null>(null);
   let compareDiff = $state<PageDiff | null>(null);
@@ -32,12 +52,16 @@
 
   $effect(() => {
     if (!open) return;
-    void store.loadVersions(adapter);
+    if (repository && pageId) {
+      void store.loadRepositoryVersions(repository, pageId);
+    } else if (adapter) {
+      void store.loadVersions(adapter);
+    }
     void refreshDraft();
   });
 
   async function refreshDraft(): Promise<void> {
-    if (!adapter.loadDraft) {
+    if (!adapter?.loadDraft) {
       draftExists = false;
       return;
     }
@@ -75,7 +99,12 @@
     compareDiff = null;
     compareError = null;
     isComparing = true;
-    const diff = await store.compareVersion(adapter, id);
+    const diff =
+      repository && pageId
+        ? await store.compareRepositoryVersion(repository, pageId, id)
+        : adapter
+          ? await store.compareVersion(adapter, id)
+          : null;
     if (compareId !== id) return;
     if (diff) {
       compareDiff = diff;
@@ -165,7 +194,12 @@
     isRenaming = true;
     renameError = null;
     const label = labelDraft;
-    const success = await store.renameVersion(adapter, id, label);
+    const success =
+      versionedRepository && pageId
+        ? await store.renameRepositoryVersion(versionedRepository, pageId, id, label)
+        : adapter
+          ? await store.renameVersion(adapter, id, label)
+          : false;
     if (editingId !== id) return;
     isRenaming = false;
     if (success) {
@@ -184,17 +218,28 @@
   }
 
   async function openDraft(): Promise<void> {
+    if (!adapter) return;
     if (await store.loadDraft(adapter)) closePanel();
   }
 
   async function restore(id: string): Promise<void> {
-    if (await store.restoreVersion(adapter, id)) closePanel();
+    const success =
+      repository && pageId
+        ? await store.restoreRepositoryVersion(repository, pageId, id)
+        : adapter
+          ? await store.restoreVersion(adapter, id)
+          : false;
+    if (success) closePanel();
   }
 
   async function removeVersion(id: string): Promise<void> {
     if (compareId === id) clearCompare();
     if (editingId === id) resetRename();
-    await store.deleteVersion(adapter, id);
+    if (versionedRepository && pageId) {
+      await store.deleteRepositoryVersion(versionedRepository, pageId, id);
+    } else if (adapter) {
+      await store.deleteVersion(adapter, id);
+    }
   }
 </script>
 
@@ -214,7 +259,7 @@
     ></button>
     <div class="versions-dialog" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
       <header class="versions-header">
-        <h2 id={`${uid}-title`}>{t('versions.title')}</h2>
+        <h2 id={`${uid}-title`}>{dialogTitle}</h2>
         <button
           type="button"
           class="versions-close"
@@ -225,7 +270,7 @@
         </button>
       </header>
 
-      {#if adapter.loadDraft && draftExists}
+      {#if adapter?.loadDraft && draftExists}
         <section class="versions-draft">
           <div>
             <h3>{t('versions.draft')}</h3>
@@ -269,7 +314,7 @@
                   {/if}
                 </div>
                 <div class="versions-actions">
-                  {#if adapter.loadVersion}
+                  {#if canCompare}
                     <button
                       type="button"
                       class="versions-secondary"
@@ -280,7 +325,7 @@
                       {compareId === version.id ? t('versions.hideDiff') : t('versions.compare')}
                     </button>
                   {/if}
-                  {#if adapter.renameVersion}
+                  {#if canRename}
                     <button
                       type="button"
                       class="versions-secondary"
@@ -301,7 +346,7 @@
                   >
                     {t('versions.restore')}
                   </button>
-                  {#if adapter.deleteVersion}
+                  {#if canDelete}
                     <button
                       type="button"
                       class="versions-danger"

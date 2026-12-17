@@ -30,6 +30,7 @@ import {
   MAX_PAGE_TITLE_LENGTH,
   isVersionedPageRepository,
   type PageRepository,
+  type VersionedPageRepository,
 } from '../../core/storage/pageRepository';
 
 import { getBlockSchema } from '../../core/blocks/registry';
@@ -1185,6 +1186,84 @@ export class EditorStore {
       return false;
     } finally {
       this.isSaving = false;
+    }
+  }
+
+  async loadRepositoryVersions(repository: PageRepository, pageId: string): Promise<void> {
+    this.isLoadingVersions = true;
+    try {
+      this.versions = await repository.listVersions(pageId);
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version history error');
+    } finally {
+      this.isLoadingVersions = false;
+    }
+  }
+
+  async restoreRepositoryVersion(
+    repository: PageRepository,
+    pageId: string,
+    versionId: string,
+  ): Promise<boolean> {
+    try {
+      const data = await repository.loadVersion(pageId, versionId);
+      if (!data) return false;
+      this.currentPage = validatePage(data);
+      this.selectedBlockId = null;
+      this.isDirty = true;
+      this.recordSnapshot();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown restore error');
+      return false;
+    }
+  }
+
+  async compareRepositoryVersion(
+    repository: PageRepository,
+    pageId: string,
+    versionId: string,
+  ): Promise<PageDiff | null> {
+    try {
+      const data = await repository.loadVersion(pageId, versionId);
+      if (!data) return null;
+      return diffPageVersions(validatePage(data), this.currentPage);
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown compare error');
+      return null;
+    }
+  }
+
+  async deleteRepositoryVersion(
+    repository: VersionedPageRepository,
+    pageId: string,
+    versionId: string,
+  ): Promise<boolean> {
+    if (!repository.deleteVersion) return false;
+    try {
+      await repository.deleteVersion(pageId, versionId);
+      await this.loadRepositoryVersions(repository, pageId);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version delete error');
+      return false;
+    }
+  }
+
+  async renameRepositoryVersion(
+    repository: VersionedPageRepository,
+    pageId: string,
+    versionId: string,
+    label: string,
+  ): Promise<boolean> {
+    if (!repository.renameVersion) return false;
+    try {
+      await repository.renameVersion(pageId, versionId, label);
+      await this.loadRepositoryVersions(repository, pageId);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown version rename error');
+      return false;
     }
   }
 

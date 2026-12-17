@@ -54,11 +54,10 @@ public contract: read it before shipping a page built with the library.
   pages with per-page versions, validates unique slugs and cascades page deletion to its own
   versions. It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
   once without deleting the legacy key. With a `PageRepository`, `EditorApp` exposes the
-  `Pages` panel (list/create/open/delete pages) and publishes per-page versions, but the
-  version history/diff UI (`VersionsPanel`) remains wired to `VersionedStorageAdapter` only;
-  per-page version listing/loading/renaming/deleting is available through the repository API.
-  It is browser-local convenience storage, not a multi-user backend; routing, authentication,
-  domains and tenancy are not provided.
+  `Pages` panel (list/create/open/delete pages) and a per-page `History` panel (compare,
+  restore, rename and delete versions for the active page); restoring a version loads it into
+  the editor as dirty changes until you Publish. It is browser-local convenience storage, not
+  a multi-user backend; routing, authentication, domains and tenancy are not provided.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   backups and retention policies remain your responsibility.
 - The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven

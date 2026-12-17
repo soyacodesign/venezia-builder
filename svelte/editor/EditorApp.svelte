@@ -256,7 +256,7 @@
             {t('editor.pages')}
           </button>
         {/if}
-        {#if versionedAdapter}
+        {#if versionedAdapter || (repository && store.currentPageId)}
           <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
             {t('editor.versions')}
           </button>
@@ -523,6 +523,14 @@
       open={versionsOpen}
       {store}
       adapter={versionedAdapter}
+      onclose={() => (versionsOpen = false)}
+    />
+  {:else if repository && store.currentPageId}
+    <VersionsPanel
+      open={versionsOpen}
+      {store}
+      {repository}
+      pageId={store.currentPageId}
       onclose={() => (versionsOpen = false)}
     />
   {/if}

@@ -917,6 +917,50 @@ describe('svelte/stores/editorStore', () => {
     expect(await repository.loadVersion(homeId, versions[0]!.id)).toEqual(store.currentPage);
   });
 
+  it('lists, compares, restores, renames and deletes per-page repository versions', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_versions_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const pageId = store.currentPageId!;
+    const hero = store.addBlock('hero');
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+
+    store.updateBlockContent(hero.id, { title: 'Second version' });
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+    const published = await repository.listVersions(pageId);
+    expect(published).toHaveLength(2);
+    const firstId = published[1]!.id;
+    const latestId = published[0]!.id;
+
+    await store.loadRepositoryVersions(repository, pageId);
+    expect(store.versions.map((version) => version.id)).toEqual([latestId, firstId]);
+
+    const diff = await store.compareRepositoryVersion(repository, pageId, firstId);
+    expect(diff?.hasChanges).toBe(true);
+    expect(diff?.modified).toBe(1);
+    expect(await store.compareRepositoryVersion(repository, pageId, 'missing')).toBeNull();
+
+    expect(
+      await store.renameRepositoryVersion(repository, pageId, firstId, '  Initial launch  '),
+    ).toBe(true);
+    expect(store.versions.find((version) => version.id === firstId)?.label).toBe('Initial launch');
+
+    expect(await store.restoreRepositoryVersion(repository, pageId, firstId)).toBe(true);
+    expect(store.isDirty).toBe(true);
+    expect(store.currentPage.blocks[0]?.content['title']).toBe(
+      'Build Beautiful High-Performance Pages',
+    );
+    expect(await store.restoreRepositoryVersion(repository, pageId, 'missing')).toBe(false);
+
+    expect(await store.deleteRepositoryVersion(repository, pageId, latestId)).toBe(true);
+    expect(store.versions.map((version) => version.id)).toEqual([firstId]);
+    expect(await repository.loadVersion(pageId, latestId)).toBeNull();
+  });
+
   it('deletes repository pages and falls back to another page or a blank default', async () => {
     const repository = new LocalPageRepository({
       storage: new MockPageStorage(),

@@ -164,6 +164,12 @@ Svelte 5 runes-powered store:
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.
+- `loadRepositoryVersions(repository, pageId)`,
+  `restoreRepositoryVersion(repository, pageId, versionId)`,
+  `compareRepositoryVersion(repository, pageId, versionId)`,
+  `deleteRepositoryVersion(repository, pageId, versionId)` and
+  `renameRepositoryVersion(repository, pageId, versionId, label)` — equivalent
+  per-page history operations for `PageRepository`/`VersionedPageRepository`.
 - `applyTemplate(page)` — validates and loads a starter template as the current
   page, with undo support.
 - `updateSeo(patch)` — updates title, description, canonical, language and Open
@@ -306,11 +312,12 @@ an existing index (even `[]`) prevents re-migration.
 delete pages (two-step delete), initializes the store from the repository,
 autosaves via `savePage()` and publishes via `publishPage()` when available
 (the page index then records `status: 'published'` and a per-page version).
-`VersionsPanel` remains wired to `VersionedStorageAdapter`; a per-page version
-history UI for `VersionedPageRepository` is not implemented yet, though
-`listVersions(pageId)`/`loadVersion(pageId, versionId)`, `renameVersion` and
-`deleteVersion` are available programmatically. Domains, routing, auth and
-tenancy remain the consumer's responsibility.
+When a page is active and the repository is present, the toolbar `History`
+button opens `VersionsPanel` for that page: it lists `listVersions(pageId)`,
+compares via `loadVersion(pageId, versionId)` + `diffPageVersions`, restores a
+snapshot into the editor (dirty; publish to make it current), and renames or
+deletes versions when the repository implements `renameVersion`/`deleteVersion`.
+Domains, routing, auth and tenancy remain the consumer's responsibility.
 
 ---
 

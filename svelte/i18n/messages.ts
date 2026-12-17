@@ -175,6 +175,7 @@ export type MessageKey =
   | 'seo.previewFallbackTitle'
   | 'seo.previewFallbackDescription'
   | 'versions.title'
+  | 'versions.pageTitle'
   | 'versions.close'
   | 'versions.draft'
   | 'versions.draftHint'
@@ -572,6 +573,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'seo.previewFallbackDescription':
       'Add a meta description to control how this page appears in search and social previews.',
     'versions.title': 'Drafts and versions',
+    'versions.pageTitle': 'Page history',
     'versions.close': 'Close history',
     'versions.draft': 'Draft',
     'versions.draftHint': 'Autosaved changes that are not published yet.',
@@ -973,6 +975,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'seo.previewFallbackDescription':
       'Añade una meta descripción para controlar cómo aparece esta página en buscadores y redes.',
     'versions.title': 'Borradores y versiones',
+    'versions.pageTitle': 'Historial de la página',
     'versions.close': 'Cerrar historial',
     'versions.draft': 'Borrador',
     'versions.draftHint': 'Cambios autoguardados que aún no se han publicado.',

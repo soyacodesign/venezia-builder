@@ -1342,4 +1342,73 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toHaveCount(0);
     await expect(dialog.getByText('Published')).toHaveCount(0);
   });
+
+  test('manages per-page history with the local page repository', async ({ page }) => {
+    await page.goto('/pages');
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
+    await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
+    await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
+    await pagesDialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(pagesDialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+
+    const versionCount = () =>
+      page.evaluate(() =>
+        Math.max(
+          0,
+          ...Object.keys(localStorage)
+            .filter((key) => key.startsWith('venezia_builder_demo_pages:versions:'))
+            .map((key) => (JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[]).length),
+        ),
+      );
+
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect.poll(versionCount).toBe(1);
+
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Second version');
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect.poll(versionCount).toBe(2);
+
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    const historyDialog = page.getByRole('dialog', { name: 'Page history' });
+    await expect(historyDialog).toBeVisible();
+    const versionItems = historyDialog.locator('.versions-item');
+    await expect(versionItems).toHaveCount(2);
+
+    const oldest = versionItems.nth(1);
+    await oldest.getByRole('button', { name: 'Compare', exact: true }).click();
+    await expect(historyDialog.getByText('Modified: 1')).toBeVisible();
+
+    await oldest.getByRole('button', { name: /Rename version/ }).click();
+    await oldest.getByLabel('Version label').fill('Initial launch');
+    await oldest.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(oldest.locator('.versions-label')).toHaveText('Initial launch');
+
+    await oldest.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(historyDialog).toBeHidden();
+    await expect(page.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
+
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect.poll(versionCount).toBe(3);
+
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await expect(historyDialog).toBeVisible();
+    await expect(versionItems).toHaveCount(3);
+    await historyDialog
+      .locator('.versions-item')
+      .first()
+      .getByRole('button', { name: /Delete version/ })
+      .click();
+    await expect(versionItems).toHaveCount(2);
+    await expect(
+      historyDialog.locator('.versions-label', { hasText: 'Initial launch' }),
+    ).toBeVisible();
+  });
 });
