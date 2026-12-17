@@ -1,5 +1,5 @@
 // core/storage/pageRepository.ts
-import type { SavedPage } from '../types/page.js';
+import type { SavedPage, ValidatedPage } from '../types/page.js';
 import type {
   PageDocument,
   PageSettings,
@@ -61,6 +61,13 @@ export interface VersionedPageRepository extends PageRepository {
   discardDraft?(pageId: string): Promise<void>;
   deleteVersion?(pageId: string, versionId: string): Promise<void>;
   renameVersion?(pageId: string, versionId: string, label: string): Promise<void>;
+  /**
+   * Stores the supplied version snapshot with the given metadata (id, timestamp,
+   * status, label, blockCount) instead of generating a new one. Repositories keep
+   * newest-first order, so callers restoring a full list import oldest first, and
+   * apply their retention limit while importing.
+   */
+  importVersion?(pageId: string, info: PageVersionInfo, page: ValidatedPage): Promise<void>;
 }
 
 export function isVersionedPageRepository(
@@ -72,6 +79,7 @@ export function isVersionedPageRepository(
     'saveDraft' in repository ||
     'discardDraft' in repository ||
     'deleteVersion' in repository ||
-    'renameVersion' in repository
+    'renameVersion' in repository ||
+    'importVersion' in repository
   );
 }

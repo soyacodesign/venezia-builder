@@ -130,6 +130,34 @@ function parseVersionInfo(value: unknown): PageVersionInfo | null {
   };
 }
 
+function parseImportedVersionInfo(value: unknown): PageVersionInfo | null {
+  const info = parseVersionInfo(value);
+  if (!info) return null;
+  if (info.id.length === 0 || info.id.length > 128 || hasControlChar(info.id)) return null;
+  if (
+    info.createdAt.length === 0 ||
+    info.createdAt.length > 64 ||
+    hasControlChar(info.createdAt) ||
+    Number.isNaN(Date.parse(info.createdAt))
+  ) {
+    return null;
+  }
+  let label: string | undefined;
+  if (info.label !== undefined) {
+    if (hasControlChar(info.label)) return null;
+    const trimmed = info.label.trim();
+    if (trimmed.length === 0 || trimmed.length > MAX_VERSION_LABEL_LENGTH) return null;
+    label = trimmed;
+  }
+  return {
+    id: info.id,
+    createdAt: info.createdAt,
+    status: info.status,
+    ...(label !== undefined ? { label } : {}),
+    ...(info.blockCount !== undefined ? { blockCount: info.blockCount } : {}),
+  };
+}
+
 function safeDefaultText(value: unknown, fallback: string, maxLength: number): string {
   if (typeof value !== 'string') return fallback;
   const trimmed = value.trim();
@@ -631,6 +659,46 @@ export class LocalPageRepository implements VersionedPageRepository {
     const next = versions.slice();
     next[index] = nextInfo;
     this.writeVersionIndex(id, next);
+  }
+
+  async importVersion(pageId: string, info: PageVersionInfo, page: ValidatedPage): Promise<void> {
+    const id = this.assertId(pageId);
+    const index = this.readIndex();
+    if (!index.some((entry) => entry.id === id)) {
+      throw new PageRepositoryError('page_not_found', 'Page does not exist');
+    }
+    const version = parseImportedVersionInfo(info);
+    if (!version) {
+      throw new PageRepositoryError('invalid_settings', 'Version metadata is not valid');
+    }
+    const versions = this.readVersionIndex(id);
+    const next = [version, ...versions.filter((entry) => entry.id !== version.id)];
+    const kept = next.slice(0, this.maxVersions);
+    const pruned = next.slice(this.maxVersions);
+    const snapshotKey = this.versionKey(id, version.id);
+    const previousSnapshotRaw = this.getItem(snapshotKey);
+    const previousIndexRaw = this.getItem(this.versionsKey(id));
+    try {
+      this.setItem(
+        snapshotKey,
+        JSON.stringify(page),
+        'Storage quota exceeded while importing a page version; existing versions were kept.',
+        'Failed to write version snapshot',
+      );
+      try {
+        this.writeVersionIndex(id, kept);
+      } catch (err) {
+        this.restoreItem(snapshotKey, previousSnapshotRaw);
+        throw err;
+      }
+    } catch (err) {
+      this.restoreItem(snapshotKey, previousSnapshotRaw);
+      this.restoreItem(this.versionsKey(id), previousIndexRaw);
+      throw err;
+    }
+    for (const entry of pruned) {
+      this.removeItemBestEffort(this.versionKey(id, entry.id));
+    }
   }
 }
 

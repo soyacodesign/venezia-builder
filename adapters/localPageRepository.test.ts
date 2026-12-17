@@ -276,6 +276,152 @@ describe('adapters/localPageRepository', () => {
     await expect(repository.deleteVersion('home', 'missing')).resolves.toBeUndefined();
   });
 
+  it('imports version snapshots with metadata, retention and upsert', async () => {
+    const mock = new MockStorage();
+    const repository = new LocalPageRepository({ storage: mock, maxVersions: 2 });
+    await repository.savePage('home', { slug: 'home', page: dummyPage });
+
+    await repository.importVersion(
+      'home',
+      {
+        id: 'v1',
+        createdAt: '2026-12-01T10:00:00.000Z',
+        status: 'published',
+        label: '  First  ',
+        blockCount: 0,
+      },
+      changedPage('One'),
+    );
+    await repository.importVersion(
+      'home',
+      {
+        id: 'v2',
+        createdAt: '2026-12-02T10:00:00.000Z',
+        status: 'published',
+        blockCount: 1,
+      },
+      changedPage('Two'),
+    );
+    await repository.importVersion(
+      'home',
+      { id: 'v3', createdAt: '2026-12-03T10:00:00.000Z', status: 'draft' },
+      changedPage('Three'),
+    );
+
+    const versions = await repository.listVersions('home');
+    expect(versions.map((version) => version.id)).toEqual(['v3', 'v2']);
+    expect(versions[0]).toEqual({
+      id: 'v3',
+      createdAt: '2026-12-03T10:00:00.000Z',
+      status: 'draft',
+    });
+    expect(versions[1]).toEqual({
+      id: 'v2',
+      createdAt: '2026-12-02T10:00:00.000Z',
+      status: 'published',
+      blockCount: 1,
+    });
+    expect(mock.getItem('venezia_pages:version:home:v1')).toBeNull();
+    expect((await repository.loadVersion('home', 'v3'))?.seo.title).toBe('Three');
+
+    await repository.importVersion(
+      'home',
+      {
+        id: 'v3',
+        createdAt: '2026-12-04T10:00:00.000Z',
+        status: 'published',
+        label: 'Updated',
+        blockCount: 0,
+      },
+      changedPage('Three updated'),
+    );
+    const updated = await repository.listVersions('home');
+    expect(updated.map((version) => version.id)).toEqual(['v3', 'v2']);
+    expect(updated[0]).toMatchObject({
+      id: 'v3',
+      label: 'Updated',
+      createdAt: '2026-12-04T10:00:00.000Z',
+      status: 'published',
+    });
+    expect((await repository.loadVersion('home', 'v3'))?.seo.title).toBe('Three updated');
+  });
+
+  it('validates imported versions and rolls back quota failures', async () => {
+    const mock = new MockStorage();
+    const repository = new LocalPageRepository({ storage: mock });
+    await expectCode(
+      repository.importVersion(
+        'missing',
+        { id: 'v1', createdAt: '2026-12-01T10:00:00.000Z', status: 'published' },
+        dummyPage,
+      ),
+      'page_not_found',
+    );
+    await repository.savePage('home', { slug: 'home', page: dummyPage });
+    await expectCode(
+      repository.importVersion(
+        'home',
+        { id: '', createdAt: '2026-12-01T10:00:00.000Z', status: 'published' },
+        dummyPage,
+      ),
+      'invalid_settings',
+    );
+    await expectCode(
+      repository.importVersion(
+        'home',
+        { id: 'v1', createdAt: 'not-a-date', status: 'published' },
+        dummyPage,
+      ),
+      'invalid_settings',
+    );
+    await expectCode(
+      repository.importVersion(
+        'home',
+        {
+          id: 'v1',
+          createdAt: '2026-12-01T10:00:00.000Z',
+          status: 'published',
+          label: 'x'.repeat(81),
+        },
+        dummyPage,
+      ),
+      'invalid_settings',
+    );
+
+    await repository.importVersion(
+      'home',
+      { id: 'v1', createdAt: '2026-12-01T10:00:00.000Z', status: 'published' },
+      changedPage('Original'),
+    );
+    const beforeIndex = mock.getItem('venezia_pages:versions:home');
+    const beforeSnapshot = mock.getItem('venezia_pages:version:home:v1');
+
+    mock.quotaKeyPrefix = 'venezia_pages:version:home:';
+    await expectCode(
+      repository.importVersion(
+        'home',
+        { id: 'v2', createdAt: '2026-12-02T10:00:00.000Z', status: 'published' },
+        changedPage('Quota'),
+      ),
+      'quota_exceeded',
+    );
+    expect(mock.getItem('venezia_pages:versions:home')).toBe(beforeIndex);
+    expect(mock.getItem('venezia_pages:version:home:v1')).toBe(beforeSnapshot);
+    expect(await repository.loadVersion('home', 'v2')).toBeNull();
+
+    mock.quotaKeyPrefix = 'venezia_pages:versions:home';
+    await expectCode(
+      repository.importVersion(
+        'home',
+        { id: 'v2', createdAt: '2026-12-02T10:00:00.000Z', status: 'published' },
+        changedPage('Quota index'),
+      ),
+      'quota_exceeded',
+    );
+    expect(mock.getItem('venezia_pages:versions:home')).toBe(beforeIndex);
+    expect(mock.getItem('venezia_pages:version:home:v2')).toBeNull();
+  });
+
   it('migrates a legacy single page once without deleting the legacy key', async () => {
     const mock = new MockStorage();
     const legacyPayload = JSON.stringify({
