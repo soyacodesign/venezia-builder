@@ -119,6 +119,10 @@ export type MessageKey =
   | 'pages.errorExport'
   | 'pages.errorImport'
   | 'pages.errorImportTooLarge'
+  | 'pages.searchLabel'
+  | 'pages.searchPlaceholder'
+  | 'pages.clearSearch'
+  | 'pages.noResults'
   | 'editor.blockActions'
   | 'editor.blockMenu'
   | 'editor.editBlock'
@@ -540,6 +544,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.errorExport': 'Could not export the pages backup.',
     'pages.errorImport': 'Could not import the pages backup.',
     'pages.errorImportTooLarge': 'The backup file exceeds the {size} MB limit.',
+    'pages.searchLabel': 'Search pages',
+    'pages.searchPlaceholder': 'Search pages by title or slug...',
+    'pages.clearSearch': 'Clear search',
+    'pages.noResults': 'No pages match your search.',
     'editor.blockActions': 'Actions for {type}',
     'editor.blockMenu': 'More actions for {type}',
     'editor.editBlock': 'Edit {type} block',
@@ -970,6 +978,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.errorExport': 'No se pudo exportar la copia de las páginas.',
     'pages.errorImport': 'No se pudo importar la copia de las páginas.',
     'pages.errorImportTooLarge': 'El archivo de copia supera el límite de {size} MB.',
+    'pages.searchLabel': 'Buscar páginas',
+    'pages.searchPlaceholder': 'Buscar páginas por título o slug...',
+    'pages.clearSearch': 'Limpiar búsqueda',
+    'pages.noResults': 'Ninguna página coincide con la búsqueda.',
     'editor.blockActions': 'Acciones para {type}',
     'editor.blockMenu': 'Más acciones para {type}',
     'editor.editBlock': 'Editar bloque {type}',

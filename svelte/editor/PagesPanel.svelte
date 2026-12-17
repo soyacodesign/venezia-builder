@@ -41,6 +41,7 @@
   let duplicating = $state(false);
   let backupAction = $state<'export' | 'import' | null>(null);
   let backupNotice = $state<string | null>(null);
+  let searchQuery = $state('');
   const backupBusy = $derived(backupAction !== null);
   const backupDisabled = $derived(
     backupBusy ||
@@ -53,6 +54,24 @@
       duplicatingFromId !== null ||
       store.isLoadingPages,
   );
+  const trimmedSearch = $derived(searchQuery.trim());
+  const searchDisabled = $derived(
+    backupBusy ||
+      creating ||
+      openingId !== null ||
+      deletingId !== null ||
+      savingEdit ||
+      duplicating ||
+      editingId !== null ||
+      duplicatingFromId !== null,
+  );
+  const filteredPages = $derived.by(() => {
+    const needle = normalizeSearchText(trimmedSearch);
+    if (needle.length === 0) return store.pages;
+    return store.pages.filter((page) =>
+      normalizeSearchText(`${page.title} ${page.slug}`).includes(needle),
+    );
+  });
 
   $effect(() => {
     if (!open) return;
@@ -65,7 +84,15 @@
     error = null;
     backupAction = null;
     backupNotice = null;
+    searchQuery = '';
   });
+
+  function normalizeSearchText(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
 
   function formatDate(iso: string): string {
     try {
@@ -405,198 +432,224 @@
         {:else if store.pages.length === 0}
           <p class="pages-empty">{t('pages.empty')}</p>
         {:else}
-          <ul class="pages-list">
-            {#each store.pages as page, index (page.id)}
-              {@const isCurrent = store.currentPageId === page.id}
-              {@const label = pageLabel(page)}
-              {@const locked =
-                backupBusy ||
-                creating ||
-                openingId !== null ||
-                deletingId !== null ||
-                savingEdit ||
-                duplicating ||
-                editingId !== null ||
-                duplicatingFromId !== null}
-              <li class="pages-item" class:is-current={isCurrent}>
-                <div class="pages-item-main">
-                  <p class="pages-item-title">{label}</p>
-                  <p class="pages-item-slug">/{page.slug}</p>
-                  <p class="pages-item-meta">
-                    <span class={`pages-status pages-status--${page.status}`}>
-                      {page.status === 'published'
-                        ? t('pages.status.published')
-                        : t('pages.status.draft')}
-                    </span>
-                    <span>{t('pages.blocks', { count: page.blockCount })}</span>
-                    <span>{formatDate(page.updatedAt)}</span>
-                  </p>
-                </div>
-                {#if editingId === page.id}
-                  <form class="pages-edit" onsubmit={(event) => saveEdit(event, page.id)}>
-                    <div class="pages-field">
-                      <label for={`${uid}-edit-slug-${index}`}>{t('pages.slugLabel')}</label>
-                      <input
-                        id={`${uid}-edit-slug-${index}`}
-                        type="text"
-                        required
-                        maxlength={MAX_PAGE_SLUG_LENGTH}
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder={t('pages.slugPlaceholder')}
-                        bind:value={editSlug}
-                        disabled={savingEdit}
-                      />
-                    </div>
-                    <div class="pages-field">
-                      <label for={`${uid}-edit-title-${index}`}>{t('pages.titleLabel')}</label>
-                      <input
-                        id={`${uid}-edit-title-${index}`}
-                        type="text"
-                        maxlength={MAX_PAGE_TITLE_LENGTH}
-                        placeholder={t('pages.titlePlaceholder')}
-                        bind:value={editTitle}
-                        disabled={savingEdit}
-                      />
-                    </div>
-                    <div class="pages-field">
-                      <label for={`${uid}-edit-description-${index}`}>
-                        {t('pages.descriptionLabel')}
-                      </label>
-                      <textarea
-                        id={`${uid}-edit-description-${index}`}
-                        rows="2"
-                        maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
-                        placeholder={t('pages.descriptionPlaceholder')}
-                        bind:value={editDescription}
-                        disabled={savingEdit}></textarea>
-                    </div>
-                    {#if editError}
-                      <p class="pages-error" role="alert">{editError}</p>
-                    {/if}
-                    <div class="pages-item-actions">
-                      <button type="submit" class="pages-primary" disabled={savingEdit}>
-                        {savingEdit ? t('pages.saving') : t('pages.save')}
-                      </button>
-                      <button
-                        type="button"
-                        class="pages-secondary"
-                        disabled={savingEdit}
-                        onclick={cancelEdit}
-                      >
-                        {t('pages.cancel')}
-                      </button>
-                    </div>
-                  </form>
-                {:else if duplicatingFromId === page.id}
-                  <form class="pages-edit" onsubmit={(event) => saveDuplicate(event, page.id)}>
-                    <p class="pages-edit-heading">{t('pages.duplicateTitle')}</p>
-                    <div class="pages-field">
-                      <label for={`${uid}-dup-slug-${index}`}>{t('pages.slugLabel')}</label>
-                      <input
-                        id={`${uid}-dup-slug-${index}`}
-                        type="text"
-                        required
-                        maxlength={MAX_PAGE_SLUG_LENGTH}
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder={t('pages.slugPlaceholder')}
-                        bind:value={duplicateSlug}
-                        disabled={duplicating}
-                      />
-                    </div>
-                    <div class="pages-field">
-                      <label for={`${uid}-dup-title-${index}`}>{t('pages.titleLabel')}</label>
-                      <input
-                        id={`${uid}-dup-title-${index}`}
-                        type="text"
-                        maxlength={MAX_PAGE_TITLE_LENGTH}
-                        placeholder={t('pages.titlePlaceholder')}
-                        bind:value={duplicateTitle}
-                        disabled={duplicating}
-                      />
-                    </div>
-                    <div class="pages-field">
-                      <label for={`${uid}-dup-description-${index}`}>
-                        {t('pages.descriptionLabel')}
-                      </label>
-                      <textarea
-                        id={`${uid}-dup-description-${index}`}
-                        rows="2"
-                        maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
-                        placeholder={t('pages.descriptionPlaceholder')}
-                        bind:value={duplicateDescription}
-                        disabled={duplicating}></textarea>
-                    </div>
-                    {#if duplicateError}
-                      <p class="pages-error" role="alert">{duplicateError}</p>
-                    {/if}
-                    <div class="pages-item-actions">
-                      <button type="submit" class="pages-primary" disabled={duplicating}>
-                        {duplicating ? t('pages.duplicating') : t('pages.duplicateSave')}
-                      </button>
-                      <button
-                        type="button"
-                        class="pages-secondary"
-                        disabled={duplicating}
-                        onclick={cancelDuplicate}
-                      >
-                        {t('pages.cancel')}
-                      </button>
-                    </div>
-                  </form>
-                {:else}
-                  <div class="pages-item-actions">
-                    {#if isCurrent}
-                      <span class="pages-current-badge">{t('pages.current')}</span>
-                    {:else}
-                      <button
-                        type="button"
-                        class="pages-secondary"
-                        aria-label={t('pages.open', { title: label, slug: page.slug })}
-                        disabled={locked}
-                        onclick={() => openPage(page.id)}
-                      >
-                        {t('pages.openShort')}
-                      </button>
-                    {/if}
-                    <button
-                      type="button"
-                      class="pages-secondary"
-                      aria-label={t('pages.edit', { title: label, slug: page.slug })}
-                      disabled={locked}
-                      onclick={() => startEdit(page)}
-                    >
-                      {t('pages.editShort')}
-                    </button>
-                    <button
-                      type="button"
-                      class="pages-secondary"
-                      aria-label={t('pages.duplicate', { title: label, slug: page.slug })}
-                      disabled={locked}
-                      onclick={() => startDuplicate(page)}
-                    >
-                      {t('pages.duplicateShort')}
-                    </button>
-                    <button
-                      type="button"
-                      class="pages-danger"
-                      class:is-confirming={pendingDeleteId === page.id}
-                      aria-label={pendingDeleteId === page.id
-                        ? t('pages.deleteConfirm', { title: label, slug: page.slug })
-                        : t('pages.delete', { title: label, slug: page.slug })}
-                      disabled={locked}
-                      onclick={() => deletePage(page.id)}
-                    >
-                      {pendingDeleteId === page.id
-                        ? t('pages.deleteConfirmShort')
-                        : t('pages.deleteShort')}
-                    </button>
+          <div class="pages-search">
+            <input
+              type="search"
+              class="pages-search-input"
+              bind:value={searchQuery}
+              placeholder={t('pages.searchPlaceholder')}
+              aria-label={t('pages.searchLabel')}
+              autocomplete="off"
+              disabled={searchDisabled}
+            />
+            {#if searchQuery}
+              <button
+                type="button"
+                class="pages-secondary pages-search-clear"
+                aria-label={t('pages.clearSearch')}
+                disabled={searchDisabled}
+                onclick={() => (searchQuery = '')}
+              >
+                {t('pages.clearSearch')}
+              </button>
+            {/if}
+          </div>
+          {#if filteredPages.length === 0}
+            <p class="pages-empty" role="status">{t('pages.noResults')}</p>
+          {:else}
+            <ul class="pages-list">
+              {#each filteredPages as page, index (page.id)}
+                {@const isCurrent = store.currentPageId === page.id}
+                {@const label = pageLabel(page)}
+                {@const locked =
+                  backupBusy ||
+                  creating ||
+                  openingId !== null ||
+                  deletingId !== null ||
+                  savingEdit ||
+                  duplicating ||
+                  editingId !== null ||
+                  duplicatingFromId !== null}
+                <li class="pages-item" class:is-current={isCurrent}>
+                  <div class="pages-item-main">
+                    <p class="pages-item-title">{label}</p>
+                    <p class="pages-item-slug">/{page.slug}</p>
+                    <p class="pages-item-meta">
+                      <span class={`pages-status pages-status--${page.status}`}>
+                        {page.status === 'published'
+                          ? t('pages.status.published')
+                          : t('pages.status.draft')}
+                      </span>
+                      <span>{t('pages.blocks', { count: page.blockCount })}</span>
+                      <span>{formatDate(page.updatedAt)}</span>
+                    </p>
                   </div>
-                {/if}
-              </li>
-            {/each}
-          </ul>
+                  {#if editingId === page.id}
+                    <form class="pages-edit" onsubmit={(event) => saveEdit(event, page.id)}>
+                      <div class="pages-field">
+                        <label for={`${uid}-edit-slug-${index}`}>{t('pages.slugLabel')}</label>
+                        <input
+                          id={`${uid}-edit-slug-${index}`}
+                          type="text"
+                          required
+                          maxlength={MAX_PAGE_SLUG_LENGTH}
+                          autocomplete="off"
+                          spellcheck="false"
+                          placeholder={t('pages.slugPlaceholder')}
+                          bind:value={editSlug}
+                          disabled={savingEdit}
+                        />
+                      </div>
+                      <div class="pages-field">
+                        <label for={`${uid}-edit-title-${index}`}>{t('pages.titleLabel')}</label>
+                        <input
+                          id={`${uid}-edit-title-${index}`}
+                          type="text"
+                          maxlength={MAX_PAGE_TITLE_LENGTH}
+                          placeholder={t('pages.titlePlaceholder')}
+                          bind:value={editTitle}
+                          disabled={savingEdit}
+                        />
+                      </div>
+                      <div class="pages-field">
+                        <label for={`${uid}-edit-description-${index}`}>
+                          {t('pages.descriptionLabel')}
+                        </label>
+                        <textarea
+                          id={`${uid}-edit-description-${index}`}
+                          rows="2"
+                          maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
+                          placeholder={t('pages.descriptionPlaceholder')}
+                          bind:value={editDescription}
+                          disabled={savingEdit}></textarea>
+                      </div>
+                      {#if editError}
+                        <p class="pages-error" role="alert">{editError}</p>
+                      {/if}
+                      <div class="pages-item-actions">
+                        <button type="submit" class="pages-primary" disabled={savingEdit}>
+                          {savingEdit ? t('pages.saving') : t('pages.save')}
+                        </button>
+                        <button
+                          type="button"
+                          class="pages-secondary"
+                          disabled={savingEdit}
+                          onclick={cancelEdit}
+                        >
+                          {t('pages.cancel')}
+                        </button>
+                      </div>
+                    </form>
+                  {:else if duplicatingFromId === page.id}
+                    <form class="pages-edit" onsubmit={(event) => saveDuplicate(event, page.id)}>
+                      <p class="pages-edit-heading">{t('pages.duplicateTitle')}</p>
+                      <div class="pages-field">
+                        <label for={`${uid}-dup-slug-${index}`}>{t('pages.slugLabel')}</label>
+                        <input
+                          id={`${uid}-dup-slug-${index}`}
+                          type="text"
+                          required
+                          maxlength={MAX_PAGE_SLUG_LENGTH}
+                          autocomplete="off"
+                          spellcheck="false"
+                          placeholder={t('pages.slugPlaceholder')}
+                          bind:value={duplicateSlug}
+                          disabled={duplicating}
+                        />
+                      </div>
+                      <div class="pages-field">
+                        <label for={`${uid}-dup-title-${index}`}>{t('pages.titleLabel')}</label>
+                        <input
+                          id={`${uid}-dup-title-${index}`}
+                          type="text"
+                          maxlength={MAX_PAGE_TITLE_LENGTH}
+                          placeholder={t('pages.titlePlaceholder')}
+                          bind:value={duplicateTitle}
+                          disabled={duplicating}
+                        />
+                      </div>
+                      <div class="pages-field">
+                        <label for={`${uid}-dup-description-${index}`}>
+                          {t('pages.descriptionLabel')}
+                        </label>
+                        <textarea
+                          id={`${uid}-dup-description-${index}`}
+                          rows="2"
+                          maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
+                          placeholder={t('pages.descriptionPlaceholder')}
+                          bind:value={duplicateDescription}
+                          disabled={duplicating}></textarea>
+                      </div>
+                      {#if duplicateError}
+                        <p class="pages-error" role="alert">{duplicateError}</p>
+                      {/if}
+                      <div class="pages-item-actions">
+                        <button type="submit" class="pages-primary" disabled={duplicating}>
+                          {duplicating ? t('pages.duplicating') : t('pages.duplicateSave')}
+                        </button>
+                        <button
+                          type="button"
+                          class="pages-secondary"
+                          disabled={duplicating}
+                          onclick={cancelDuplicate}
+                        >
+                          {t('pages.cancel')}
+                        </button>
+                      </div>
+                    </form>
+                  {:else}
+                    <div class="pages-item-actions">
+                      {#if isCurrent}
+                        <span class="pages-current-badge">{t('pages.current')}</span>
+                      {:else}
+                        <button
+                          type="button"
+                          class="pages-secondary"
+                          aria-label={t('pages.open', { title: label, slug: page.slug })}
+                          disabled={locked}
+                          onclick={() => openPage(page.id)}
+                        >
+                          {t('pages.openShort')}
+                        </button>
+                      {/if}
+                      <button
+                        type="button"
+                        class="pages-secondary"
+                        aria-label={t('pages.edit', { title: label, slug: page.slug })}
+                        disabled={locked}
+                        onclick={() => startEdit(page)}
+                      >
+                        {t('pages.editShort')}
+                      </button>
+                      <button
+                        type="button"
+                        class="pages-secondary"
+                        aria-label={t('pages.duplicate', { title: label, slug: page.slug })}
+                        disabled={locked}
+                        onclick={() => startDuplicate(page)}
+                      >
+                        {t('pages.duplicateShort')}
+                      </button>
+                      <button
+                        type="button"
+                        class="pages-danger"
+                        class:is-confirming={pendingDeleteId === page.id}
+                        aria-label={pendingDeleteId === page.id
+                          ? t('pages.deleteConfirm', { title: label, slug: page.slug })
+                          : t('pages.delete', { title: label, slug: page.slug })}
+                        disabled={locked}
+                        onclick={() => deletePage(page.id)}
+                      >
+                        {pendingDeleteId === page.id
+                          ? t('pages.deleteConfirmShort')
+                          : t('pages.deleteShort')}
+                      </button>
+                    </div>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
         {/if}
       </section>
 
@@ -809,6 +862,29 @@
   .pages-empty {
     margin: 0;
     color: #475569;
+  }
+
+  .pages-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .pages-search-input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font: inherit;
+    color: #0f172a;
+    background: #ffffff;
+  }
+
+  .pages-search-clear {
+    flex: 0 0 auto;
   }
 
   .pages-list {

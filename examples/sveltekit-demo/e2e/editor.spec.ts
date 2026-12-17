@@ -1758,4 +1758,55 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
   });
+
+  test('filters pages by title and slug in the pages panel', async ({ page }) => {
+    await page.goto('/pages');
+    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+
+    const createPage = async (slug: string, title: string): Promise<void> => {
+      await pagesButton.click();
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel('Slug', { exact: true }).fill(slug);
+      await dialog.getByLabel('Title', { exact: true }).fill(title);
+      await dialog.getByRole('button', { name: 'Create page' }).click();
+      await expect(dialog).toBeHidden();
+    };
+
+    await createPage('inicio', 'Inicio');
+    await createPage('sobre-nosotros', 'Página sobre nosotros');
+    await createPage('contacto', 'Contacto');
+
+    await pagesButton.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.pages-item')).toHaveCount(3);
+
+    const search = dialog.getByLabel('Search pages', { exact: true });
+    await search.fill('pagina');
+    await expect(dialog.locator('.pages-item')).toHaveCount(1);
+    await expect(dialog.locator('.pages-item')).toContainText('Página sobre nosotros');
+    await expect(dialog.locator('.pages-item')).toContainText('/sobre-nosotros');
+
+    await search.fill('CONTACTO');
+    await expect(dialog.locator('.pages-item')).toHaveCount(1);
+    await expect(dialog.locator('.pages-item')).toContainText('/contacto');
+
+    await search.fill('zzz');
+    await expect(dialog.locator('.pages-item')).toHaveCount(0);
+    await expect(dialog.getByRole('status')).toHaveText('No pages match your search.');
+
+    await dialog.getByRole('button', { name: 'Clear search' }).click();
+    await expect(search).toHaveValue('');
+    await expect(dialog.locator('.pages-item')).toHaveCount(3);
+
+    await search.fill('inicio');
+    await expect(dialog.locator('.pages-item')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await pagesButton.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('Search pages', { exact: true })).toHaveValue('');
+    await expect(dialog.locator('.pages-item')).toHaveCount(3);
+  });
 });
