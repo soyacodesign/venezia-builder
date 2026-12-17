@@ -1208,5 +1208,7 @@ describe('svelte/stores/editorStore', () => {
     expect(invalid.lastError).not.toBeNull();
     expect(await invalid.openRepositoryPage(repository, 'missing')).toBe(false);
     expect(invalid.lastError).toBe('Page not found');
+    invalid.clearError();
+    expect(invalid.lastError).toBeNull();
   });
 });

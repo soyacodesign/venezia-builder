@@ -136,6 +136,7 @@
       });
       if (!ok) {
         duplicateError = t('pages.errorDuplicate');
+        store.clearError();
         return;
       }
       duplicatingFromId = null;
@@ -164,6 +165,7 @@
       });
       if (!ok) {
         editError = t('pages.errorUpdate');
+        store.clearError();
         return;
       }
       editingId = null;
@@ -192,6 +194,7 @@
       closePanel();
     } else {
       error = t('pages.errorOpen');
+      store.clearError();
     }
   }
 
@@ -218,6 +221,7 @@
     pendingDeleteId = null;
     if (!ok) {
       error = t('pages.errorDelete');
+      store.clearError();
     }
   }
 
@@ -246,6 +250,7 @@
         const saved = await store.saveRepositoryPage(repository);
         if (!saved) {
           error = t('pages.errorCreate');
+          store.clearError();
           return;
         }
       }
@@ -256,6 +261,7 @@
       });
       if (!ok) {
         error = t('pages.errorCreate');
+        store.clearError();
         return;
       }
       slug = '';

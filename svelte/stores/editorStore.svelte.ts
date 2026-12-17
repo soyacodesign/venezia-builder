@@ -765,6 +765,10 @@ export class EditorStore {
     }
   }
 
+  clearError(): void {
+    this.lastError = null;
+  }
+
   private prepareValidatedPage(): ValidatedPage {
     const extracted = extractSeo(this.currentPage.blocks, this.currentPage.globalSettings);
     const currentSeo = this.currentPage.seo;
