@@ -185,6 +185,9 @@ export type MessageKey =
   | 'versions.close'
   | 'versions.draft'
   | 'versions.draftHint'
+  | 'versions.discardDraft'
+  | 'versions.discardDraftConfirm'
+  | 'versions.discardDraftError'
   | 'versions.autosavedAt'
   | 'versions.openDraft'
   | 'versions.published'
@@ -589,6 +592,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.close': 'Close history',
     'versions.draft': 'Draft',
     'versions.draftHint': 'Autosaved changes that are not published yet.',
+    'versions.discardDraft': 'Discard draft',
+    'versions.discardDraftConfirm': 'Confirm discard',
+    'versions.discardDraftError': 'Could not discard the draft.',
     'versions.autosavedAt': 'Last autosave: {date}',
     'versions.openDraft': 'Open draft',
     'versions.published': 'Published versions',
@@ -997,6 +1003,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'versions.close': 'Cerrar historial',
     'versions.draft': 'Borrador',
     'versions.draftHint': 'Cambios autoguardados que aún no se han publicado.',
+    'versions.discardDraft': 'Descartar borrador',
+    'versions.discardDraftConfirm': 'Confirmar descarte',
+    'versions.discardDraftError': 'No se pudo descartar el borrador.',
     'versions.autosavedAt': 'Último autoguardado: {date}',
     'versions.openDraft': 'Abrir borrador',
     'versions.published': 'Versiones publicadas',

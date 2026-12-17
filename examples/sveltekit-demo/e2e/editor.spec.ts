@@ -1541,4 +1541,78 @@ test.describe('Venezia Builder E2E', () => {
     await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toHaveCount(0);
     await expect(historyDialog.locator('.versions-item')).toHaveCount(2);
   });
+
+  test('discards a per-page draft from history and restores the published page', async ({
+    page,
+  }) => {
+    await page.goto('/pages');
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
+    await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
+    await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
+    await pagesDialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(pagesDialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(localStorage)
+            .filter((key) => key.startsWith('venezia_builder_demo_pages:versions:'))
+            .reduce(
+              (total, key) =>
+                total + (JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[]).length,
+              0,
+            ),
+        ),
+      )
+      .toBe(1);
+
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Draft to discard');
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(localStorage).some((key) =>
+            key.startsWith('venezia_builder_demo_pages:draft:'),
+          ),
+        ),
+      )
+      .toBe(true);
+
+    await page.reload();
+    await expect(page.locator('.sb-hero-title')).toHaveText('Draft to discard');
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    const historyDialog = page.getByRole('dialog', { name: 'Page history' });
+    await expect(historyDialog).toBeVisible();
+    await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toBeVisible();
+
+    await historyDialog.getByRole('button', { name: 'Discard draft', exact: true }).click();
+    await expect(
+      historyDialog.getByRole('button', { name: 'Confirm discard', exact: true }),
+    ).toBeVisible();
+    await historyDialog.getByRole('button', { name: 'Confirm discard', exact: true }).click();
+    await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            Object.keys(localStorage).filter((key) =>
+              key.startsWith('venezia_builder_demo_pages:draft:'),
+            ).length,
+        ),
+      )
+      .toBe(0);
+    await expect(historyDialog.locator('.versions-item')).toHaveCount(1);
+
+    await page.keyboard.press('Escape');
+    await expect(historyDialog).toBeHidden();
+    await expect(page.locator('.sb-hero-title')).toHaveText(
+      'Build Beautiful High-Performance Pages',
+    );
+  });
 });

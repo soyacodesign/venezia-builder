@@ -1296,6 +1296,28 @@ export class EditorStore {
     }
   }
 
+  async discardRepositoryDraft(repository: PageRepository, pageId: string): Promise<boolean> {
+    const versioned = isVersionedPageRepository(repository) ? repository : null;
+    if (!versioned?.discardDraft) return false;
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      await versioned.discardDraft(pageId);
+      if (this.currentPageId === pageId) {
+        const document = await repository.loadPage(pageId);
+        if (document) {
+          this.applyRepositoryDocument(document);
+        }
+      }
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown draft discard error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
   async loadRepositoryVersions(repository: PageRepository, pageId: string): Promise<void> {
     this.isLoadingVersions = true;
     try {

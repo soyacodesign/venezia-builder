@@ -176,7 +176,8 @@ Svelte 5 runes-powered store:
   page as a per-page draft when `saveDraft` exists (otherwise falls back to
   `savePage`); `publishRepositoryPage(repository)` publishes the current page,
   records a version and discards the draft; `loadRepositoryDraft(repository, pageId)`
-  loads a stored draft; `deleteRepositoryPage(repository, id)` deletes with
+  loads a stored draft; `discardRepositoryDraft(repository, pageId)` removes
+  the draft (reloading the published page if it is active); `deleteRepositoryPage(repository, id)` deletes with
   version/draft cascade and falls back to the remaining page or a blank page.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
@@ -185,8 +186,9 @@ Svelte 5 runes-powered store:
   `restoreRepositoryVersion(repository, pageId, versionId)`,
   `compareRepositoryVersion(repository, pageId, versionId)`,
   `deleteRepositoryVersion(repository, pageId, versionId)`,
-  `renameRepositoryVersion(repository, pageId, versionId, label)` and
-  `loadRepositoryDraft(repository, pageId)` — equivalent per-page history and
+  `renameRepositoryVersion(repository, pageId, versionId, label)`,
+  `loadRepositoryDraft(repository, pageId)` and
+  `discardRepositoryDraft(repository, pageId)` — equivalent per-page history and
   draft operations for `PageRepository`/`VersionedPageRepository`.
 - `applyTemplate(page)` — validates and loads a starter template as the current
   page, with undo support.
@@ -340,8 +342,9 @@ available (the page index then records `status: 'published'`, records a per-page
 version and discards the draft). Opening/reloading a page resumes its draft if
 one exists. When a page is active and the repository is present, the toolbar
 `History` button opens `VersionsPanel` for that page: it lists
-`listVersions(pageId)`, shows the per-page `Draft` card with `Open draft` when a
-draft exists, compares via `loadVersion(pageId, versionId)` + `diffPageVersions`,
+`listVersions(pageId)`, shows the per-page `Draft` card with `Open draft` and
+`Discard draft` (two-step confirmation; clears the stored draft and restores the
+published page) when a draft exists, compares via `loadVersion(pageId, versionId)` + `diffPageVersions`,
 restores a snapshot into the editor (dirty; publish to make it current), and
 renames or deletes versions when the repository implements
 `renameVersion`/`deleteVersion`. Domains, routing, auth and tenancy remain the

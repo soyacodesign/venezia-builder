@@ -1029,6 +1029,31 @@ describe('svelte/stores/editorStore', () => {
     expect((await repository.loadDraft(aboutId))?.blocks).toHaveLength(1);
   });
 
+  it('discards a repository page draft and restores the published content', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_discard_draft_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const pageId = store.currentPageId!;
+    const hero = store.addBlock('hero');
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+
+    store.updateBlockContent(hero.id, { title: 'Draft only' });
+    expect(await store.saveRepositoryPage(repository)).toBe(true);
+    expect((await repository.loadDraft(pageId))?.blocks[0]?.content['title']).toBe('Draft only');
+
+    expect(await store.discardRepositoryDraft(repository, pageId)).toBe(true);
+    expect(await repository.loadDraft(pageId)).toBeNull();
+    expect(store.currentPage.blocks[0]?.content['title']).toBe(
+      'Build Beautiful High-Performance Pages',
+    );
+    expect(store.isDirty).toBe(false);
+    expect(store.pages[0]?.blockCount).toBe(1);
+  });
+
   it('lists, compares, restores, renames and deletes per-page repository versions', async () => {
     const repository = new LocalPageRepository({
       storage: new MockPageStorage(),

@@ -33,6 +33,7 @@
   const canLoadDraft = $derived(
     Boolean(versionedRepository?.loadDraft) || Boolean(adapter?.loadDraft),
   );
+  const canDiscardDraft = $derived(Boolean(versionedRepository?.discardDraft));
   const canRename = $derived(
     Boolean(versionedRepository?.renameVersion) || Boolean(adapter?.renameVersion),
   );
@@ -51,10 +52,15 @@
   let labelDraft = $state('');
   let renameError = $state<string | null>(null);
   let isRenaming = $state(false);
+  let confirmingDiscard = $state(false);
+  let discardingDraft = $state(false);
+  let discardError = $state<string | null>(null);
   const currentBlockCount = $derived(flattenBlocks(store.currentPage.blocks).length);
 
   $effect(() => {
     if (!open) return;
+    confirmingDiscard = false;
+    discardError = null;
     if (repository && pageId) {
       void store.loadRepositoryVersions(repository, pageId);
     } else if (adapter) {
@@ -221,6 +227,8 @@
   function closePanel(): void {
     clearCompare();
     resetRename();
+    confirmingDiscard = false;
+    discardError = null;
     onclose();
   }
 
@@ -231,6 +239,27 @@
     }
     if (!adapter) return;
     if (await store.loadDraft(adapter)) closePanel();
+  }
+
+  async function discardDraft(): Promise<void> {
+    if (discardingDraft) return;
+    if (!confirmingDiscard) {
+      confirmingDiscard = true;
+      discardError = null;
+      return;
+    }
+    if (!versionedRepository || !pageId) return;
+    discardingDraft = true;
+    discardError = null;
+    const ok = await store.discardRepositoryDraft(versionedRepository, pageId);
+    discardingDraft = false;
+    confirmingDiscard = false;
+    if (!ok) {
+      discardError = t('versions.discardDraftError');
+      return;
+    }
+    clearCompare();
+    await refreshDraft();
   }
 
   async function restore(id: string): Promise<void> {
@@ -291,10 +320,26 @@
                 {t('versions.autosavedAt', { date: formatDate(store.lastAutosavedAt) })}
               </p>
             {/if}
+            {#if discardError}
+              <p class="versions-draft-error" role="alert">{discardError}</p>
+            {/if}
           </div>
-          <button type="button" class="versions-secondary" onclick={openDraft}>
-            {t('versions.openDraft')}
-          </button>
+          <div class="versions-draft-actions">
+            <button type="button" class="versions-secondary" onclick={openDraft}>
+              {t('versions.openDraft')}
+            </button>
+            {#if canDiscardDraft}
+              <button
+                type="button"
+                class="versions-danger-text"
+                class:is-confirming={confirmingDiscard}
+                disabled={discardingDraft}
+                onclick={discardDraft}
+              >
+                {confirmingDiscard ? t('versions.discardDraftConfirm') : t('versions.discardDraft')}
+              </button>
+            {/if}
+          </div>
         </section>
       {/if}
 
@@ -645,6 +690,36 @@
 
   .versions-danger:hover {
     background: #fecaca;
+  }
+
+  .versions-danger-text {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #fca5a5;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    color: #b91c1c;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .versions-danger-text.is-confirming {
+    border-color: #b91c1c;
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .versions-draft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .versions-draft-error {
+    margin: 0.25rem 0 0;
+    color: #b91c1c;
+    font-size: 0.75rem;
   }
 
   .versions-secondary {
