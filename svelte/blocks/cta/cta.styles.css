@@ -34,8 +34,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--sb-border-radius, 0.375rem);
+  padding: var(--sb-button-padding-y, 0.625rem) var(--sb-button-padding-x, 1.25rem);
+  border-radius: var(--sb-button-radius, var(--sb-border-radius, 0.375rem));
   background: #ffffff;
   color: var(--sb-c-primary, #2563eb);
   font-weight: 700;

@@ -55,3 +55,19 @@
   line-height: var(--sb-type-button-line-height, 1.2);
   letter-spacing: var(--sb-type-button-letter-spacing, normal);
 }
+.sb-button-link--primary:hover,
+.sb-plans-cta:hover,
+.sb-navbar-cta:hover,
+.sb-lead_form-button:hover {
+  filter: brightness(0.95);
+}
+.sb-button-link:focus-visible,
+.sb-hero-cta:focus-visible,
+.sb-plans-cta:focus-visible,
+.sb-navbar-cta:focus-visible,
+.sb-map-link:focus-visible,
+.sb-lead_form-button:focus-visible,
+.sb-cta-link:focus-visible {
+  outline: 3px solid var(--sb-c-primary, #2563eb);
+  outline-offset: 2px;
+}
