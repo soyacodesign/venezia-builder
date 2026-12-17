@@ -94,6 +94,31 @@ link shape. Text links (Columns, Icon Box, Image Box) and Social Icons labels ke
 their local surfaces; filled buttons get CSS-only hover brightness and visible
 `:focus-visible` outlines (0 KB JS).
 
+### Site theme/pack (`SiteTheme`)
+
+A versioned, external theme supplied at the render/editor boundary (outside
+`SavedPage`). Precedence: core defaults → `SavedPage.globalSettings` →
+**`SiteTheme`** → block styles/custom CSS. See `docs/theme-pack.md`.
+
+- `parseSiteTheme(input)` — validates `{ version: 1, id, name?, colors?, fonts?,
+  semantic?, borderRadius?, background?, buttons?, dark?, css? }` fail-closed
+  (`SiteThemeError`, code `invalid_theme`). Color maps use literal CSS colors;
+  semantic tokens use `TokenOrValue<CssColor>`.
+- `applySiteTheme(settings, theme?)` — returns a new `GlobalSettings` with the
+  theme layered over page settings (does not mutate inputs).
+- `compileSiteThemeCss(settings, theme)` — emits semantic tokens
+  (`--sb-color-bg/surface/text/muted/border/accent/on-accent`), dark mode
+  (`@media (prefers-color-scheme: dark)` by default, or
+  `:root[data-theme="dark"]` with `dark.mode: "attribute"`), and `theme.css`.
+  Unknown color token references throw `SiteThemeError`.
+- Render/publish helpers accept an optional `siteTheme` argument:
+  `renderPublishedPage(page, settings, blockCss?, siteTheme?)` and
+  `compilePublishedCss(page, settings, blockCss?, siteTheme?)`; preview and
+  editor accept `siteTheme` props (`EditorApp`, `PagePreview`, `TemplateGallery`)
+  or `EditorStore.setSiteTheme(theme | null)`.
+- `theme.css` is trusted pack CSS (not validated like `Block.customCss`) and
+  counts toward the published CSS budget. Without a theme, output is unchanged.
+
 ### Published islands (`IslandDeclaration`, `IslandAllowlist`)
 
 Pure contract for declared published-output islands (opt-in via the gate's
@@ -195,7 +220,9 @@ It exposes:
   `GlobalCssOptions`, `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`,
   `PageWriteInput`, `PageRepository`, `VersionedPageRepository`,
   `PageRepositoryErrorCode`, `IslandDeclaration`, `IslandAllowlist`,
-  `IslandKind`, `IslandSource`, `IslandConsent`, `IslandValidationCode`.
+  `IslandKind`, `IslandSource`, `IslandConsent`, `IslandValidationCode`,
+  `SiteTheme`, `SiteThemeFont`, `SiteThemeDark`, `SemanticColorToken`,
+  `SiteThemeErrorCode`.
 
 The editor's `PropertiesPanel` exposes `Custom CSS` in the **Advanced** tab: it edits
 `Block.customCss` through `updateBlockCustomCss(id, value)` (empty clears it), shows the
@@ -235,6 +262,9 @@ root and require the `svelte` condition (SvelteKit/Vite).
 - `iframePreview?: boolean` — when `true` (default), Preview mode renders an
   isolated `PagePreview` iframe; set `false` to keep the legacy in-editor canvas
   as fallback.
+- `siteTheme?: SiteTheme | null` — optional site/pack theme applied over page
+  settings in the canvas, iframe preview, template gallery and published CSS
+  (see `docs/theme-pack.md`).
 
 With `adapter`, `EditorApp` does not load automatically: call `store.load(adapter)`
 from `onMount` in your route. With `repository`, `EditorApp` initializes itself
@@ -260,6 +290,9 @@ Svelte 5 runes-powered store:
 - `currentPage`, `selectedBlockId`, `isDirty`, `isLoading`, `isSaving`, `lastError`; `clearError()` resets `lastError` to `null` (used by the pages panel after surfacing a localized page error to avoid a duplicate raw error in the toolbar).
 - `canUndo` / `canRedo`, `undo()` / `redo()`.
 - `device` — `desktop` / `tablet` / `mobile`; `setDevice(device)`.
+- `siteTheme` / `setSiteTheme(theme | null)` — active site/pack theme used for
+  `effectiveSettings`, `globalCss` and `previewCss` (the saved page settings are
+  not mutated).
 - `effectiveStyles(block)` — styles combined for the active device.
 - `effectiveHoverStyles(block)` — hover styles combined for the active device (desktop + tablet + mobile cascade).
 - `updateBlockStyles()` writes `styles` on desktop and `block.responsive[device]` on tablet/mobile.

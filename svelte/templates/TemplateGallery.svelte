@@ -3,6 +3,7 @@
   import type { Block } from '../../core/types/block';
   import { validatePage } from '../../core/validators/validatePage';
   import { compileBlockCss, compileGlobalCss } from '../../core/compiler/css';
+  import { applySiteTheme, compileSiteThemeCss, type SiteTheme } from '../../core/theme/siteTheme';
   import { flattenBlocks } from '../../core/page/flattenBlocks';
   import { t } from '../i18n';
   import { blockTemplates, type BlockTemplate } from './registry';
@@ -21,9 +22,10 @@
     onclose: () => void;
     onapply: (page: SavedPage) => void;
     currentPage?: SavedPage;
+    siteTheme?: SiteTheme | null | undefined;
   }
 
-  let { open, onclose, onapply, currentPage }: Props = $props();
+  let { open, onclose, onapply, currentPage, siteTheme = null }: Props = $props();
   const uid = $props.id();
   let selectedId = $state(blockTemplates[0]?.id ?? '');
   let previewStyle: HTMLStyleElement | null = null;
@@ -83,8 +85,13 @@
       return;
     }
 
-    const settings = preview.page.globalSettings;
+    const settings = siteTheme
+      ? applySiteTheme(preview.page.globalSettings, siteTheme)
+      : preview.page.globalSettings;
     const globalCss = compileGlobalCss(settings).replaceAll(':root', ':scope');
+    const themeCss = siteTheme
+      ? compileSiteThemeCss(settings, siteTheme).replaceAll(':root', ':scope')
+      : '';
     const blockCss = flattenBlocks(previewBlocks)
       .map((block) =>
         compileBlockCss(
@@ -100,7 +107,14 @@
     const extensionCss = getExtensionBlockCss(
       flattenBlocks(previewBlocks).map((block) => block.type),
     );
-    const css = ['@scope (.template-preview) {', globalCss, extensionCss, ...blockCss, '}']
+    const css = [
+      '@scope (.template-preview) {',
+      globalCss,
+      themeCss,
+      extensionCss,
+      ...blockCss,
+      '}',
+    ]
       .filter((part) => part.trim().length > 0)
       .join('\n');
 

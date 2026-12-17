@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SavedPage } from '../../core/types/page';
+  import type { SiteTheme } from '../../core/theme/siteTheme';
   import { t } from '../i18n';
   import { renderPreviewDocument } from './previewDocument';
 
@@ -8,21 +9,23 @@
     device?: 'desktop' | 'tablet' | 'mobile';
     previewUrl?: string | undefined;
     title?: string | undefined;
+    siteTheme?: SiteTheme | null | undefined;
   }
 
-  let { page, device = 'desktop', previewUrl, title }: Props = $props();
+  let { page, device = 'desktop', previewUrl, title, siteTheme = null }: Props = $props();
 
   let srcdoc = $state('');
 
   const pageRevision = $derived(JSON.stringify(page));
+  const themeRevision = $derived(JSON.stringify(siteTheme));
 
   $effect(() => {
     if (previewUrl !== undefined) {
       srcdoc = '';
       return;
     }
-    if (pageRevision.length > 0) {
-      srcdoc = renderPreviewDocument(page);
+    if (pageRevision.length > 0 && themeRevision.length > 0) {
+      srcdoc = renderPreviewDocument(page, siteTheme);
     }
   });
 

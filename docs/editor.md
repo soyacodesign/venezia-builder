@@ -34,6 +34,10 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 - **Labels de schema:** `registerSchemaLabels({ blocks?, categories?, properties? })` traduce labels de bloques, categorías y propiedades por su texto fuente en inglés (útil para packs); precedencia externo → mapa built-in → texto fuente.
 - El locale del editor es estado global reactivo (`setLocale('en' | 'es')`); llama a la API antes de montar `EditorApp` o al cambiar el idioma del host.
 
+## 5.1 Tema/pack de sitio
+
+- `EditorApp` acepta `siteTheme?: SiteTheme | null` y lo aplica al canvas, al preview iframe, a la galería de plantillas y al CSS publicado; `EditorStore` expone `setSiteTheme(theme | null)`, `effectiveSettings`, `globalCss` y `previewCss`. El `SavedPage` no se modifica: precedencia defaults → página → tema/pack → overrides por bloque. Ver `docs/theme-pack.md`.
+
 ## 6. Estrategia de Testing (Etapa 3)
 - **Entorno jsdom selectivo**: `vitest.config.ts` mantiene `environment: 'node'` por defecto para velocidad en tests de TS puro (`core/`, `adapters/`). Los tests de componentes que requieren DOM interactivo utilizan la anotación `// @vitest-environment jsdom` por archivo.
 - **Renderizado SSR de Bloques**: La verificación de SSR de los renderers (`*Renderer.svelte`) se realiza sin navegador mediante `render()` de `svelte/server` en entorno Node puro, asegurando que el output sea HTML semántico libre de scripts y handlers inline.

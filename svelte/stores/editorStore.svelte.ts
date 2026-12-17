@@ -40,6 +40,7 @@ import {
 } from '../pages/pageBackup';
 
 import { getBlockSchema } from '../../core/blocks/registry';
+import { applySiteTheme, compileSiteThemeCss, type SiteTheme } from '../../core/theme/siteTheme';
 import { getExtensionBlockCss } from '../blocks/cssRegistry';
 import { normalizeContainerWidths } from '../../core/blocks/container/presets';
 import { MAX_BLOCK_DEPTH, MAX_CHILDREN_PER_CONTAINER, MAX_TOTAL_BLOCKS } from '../../core/limits';
@@ -62,6 +63,7 @@ export class EditorStore {
   currentPageId = $state<string | null>(null);
   pageSettings = $state<PageSettings | null>(null);
   isLoadingPages = $state<boolean>(false);
+  siteTheme = $state<SiteTheme | null>(null);
 
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
@@ -384,13 +386,24 @@ export class EditorStore {
     return true;
   }
 
+  get effectiveSettings(): GlobalSettings {
+    return this.siteTheme
+      ? applySiteTheme(this.currentPage.globalSettings, this.siteTheme)
+      : this.currentPage.globalSettings;
+  }
+
+  setSiteTheme(theme: SiteTheme | null): void {
+    this.siteTheme = theme;
+  }
+
   get globalCss(): string {
-    return compileGlobalCss(this.currentPage.globalSettings);
+    return compileGlobalCss(this.effectiveSettings);
   }
 
   get previewCss(): string {
-    const settings = this.currentPage.globalSettings;
+    const settings = this.effectiveSettings;
     const globalCss = compileGlobalCss(settings);
+    const themeCss = this.siteTheme ? compileSiteThemeCss(settings, this.siteTheme) : '';
     const visibilityCss = compileVisibilityCss(settings);
     const allBlocks = flattenBlocks(this.currentPage.blocks);
     const containers = allBlocks.filter((block) => block.type === 'container');
@@ -456,6 +469,7 @@ export class EditorStore {
 
     return [
       globalCss,
+      themeCss,
       visibilityCss,
       extensionBlockCss,
       ...containerLayoutCss,

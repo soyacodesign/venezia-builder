@@ -11,27 +11,32 @@ import {
 } from '../../core/compiler/css';
 import { compileContainerLayoutCss } from '../../core/compiler/containerLayout';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
+import { applySiteTheme, compileSiteThemeCss, type SiteTheme } from '../../core/theme/siteTheme';
 import { getPageBlockCss } from './blockCss';
 
 export function compilePublishedCss(
   page: Pick<ValidatedPage, 'blocks'>,
   settings: GlobalSettings,
   blockCss: string = getPageBlockCss(page),
+  siteTheme: SiteTheme | null = null,
 ): string {
-  const visibilityCss = compileVisibilityCss(settings);
+  const effectiveSettings = siteTheme ? applySiteTheme(settings, siteTheme) : settings;
+  const themeCss = siteTheme ? compileSiteThemeCss(effectiveSettings, siteTheme) : '';
+  const visibilityCss = compileVisibilityCss(effectiveSettings);
 
   let compiledBlocksCss = '';
   let containerLayoutCss = '';
   for (const block of flattenBlocks(page.blocks)) {
     if (block.type === 'container') {
-      containerLayoutCss += '\n\n' + compileContainerLayoutCss(block.id, block.content, settings);
+      containerLayoutCss +=
+        '\n\n' + compileContainerLayoutCss(block.id, block.content, effectiveSettings);
     }
     if (block.styles || block.customCss) {
       const blockCssRule = compileBlockCss(
         block.id,
         block.styles ?? {},
-        settings.layout.breakpoints,
-        settings,
+        effectiveSettings.layout.breakpoints,
+        effectiveSettings,
         block.responsive,
         block.customCss,
       );
@@ -42,16 +47,17 @@ export function compilePublishedCss(
   }
 
   const usedTokens = collectUsedGlobalTokenIds(
-    [visibilityCss, blockCss, compiledBlocksCss, containerLayoutCss].join('\n'),
+    [themeCss, visibilityCss, blockCss, compiledBlocksCss, containerLayoutCss].join('\n'),
   );
-  const globalCss = compileGlobalCss(settings, {
+  const globalCss = compileGlobalCss(effectiveSettings, {
     usedColorIds: usedTokens.colorIds,
     usedFontIds: usedTokens.fontIds,
   });
 
-  // Orden: :root global -> visibilidad -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>) -> layout de Container
+  // Orden: :root global -> CSS de tema/pack -> visibilidad -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>) -> layout de Container
   return [
     globalCss,
+    themeCss.trim(),
     visibilityCss,
     blockCss.trim(),
     compiledBlocksCss.trim(),

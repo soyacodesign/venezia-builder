@@ -59,6 +59,23 @@ export {
 } from './storage/pageRepository.js';
 export { BLOCK_TYPES } from './types/schema.js';
 export {
+  SITE_THEME_VERSION,
+  SITE_THEME_ID_PATTERN,
+  MAX_SITE_THEME_COLORS,
+  MAX_SITE_THEME_FONTS,
+  MAX_SITE_THEME_CSS_LENGTH,
+  SEMANTIC_COLOR_TOKENS,
+  SiteThemeError,
+  parseSiteTheme,
+  applySiteTheme,
+  compileSiteThemeCss,
+  type SemanticColorToken,
+  type SiteThemeFont,
+  type SiteThemeDark,
+  type SiteTheme,
+  type SiteThemeErrorCode,
+} from './theme/siteTheme.js';
+export {
   ISLAND_ID_PATTERN,
   ISLAND_MARKER_ATTRIBUTE,
   DEFAULT_ISLAND_MAX_GZIP_BYTES,

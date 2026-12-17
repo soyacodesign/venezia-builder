@@ -5,6 +5,7 @@
 // CSS assembly, keeping the iframe isolated from the editor document.
 import { mount, unmount } from 'svelte';
 import type { SavedPage } from '../../core/types/page';
+import type { SiteTheme } from '../../core/theme/siteTheme';
 import { compilePublishedCss } from '../publish/pageCss';
 import PreviewBody from './PreviewBody.svelte';
 
@@ -24,11 +25,13 @@ function escapeInlineStyle(css: string): string {
 export function buildPreviewDocument(
   page: SavedPage,
   bodyHtml: string,
-  css: string = compilePublishedCss(page, page.globalSettings),
+  css?: string,
+  siteTheme: SiteTheme | null = null,
 ): string {
   const lang = escapeHtml(page.seo.language ?? 'en');
   const title = escapeHtml(page.seo.title || 'Published Page');
-  const safeCss = escapeInlineStyle(css);
+  const resolvedCss = css ?? compilePublishedCss(page, page.globalSettings, undefined, siteTheme);
+  const safeCss = escapeInlineStyle(resolvedCss);
   return [
     '<!doctype html>',
     `<html lang="${lang}">`,
@@ -44,7 +47,7 @@ export function buildPreviewDocument(
   ].join('');
 }
 
-export function renderPreviewDocument(page: SavedPage): string {
+export function renderPreviewDocument(page: SavedPage, siteTheme: SiteTheme | null = null): string {
   if (typeof document === 'undefined') return '';
   const target = document.createElement('div');
   const component = mount(PreviewBody, { target, props: { blocks: page.blocks } });
@@ -54,5 +57,5 @@ export function renderPreviewDocument(page: SavedPage): string {
   } finally {
     void unmount(component);
   }
-  return buildPreviewDocument(page, bodyHtml);
+  return buildPreviewDocument(page, bodyHtml, undefined, siteTheme);
 }

@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { StorageAdapter } from '../../core/storage/adapter';
   import type { PageRepository } from '../../core/storage/pageRepository';
+  import type { SiteTheme } from '../../core/theme/siteTheme';
   import { EditorStore } from '../stores/editorStore.svelte';
   import SiteSettingsPanel from '../settings/SiteSettingsPanel.svelte';
   import Canvas from './Canvas.svelte';
@@ -35,6 +36,7 @@
     autosave?: boolean;
     previewUrl?: string | undefined;
     iframePreview?: boolean;
+    siteTheme?: SiteTheme | null | undefined;
   }
 
   let {
@@ -46,7 +48,12 @@
     autosave = true,
     previewUrl,
     iframePreview = true,
+    siteTheme = null,
   }: Props = $props();
+
+  $effect(() => {
+    store.setSiteTheme(siteTheme ?? null);
+  });
   let mediaOpen = $state(false);
   let mediaCallback: ((asset: MediaAsset) => void) | null = null;
   let templatesOpen = $state(false);
@@ -444,7 +451,7 @@
       </aside>
     </div>
     {#if previewMode && iframePreview}
-      <PagePreview page={store.currentPage} device={store.device} {previewUrl} />
+      <PagePreview page={store.currentPage} device={store.device} {previewUrl} {siteTheme} />
     {:else}
       <Canvas
         blocks={store.blocks}
@@ -509,6 +516,7 @@
     onclose={() => (templatesOpen = false)}
     onapply={(page) => store.applyTemplate(page)}
     currentPage={store.currentPage}
+    {siteTheme}
   />
 
   <SeoPanel

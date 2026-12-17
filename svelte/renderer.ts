@@ -75,6 +75,23 @@ export {
 } from '../core/blocks/registry';
 export { validatePage, type ValidatePageOptions } from '../core/validators/validatePage';
 export {
+  SITE_THEME_VERSION,
+  SITE_THEME_ID_PATTERN,
+  MAX_SITE_THEME_COLORS,
+  MAX_SITE_THEME_FONTS,
+  MAX_SITE_THEME_CSS_LENGTH,
+  SEMANTIC_COLOR_TOKENS,
+  SiteThemeError,
+  parseSiteTheme,
+  applySiteTheme,
+  compileSiteThemeCss,
+  type SemanticColorToken,
+  type SiteThemeFont,
+  type SiteThemeDark,
+  type SiteTheme,
+  type SiteThemeErrorCode,
+} from '../core/theme/siteTheme';
+export {
   ISLAND_ID_PATTERN,
   ISLAND_MARKER_ATTRIBUTE,
   DEFAULT_ISLAND_MAX_GZIP_BYTES,

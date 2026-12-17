@@ -68,6 +68,15 @@ public contract: read it before shipping a page built with the library.
   guarantee, accessibility, styling and CSS budget; built-in output gates only
   audit the built-in fixture. Custom palette labels/property labels fall back to
   the schema source strings until translated with `registerSchemaLabels()`.
+- **Site theme/pack (`SiteTheme`):** the theme is applied outside `SavedPage`
+  and wins over page global settings for the fields it declares (block
+  styles/custom CSS remain highest). `theme.css` is trusted pack code (not
+  sanitized like `Block.customCss`), counts toward the published CSS budget and
+  must keep 0 KB JS; the pack owns its accessibility/performance. Theme color
+  tokens are not automatically listed in the per-page Site Settings panel;
+  `dark.mode: "attribute"` expects the host to set `data-theme="dark"` on
+  `<html>`, and `dark.mode: "media"` follows `prefers-color-scheme` (no built-in
+  toggle button). See `docs/theme-pack.md`.
 - **Custom CSS** (`Block.customCss`) is intentionally not free-form: only the validated
   declaration allowlist (colors/tokens, visual typography, spacing, borders, radius,
   opacity, widths/heights and enums) is accepted; selectors, at-rules, `url()`, CSS

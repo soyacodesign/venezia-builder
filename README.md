@@ -9,6 +9,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **Publish gate**: `scripts/check-output.mjs` checks 0 KB JS by default (strict mode fails any script except JSON-LD), one `<h1>`, no skipped heading levels, JSON-LD, internal links and CSS budgets; with `--islands <allowlist.json>` it allows only declared, marked and budgeted island scripts.
 - **35 block renderers**: Hero, Features, FAQ, Tabs, Toggle, Testimonials, Plans, Schedules, Gallery, Contact Info, Lead Form, Heading, Text, Button, Image, Divider, Spacer, Navbar, Columns, Container, Icon Box, Icon List, Image Box, Icon, Social Icons, Carousel, CTA, Stats, Team, Alert, Progress, Star Rating, Video, Audio and Map.
 - **Site Settings**: global colors, fonts, typography roles, page background (color/gradient), layout, breakpoints and radius compiled to CSS variables.
+- **Site theme/pack contract**: versioned `SiteTheme` layered over page settings (`colors`, `fonts`, semantic `--sb-color-*` tokens, CSS-only dark mode via `prefers-color-scheme` or `data-theme="dark"`, optional pack CSS). See `docs/theme-pack.md`.
 - **CSS transitions**: optional duration/easing/delay for safe visual properties in base and responsive block styles, with 0 KB JS.
 - **Privacy-friendly media**: native Audio, native/privacy-enhanced Video embeds and Map with safe outbound link or opt-in OpenStreetMap embed.
 - **CSS-only lightbox**: optional per-gallery `:target` lightbox with accessible labels and no published JS.

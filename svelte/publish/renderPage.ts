@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
+import type { SiteTheme } from '../../core/theme/siteTheme';
 import { getBlockRenderer } from '../blocks/registry';
 import { getPageBlockCss } from './blockCss';
 import { compilePublishedCss } from './pageCss';
@@ -23,6 +24,7 @@ export function renderPublishedPage(
   page: ValidatedPage,
   settings: GlobalSettings,
   blockCss: string = getPageBlockCss(page),
+  siteTheme: SiteTheme | null = null,
 ): RenderResult {
   let blocksHtml = '';
 
@@ -51,7 +53,7 @@ export function renderPublishedPage(
     }
   }
 
-  const totalCss = compilePublishedCss(page, settings, blockCss);
+  const totalCss = compilePublishedCss(page, settings, blockCss, siteTheme);
 
   // Generar marcado JSON-LD si existe
   let jsonLdScript = '';

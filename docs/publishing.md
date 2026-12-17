@@ -32,6 +32,10 @@ present in `page.seo.jsonLd`.
 
 Renderer consumers can import the publish helpers from
 `venezia-builder/renderer`; the editor entry does not include them.
+Passing an optional `siteTheme` to `renderPublishedPage()` or
+`compilePublishedCss()` layers a validated site/pack theme (tokens, semantic
+variables, CSS-only dark mode and trusted pack CSS) over page settings; see
+`docs/theme-pack.md`.
 
 ## 2. The 0 KB gate (`scripts/check-output.mjs`)
 
