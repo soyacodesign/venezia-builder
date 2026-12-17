@@ -147,7 +147,7 @@ route, whose authentication and read-only behavior are your responsibility.
 
 Svelte 5 runes-powered store:
 
-- `currentPage`, `selectedBlockId`, `isDirty`, `isLoading`, `isSaving`, `lastError`.
+- `currentPage`, `selectedBlockId`, `isDirty`, `isLoading`, `isSaving`, `lastError`; `clearError()` resets `lastError` to `null` (used by the pages panel after surfacing a localized page error to avoid a duplicate raw error in the toolbar).
 - `canUndo` / `canRedo`, `undo()` / `redo()`.
 - `device` — `desktop` / `tablet` / `mobile`; `setDevice(device)`.
 - `effectiveStyles(block)` — styles combined for the active device.
