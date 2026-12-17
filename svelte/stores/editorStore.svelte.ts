@@ -1189,6 +1189,52 @@ export class EditorStore {
     }
   }
 
+  async updateRepositoryPageMetadata(
+    repository: PageRepository,
+    id: string,
+    input: { slug: string; title: string; description: string },
+  ): Promise<boolean> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const document = await repository.loadPage(id);
+      if (!document) {
+        this.lastError = 'Page not found';
+        return false;
+      }
+      const base =
+        this.currentPageId === id ? this.prepareValidatedPage() : validatePage(document.page);
+      const updatedPage = validatePage({
+        ...base,
+        seo: {
+          ...base.seo,
+          title: input.title.trim(),
+          description: input.description.trim(),
+        },
+      });
+      const settings = await repository.savePage(id, {
+        slug: input.slug,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        page: updatedPage,
+      });
+      this.upsertPageSummary(settings, flattenBlocks(updatedPage.blocks).length);
+      if (this.currentPageId === id) {
+        this.currentPage = updatedPage;
+        this.pageSettings = settings;
+        this.isDirty = false;
+        this.lastAutosavedAt = new SvelteDate().toISOString();
+        this.recordSnapshot();
+      }
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page metadata error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
   async loadRepositoryVersions(repository: PageRepository, pageId: string): Promise<void> {
     this.isLoadingVersions = true;
     try {

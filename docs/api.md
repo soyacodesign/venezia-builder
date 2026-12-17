@@ -158,9 +158,12 @@ Svelte 5 runes-powered store:
 - `openRepositoryPage(repository, id)` — saves dirty edits first, then loads the
   page; `createRepositoryPage(repository, { slug, title?, description? })` creates
   a page (preserving unsaved edits when creating the first page) and makes it
-  current; `saveRepositoryPage(repository)` and `publishRepositoryPage(repository)`
-  validate/save/publish the current page; `deleteRepositoryPage(repository, id)`
-  deletes with version cascade and falls back to the remaining page or a blank page.
+  current; `updateRepositoryPageMetadata(repository, id, { slug, title, description })`
+  updates an existing page's slug/title/description (syncing `seo.title`/`seo.description`
+  and validating unique slugs); `saveRepositoryPage(repository)` and
+  `publishRepositoryPage(repository)` validate/save/publish the current page;
+  `deleteRepositoryPage(repository, id)` deletes with version cascade and falls
+  back to the remaining page or a blank page.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.
@@ -308,10 +311,11 @@ it is migrated to page `home` with slug `home`; the legacy key is preserved and
 an existing index (even `[]`) prevents re-migration.
 
 `EditorApp` integrates the repository through an optional `repository` prop
-(plus optional `pageId`): it shows a `Pages` panel to list, create, open and
-delete pages (two-step delete), initializes the store from the repository,
-autosaves via `savePage()` and publishes via `publishPage()` when available
-(the page index then records `status: 'published'` and a per-page version).
+(plus optional `pageId`): it shows a `Pages` panel to list, create, edit
+metadata (slug/title/description inline), open and delete pages (two-step
+delete), initializes the store from the repository, autosaves via `savePage()`
+and publishes via `publishPage()` when available (the page index then records
+`status: 'published'` and a per-page version).
 When a page is active and the repository is present, the toolbar `History`
 button opens `VersionsPanel` for that page: it lists `listVersions(pageId)`,
 compares via `loadVersion(pageId, versionId)` + `diffPageVersions`, restores a

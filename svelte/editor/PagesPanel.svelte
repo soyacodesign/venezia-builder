@@ -2,6 +2,7 @@
   import type { EditorStore } from '../stores/editorStore.svelte';
   import {
     MAX_PAGE_DESCRIPTION_LENGTH,
+    MAX_PAGE_SLUG_LENGTH,
     MAX_PAGE_TITLE_LENGTH,
     normalizePageSlug,
     type PageRepository,
@@ -25,11 +26,19 @@
   let openingId = $state<string | null>(null);
   let deletingId = $state<string | null>(null);
   let pendingDeleteId = $state<string | null>(null);
+  let editingId = $state<string | null>(null);
+  let editSlug = $state('');
+  let editTitle = $state('');
+  let editDescription = $state('');
+  let editError = $state<string | null>(null);
+  let savingEdit = $state(false);
 
   $effect(() => {
     if (!open) return;
     void store.loadPages(repository);
     pendingDeleteId = null;
+    editingId = null;
+    editError = null;
     error = null;
   });
 
@@ -46,6 +55,8 @@
 
   function closePanel(): void {
     pendingDeleteId = null;
+    editingId = null;
+    editError = null;
     error = null;
     onclose();
   }
@@ -54,8 +65,51 @@
     return page.title.trim() || page.slug;
   }
 
+  function startEdit(page: { id: string; slug: string; title: string; description: string }): void {
+    if (creating || openingId || deletingId || savingEdit) return;
+    editingId = page.id;
+    editSlug = page.slug;
+    editTitle = page.title;
+    editDescription = page.description;
+    editError = null;
+    pendingDeleteId = null;
+    error = null;
+  }
+
+  function cancelEdit(): void {
+    editingId = null;
+    editError = null;
+  }
+
+  async function saveEdit(event: SubmitEvent, id: string): Promise<void> {
+    event.preventDefault();
+    if (savingEdit) return;
+    editError = null;
+    error = null;
+    const normalized = normalizePageSlug(editSlug);
+    if (!normalized) {
+      editError = t('pages.errorSlug');
+      return;
+    }
+    savingEdit = true;
+    try {
+      const ok = await store.updateRepositoryPageMetadata(repository, id, {
+        slug: normalized,
+        title: editTitle.trim(),
+        description: editDescription.trim(),
+      });
+      if (!ok) {
+        editError = t('pages.errorUpdate');
+        return;
+      }
+      editingId = null;
+    } finally {
+      savingEdit = false;
+    }
+  }
+
   async function openPage(id: string): Promise<void> {
-    if (openingId || deletingId || creating) return;
+    if (openingId || deletingId || creating || savingEdit || editingId) return;
     error = null;
     openingId = id;
     const ok = await store.openRepositoryPage(repository, id);
@@ -68,7 +122,7 @@
   }
 
   async function deletePage(id: string): Promise<void> {
-    if (openingId || deletingId || creating) return;
+    if (openingId || deletingId || creating || savingEdit || editingId) return;
     if (pendingDeleteId !== id) {
       pendingDeleteId = id;
       return;
@@ -85,7 +139,7 @@
 
   async function createPage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (creating || openingId || deletingId) return;
+    if (creating || openingId || deletingId || savingEdit || editingId) return;
     error = null;
     const normalized = normalizePageSlug(slug);
     if (!normalized) {
@@ -155,9 +209,15 @@
           <p class="pages-empty">{t('pages.empty')}</p>
         {:else}
           <ul class="pages-list">
-            {#each store.pages as page (page.id)}
+            {#each store.pages as page, index (page.id)}
               {@const isCurrent = store.currentPageId === page.id}
               {@const label = pageLabel(page)}
+              {@const locked =
+                creating ||
+                openingId !== null ||
+                deletingId !== null ||
+                savingEdit ||
+                editingId !== null}
               <li class="pages-item" class:is-current={isCurrent}>
                 <div class="pages-item-main">
                   <p class="pages-item-title">{label}</p>
@@ -172,35 +232,102 @@
                     <span>{formatDate(page.updatedAt)}</span>
                   </p>
                 </div>
-                <div class="pages-item-actions">
-                  {#if isCurrent}
-                    <span class="pages-current-badge">{t('pages.current')}</span>
-                  {:else}
+                {#if editingId === page.id}
+                  <form class="pages-edit" onsubmit={(event) => saveEdit(event, page.id)}>
+                    <div class="pages-field">
+                      <label for={`${uid}-edit-slug-${index}`}>{t('pages.slugLabel')}</label>
+                      <input
+                        id={`${uid}-edit-slug-${index}`}
+                        type="text"
+                        required
+                        maxlength={MAX_PAGE_SLUG_LENGTH}
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder={t('pages.slugPlaceholder')}
+                        bind:value={editSlug}
+                        disabled={savingEdit}
+                      />
+                    </div>
+                    <div class="pages-field">
+                      <label for={`${uid}-edit-title-${index}`}>{t('pages.titleLabel')}</label>
+                      <input
+                        id={`${uid}-edit-title-${index}`}
+                        type="text"
+                        maxlength={MAX_PAGE_TITLE_LENGTH}
+                        placeholder={t('pages.titlePlaceholder')}
+                        bind:value={editTitle}
+                        disabled={savingEdit}
+                      />
+                    </div>
+                    <div class="pages-field">
+                      <label for={`${uid}-edit-description-${index}`}>
+                        {t('pages.descriptionLabel')}
+                      </label>
+                      <textarea
+                        id={`${uid}-edit-description-${index}`}
+                        rows="2"
+                        maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
+                        placeholder={t('pages.descriptionPlaceholder')}
+                        bind:value={editDescription}
+                        disabled={savingEdit}></textarea>
+                    </div>
+                    {#if editError}
+                      <p class="pages-error" role="alert">{editError}</p>
+                    {/if}
+                    <div class="pages-item-actions">
+                      <button type="submit" class="pages-primary" disabled={savingEdit}>
+                        {savingEdit ? t('pages.saving') : t('pages.save')}
+                      </button>
+                      <button
+                        type="button"
+                        class="pages-secondary"
+                        disabled={savingEdit}
+                        onclick={cancelEdit}
+                      >
+                        {t('pages.cancel')}
+                      </button>
+                    </div>
+                  </form>
+                {:else}
+                  <div class="pages-item-actions">
+                    {#if isCurrent}
+                      <span class="pages-current-badge">{t('pages.current')}</span>
+                    {:else}
+                      <button
+                        type="button"
+                        class="pages-secondary"
+                        aria-label={t('pages.open', { title: label, slug: page.slug })}
+                        disabled={locked}
+                        onclick={() => openPage(page.id)}
+                      >
+                        {t('pages.openShort')}
+                      </button>
+                    {/if}
                     <button
                       type="button"
                       class="pages-secondary"
-                      aria-label={t('pages.open', { title: label, slug: page.slug })}
-                      disabled={openingId !== null || deletingId !== null || creating}
-                      onclick={() => openPage(page.id)}
+                      aria-label={t('pages.edit', { title: label, slug: page.slug })}
+                      disabled={locked}
+                      onclick={() => startEdit(page)}
                     >
-                      {t('pages.openShort')}
+                      {t('pages.editShort')}
                     </button>
-                  {/if}
-                  <button
-                    type="button"
-                    class="pages-danger"
-                    class:is-confirming={pendingDeleteId === page.id}
-                    aria-label={pendingDeleteId === page.id
-                      ? t('pages.deleteConfirm', { title: label, slug: page.slug })
-                      : t('pages.delete', { title: label, slug: page.slug })}
-                    disabled={openingId !== null || deletingId !== null || creating}
-                    onclick={() => deletePage(page.id)}
-                  >
-                    {pendingDeleteId === page.id
-                      ? t('pages.deleteConfirmShort')
-                      : t('pages.deleteShort')}
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      class="pages-danger"
+                      class:is-confirming={pendingDeleteId === page.id}
+                      aria-label={pendingDeleteId === page.id
+                        ? t('pages.deleteConfirm', { title: label, slug: page.slug })
+                        : t('pages.delete', { title: label, slug: page.slug })}
+                      disabled={locked}
+                      onclick={() => deletePage(page.id)}
+                    >
+                      {pendingDeleteId === page.id
+                        ? t('pages.deleteConfirmShort')
+                        : t('pages.deleteShort')}
+                    </button>
+                  </div>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -216,12 +343,12 @@
               id={`${uid}-slug`}
               type="text"
               required
-              maxlength={80}
+              maxlength={MAX_PAGE_SLUG_LENGTH}
               autocomplete="off"
               spellcheck="false"
               placeholder={t('pages.slugPlaceholder')}
               bind:value={slug}
-              disabled={creating}
+              disabled={creating || editingId !== null}
             />
           </div>
           <div class="pages-field">
@@ -232,7 +359,7 @@
               maxlength={MAX_PAGE_TITLE_LENGTH}
               placeholder={t('pages.titlePlaceholder')}
               bind:value={title}
-              disabled={creating}
+              disabled={creating || editingId !== null}
             />
           </div>
           <div class="pages-field">
@@ -243,9 +370,9 @@
               maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
               placeholder={t('pages.descriptionPlaceholder')}
               bind:value={description}
-              disabled={creating}></textarea>
+              disabled={creating || editingId !== null}></textarea>
           </div>
-          <button type="submit" class="pages-primary" disabled={creating}>
+          <button type="submit" class="pages-primary" disabled={creating || editingId !== null}>
             {creating ? t('pages.creating') : t('pages.create')}
           </button>
         </form>
@@ -446,6 +573,19 @@
   .pages-subtitle {
     margin: 0;
     font-size: 1rem;
+  }
+
+  .pages-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .pages-edit .pages-item-actions {
+    justify-content: flex-start;
   }
 
   .pages-create {

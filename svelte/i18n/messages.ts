@@ -76,6 +76,12 @@ export type MessageKey =
   | 'pages.blocks'
   | 'pages.open'
   | 'pages.openShort'
+  | 'pages.edit'
+  | 'pages.editShort'
+  | 'pages.save'
+  | 'pages.saving'
+  | 'pages.cancel'
+  | 'pages.errorUpdate'
   | 'pages.delete'
   | 'pages.deleteConfirm'
   | 'pages.deleteShort'
@@ -469,6 +475,12 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.blocks': '{count} blocks',
     'pages.open': 'Open page {title} (/{slug})',
     'pages.openShort': 'Open',
+    'pages.edit': 'Edit page {title} (/{slug})',
+    'pages.editShort': 'Edit',
+    'pages.save': 'Save',
+    'pages.saving': 'Saving...',
+    'pages.cancel': 'Cancel',
+    'pages.errorUpdate': 'Could not update the page.',
     'pages.delete': 'Delete page {title} (/{slug})',
     'pages.deleteConfirm': 'Confirm delete {title} (/{slug})',
     'pages.deleteShort': 'Delete',
@@ -871,6 +883,12 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.blocks': '{count} bloques',
     'pages.open': 'Abrir página {title} (/{slug})',
     'pages.openShort': 'Abrir',
+    'pages.edit': 'Editar página {title} (/{slug})',
+    'pages.editShort': 'Editar',
+    'pages.save': 'Guardar',
+    'pages.saving': 'Guardando...',
+    'pages.cancel': 'Cancelar',
+    'pages.errorUpdate': 'No se pudo actualizar la página.',
     'pages.delete': 'Eliminar página {title} (/{slug})',
     'pages.deleteConfirm': 'Confirmar borrado de {title} (/{slug})',
     'pages.deleteShort': 'Eliminar',

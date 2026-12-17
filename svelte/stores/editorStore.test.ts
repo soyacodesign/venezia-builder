@@ -917,6 +917,72 @@ describe('svelte/stores/editorStore', () => {
     expect(await repository.loadVersion(homeId, versions[0]!.id)).toEqual(store.currentPage);
   });
 
+  it('updates repository page metadata with slug validation and keeps seo in sync', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_metadata_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const homeId = store.currentPageId!;
+    await store.createRepositoryPage(repository, { slug: 'about', title: 'About' });
+    const aboutId = store.currentPageId!;
+
+    expect(
+      await store.updateRepositoryPageMetadata(repository, homeId, {
+        slug: '  Inicio  ',
+        title: 'Inicio',
+        description: 'Portada principal',
+      }),
+    ).toBe(true);
+    expect(store.currentPageId).toBe(aboutId);
+    expect(store.pages.find((page) => page.id === homeId)).toMatchObject({
+      slug: 'inicio',
+      title: 'Inicio',
+      description: 'Portada principal',
+    });
+    const homeDocument = await repository.loadPage(homeId);
+    expect(homeDocument?.page.seo.title).toBe('Inicio');
+    expect(homeDocument?.page.seo.description).toBe('Portada principal');
+
+    expect(
+      await store.updateRepositoryPageMetadata(repository, homeId, {
+        slug: 'Bad Slug',
+        title: 'Bad',
+        description: '',
+      }),
+    ).toBe(false);
+    expect(store.lastError).not.toBeNull();
+    expect(
+      await store.updateRepositoryPageMetadata(repository, homeId, {
+        slug: 'about',
+        title: 'Conflict',
+        description: '',
+      }),
+    ).toBe(false);
+
+    expect(
+      await store.updateRepositoryPageMetadata(repository, aboutId, {
+        slug: 'nosotros',
+        title: 'Nosotros',
+        description: 'Equipo',
+      }),
+    ).toBe(true);
+    expect(store.pageSettings).toMatchObject({
+      slug: 'nosotros',
+      title: 'Nosotros',
+      description: 'Equipo',
+    });
+    expect(store.currentPage.seo.title).toBe('Nosotros');
+    expect(store.isDirty).toBe(false);
+
+    store.addBlock('hero');
+    expect(await store.saveRepositoryPage(repository)).toBe(true);
+    expect(store.pageSettings?.title).toBe('Nosotros');
+    expect(store.pages.find((page) => page.id === aboutId)?.blockCount).toBe(1);
+  });
+
   it('lists, compares, restores, renames and deletes per-page repository versions', async () => {
     const repository = new LocalPageRepository({
       storage: new MockPageStorage(),

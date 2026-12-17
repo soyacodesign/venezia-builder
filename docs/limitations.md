@@ -54,7 +54,7 @@ public contract: read it before shipping a page built with the library.
   pages with per-page versions, validates unique slugs and cascades page deletion to its own
   versions. It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
   once without deleting the legacy key. With a `PageRepository`, `EditorApp` exposes the
-  `Pages` panel (list/create/open/delete pages) and a per-page `History` panel (compare,
+  `Pages` panel (list/create/edit metadata/open/delete pages) and a per-page `History` panel (compare,
   restore, rename and delete versions for the active page); restoring a version loads it into
   the editor as dirty changes until you Publish. It is browser-local convenience storage, not
   a multi-user backend; routing, authentication, domains and tenancy are not provided.

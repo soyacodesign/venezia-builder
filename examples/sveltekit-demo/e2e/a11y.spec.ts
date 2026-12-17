@@ -158,6 +158,10 @@ test.describe('Venezia Builder a11y', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('/home', { exact: true })).toBeVisible();
     await expectNoViolations(page);
+    await dialog.getByRole('button', { name: /Edit page Home/ }).click();
+    const editItem = dialog.locator('.pages-item', { hasText: '/home' });
+    await expect(editItem.getByLabel('Slug', { exact: true })).toHaveValue('home');
+    await expectNoViolations(page);
   });
 
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {

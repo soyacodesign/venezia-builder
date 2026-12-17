@@ -1411,4 +1411,46 @@ test.describe('Venezia Builder E2E', () => {
       historyDialog.locator('.versions-label', { hasText: 'Initial launch' }),
     ).toBeVisible();
   });
+
+  test('edits page metadata in the pages panel', async ({ page }) => {
+    await page.goto('/pages');
+    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
+    await pagesButton.click();
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+    await dialog.getByLabel('Slug', { exact: true }).fill('home');
+    await dialog.getByLabel('Title', { exact: true }).fill('Home');
+    await dialog.getByLabel('Description', { exact: true }).fill('Portada principal');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await pagesButton.click();
+    const homeItem = dialog.locator('.pages-item', { hasText: '/home' });
+    await homeItem.getByRole('button', { name: /Edit page/ }).click();
+    await homeItem.getByLabel('Slug', { exact: true }).fill('inicio');
+    await homeItem.getByLabel('Title', { exact: true }).fill('Inicio');
+    await homeItem.getByLabel('Description', { exact: true }).fill('Portada principal');
+    await homeItem.getByRole('button', { name: 'Save', exact: true }).click();
+    const renamedHome = dialog.locator('.pages-item', { hasText: '/inicio' });
+    await expect(renamedHome.locator('.pages-item-slug')).toHaveText('/inicio');
+    await expect(renamedHome.locator('.pages-item-title')).toHaveText('Inicio');
+
+    await dialog.getByLabel('Slug', { exact: true }).fill('about');
+    await dialog.getByLabel('Title', { exact: true }).fill('About');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await pagesButton.click();
+    const aboutItem = dialog.locator('.pages-item', { hasText: '/about' });
+    await aboutItem.getByRole('button', { name: /Edit page/ }).click();
+    await aboutItem.getByLabel('Slug', { exact: true }).fill('inicio');
+    await aboutItem.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(aboutItem.getByRole('alert')).toContainText('Could not update the page');
+    await aboutItem.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+    await page.reload();
+    await pagesButton.click();
+    const persisted = dialog.locator('.pages-item', { hasText: '/inicio' });
+    await expect(persisted.locator('.pages-item-title')).toHaveText('Inicio');
+    await expect(dialog.locator('.pages-item', { hasText: '/home' })).toHaveCount(0);
+  });
 });
