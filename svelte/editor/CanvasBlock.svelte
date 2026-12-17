@@ -568,6 +568,8 @@
 <style>
   .builder-block {
     position: relative;
+    box-sizing: border-box;
+    max-width: 100%;
     border: 1px dashed #94a3b8;
     border-radius: var(--sb-border-radius, 4px);
     padding: 1.5rem;

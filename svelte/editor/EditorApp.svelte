@@ -545,17 +545,29 @@
     font-weight: 700;
     font-size: 1.125rem;
     letter-spacing: -0.025em;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .topbar-actions {
     display: flex;
     align-items: center;
     gap: 1rem;
+    min-width: 0;
   }
 
   .status-error {
+    display: -webkit-box;
+    max-width: 300px;
+    min-width: 0;
+    overflow: hidden;
     color: #f87171;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .save-button {

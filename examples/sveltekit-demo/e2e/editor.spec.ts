@@ -225,6 +225,54 @@ test.describe('Venezia Builder E2E', () => {
     expect((await alert.innerText()).match(/Fix the heading level/g)?.length).toBe(1);
   });
 
+  test('keeps nested widgets inside the canvas and grows the canvas with content', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add container', exact: true }).click();
+    await page.locator('.container-empty__add').first().click();
+    await page
+      .getByRole('dialog', { name: 'Insert widget' })
+      .getByRole('button', { name: 'Add Hero block' })
+      .click();
+    await page.getByRole('button', { name: /Insert after Hero block/i }).click();
+    await page
+      .getByRole('dialog', { name: 'Insert widget' })
+      .getByRole('button', { name: 'Add Class Schedules block' })
+      .click();
+
+    const bounds = await page.evaluate(() => {
+      const canvas = document.querySelector('.canvas-container')!.getBoundingClientRect();
+      const viewport = document.querySelector('.canvas-viewport')!;
+      const blocks = Array.from(
+        document.querySelectorAll('#editor-canvas .blocks-flow .builder-block'),
+      );
+      const rects = blocks.map((block) => block.getBoundingClientRect());
+      return {
+        canvasLeft: canvas.left,
+        canvasRight: canvas.right,
+        canvasBottom: canvas.bottom,
+        viewportScrollWidth: viewport.scrollWidth,
+        viewportClientWidth: viewport.clientWidth,
+        minBlockLeft: Math.min(...rects.map((rect) => rect.left)),
+        maxBlockRight: Math.max(...rects.map((rect) => rect.right)),
+        maxBlockBottom: Math.max(...rects.map((rect) => rect.bottom)),
+      };
+    });
+
+    expect(bounds.viewportScrollWidth).toBeLessThanOrEqual(bounds.viewportClientWidth);
+    expect(bounds.minBlockLeft).toBeGreaterThanOrEqual(bounds.canvasLeft);
+    expect(bounds.maxBlockRight).toBeLessThanOrEqual(bounds.canvasRight);
+    expect(bounds.canvasBottom).toBeGreaterThanOrEqual(bounds.maxBlockBottom);
+
+    if (test.info().project.name !== 'mobile') {
+      await page.getByRole('button', { name: /^Publish$/i }).click();
+      const topbarBox = await page.locator('.editor-topbar').boundingBox();
+      expect(topbarBox?.height).toBeLessThan(70);
+      await expect(page.getByRole('button', { name: /^Publish$/i })).toBeInViewport();
+    }
+  });
+
   test('opens and closes the floating Structure panel', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();
