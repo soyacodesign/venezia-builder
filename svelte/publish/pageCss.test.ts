@@ -104,4 +104,27 @@ describe('svelte/publish/pageCss', () => {
     expect(css).toContain('justify-content: center;');
     expect(css).toContain('max-width: none;');
   });
+
+  it('includes safe custom CSS rules and preserves color tokens they reference', () => {
+    const settings = createDefaultSettings();
+    settings.colors.push({ id: 'custom-accent', name: 'Custom accent', value: '#00aaff' });
+    settings.colors.push({ id: 'unused-token', name: 'Unused', value: '#123456' });
+    const page = createDefaultPage(settings);
+    page.blocks.push({
+      id: 'hero_custom',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+      customCss: 'color: var(--sb-c-custom-accent); letter-spacing: 0.05em; padding-top: 1rem;',
+    });
+    const validated = validatePage(page);
+
+    const css = compilePublishedCss(validated, validated.globalSettings);
+
+    expect(css).toBe(renderPublishedPage(validated, validated.globalSettings).css);
+    expect(css).toContain(
+      '.sb-hero_custom {\n  color: var(--sb-c-custom-accent);\n  letter-spacing: 0.05em;\n  padding-top: 1rem;\n}',
+    );
+    expect(css).toContain('--sb-c-custom-accent');
+    expect(css).not.toContain('--sb-c-unused-token');
+  });
 });

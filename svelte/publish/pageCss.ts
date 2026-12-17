@@ -26,13 +26,14 @@ export function compilePublishedCss(
     if (block.type === 'container') {
       containerLayoutCss += '\n\n' + compileContainerLayoutCss(block.id, block.content, settings);
     }
-    if (block.styles) {
+    if (block.styles || block.customCss) {
       const blockCssRule = compileBlockCss(
         block.id,
-        block.styles,
+        block.styles ?? {},
         settings.layout.breakpoints,
         settings,
         block.responsive,
+        block.customCss,
       );
       if (blockCssRule.trim()) {
         compiledBlocksCss += '\n' + blockCssRule;
