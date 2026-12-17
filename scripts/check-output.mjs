@@ -4,12 +4,196 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 
-const targetDir = process.argv[2] ?? path.resolve(process.cwd(), 'examples/published-output');
+function gateFail(message) {
+  process.stderr.write(`Gate FAIL: ${message}\n`);
+  process.exit(1);
+}
+
+// CLI: node scripts/check-output.mjs [dir] [--islands <allowlist.json>]
+let targetDir = null;
+let islandsFile = null;
+const cliArgs = process.argv.slice(2);
+for (let index = 0; index < cliArgs.length; index += 1) {
+  const arg = cliArgs[index];
+  if (arg === '--islands') {
+    islandsFile = cliArgs[index + 1] ?? null;
+    index += 1;
+    if (!islandsFile) gateFail('--islands requires a JSON allowlist file');
+  } else if (arg.startsWith('--islands=')) {
+    islandsFile = arg.slice('--islands='.length);
+    if (!islandsFile) gateFail('--islands requires a JSON allowlist file');
+  } else if (!targetDir) {
+    targetDir = arg;
+  } else {
+    gateFail(`Unknown argument: ${arg}`);
+  }
+}
+targetDir = targetDir ?? path.resolve(process.cwd(), 'examples/published-output');
 
 if (!fs.existsSync(targetDir)) {
   process.stderr.write(`Output directory not found: ${targetDir}\n`);
   process.exit(1);
 }
+
+// Island allowlist (ADR-001). Strict 0 KB JS by default; islands are opt-in.
+const ISLAND_ID_PATTERN = /^[a-z][a-z0-9_-]{0,63}$/;
+const ISLAND_MARKER_ATTRIBUTE = 'data-venezia-island';
+const DEFAULT_ISLAND_MAX_GZIP_BYTES = 8 * 1024;
+const DEFAULT_TOTAL_ISLAND_MAX_GZIP_BYTES = 16 * 1024;
+const ISLAND_KINDS = new Set(['first-party', 'third-party']);
+const ISLAND_SOURCES = new Set(['inline', 'external']);
+const ISLAND_CONSENTS = new Set(['analytics', 'marketing', 'necessary']);
+const ISLAND_DECLARATION_KEYS = new Set([
+  'id',
+  'name',
+  'kind',
+  'source',
+  'src',
+  'purpose',
+  'consent',
+  'maxGzipBytes',
+]);
+const ISLAND_ALLOWLIST_KEYS = new Set([
+  'version',
+  'islands',
+  'maxInlineGzipBytes',
+  'maxTotalInlineGzipBytes',
+]);
+
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasControlCharacters(value) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function isSafeIslandText(value) {
+  return (
+    typeof value === 'string' &&
+    value.trim().length > 0 &&
+    value.length <= 200 &&
+    !hasControlCharacters(value)
+  );
+}
+
+function isSafeHttpsUrl(value) {
+  if (typeof value !== 'string' || /[\s<>"'`\\]/.test(value) || hasControlCharacters(value)) {
+    return false;
+  }
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  return parsed.protocol === 'https:' && parsed.hostname.length > 0;
+}
+
+function isPositiveBudget(value) {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 10_000_000;
+}
+
+function validateIslandDeclaration(input) {
+  if (!isPlainObject(input)) gateFail('Invalid island allowlist: declaration must be an object');
+  for (const key of Object.keys(input)) {
+    if (!ISLAND_DECLARATION_KEYS.has(key)) {
+      gateFail(`Invalid island allowlist: unknown island field "${key}"`);
+    }
+  }
+  if (typeof input.id !== 'string' || !ISLAND_ID_PATTERN.test(input.id)) {
+    gateFail('Invalid island allowlist: island id must match ^[a-z][a-z0-9_-]{0,63}$');
+  }
+  if (!isSafeIslandText(input.name) || !isSafeIslandText(input.purpose)) {
+    gateFail(`Invalid island allowlist: island "${input.id}" needs name and purpose`);
+  }
+  if (typeof input.kind !== 'string' || !ISLAND_KINDS.has(input.kind)) {
+    gateFail(`Invalid island allowlist: island "${input.id}" has an invalid kind`);
+  }
+  if (typeof input.source !== 'string' || !ISLAND_SOURCES.has(input.source)) {
+    gateFail(`Invalid island allowlist: island "${input.id}" has an invalid source`);
+  }
+  if (
+    input.consent !== undefined &&
+    (typeof input.consent !== 'string' || !ISLAND_CONSENTS.has(input.consent))
+  ) {
+    gateFail(`Invalid island allowlist: island "${input.id}" has an invalid consent`);
+  }
+  if (input.source === 'external') {
+    if (!isSafeHttpsUrl(input.src)) {
+      gateFail(`Invalid island allowlist: external island "${input.id}" requires an HTTPS src`);
+    }
+  } else if (input.src !== undefined) {
+    gateFail(`Invalid island allowlist: inline island "${input.id}" must not declare src`);
+  }
+  if (input.maxGzipBytes !== undefined && !isPositiveBudget(input.maxGzipBytes)) {
+    gateFail(`Invalid island allowlist: island "${input.id}" maxGzipBytes is invalid`);
+  }
+  return { ...input };
+}
+
+function loadIslandAllowlist(file) {
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf-8');
+  } catch {
+    gateFail(`Island allowlist not found: ${file}`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    gateFail('Island allowlist is not valid JSON');
+  }
+  if (!isPlainObject(parsed)) gateFail('Invalid island allowlist: must be an object');
+  for (const key of Object.keys(parsed)) {
+    if (!ISLAND_ALLOWLIST_KEYS.has(key)) {
+      gateFail(`Invalid island allowlist: unknown field "${key}"`);
+    }
+  }
+  if (parsed.version !== 1) gateFail('Invalid island allowlist: version must be 1');
+  if (!Array.isArray(parsed.islands) || parsed.islands.length > 50) {
+    gateFail('Invalid island allowlist: islands must be an array (max 50)');
+  }
+  const islands = new Map();
+  for (const entry of parsed.islands) {
+    const declaration = validateIslandDeclaration(entry);
+    if (islands.has(declaration.id)) {
+      gateFail(`Invalid island allowlist: duplicate island id "${declaration.id}"`);
+    }
+    islands.set(declaration.id, declaration);
+  }
+  const maxInline =
+    parsed.maxInlineGzipBytes === undefined
+      ? DEFAULT_ISLAND_MAX_GZIP_BYTES
+      : parsed.maxInlineGzipBytes;
+  const maxTotal =
+    parsed.maxTotalInlineGzipBytes === undefined
+      ? DEFAULT_TOTAL_ISLAND_MAX_GZIP_BYTES
+      : parsed.maxTotalInlineGzipBytes;
+  if (!isPositiveBudget(maxInline)) {
+    gateFail('Invalid island allowlist: maxInlineGzipBytes is invalid');
+  }
+  if (!isPositiveBudget(maxTotal)) {
+    gateFail('Invalid island allowlist: maxTotalInlineGzipBytes is invalid');
+  }
+  if (maxTotal < maxInline) {
+    gateFail(
+      'Invalid island allowlist: maxTotalInlineGzipBytes cannot be lower than maxInlineGzipBytes',
+    );
+  }
+  return { islands, maxInline, maxTotal };
+}
+
+const islandAllowlist = islandsFile ? loadIslandAllowlist(islandsFile) : null;
+const usedIslands = new Map();
+let totalInlineIslandGzipBytes = 0;
+let inlineIslandCount = 0;
+let externalIslandCount = 0;
 
 // 1. Recorrido recursivo de archivos
 function getFilesRecursively(dir) {
@@ -116,40 +300,80 @@ function walk(node) {
   }
 
   if (node.nodeName === 'script') {
-    const typeAttr = (node.attrs || []).find((a) => a.name === 'type');
-    const srcAttr = (node.attrs || []).find((a) => a.name === 'src');
+    const attrs = new Map((node.attrs || []).map((attr) => [attr.name, attr.value]));
+    const typeAttr = attrs.get('type');
+    const srcAttr = attrs.get('src');
+    const markerAttr = attrs.get(ISLAND_MARKER_ATTRIBUTE);
 
-    if (srcAttr) {
-      process.stderr.write(`Gate FAIL: <script> with src found: ${srcAttr.value}\n`);
-      process.exit(1);
-    }
-
-    if (!typeAttr || typeAttr.value !== 'application/ld+json') {
-      process.stderr.write(
-        `Gate FAIL: Non-JSON-LD <script> found: type=${typeAttr?.value ?? 'none'}\n`,
-      );
-      process.exit(1);
-    }
-
-    // Validar contenido JSON-LD
     let scriptText = '';
     for (const child of node.childNodes || []) {
       if (child.nodeName === '#text') {
         scriptText += child.value || '';
       }
     }
-    try {
-      const parsedJson = JSON.parse(scriptText);
-      const nodes = Array.isArray(parsedJson) ? parsedJson : [parsedJson];
-      for (const item of nodes) {
-        if (!item || typeof item !== 'object' || !item['@type']) {
-          process.stderr.write('Gate FAIL: JSON-LD missing required @type\n');
-          process.exit(1);
-        }
+
+    if (typeAttr === 'application/ld+json' && !markerAttr) {
+      if (srcAttr !== undefined) {
+        gateFail(`<script> with src found: ${srcAttr}`);
       }
-    } catch (err) {
-      process.stderr.write(`Gate FAIL: Invalid JSON in application/ld+json: ${String(err)}\n`);
-      process.exit(1);
+
+      // Validar contenido JSON-LD
+      try {
+        const parsedJson = JSON.parse(scriptText);
+        const nodes = Array.isArray(parsedJson) ? parsedJson : [parsedJson];
+        for (const item of nodes) {
+          if (!item || typeof item !== 'object' || !item['@type']) {
+            gateFail('JSON-LD missing required @type');
+          }
+        }
+      } catch (err) {
+        gateFail(`Invalid JSON in application/ld+json: ${String(err)}`);
+      }
+    } else if (!markerAttr) {
+      if (srcAttr !== undefined) {
+        gateFail(`<script> with src found: ${srcAttr}`);
+      }
+      gateFail(`Non-JSON-LD <script> found: type=${typeAttr ?? 'none'}`);
+    } else {
+      const islandId = markerAttr.trim();
+      const declaration = islandAllowlist?.islands.get(islandId);
+      if (!islandAllowlist) {
+        gateFail(`Island script "${islandId}" is not allowed without an island allowlist`);
+      }
+      if (!declaration) {
+        gateFail(`Undeclared island script "${islandId}"`);
+      }
+      if (usedIslands.has(islandId)) {
+        gateFail(`Duplicate island script "${islandId}"`);
+      }
+      if (srcAttr !== undefined) {
+        if (declaration.source !== 'external') {
+          gateFail(`Island "${islandId}" is declared inline but uses src`);
+        }
+        if (srcAttr !== declaration.src) {
+          gateFail(`Island "${islandId}" script src does not match its declaration`);
+        }
+        if (scriptText.trim().length > 0) {
+          gateFail(`External island "${islandId}" must not contain inline script`);
+        }
+        externalIslandCount += 1;
+        usedIslands.set(islandId, { source: 'external' });
+      } else {
+        if (declaration.source !== 'inline') {
+          gateFail(`Island "${islandId}" is declared external but has no src`);
+        }
+        const gzipBytes = gzipSync(Buffer.from(scriptText, 'utf-8')).length;
+        const perIslandBudget =
+          declaration.maxGzipBytes ?? islandAllowlist.maxInline ?? DEFAULT_ISLAND_MAX_GZIP_BYTES;
+        if (gzipBytes > perIslandBudget) {
+          gateFail(
+            `Island "${islandId}" inline gzip exceeds budget (${gzipBytes} B > ${perIslandBudget} B)`,
+          );
+        }
+        totalInlineIslandGzipBytes += gzipBytes;
+        inlineIslandCount += 1;
+        usedIslands.set(islandId, { source: 'inline', gzipBytes });
+      }
     }
   }
 
@@ -227,19 +451,25 @@ if (totalCssBytes === 0) {
   process.exit(1);
 }
 
+// HTML/CSS budgets measure the static core: declared island script bodies are
+// budgeted separately by island rules (ADR-001).
+const coreHtmlContent = htmlContent.replace(
+  /<script\b[^>]*data-venezia-island\b[^>]*>[\s\S]*?<\/script>/gi,
+  '',
+);
 const cssPayload = Buffer.from(externalCssContent + '\n' + inlineCssContent, 'utf-8');
 const gzipCssBytes = gzipSync(cssPayload).length;
-const rawCssHtmlBytes = totalCssBytes + Buffer.byteLength(htmlContent, 'utf-8');
+const rawCssHtmlBytes = totalCssBytes + Buffer.byteLength(coreHtmlContent, 'utf-8');
 const totalGzipBytes = gzipSync(
-  Buffer.concat([Buffer.from(htmlContent, 'utf-8'), cssPayload]),
+  Buffer.concat([Buffer.from(coreHtmlContent, 'utf-8'), cssPayload]),
 ).length;
 const maxHtmlBytes = 50 * 1024;
 const maxTotalGzipBytes = 8 * 1024;
 const maxRawCssHtmlHardBytes = 20 * 1024;
 
-if (Buffer.byteLength(htmlContent, 'utf-8') > maxHtmlBytes) {
+if (Buffer.byteLength(coreHtmlContent, 'utf-8') > maxHtmlBytes) {
   process.stderr.write(
-    `Gate FAIL: HTML exceeds 50 KB budget (${Buffer.byteLength(htmlContent, 'utf-8')} bytes)\n`,
+    `Gate FAIL: HTML exceeds 50 KB budget (${Buffer.byteLength(coreHtmlContent, 'utf-8')} bytes)\n`,
   );
   process.exit(1);
 }
@@ -263,6 +493,13 @@ if (rawCssHtmlBytes > maxRawCssHtmlHardBytes) {
     `Gate FAIL: CSS+HTML exceeds 20 KB hard budget (${rawCssHtmlBytes} bytes > ${maxRawCssHtmlHardBytes} bytes)\n`,
   );
   process.exit(1);
+}
+
+// Presupuesto total de islas inline declaradas (ADR-001)
+if (islandAllowlist && totalInlineIslandGzipBytes > islandAllowlist.maxTotal) {
+  gateFail(
+    `Total inline island gzip exceeds budget (${totalInlineIslandGzipBytes} B > ${islandAllowlist.maxTotal} B)`,
+  );
 }
 
 // I8-23: el bloqueo crudo se aplica al CSS; CSS+HTML es referencia informativa
@@ -368,7 +605,11 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const islandSummary =
+  inlineIslandCount + externalIslandCount > 0
+    ? `, declared islands: ${inlineIslandCount} inline (${totalInlineIslandGzipBytes} B gzip), ${externalIslandCount} external`
+    : '';
 process.stdout.write(
-  `Gate PASS: 0 KB JS, 1 h1, valid structure, CSS gzip ${gzipCssBytes} B / crudo ${totalCssBytes} B, HTML ${Buffer.byteLength(htmlContent, 'utf-8')} B, total gzip ${totalGzipBytes} B (CSS+HTML ${rawCssHtmlBytes} B)\n`,
+  `Gate PASS: 0 KB JS, 1 h1, valid structure, CSS gzip ${gzipCssBytes} B / crudo ${totalCssBytes} B, HTML ${Buffer.byteLength(coreHtmlContent, 'utf-8')} B, total gzip ${totalGzipBytes} B (CSS+HTML ${rawCssHtmlBytes} B)${islandSummary}\n`,
 );
 process.exit(0);

@@ -58,4 +58,23 @@ export {
   type VersionedPageRepository,
 } from './storage/pageRepository.js';
 export { BLOCK_TYPES } from './types/schema.js';
+export {
+  ISLAND_ID_PATTERN,
+  ISLAND_MARKER_ATTRIBUTE,
+  DEFAULT_ISLAND_MAX_GZIP_BYTES,
+  DEFAULT_TOTAL_ISLAND_MAX_GZIP_BYTES,
+  MAX_ISLANDS_PER_ALLOWLIST,
+  IslandDeclarationError,
+  isValidIslandId,
+  validateIslandDeclaration,
+  parseIslandAllowlist,
+  effectiveIslandGzipBudget,
+  effectiveTotalIslandGzipBudget,
+  type IslandKind,
+  type IslandSource,
+  type IslandConsent,
+  type IslandDeclaration,
+  type IslandAllowlist,
+  type IslandValidationCode,
+} from './islands/islands.js';
 export * from './types/index.js';

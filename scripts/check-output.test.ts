@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { randomBytes } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
   const rootDir = process.cwd();
@@ -18,8 +20,8 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
     return tmpDir;
   }
 
-  function runGate(targetDir: string) {
-    return spawnSync('node', [scriptPath, targetDir], {
+  function runGate(targetDir: string, extraArgs: string[] = []) {
+    return spawnSync('node', [scriptPath, targetDir, ...extraArgs], {
       cwd: rootDir,
       encoding: 'utf-8',
     });
@@ -339,6 +341,227 @@ describe('scripts/check-output.mjs (Gate 0 KB JS & Quality)', () => {
       const res = runGate(dir);
       expect(res.status).toBe(0);
       expect(res.stdout).toContain('Gate PASS');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const analyticsDeclaration = {
+    id: 'analytics',
+    name: 'Analytics',
+    kind: 'first-party',
+    source: 'inline',
+    purpose: 'Count visits',
+    consent: 'analytics',
+  };
+  const pixelDeclaration = {
+    id: 'pixel',
+    name: 'Pixel',
+    kind: 'third-party',
+    source: 'external',
+    src: 'https://cdn.example.com/pixel.js',
+    purpose: 'Ad attribution',
+    consent: 'marketing',
+  };
+
+  it('PASS: inline island declared in the allowlist passes within budget', () => {
+    const html = validHtml.replace(
+      '</main>',
+      '<script data-venezia-island="analytics">window.__count=1;</script></main>',
+    );
+    const dir = createTestFixture({
+      'index.html': html,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({ version: 1, islands: [analyticsDeclaration] }),
+    });
+    try {
+      const res = runGate(dir, ['--islands', path.join(dir, 'islands.json')]);
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain('Gate PASS');
+      expect(res.stdout).toContain('declared islands: 1 inline');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('PASS: external HTTPS island declared in the allowlist passes', () => {
+    const html = validHtml.replace(
+      '</main>',
+      '<script src="https://cdn.example.com/pixel.js" data-venezia-island="pixel"></script></main>',
+    );
+    const dir = createTestFixture({
+      'index.html': html,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({ version: 1, islands: [pixelDeclaration] }),
+    });
+    try {
+      const res = runGate(dir, ['--islands', path.join(dir, 'islands.json')]);
+      expect(res.status).toBe(0);
+      expect(res.stdout).toContain('declared islands: 0 inline');
+      expect(res.stdout).toContain('1 external');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: island script without an allowlist fails (strict default)', () => {
+    const html = validHtml.replace(
+      '</main>',
+      '<script data-venezia-island="analytics">window.__count=1;</script></main>',
+    );
+    const dir = createTestFixture({ 'index.html': html, 'styles.css': validCss });
+    try {
+      const res = runGate(dir);
+      expect(res.status).not.toBe(0);
+      expect(res.stderr).toContain('without an island allowlist');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: undeclared or duplicated island scripts fail with an allowlist', () => {
+    const html = validHtml.replace(
+      '</main>',
+      '<script data-venezia-island="tracker">x()</script></main>',
+    );
+    const dir = createTestFixture({
+      'index.html': html,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({ version: 1, islands: [analyticsDeclaration] }),
+    });
+    try {
+      const allowlistPath = path.join(dir, 'islands.json');
+      const undeclared = runGate(dir, ['--islands', allowlistPath]);
+      expect(undeclared.status).not.toBe(0);
+      expect(undeclared.stderr).toContain('Undeclared island script "tracker"');
+
+      const duplicateHtml = validHtml.replace(
+        '</main>',
+        '<script data-venezia-island="analytics">a()</script><script data-venezia-island="analytics">b()</script></main>',
+      );
+      fs.writeFileSync(path.join(dir, 'index.html'), duplicateHtml, 'utf-8');
+      const duplicate = runGate(dir, ['--islands', allowlistPath]);
+      expect(duplicate.status).not.toBe(0);
+      expect(duplicate.stderr).toContain('Duplicate island script "analytics"');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: non-island script still fails even with an allowlist', () => {
+    const html = validHtml.replace('</main>', '<script>evil()</script></main>');
+    const dir = createTestFixture({
+      'index.html': html,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({ version: 1, islands: [analyticsDeclaration] }),
+    });
+    try {
+      const res = runGate(dir, ['--islands', path.join(dir, 'islands.json')]);
+      expect(res.status).not.toBe(0);
+      expect(res.stderr).toContain('Non-JSON-LD <script> found');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: external island with http src or mismatched src fails', () => {
+    const html = validHtml.replace(
+      '</main>',
+      '<script src="https://other.example.com/pixel.js" data-venezia-island="pixel"></script></main>',
+    );
+    const dir = createTestFixture({
+      'index.html': html,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({ version: 1, islands: [pixelDeclaration] }),
+    });
+    try {
+      const allowlistPath = path.join(dir, 'islands.json');
+      const mismatch = runGate(dir, ['--islands', allowlistPath]);
+      expect(mismatch.status).not.toBe(0);
+      expect(mismatch.stderr).toContain('does not match its declaration');
+
+      fs.writeFileSync(
+        allowlistPath,
+        JSON.stringify({
+          version: 1,
+          islands: [{ ...pixelDeclaration, src: 'http://cdn.example.com/pixel.js' }],
+        }),
+        'utf-8',
+      );
+      const insecure = runGate(dir, ['--islands', allowlistPath]);
+      expect(insecure.status).not.toBe(0);
+      expect(insecure.stderr).toContain('requires an HTTPS src');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: inline island exceeding per-island or total gzip budget fails', () => {
+    const firstScript = `window.__data1="${randomBytes(300).toString('base64')}";`;
+    const secondScript = `window.__data2="${randomBytes(300).toString('base64')}";`;
+    const firstBytes = gzipSync(Buffer.from(firstScript, 'utf-8')).length;
+    const secondBytes = gzipSync(Buffer.from(secondScript, 'utf-8')).length;
+
+    const dir = createTestFixture({
+      'index.html': validHtml.replace(
+        '</main>',
+        `<script data-venezia-island="small_budget">${firstScript}</script></main>`,
+      ),
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({
+        version: 1,
+        islands: [{ ...analyticsDeclaration, id: 'small_budget', maxGzipBytes: firstBytes - 1 }],
+      }),
+    });
+    try {
+      const allowlistPath = path.join(dir, 'islands.json');
+      const perIsland = runGate(dir, ['--islands', allowlistPath]);
+      expect(perIsland.status).not.toBe(0);
+      expect(perIsland.stderr).toContain('inline gzip exceeds budget');
+
+      const total = firstBytes + secondBytes - 1;
+      fs.writeFileSync(
+        path.join(dir, 'index.html'),
+        validHtml.replace(
+          '</main>',
+          `<script data-venezia-island="analytics">${firstScript}</script><script data-venezia-island="analytics_2">${secondScript}</script></main>`,
+        ),
+        'utf-8',
+      );
+      fs.writeFileSync(
+        allowlistPath,
+        JSON.stringify({
+          version: 1,
+          islands: [
+            { ...analyticsDeclaration, maxGzipBytes: firstBytes + 10 },
+            { ...analyticsDeclaration, id: 'analytics_2', maxGzipBytes: secondBytes + 10 },
+          ],
+          maxInlineGzipBytes: Math.max(firstBytes, secondBytes) + 10,
+          maxTotalInlineGzipBytes: total,
+        }),
+        'utf-8',
+      );
+      const totalRes = runGate(dir, ['--islands', allowlistPath]);
+      expect(totalRes.status).not.toBe(0);
+      expect(totalRes.stderr).toContain('Total inline island gzip exceeds budget');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FAIL: invalid island allowlist fails closed', () => {
+    const dir = createTestFixture({
+      'index.html': validHtml,
+      'styles.css': validCss,
+      'islands.json': JSON.stringify({
+        version: 1,
+        islands: [analyticsDeclaration, analyticsDeclaration],
+      }),
+    });
+    try {
+      const res = runGate(dir, ['--islands', path.join(dir, 'islands.json')]);
+      expect(res.status).not.toBe(0);
+      expect(res.stderr).toContain('duplicate island id "analytics"');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

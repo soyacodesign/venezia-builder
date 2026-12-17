@@ -90,6 +90,25 @@ export {
 export { createDefaultPage } from '../core/page/defaultPage';
 export { createDefaultSettings } from '../core/page/defaultSettings';
 export { validatePage, type ValidatePageOptions } from '../core/validators/validatePage';
+export {
+  ISLAND_ID_PATTERN,
+  ISLAND_MARKER_ATTRIBUTE,
+  DEFAULT_ISLAND_MAX_GZIP_BYTES,
+  DEFAULT_TOTAL_ISLAND_MAX_GZIP_BYTES,
+  MAX_ISLANDS_PER_ALLOWLIST,
+  IslandDeclarationError,
+  isValidIslandId,
+  validateIslandDeclaration,
+  parseIslandAllowlist,
+  effectiveIslandGzipBudget,
+  effectiveTotalIslandGzipBudget,
+  type IslandKind,
+  type IslandSource,
+  type IslandConsent,
+  type IslandDeclaration,
+  type IslandAllowlist,
+  type IslandValidationCode,
+} from '../core/islands/islands';
 export { extractSeo } from '../core/seo/extractSeo';
 export {
   diffPageVersions,

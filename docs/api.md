@@ -94,6 +94,27 @@ link shape. Text links (Columns, Icon Box, Image Box) and Social Icons labels ke
 their local surfaces; filled buttons get CSS-only hover brightness and visible
 `:focus-visible` outlines (0 KB JS).
 
+### Published islands (`IslandDeclaration`, `IslandAllowlist`)
+
+Pure contract for declared published-output islands (opt-in via the gate's
+`--islands <allowlist.json>`; strict 0 KB remains the default):
+
+- `validateIslandDeclaration(input)` — validates a declaration
+  (`id` matching `^[a-z][a-z0-9_-]{0,63}$`, `name`, `kind`
+  `first-party|third-party`, `source` `inline|external`, `purpose`, optional
+  `src` HTTPS-only for external and forbidden for inline, optional `consent`
+  `analytics|marketing|necessary`, optional positive `maxGzipBytes`); throws
+  `IslandDeclarationError` with `invalid_island|invalid_src|invalid_budget`.
+- `parseIslandAllowlist(input)` — validates `{ version: 1, islands, maxInlineGzipBytes?,
+  maxTotalInlineGzipBytes? }` (max 50 islands, unique ids, total ≥ per-island).
+- `effectiveIslandGzipBudget(declaration, allowlist?)` /
+  `effectiveTotalIslandGzipBudget(allowlist?)` — defaults 8 KB gzip per inline
+  island and 16 KB gzip total inline.
+- `isValidIslandId`, `ISLAND_ID_PATTERN`, `ISLAND_MARKER_ATTRIBUTE`
+  (`data-venezia-island`), `MAX_ISLANDS_PER_ALLOWLIST` and default constants.
+- Islands live outside `SavedPage`; the core never injects pixels/scripts
+  automatically. See `docs/publishing.md` and `docs/limitations.md`.
+
 ### `createDefaultPage(settings: GlobalSettings): SavedPage`
 
 Creates a clean default page with `schemaVersion: 1` and an empty block list.
@@ -173,7 +194,8 @@ It exposes:
   `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`,
   `GlobalCssOptions`, `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`,
   `PageWriteInput`, `PageRepository`, `VersionedPageRepository`,
-  `PageRepositoryErrorCode`.
+  `PageRepositoryErrorCode`, `IslandDeclaration`, `IslandAllowlist`,
+  `IslandKind`, `IslandSource`, `IslandConsent`, `IslandValidationCode`.
 
 The editor's `PropertiesPanel` exposes `Custom CSS` in the **Advanced** tab: it edits
 `Block.customCss` through `updateBlockCustomCss(id, value)` (empty clears it), shows the

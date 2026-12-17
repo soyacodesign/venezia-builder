@@ -4,7 +4,9 @@ Venezia Builder targets a fast static page, not an Elementor-style runtime.
 
 ## Published output
 
-- **0 KB JavaScript**: no runtime, no inline handlers, no third-party scripts.
+- **0 KB core JavaScript**: no runtime, no inline handlers, no third-party
+  scripts. Consumer-declared islands (analytics/pixels/consent) are opt-in via
+  allowlist with their own budgets and are excluded from core HTML/CSS budgets.
 - **One CSS request**: shared + used block styles + typography roles.
 - **No external fonts**: system fonts by default.
 - **No CSS-in-JS** and no runtime style generation.
@@ -22,6 +24,7 @@ Venezia Builder targets a fast static page, not an Elementor-style runtime.
 | CSS + HTML raw | ≤ 20 KB hard (14 KB warning) |
 | JavaScript files | 0 |
 | External stylesheets | 0 |
+| Islands (opt-in allowlist) | ≤ 8 KB gzip each inline; ≤ 16 KB gzip total inline; 0 without allowlist |
 
 The current fixture is around 2.2 KB CSS gzip, 6.5 KB HTML and 4.3 KB total
 gzip.

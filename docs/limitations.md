@@ -30,8 +30,14 @@ public contract: read it before shipping a page built with the library.
 
 ## Performance budget
 
-- "0 KB JS / ≤10 KB CSS" applies to the **published output** produced by the publish flow
-  (`scripts/publish.mjs`), which is static HTML plus CSS.
+- "0 KB JS / ≤10 KB CSS" applies to the **published static core** produced by the publish flow
+  (`scripts/publish.mjs`), which is static HTML plus CSS. Optional consumer-declared
+  **islands** (analytics, pixels, consent) are opt-in through an explicit allowlist, marked
+  with `data-venezia-island`, and budgeted separately (≤ 8 KB gzip per inline island,
+  ≤ 16 KB gzip total inline; the strict 0 KB gate remains the default without `--islands`).
+  Islands are not editable page content, are not loaded automatically by the core, and
+  external islands are not bundled by Venezia. Consumers own consent/legal requirements,
+  CSP and third-party behavior; `consent` in a declaration is metadata only.
 - The **editor is an application** and ships JavaScript. The budget is not a statement about the editor.
 - The CSS budget is enforced on the **gzip** size of the generated CSS (see `scripts/check-output.mjs`).
 
