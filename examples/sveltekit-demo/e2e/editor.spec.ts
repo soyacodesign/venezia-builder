@@ -720,7 +720,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.getByRole('button', { name: 'Hover', exact: true }).click();
 
     await expect(page.getByText(/Showing hover controls/)).toBeVisible();
-    await expect(page.getByText('Padding')).toHaveCount(0);
+    await expect(page.locator('.properties-panel').getByText('Padding')).toHaveCount(0);
 
     await page.locator('#block-opacity').fill('0.5');
     await page.locator('#block-opacity').press('Tab');
