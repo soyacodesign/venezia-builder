@@ -9,6 +9,7 @@ const MESSAGE_KEYS: Partial<Record<ValidationCode, MessageKey>> = {
   invalid_embed: 'validation.invalidEmbed',
   invalid_coordinates: 'validation.invalidCoordinates',
   invalid_custom_class: 'validation.invalidClass',
+  invalid_custom_css: 'validation.invalidCustomCss',
   invalid_length: 'validation.invalidLength',
   out_of_range: 'validation.invalidLength',
   invalid_color: 'validation.invalidColor',

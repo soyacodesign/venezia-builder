@@ -289,6 +289,9 @@ export type MessageKey =
   | 'properties.shadow.custom'
   | 'properties.anchorId'
   | 'properties.customClass'
+  | 'properties.customCss'
+  | 'properties.customCssPlaceholder'
+  | 'properties.customCssHint'
   | 'properties.visibility'
   | 'properties.hideOnTablet'
   | 'properties.hideOnMobile'
@@ -415,6 +418,7 @@ export type MessageKey =
   | 'validation.invalidEmbed'
   | 'validation.invalidCoordinates'
   | 'validation.invalidClass'
+  | 'validation.invalidCustomCss'
   | 'validation.invalidLength'
   | 'validation.invalidColor'
   | 'validation.unknownProperty'
@@ -721,6 +725,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.shadow.custom': 'Custom',
     'properties.anchorId': 'Anchor ID',
     'properties.customClass': 'Custom CSS Classes',
+    'properties.customCss': 'Custom CSS',
+    'properties.customCssPlaceholder': 'letter-spacing: 0.05em;\ncolor: var(--sb-c-primary);',
+    'properties.customCssHint':
+      'Only safe visual declarations for this block (colors, spacing, typography, borders). No selectors, url() or !important.',
     'properties.visibility': 'Visibility',
     'properties.hideOnTablet': 'Hide on tablet',
     'properties.hideOnMobile': 'Hide on mobile',
@@ -852,6 +860,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.invalidCoordinates':
       'Use a latitude between -90 and 90, longitude between -180 and 180 and zoom between 1 and 19.',
     'validation.invalidClass': 'Use valid CSS class names.',
+    'validation.invalidCustomCss':
+      'Use only allowed CSS declarations (e.g. color: #fff; padding-top: 1rem;) without selectors, url() or !important.',
     'validation.invalidLength': 'The value is outside the allowed range.',
     'validation.invalidColor': 'Use a valid CSS color.',
     'validation.unknownProperty': 'This value is not allowed.',
@@ -1155,6 +1165,10 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'properties.shadow.custom': 'Personalizada',
     'properties.anchorId': 'ID de Ancla',
     'properties.customClass': 'Clases CSS Personalizadas',
+    'properties.customCss': 'CSS personalizado',
+    'properties.customCssPlaceholder': 'letter-spacing: 0.05em;\ncolor: var(--sb-c-primary);',
+    'properties.customCssHint':
+      'Solo declaraciones visuales seguras para este bloque (colores, espaciado, tipografía, bordes). Sin selectores, url() ni !important.',
     'properties.visibility': 'Visibilidad',
     'properties.hideOnTablet': 'Ocultar en tablet',
     'properties.hideOnMobile': 'Ocultar en móvil',
@@ -1288,6 +1302,8 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'validation.invalidCoordinates':
       'Usa una latitud entre -90 y 90, longitud entre -180 y 180 y zoom entre 1 y 19.',
     'validation.invalidClass': 'Usa nombres de clase CSS válidos.',
+    'validation.invalidCustomCss':
+      'Usa solo declaraciones CSS permitidas (ej. color: #fff; padding-top: 1rem;) sin selectores, url() ni !important.',
     'validation.invalidLength': 'El valor está fuera del rango permitido.',
     'validation.invalidColor': 'Usa un color CSS válido.',
     'validation.unknownProperty': 'Este valor no está permitido.',

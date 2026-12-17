@@ -672,6 +672,21 @@ export class EditorStore {
     this.recordSnapshot(`advanced:${id}`);
   }
 
+  updateBlockCustomCss(id: string, customCss: string): void {
+    if (!this.findBlock(id)) return;
+    this.currentPage.blocks = this.updateBlockTree(this.currentPage.blocks, id, (current) => {
+      const next: Block = { ...current };
+      if (customCss.trim().length === 0) {
+        delete next.customCss;
+      } else {
+        next.customCss = customCss;
+      }
+      return next;
+    });
+    this.isDirty = true;
+    this.recordSnapshot(`customCss:${id}`);
+  }
+
   moveBlocks(from: number, to: number): void {
     if (
       from < 0 ||
