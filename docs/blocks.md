@@ -53,3 +53,7 @@ the published output. All blocks are schema-driven in the editor.
 - Todos los bloques consumen variables globales (`--sb-type-h*`,
   `--sb-type-body`, `--sb-type-button`) mediante clases `.sb-type-*`; el
   stylesheet de tipografía se importa al final para ganar sobre el diseño base.
+- Botones globales (`--sb-button-color`, `--sb-button-bg`, `--sb-button-radius`,
+  `--sb-button-padding-y`, `--sb-button-padding-x`) se consumen con fallbacks en
+  Button (primary/secondary), Hero CTA, Plans CTA, Navbar CTA, Lead Form submit,
+  Map link y la forma del CTA; enlaces de texto no reciben fondo/padding de botón.
