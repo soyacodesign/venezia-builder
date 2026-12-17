@@ -537,4 +537,58 @@ describe('core/compiler/css', () => {
     );
     expect(css).not.toContain('transition');
   });
+
+  it('appends validated custom CSS as a scoped rule after styles and hover', () => {
+    const css = compileBlockCss(
+      'block_custom',
+      {
+        color: { source: 'global', tokenId: 'primary' },
+        hover: { opacity: 0.9 },
+      },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      undefined,
+      '  COLOR: var(--sb-c-secondary);\nletter-spacing: -0.02em; opacity: .8;',
+    );
+    expect(css).toContain('.sb-block_custom {\n  color: var(--sb-c-primary);\n}');
+    expect(css).toContain(
+      '.sb-block_custom {\n  color: var(--sb-c-secondary);\n  letter-spacing: -0.02em;\n  opacity: .8;\n}',
+    );
+    expect(css.lastIndexOf('.sb-block_custom {')).toBeGreaterThan(
+      css.indexOf('@media (hover: hover)'),
+    );
+  });
+
+  it('emits only custom CSS when a block has no other styles', () => {
+    const css = compileBlockCss(
+      'block_custom_only',
+      {},
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      undefined,
+      'padding-top: 1rem; text-align: center;',
+    );
+    expect(css).toBe('.sb-block_custom_only {\n  padding-top: 1rem;\n  text-align: center;\n}');
+  });
+
+  it('omits invalid custom CSS defensively in the compiler', () => {
+    const css = compileBlockCss(
+      'block_custom_invalid',
+      { opacity: 0.5 },
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      undefined,
+      'position: fixed; color: #fff;',
+    );
+    expect(css).toBe('.sb-block_custom_invalid {\n  opacity: 0.5;\n}');
+    const empty = compileBlockCss(
+      'block_custom_invalid_only',
+      {},
+      { tablet: 768, mobile: 480 },
+      baseSettings,
+      undefined,
+      'color: #fff; } body { color: blue;',
+    );
+    expect(empty).toBe('');
+  });
 });

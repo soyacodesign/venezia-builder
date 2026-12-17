@@ -13,6 +13,7 @@ import type {
   SpacingValue,
 } from '../types/index.js';
 import { isCssIdentifier, isCssLength, isSafeColorValue } from '../security/cssValues.js';
+import { parseCustomCss, serializeCustomCss } from '../security/customCss.js';
 
 const ID_REGEX = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
 
@@ -508,6 +509,7 @@ export function compileBlockCss(
   breakpoints: GlobalSettings['layout']['breakpoints'],
   settings: GlobalSettings,
   responsive?: { tablet?: StyleProps; mobile?: StyleProps },
+  customCss?: string,
 ): string {
   if (!ID_REGEX.test(id)) {
     throw new InvalidIdentifierError(id);
@@ -628,6 +630,17 @@ export function compileBlockCss(
       `@media (hover: hover) and (max-width: ${breakpoints.mobile}px)`,
     );
     if (rule) parts.push(rule);
+  }
+
+  if (customCss !== undefined) {
+    const parsedCustomCss = parseCustomCss(customCss);
+    if (parsedCustomCss.ok && parsedCustomCss.declarations.length > 0) {
+      const declarations = serializeCustomCss(parsedCustomCss.declarations)
+        .split('\n')
+        .map((line) => `  ${line}`)
+        .join('\n');
+      parts.push(`.sb-${id} {\n${declarations}\n}`);
+    }
   }
 
   return parts.join('\n\n');
