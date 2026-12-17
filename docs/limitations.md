@@ -50,6 +50,11 @@ public contract: read it before shipping a page built with the library.
 - `LocalStorageAdapter` does not silently discard the oldest version when the browser quota is
   exhausted. It rolls back the failed write, throws `StorageQuotaError` and surfaces the alert
   in the editor; free space or delete old versions before retrying.
+- `LocalPageRepository` (`venezia-builder/adapters/localPages`) stores multiple independent
+  pages with per-page versions, validates unique slugs and cascades page deletion to its own
+  versions. It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
+  once without deleting the legacy key. It is browser-local convenience storage, not a
+  multi-user backend; routing, authentication, domains and tenancy are not provided.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   backups and retention policies remain your responsibility.
 - The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven

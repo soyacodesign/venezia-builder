@@ -53,6 +53,10 @@
       "types": "./dist/adapters/supabaseAdapter.d.ts",
       "default": "./dist/adapters/supabaseAdapter.js"
     },
+    "./adapters/localPages": {
+      "types": "./dist/adapters/localPageRepository.d.ts",
+      "default": "./dist/adapters/localPageRepository.js"
+    },
     "./templates/*.json": "./dist/templates/*.json",
     "./styles.css": "./dist/svelte/blocks/blocks.css"
   },

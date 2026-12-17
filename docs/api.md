@@ -81,9 +81,14 @@ It exposes:
 - `diffPageVersions`, `valuesEqual`, and diff types (`PageDiff`, `PageBlockDiff`,
   `PageBlockChangeKind`, `PageDiffArea`)
 - `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
+- `PAGE_ID_REGEX`, `PAGE_SLUG_REGEX`, `MAX_PAGE_SLUG_LENGTH`, `MAX_PAGE_TITLE_LENGTH`,
+  `MAX_PAGE_DESCRIPTION_LENGTH`, `PageRepositoryError`, `isValidPageId`,
+  `normalizePageSlug`, `isVersionedPageRepository`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
   `GlobalSettings`, `GlobalBackground`, `StyleProps`, `HoverStyleProps`,
-  `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`.
+  `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`,
+  `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`, `PageWriteInput`,
+  `PageRepository`, `VersionedPageRepository`, `PageRepositoryErrorCode`.
 
 Svelte components (`EditorApp`, `EditorStore`, renderers) live in the package
 root and require the `svelte` condition (SvelteKit/Vite).
@@ -227,6 +232,61 @@ compare, restore or delete individual versions.
 Other adapters can implement the same optional methods. `EditorApp` only shows
 draft/history controls when it detects a versioned adapter; otherwise
 `Publish` falls back to `save()`.
+
+### `PageRepository` and `LocalPageRepository` (`venezia-builder/adapters/localPages`)
+
+Multi-page persistence is a separate, additive contract. `SavedPage`,
+`ValidatedPage` and `StorageAdapter` are unchanged:
+
+```ts
+interface PageRepository {
+  listPages(): Promise<PageSummary[]>;
+  loadPage(id: string): Promise<PageDocument | null>;
+  savePage(id: string, input: PageWriteInput): Promise<PageSettings>;
+  deletePage(id: string): Promise<void>;
+  listVersions(pageId: string): Promise<PageVersionInfo[]>;
+  loadVersion(pageId: string, versionId: string): Promise<SavedPage | null>;
+}
+```
+
+`PageWriteInput` carries a validated `page: ValidatedPage` plus `slug` and optional
+`title`/`description`. Slugs are trimmed, lowercased, matched against
+`^[a-z0-9]+(?:-[a-z0-9]+)*$` (1–80 characters) and unique across pages
+(`slug_taken`). Page ids match `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. Errors are
+`PageRepositoryError` with typed codes (`invalid_page_id`, `invalid_slug`,
+`slug_taken`, `invalid_settings`, `storage_unavailable`, `storage_read`,
+`quota_exceeded`). The optional `VersionedPageRepository` extension adds
+`publishPage` (marks the page published and records a version per page),
+`deleteVersion` and `renameVersion`.
+
+`LocalPageRepository` implements the contract over `StorageLike` (dependency
+injectable, same as `LocalStorageAdapter`) with configurable `prefix`
+(`venezia_pages` by default), `legacyKey`, `legacyPageId`, `legacySlug` and
+`maxVersions` (1–100, default 20):
+
+```ts
+import { LocalPageRepository } from 'venezia-builder/adapters/localPages';
+
+const repository = new LocalPageRepository({ prefix: 'site_pages' });
+const pages = await repository.listPages();
+const document = await repository.loadPage('home');
+```
+
+Storage layout: `<prefix>:index` stores page summaries only, `<prefix>:page:<id>`
+stores each `SavedPage`, `<prefix>:versions:<pageId>` stores that page's version
+index and `<prefix>:version:<pageId>:<versionId>` stores snapshots. Deleting a
+page removes its index entry and cascades its content/version keys without
+affecting other pages. Index/content/snapshot corruption fails closed with
+`storage_read`; quota exhaustion fails with `quota_exceeded` and rolls back the
+page/index to their previous values. When the index does not exist yet and the
+legacy single-page key (`venezia_saved_page` by default) contains a `SavedPage`,
+it is migrated to page `home` with slug `home`; the legacy key is preserved and
+an existing index (even `[]`) prevents re-migration.
+
+The page repository is independent from the editor UI in this phase: `EditorApp`
+still consumes `StorageAdapter`, while consumers (or the upcoming multi-page
+panel) can use `PageRepository` directly. Domains, routing, auth and tenancy
+remain the consumer's responsibility.
 
 ---
 

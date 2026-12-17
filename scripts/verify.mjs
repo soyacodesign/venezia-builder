@@ -160,6 +160,7 @@ if (
     './core',
     './adapters/localStorage',
     './adapters/supabase',
+    './adapters/localPages',
     '--profile',
     'esm-only',
   ])

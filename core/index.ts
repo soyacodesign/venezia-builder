@@ -28,5 +28,19 @@ export {
   type PageVersionStatus,
   type VersionedStorageAdapter,
 } from './storage/versionedAdapter.js';
+export {
+  PAGE_ID_REGEX,
+  PAGE_SLUG_REGEX,
+  MAX_PAGE_SLUG_LENGTH,
+  MAX_PAGE_TITLE_LENGTH,
+  MAX_PAGE_DESCRIPTION_LENGTH,
+  PageRepositoryError,
+  isValidPageId,
+  normalizePageSlug,
+  isVersionedPageRepository,
+  type PageRepositoryErrorCode,
+  type PageRepository,
+  type VersionedPageRepository,
+} from './storage/pageRepository.js';
 export { BLOCK_TYPES } from './types/schema.js';
 export * from './types/index.js';

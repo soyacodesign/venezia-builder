@@ -5,6 +5,11 @@ export { default as RichText } from './components/RichText.svelte';
 export { EditorStore } from './stores/editorStore.svelte';
 export { LocalMediaAdapter } from './media/localMediaAdapter';
 export {
+  LocalPageRepository,
+  createLocalPageRepository,
+  type LocalPageRepositoryOptions,
+} from '../adapters/localPageRepository';
+export {
   SupabaseMediaAdapter,
   createSupabaseMediaAdapter,
   type SupabaseMediaAdapterOptions,
