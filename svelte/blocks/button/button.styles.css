@@ -7,21 +7,21 @@
 }
 .sb-button-link {
   display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--sb-border-radius, 0.375rem);
+  padding: var(--sb-button-padding-y, 0.75rem) var(--sb-button-padding-x, 1.5rem);
+  border-radius: var(--sb-button-radius, var(--sb-border-radius, 0.375rem));
   font-family: var(--sb-f-body, system-ui);
   font-size: var(--sb-type-button-size, 1rem);
   font-weight: 600;
   text-decoration: none;
 }
 .sb-button-link--primary {
-  background: var(--sb-c-primary, #2563eb);
-  color: #ffffff;
+  background-color: var(--sb-button-bg, var(--sb-c-primary, #2563eb));
+  color: var(--sb-button-color, #ffffff);
 }
 .sb-button-link--secondary {
   background: transparent;
-  color: var(--sb-c-primary, #2563eb);
-  border: 1px solid var(--sb-c-primary, #2563eb);
+  color: var(--sb-button-bg, var(--sb-c-primary, #2563eb));
+  border: 1px solid var(--sb-button-bg, var(--sb-c-primary, #2563eb));
 }
 .sb-button--center .sb-button-container {
   text-align: center;
