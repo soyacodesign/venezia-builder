@@ -2,6 +2,10 @@
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import type { PageStatus } from '../../core/types/pageRepository';
 import {
+  MAX_VERSION_LABEL_LENGTH,
+  type PageVersionInfo,
+} from '../../core/storage/versionedAdapter';
+import {
   MAX_PAGE_DESCRIPTION_LENGTH,
   MAX_PAGE_SLUG_LENGTH,
   MAX_PAGE_TITLE_LENGTH,
@@ -11,9 +15,10 @@ import { hasControlChar } from '../../core/security/cssValues';
 import { validatePage } from '../../core/validators/validatePage';
 
 export const PAGES_BACKUP_FORMAT = 'venezia-pages-backup';
-export const PAGES_BACKUP_VERSION = 1;
-export const MAX_PAGES_BACKUP_BYTES = 2 * 1024 * 1024;
+export const PAGES_BACKUP_VERSION = 2;
+export const MAX_PAGES_BACKUP_BYTES = 8 * 1024 * 1024;
 export const MAX_PAGES_BACKUP_COUNT = 200;
+export const MAX_PAGES_BACKUP_VERSIONS_PER_PAGE = 200;
 
 export class PagesBackupTooLargeError extends Error {
   constructor() {
@@ -29,6 +34,16 @@ export class PagesBackupInvalidError extends Error {
   }
 }
 
+export interface PagesBackupInputVersion {
+  info: PageVersionInfo;
+  page: SavedPage;
+}
+
+export interface PagesBackupVersion {
+  info: PageVersionInfo;
+  page: ValidatedPage;
+}
+
 export interface PagesBackupInputEntry {
   slug: string;
   title: string;
@@ -36,6 +51,7 @@ export interface PagesBackupInputEntry {
   status: PageStatus;
   page: SavedPage;
   draft?: SavedPage;
+  versions?: PagesBackupInputVersion[];
 }
 
 export interface PagesBackupEntry {
@@ -45,6 +61,7 @@ export interface PagesBackupEntry {
   status: PageStatus;
   page: ValidatedPage;
   draft?: ValidatedPage;
+  versions?: PagesBackupVersion[];
 }
 
 interface PagesBackupFile {
@@ -87,6 +104,75 @@ function validateStatus(value: unknown): PageStatus {
   return value;
 }
 
+function validateVersionInfo(value: unknown): PageVersionInfo {
+  if (!isRecord(value)) {
+    throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+  }
+  const id = value['id'];
+  const createdAt = value['createdAt'];
+  const status = value['status'];
+  const label = value['label'];
+  const blockCount = value['blockCount'];
+  if (typeof id !== 'string' || id.length === 0 || id.length > 128 || hasControlChar(id)) {
+    throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+  }
+  if (
+    typeof createdAt !== 'string' ||
+    createdAt.length === 0 ||
+    createdAt.length > 64 ||
+    hasControlChar(createdAt) ||
+    Number.isNaN(Date.parse(createdAt))
+  ) {
+    throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+  }
+  if (status !== 'draft' && status !== 'published') {
+    throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+  }
+  let normalizedLabel: string | undefined;
+  if (label !== undefined) {
+    if (typeof label !== 'string' || hasControlChar(label)) {
+      throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+    }
+    const trimmed = label.trim();
+    if (trimmed.length === 0 || trimmed.length > MAX_VERSION_LABEL_LENGTH) {
+      throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+    }
+    normalizedLabel = trimmed;
+  }
+  if (
+    blockCount !== undefined &&
+    (typeof blockCount !== 'number' || !Number.isFinite(blockCount) || blockCount < 0)
+  ) {
+    throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+  }
+  return {
+    id,
+    createdAt,
+    status,
+    ...(normalizedLabel !== undefined ? { label: normalizedLabel } : {}),
+    ...(blockCount !== undefined ? { blockCount } : {}),
+  };
+}
+
+function validateVersions(value: unknown): PagesBackupVersion[] {
+  if (!Array.isArray(value) || value.length > MAX_PAGES_BACKUP_VERSIONS_PER_PAGE) {
+    throw new PagesBackupInvalidError('Backup contains invalid version history');
+  }
+  const seen = new Set<string>();
+  return value.map((raw) => {
+    if (!isRecord(raw)) {
+      throw new PagesBackupInvalidError('Backup contains an invalid version entry');
+    }
+    const info = validateVersionInfo(raw['info']);
+    if (seen.has(info.id)) {
+      throw new PagesBackupInvalidError('Backup contains duplicate version ids');
+    }
+    seen.add(info.id);
+    const page = validatePage(raw['page']);
+    return { info, page };
+  });
+}
+
 function validateExportedAt(value: unknown): string {
   if (
     typeof value !== 'string' ||
@@ -111,6 +197,8 @@ function validateEntry(value: unknown): PagesBackupEntry {
   const page = validatePage(value['page']);
   const draftValue = value['draft'];
   const draft = draftValue === undefined ? undefined : validatePage(draftValue);
+  const rawVersions = value['versions'];
+  const versions = rawVersions === undefined ? undefined : validateVersions(rawVersions);
   return {
     slug,
     title,
@@ -118,6 +206,7 @@ function validateEntry(value: unknown): PagesBackupEntry {
     status,
     page,
     ...(draft ? { draft } : {}),
+    ...(versions && versions.length > 0 ? { versions } : {}),
   };
 }
 
@@ -144,6 +233,7 @@ export function exportPagesBackupJson(
     const status = validateStatus(entry.status);
     const page = validatePage(entry.page);
     const draft = entry.draft === undefined ? undefined : validatePage(entry.draft);
+    const versions = entry.versions === undefined ? undefined : validateVersions(entry.versions);
     return {
       slug,
       title,
@@ -151,6 +241,7 @@ export function exportPagesBackupJson(
       status,
       page,
       ...(draft ? { draft } : {}),
+      ...(versions && versions.length > 0 ? { versions } : {}),
     };
   });
   const file: PagesBackupFile = {
@@ -185,7 +276,8 @@ export function importPagesBackupJson(text: string): PagesBackupEntry[] {
   if (parsed['format'] !== PAGES_BACKUP_FORMAT) {
     throw new PagesBackupInvalidError('Unsupported pages backup format');
   }
-  if (parsed['version'] !== PAGES_BACKUP_VERSION) {
+  const version = parsed['version'];
+  if (version !== 1 && version !== PAGES_BACKUP_VERSION) {
     throw new PagesBackupInvalidError('Unsupported pages backup version');
   }
   validateExportedAt(parsed['exportedAt']);
