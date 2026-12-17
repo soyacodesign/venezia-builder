@@ -449,4 +449,59 @@ describe('adapters/localPageRepository', () => {
       1,
     );
   });
+
+  it('stores per-page drafts separately from published content and cleans them up', async () => {
+    const mock = new MockStorage();
+    const repository = new LocalPageRepository({ storage: mock });
+    await repository.savePage('home', { slug: 'home', page: dummyPage });
+    await repository.savePage('about', { slug: 'about', page: dummyPage });
+
+    await repository.saveDraft('home', { slug: 'home', page: changedPage('Home draft') });
+    await repository.saveDraft('about', { slug: 'about', page: changedPage('About draft') });
+
+    expect(await repository.loadDraft('missing')).toBeNull();
+    expect((await repository.loadDraft('home'))?.seo.title).toBe('Home draft');
+    expect((await repository.loadDraft('about'))?.seo.title).toBe('About draft');
+    expect((await repository.loadPage('home'))?.page.seo.title).toBe('Inicio');
+    expect((await repository.listPages())[0]?.title).toBe('Inicio');
+
+    await repository.discardDraft('about');
+    expect(await repository.loadDraft('about')).toBeNull();
+    expect((await repository.loadDraft('home'))?.seo.title).toBe('Home draft');
+
+    await repository.publishPage('home', { slug: 'home', page: changedPage('Published') });
+    expect(await repository.loadDraft('home')).toBeNull();
+    expect(await repository.listVersions('home')).toHaveLength(1);
+
+    await repository.saveDraft('home', { slug: 'home', page: changedPage('Pending') });
+    await repository.deletePage('home');
+    expect(mock.getItem('venezia_pages:draft:home')).toBeNull();
+    await expectCode(
+      repository.saveDraft('home', { slug: 'home', page: dummyPage }),
+      'page_not_found',
+    );
+    await expectCode(
+      repository.saveDraft('about', { slug: 'Bad Slug', page: dummyPage }),
+      'invalid_slug',
+    );
+  });
+
+  it('fails closed on corrupted drafts and preserves previous drafts during quota failures', async () => {
+    const mock = new MockStorage();
+    const repository = new LocalPageRepository({ storage: mock });
+    await repository.savePage('home', { slug: 'home', page: dummyPage });
+    await repository.saveDraft('home', { slug: 'home', page: changedPage('Saved draft') });
+
+    mock.quotaKeyPrefix = 'venezia_pages:draft:';
+    await expectCode(
+      repository.saveDraft('home', { slug: 'home', page: changedPage('Lost draft') }),
+      'quota_exceeded',
+    );
+    expect((await repository.loadDraft('home'))?.seo.title).toBe('Saved draft');
+
+    mock.quotaKeyPrefix = null;
+    mock.setItem('venezia_pages:draft:home', '{ broken draft');
+    await expectCode(repository.loadDraft('home'), 'storage_read');
+    expect(mock.getItem('venezia_pages:draft:home')).toBe('{ broken draft');
+  });
 });

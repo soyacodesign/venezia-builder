@@ -51,13 +51,17 @@ public contract: read it before shipping a page built with the library.
   exhausted. It rolls back the failed write, throws `StorageQuotaError` and surfaces the alert
   in the editor; free space or delete old versions before retrying.
 - `LocalPageRepository` (`venezia-builder/adapters/localPages`) stores multiple independent
-  pages with per-page versions, validates unique slugs and cascades page deletion to its own
-  versions. It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
+  pages with per-page versions and drafts, validates unique slugs and cascades page deletion
+  to its own versions/draft. Drafts live separately from published content: autosave and
+  **Save draft** write the draft only, opening/reloading resumes the draft if present,
+  Publishing creates a version and discards the draft, and deleting a page removes its draft.
+  It migrates a legacy single `SavedPage` from `venezia_saved_page` to page `home`
   once without deleting the legacy key. With a `PageRepository`, `EditorApp` exposes the
-  `Pages` panel (list/create/edit metadata/open/delete pages) and a per-page `History` panel (compare,
-  restore, rename and delete versions for the active page); restoring a version loads it into
-  the editor as dirty changes until you Publish. It is browser-local convenience storage, not
-  a multi-user backend; routing, authentication, domains and tenancy are not provided.
+  `Pages` panel (list/create/edit metadata/open/delete pages) and a per-page `History` panel
+  (draft card, compare, restore, rename and delete versions for the active page); restoring a
+  version loads it into the editor as dirty changes until you Publish. It is browser-local
+  convenience storage, not a multi-user backend; routing, authentication, domains and tenancy
+  are not provided.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   backups and retention policies remain your responsibility.
 - The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven

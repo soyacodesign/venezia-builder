@@ -19,6 +19,7 @@ export type PageRepositoryErrorCode =
   | 'invalid_slug'
   | 'slug_taken'
   | 'invalid_settings'
+  | 'page_not_found'
   | 'storage_unavailable'
   | 'storage_read'
   | 'quota_exceeded';
@@ -55,6 +56,9 @@ export interface PageRepository {
 
 export interface VersionedPageRepository extends PageRepository {
   publishPage?(id: string, input: PageWriteInput): Promise<PageSettings>;
+  loadDraft?(pageId: string): Promise<SavedPage | null>;
+  saveDraft?(pageId: string, input: PageWriteInput): Promise<void>;
+  discardDraft?(pageId: string): Promise<void>;
   deleteVersion?(pageId: string, versionId: string): Promise<void>;
   renameVersion?(pageId: string, versionId: string, label: string): Promise<void>;
 }
@@ -63,6 +67,11 @@ export function isVersionedPageRepository(
   repository: PageRepository,
 ): repository is VersionedPageRepository {
   return (
-    'publishPage' in repository || 'deleteVersion' in repository || 'renameVersion' in repository
+    'publishPage' in repository ||
+    'loadDraft' in repository ||
+    'saveDraft' in repository ||
+    'discardDraft' in repository ||
+    'deleteVersion' in repository ||
+    'renameVersion' in repository
   );
 }

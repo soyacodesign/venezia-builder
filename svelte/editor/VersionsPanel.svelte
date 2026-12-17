@@ -30,6 +30,9 @@
   );
   const hasRepositoryContext = $derived(Boolean(repository && pageId));
   const canCompare = $derived(hasRepositoryContext || Boolean(adapter?.loadVersion));
+  const canLoadDraft = $derived(
+    Boolean(versionedRepository?.loadDraft) || Boolean(adapter?.loadDraft),
+  );
   const canRename = $derived(
     Boolean(versionedRepository?.renameVersion) || Boolean(adapter?.renameVersion),
   );
@@ -61,11 +64,15 @@
   });
 
   async function refreshDraft(): Promise<void> {
-    if (!adapter?.loadDraft) {
-      draftExists = false;
-      return;
-    }
     try {
+      if (versionedRepository?.loadDraft && pageId) {
+        draftExists = (await versionedRepository.loadDraft(pageId)) !== null;
+        return;
+      }
+      if (!adapter?.loadDraft) {
+        draftExists = false;
+        return;
+      }
       draftExists = (await adapter.loadDraft()) !== null;
     } catch {
       draftExists = false;
@@ -218,6 +225,10 @@
   }
 
   async function openDraft(): Promise<void> {
+    if (repository && pageId) {
+      if (await store.loadRepositoryDraft(repository, pageId)) closePanel();
+      return;
+    }
     if (!adapter) return;
     if (await store.loadDraft(adapter)) closePanel();
   }
@@ -270,7 +281,7 @@
         </button>
       </header>
 
-      {#if adapter?.loadDraft && draftExists}
+      {#if canLoadDraft && draftExists}
         <section class="versions-draft">
           <div>
             <h3>{t('versions.draft')}</h3>

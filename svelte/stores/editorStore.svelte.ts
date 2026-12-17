@@ -981,6 +981,22 @@ export class EditorStore {
     this.recordSnapshot();
   }
 
+  private async resolveRepositoryDocument(
+    repository: PageRepository,
+    id: string,
+  ): Promise<PageDocument | null> {
+    const document = await repository.loadPage(id);
+    if (!document) return null;
+    const versioned = isVersionedPageRepository(repository) ? repository : null;
+    if (versioned?.loadDraft) {
+      const draft = await versioned.loadDraft(id);
+      if (draft) {
+        return { settings: document.settings, page: draft };
+      }
+    }
+    return document;
+  }
+
   private upsertPageSummary(settings: PageSettings, blockCount: number): void {
     const summary: PageSummary = { ...settings, blockCount };
     this.pages = this.pages.some((page) => page.id === settings.id)
@@ -1043,7 +1059,7 @@ export class EditorStore {
       }
       const target = pages.find((page) => page.id === preferredPageId) ?? pages[0];
       if (!target) return true;
-      const document = await repository.loadPage(target.id);
+      const document = await this.resolveRepositoryDocument(repository, target.id);
       if (!document) {
         this.lastError = 'Page not found';
         return false;
@@ -1069,7 +1085,7 @@ export class EditorStore {
     this.validationIssues = [];
     this.flushHistory();
     try {
-      const document = await repository.loadPage(id);
+      const document = await this.resolveRepositoryDocument(repository, id);
       if (!document) {
         this.lastError = 'Page not found';
         return false;
@@ -1145,7 +1161,15 @@ export class EditorStore {
     try {
       const validated = this.prepareValidatedPage();
       this.currentPage = validated;
-      const settings = await repository.savePage(id, this.buildPageWriteInput(id, validated));
+      const input = this.buildPageWriteInput(id, validated);
+      const versioned = isVersionedPageRepository(repository) ? repository : null;
+      if (versioned?.saveDraft) {
+        await versioned.saveDraft(id, input);
+        this.isDirty = false;
+        this.lastAutosavedAt = new SvelteDate().toISOString();
+        return true;
+      }
+      const settings = await repository.savePage(id, input);
       this.pageSettings = settings;
       this.isDirty = false;
       this.lastAutosavedAt = new SvelteDate().toISOString();
@@ -1202,27 +1226,39 @@ export class EditorStore {
         this.lastError = 'Page not found';
         return false;
       }
-      const base =
-        this.currentPageId === id ? this.prepareValidatedPage() : validatePage(document.page);
-      const updatedPage = validatePage({
-        ...base,
-        seo: {
-          ...base.seo,
-          title: input.title.trim(),
-          description: input.description.trim(),
-        },
+      const title = input.title.trim();
+      const description = input.description.trim();
+      const committedBase = validatePage(document.page);
+      const updatedCommitted = validatePage({
+        ...committedBase,
+        seo: { ...committedBase.seo, title, description },
       });
       const settings = await repository.savePage(id, {
         slug: input.slug,
-        title: input.title.trim(),
-        description: input.description.trim(),
-        page: updatedPage,
+        title,
+        description,
+        page: updatedCommitted,
       });
-      this.upsertPageSummary(settings, flattenBlocks(updatedPage.blocks).length);
+      this.upsertPageSummary(settings, flattenBlocks(updatedCommitted.blocks).length);
       if (this.currentPageId === id) {
-        this.currentPage = updatedPage;
+        const updatedCurrent = validatePage({
+          ...this.currentPage,
+          seo: { ...this.currentPage.seo, title, description },
+        });
+        this.currentPage = updatedCurrent;
         this.pageSettings = settings;
-        this.isDirty = false;
+        const versioned = isVersionedPageRepository(repository) ? repository : null;
+        if (versioned?.loadDraft && versioned.saveDraft) {
+          const existingDraft = await versioned.loadDraft(id);
+          if (existingDraft) {
+            await versioned.saveDraft(id, {
+              slug: input.slug,
+              title,
+              description,
+              page: updatedCurrent,
+            });
+          }
+        }
         this.lastAutosavedAt = new SvelteDate().toISOString();
         this.recordSnapshot();
       }
@@ -1232,6 +1268,31 @@ export class EditorStore {
       return false;
     } finally {
       this.isSaving = false;
+    }
+  }
+
+  async loadRepositoryDraft(repository: PageRepository, pageId: string): Promise<boolean> {
+    const versioned = isVersionedPageRepository(repository) ? repository : null;
+    if (!versioned?.loadDraft) return false;
+    this.isLoading = true;
+    this.lastError = null;
+    this.validationIssues = [];
+    this.flushHistory();
+    try {
+      const data = await versioned.loadDraft(pageId);
+      if (!data) return false;
+      this.currentPage = validatePage(data);
+      this.selectedBlockId = null;
+      this.isDirty = false;
+      this.history = [];
+      this.historyIndex = -1;
+      this.recordSnapshot();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown draft load error');
+      return false;
+    } finally {
+      this.isLoading = false;
     }
   }
 
@@ -1322,7 +1383,7 @@ export class EditorStore {
       if (this.currentPageId === id) {
         const next = this.pages[0];
         if (next) {
-          const document = await repository.loadPage(next.id);
+          const document = await this.resolveRepositoryDocument(repository, next.id);
           if (!document) {
             this.lastError = 'Page not found';
             return false;

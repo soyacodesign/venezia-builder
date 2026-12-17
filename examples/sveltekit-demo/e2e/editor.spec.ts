@@ -1453,4 +1453,92 @@ test.describe('Venezia Builder E2E', () => {
     await expect(persisted.locator('.pages-item-title')).toHaveText('Inicio');
     await expect(dialog.locator('.pages-item', { hasText: '/home' })).toHaveCount(0);
   });
+
+  test('keeps per-page drafts separate from published content until publishing', async ({
+    page,
+  }) => {
+    await page.goto('/pages');
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
+    await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
+    await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
+    await pagesDialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(pagesDialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+
+    const versionCount = () =>
+      page.evaluate(() =>
+        Math.max(
+          0,
+          ...Object.keys(localStorage)
+            .filter((key) => key.startsWith('venezia_builder_demo_pages:versions:'))
+            .map((key) => (JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[]).length),
+        ),
+      );
+    const draftHeroTitle = () =>
+      page.evaluate(() => {
+        const key = Object.keys(localStorage).find((item) =>
+          item.startsWith('venezia_builder_demo_pages:draft:'),
+        );
+        if (!key) return null;
+        const pageData = JSON.parse(localStorage.getItem(key) ?? 'null') as {
+          blocks?: Array<{ content?: { title?: string } }>;
+        } | null;
+        return pageData?.blocks?.[0]?.content?.title ?? null;
+      });
+    const publishedHeroTitle = () =>
+      page.evaluate(() => {
+        const key = Object.keys(localStorage).find((item) =>
+          item.startsWith('venezia_builder_demo_pages:page:'),
+        );
+        if (!key) return null;
+        const pageData = JSON.parse(localStorage.getItem(key) ?? 'null') as {
+          blocks?: Array<{ content?: { title?: string } }>;
+        } | null;
+        return pageData?.blocks?.[0]?.content?.title ?? null;
+      });
+
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect.poll(versionCount).toBe(1);
+
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Draft headline');
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await expect.poll(draftHeroTitle).toBe('Draft headline');
+    expect(await publishedHeroTitle()).toBe('Build Beautiful High-Performance Pages');
+
+    await page.reload();
+    await expect(page.locator('.sb-hero-title')).toHaveText('Draft headline');
+
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    const historyDialog = page.getByRole('dialog', { name: 'Page history' });
+    await expect(historyDialog).toBeVisible();
+    await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toBeVisible();
+    await expect(historyDialog.getByRole('button', { name: 'Open draft' })).toBeVisible();
+    await expect(historyDialog.locator('.versions-item')).toHaveCount(1);
+
+    await historyDialog.getByRole('button', { name: 'Open draft' }).click();
+    await expect(historyDialog).toBeHidden();
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect.poll(versionCount).toBe(2);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            Object.keys(localStorage).filter((key) =>
+              key.startsWith('venezia_builder_demo_pages:draft:'),
+            ).length,
+        ),
+      )
+      .toBe(0);
+    expect(await publishedHeroTitle()).toBe('Draft headline');
+
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await expect(historyDialog).toBeVisible();
+    await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toHaveCount(0);
+    await expect(historyDialog.locator('.versions-item')).toHaveCount(2);
+  });
 });

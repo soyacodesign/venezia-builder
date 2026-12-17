@@ -203,6 +203,10 @@ export class LocalPageRepository implements VersionedPageRepository {
     return `${this.prefix}:page:${id}`;
   }
 
+  private draftKey(id: string): string {
+    return `${this.prefix}:draft:${id}`;
+  }
+
   private versionsKey(pageId: string): string {
     return `${this.prefix}:versions:${pageId}`;
   }
@@ -496,6 +500,7 @@ export class LocalPageRepository implements VersionedPageRepository {
 
     if (publish) {
       this.appendVersion(pageId, input.page, summary, previousPageRaw, previousIndexRaw);
+      this.removeItemBestEffort(this.draftKey(pageId));
     }
     return toSettings(summary);
   }
@@ -527,6 +532,41 @@ export class LocalPageRepository implements VersionedPageRepository {
     return this.saveInternal(id, input, true);
   }
 
+  async saveDraft(pageId: string, input: PageWriteInput): Promise<void> {
+    const id = this.assertId(pageId);
+    if (!normalizePageSlug(input.slug)) {
+      throw new PageRepositoryError('invalid_slug', 'Page slug is not valid');
+    }
+    const index = this.readIndex();
+    if (!index.some((entry) => entry.id === id)) {
+      throw new PageRepositoryError('page_not_found', 'Page does not exist');
+    }
+    this.setItem(
+      this.draftKey(id),
+      JSON.stringify(input.page),
+      'Storage quota exceeded while writing the page draft.',
+      'Failed to write the page draft',
+    );
+  }
+
+  async loadDraft(pageId: string): Promise<SavedPage | null> {
+    const id = this.assertId(pageId);
+    const pages = this.readIndex();
+    if (!pages.some((entry) => entry.id === id)) return null;
+    const raw = this.getItem(this.draftKey(id));
+    if (raw === null || raw.trim() === '') return null;
+    const parsed = this.parseJson(raw, 'Stored page draft is corrupted');
+    if (!isRecord(parsed)) {
+      throw new PageRepositoryError('storage_read', 'Stored page draft is not a valid object');
+    }
+    return parsed as unknown as SavedPage;
+  }
+
+  async discardDraft(pageId: string): Promise<void> {
+    const id = this.assertId(pageId);
+    this.removeItemBestEffort(this.draftKey(id));
+  }
+
   async deletePage(id: string): Promise<void> {
     const pageId = this.assertId(id);
     const index = this.readIndex();
@@ -535,6 +575,7 @@ export class LocalPageRepository implements VersionedPageRepository {
     const nextIndex = index.filter((entry) => entry.id !== pageId);
     this.writeIndex(nextIndex);
     this.removeItemBestEffort(this.pageKey(pageId));
+    this.removeItemBestEffort(this.draftKey(pageId));
     for (const version of versions) {
       this.removeItemBestEffort(this.versionKey(pageId, version.id));
     }

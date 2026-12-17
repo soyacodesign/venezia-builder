@@ -164,25 +164,30 @@ Svelte 5 runes-powered store:
   publish flow for versioned adapters.
 - `pages`, `currentPageId`, `pageSettings`, `isLoadingPages` — multi-page state.
 - `initializeRepository(repository, preferredPageId?)` — lists pages and loads
-  the requested/first page; `loadPages(repository)` refreshes the list.
-- `openRepositoryPage(repository, id)` — saves dirty edits first, then loads the
-  page; `createRepositoryPage(repository, { slug, title?, description? })` creates
+  the requested/first page (resuming its draft if present); `loadPages(repository)`
+  refreshes the list.
+- `openRepositoryPage(repository, id)` — saves dirty edits as a draft first, then
+  loads the page (resuming its draft if present);
+  `createRepositoryPage(repository, { slug, title?, description? })` creates
   a page (preserving unsaved edits when creating the first page) and makes it
   current; `updateRepositoryPageMetadata(repository, id, { slug, title, description })`
   updates an existing page's slug/title/description (syncing `seo.title`/`seo.description`
-  and validating unique slugs); `saveRepositoryPage(repository)` and
-  `publishRepositoryPage(repository)` validate/save/publish the current page;
-  `deleteRepositoryPage(repository, id)` deletes with version cascade and falls
-  back to the remaining page or a blank page.
+  and validating unique slugs); `saveRepositoryPage(repository)` saves the current
+  page as a per-page draft when `saveDraft` exists (otherwise falls back to
+  `savePage`); `publishRepositoryPage(repository)` publishes the current page,
+  records a version and discards the draft; `loadRepositoryDraft(repository, pageId)`
+  loads a stored draft; `deleteRepositoryPage(repository, id)` deletes with
+  version/draft cascade and falls back to the remaining page or a blank page.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.
 - `loadRepositoryVersions(repository, pageId)`,
   `restoreRepositoryVersion(repository, pageId, versionId)`,
   `compareRepositoryVersion(repository, pageId, versionId)`,
-  `deleteRepositoryVersion(repository, pageId, versionId)` and
-  `renameRepositoryVersion(repository, pageId, versionId, label)` — equivalent
-  per-page history operations for `PageRepository`/`VersionedPageRepository`.
+  `deleteRepositoryVersion(repository, pageId, versionId)`,
+  `renameRepositoryVersion(repository, pageId, versionId, label)` and
+  `loadRepositoryDraft(repository, pageId)` — equivalent per-page history and
+  draft operations for `PageRepository`/`VersionedPageRepository`.
 - `applyTemplate(page)` — validates and loads a starter template as the current
   page, with undo support.
 - `updateSeo(patch)` — updates title, description, canonical, language and Open
@@ -291,10 +296,11 @@ interface PageRepository {
 `^[a-z0-9]+(?:-[a-z0-9]+)*$` (1–80 characters) and unique across pages
 (`slug_taken`). Page ids match `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. Errors are
 `PageRepositoryError` with typed codes (`invalid_page_id`, `invalid_slug`,
-`slug_taken`, `invalid_settings`, `storage_unavailable`, `storage_read`,
-`quota_exceeded`). The optional `VersionedPageRepository` extension adds
-`publishPage` (marks the page published and records a version per page),
-`deleteVersion` and `renameVersion`.
+`slug_taken`, `invalid_settings`, `page_not_found`, `storage_unavailable`,
+`storage_read`, `quota_exceeded`). The optional `VersionedPageRepository`
+extension adds `publishPage` (marks the page published and records a version per
+page), per-page drafts (`loadDraft`, `saveDraft`, `discardDraft`), `deleteVersion`
+and `renameVersion`.
 
 `LocalPageRepository` implements the contract over `StorageLike` (dependency
 injectable, same as `LocalStorageAdapter`) with configurable `prefix`
@@ -310,28 +316,36 @@ const document = await repository.loadPage('home');
 ```
 
 Storage layout: `<prefix>:index` stores page summaries only, `<prefix>:page:<id>`
-stores each `SavedPage`, `<prefix>:versions:<pageId>` stores that page's version
-index and `<prefix>:version:<pageId>:<versionId>` stores snapshots. Deleting a
-page removes its index entry and cascades its content/version keys without
-affecting other pages. Index/content/snapshot corruption fails closed with
+stores each published/current `SavedPage`, `<prefix>:draft:<id>` stores that
+page's unpublished draft, `<prefix>:versions:<pageId>` stores that page's version
+index and `<prefix>:version:<pageId>:<versionId>` stores snapshots. `saveDraft`
+writes only the draft key (validating id/page existence/slug) without touching
+the published page or the index; `publishPage` and `deletePage` remove the draft
+on success/cascade, while a failed publish rollback keeps it. Deleting a page
+removes its index entry and cascades its content/draft/version keys without
+affecting other pages. Index/content/draft/snapshot corruption fails closed with
 `storage_read`; quota exhaustion fails with `quota_exceeded` and rolls back the
-page/index to their previous values. When the index does not exist yet and the
-legacy single-page key (`venezia_saved_page` by default) contains a `SavedPage`,
-it is migrated to page `home` with slug `home`; the legacy key is preserved and
-an existing index (even `[]`) prevents re-migration.
+page/index to their previous values (a quota failure writing a draft preserves
+the previous draft). When the index does not exist yet and the legacy
+single-page key (`venezia_saved_page` by default) contains a `SavedPage`, it is
+migrated to page `home` with slug `home`; the legacy key is preserved and an
+existing index (even `[]`) prevents re-migration.
 
 `EditorApp` integrates the repository through an optional `repository` prop
 (plus optional `pageId`): it shows a `Pages` panel to list, create, edit
 metadata (slug/title/description inline), open and delete pages (two-step
-delete), initializes the store from the repository, autosaves via `savePage()`
-and publishes via `publishPage()` when available (the page index then records
-`status: 'published'` and a per-page version).
-When a page is active and the repository is present, the toolbar `History`
-button opens `VersionsPanel` for that page: it lists `listVersions(pageId)`,
-compares via `loadVersion(pageId, versionId)` + `diffPageVersions`, restores a
-snapshot into the editor (dirty; publish to make it current), and renames or
-deletes versions when the repository implements `renameVersion`/`deleteVersion`.
-Domains, routing, auth and tenancy remain the consumer's responsibility.
+delete), initializes the store from the repository, autosaves via `saveDraft()`
+when available (otherwise `savePage()`) and publishes via `publishPage()` when
+available (the page index then records `status: 'published'`, records a per-page
+version and discards the draft). Opening/reloading a page resumes its draft if
+one exists. When a page is active and the repository is present, the toolbar
+`History` button opens `VersionsPanel` for that page: it lists
+`listVersions(pageId)`, shows the per-page `Draft` card with `Open draft` when a
+draft exists, compares via `loadVersion(pageId, versionId)` + `diffPageVersions`,
+restores a snapshot into the editor (dirty; publish to make it current), and
+renames or deletes versions when the repository implements
+`renameVersion`/`deleteVersion`. Domains, routing, auth and tenancy remain the
+consumer's responsibility.
 
 ---
 

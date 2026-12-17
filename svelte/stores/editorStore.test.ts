@@ -886,8 +886,12 @@ describe('svelte/stores/editorStore', () => {
     expect(await store.saveRepositoryPage(repository)).toBe(true);
     expect(store.isDirty).toBe(false);
     expect(store.lastAutosavedAt).not.toBeNull();
-    expect(store.pages[0]?.blockCount).toBe(1);
+    expect(store.pages[0]?.blockCount).toBe(0);
     expect(store.pageSettings?.title).toBe('Home');
+    const homeDraft = await repository.loadDraft(homeId);
+    expect(homeDraft?.blocks).toHaveLength(1);
+    expect(homeDraft?.blocks[0]?.id).toBe(homeBlock.id);
+    expect((await repository.loadPage(homeId))?.page.blocks).toHaveLength(0);
 
     expect(await store.createRepositoryPage(repository, { slug: 'about', title: 'About' })).toBe(
       true,
@@ -904,17 +908,58 @@ describe('svelte/stores/editorStore', () => {
     expect(store.currentPage.blocks).toHaveLength(1);
     expect(store.currentPage.blocks[0]?.id).toBe(homeBlock.id);
 
-    const aboutDocument = await repository.loadPage(aboutId);
-    expect(aboutDocument?.page.blocks).toHaveLength(1);
-    expect(aboutDocument?.page.blocks[0]?.id).toBe(aboutBlock.id);
+    const aboutDraft = await repository.loadDraft(aboutId);
+    expect(aboutDraft?.blocks).toHaveLength(1);
+    expect(aboutDraft?.blocks[0]?.id).toBe(aboutBlock.id);
+    expect((await repository.loadPage(aboutId))?.page.blocks).toHaveLength(0);
 
     expect(await store.publishRepositoryPage(repository)).toBe(true);
     expect(store.pageSettings?.status).toBe('published');
     expect(store.pageSettings?.publishedAt).toBeTypeOf('string');
     expect(store.pages.find((page) => page.id === homeId)?.status).toBe('published');
+    expect(await repository.loadDraft(homeId)).toBeNull();
     const versions = await repository.listVersions(homeId);
     expect(versions).toHaveLength(1);
     expect(await repository.loadVersion(homeId, versions[0]!.id)).toEqual(store.currentPage);
+  });
+
+  it('keeps page drafts separate from published content and resumes them on load', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_draft_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const pageId = store.currentPageId!;
+    const hero = store.addBlock('hero');
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+    expect((await repository.loadPage(pageId))?.page.blocks).toHaveLength(1);
+
+    store.updateBlockContent(hero.id, { title: 'Draft title' });
+    expect(await store.saveRepositoryPage(repository)).toBe(true);
+    expect(store.isDirty).toBe(false);
+
+    const publishedDocument = await repository.loadPage(pageId);
+    const draftDocument = await repository.loadDraft(pageId);
+    expect(publishedDocument?.page.blocks[0]?.content['title']).toBe(
+      'Build Beautiful High-Performance Pages',
+    );
+    expect(draftDocument?.blocks[0]?.content['title']).toBe('Draft title');
+    expect((await repository.listPages())[0]?.blockCount).toBe(1);
+
+    const reloaded = new EditorStore();
+    expect(await reloaded.initializeRepository(repository, pageId)).toBe(true);
+    expect(reloaded.currentPage.blocks[0]?.content['title']).toBe('Draft title');
+
+    expect(await reloaded.loadRepositoryDraft(repository, pageId)).toBe(true);
+    expect(reloaded.currentPage.blocks[0]?.content['title']).toBe('Draft title');
+    expect(await reloaded.publishRepositoryPage(repository)).toBe(true);
+    expect(await repository.loadDraft(pageId)).toBeNull();
+    expect((await repository.loadPage(pageId))?.page.blocks[0]?.content['title']).toBe(
+      'Draft title',
+    );
+    expect(await repository.listVersions(pageId)).toHaveLength(2);
   });
 
   it('updates repository page metadata with slug validation and keeps seo in sync', async () => {
@@ -980,7 +1025,8 @@ describe('svelte/stores/editorStore', () => {
     store.addBlock('hero');
     expect(await store.saveRepositoryPage(repository)).toBe(true);
     expect(store.pageSettings?.title).toBe('Nosotros');
-    expect(store.pages.find((page) => page.id === aboutId)?.blockCount).toBe(1);
+    expect(store.pages.find((page) => page.id === aboutId)?.blockCount).toBe(0);
+    expect((await repository.loadDraft(aboutId))?.blocks).toHaveLength(1);
   });
 
   it('lists, compares, restores, renames and deletes per-page repository versions', async () => {
