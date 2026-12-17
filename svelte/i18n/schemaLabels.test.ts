@@ -5,6 +5,7 @@ import {
   blockLabelTranslations,
   categoryTranslations,
   propertyLabelTranslations,
+  registerSchemaLabels,
   translateBlockLabel,
   translateCategory,
   translatePropertyLabel,
@@ -69,5 +70,28 @@ describe('schema label translations', () => {
     expect(translateBlockLabel('Unknown block')).toBe('Unknown block');
     expect(translateCategory('unknown')).toBe('unknown');
     expect(translatePropertyLabel('Unknown property')).toBe('Unknown property');
+  });
+
+  it('registers external schema labels with precedence and dispose cleanup', () => {
+    const dispose = registerSchemaLabels({
+      blocks: {
+        'Promo Banner': { en: 'Promo Banner', es: 'Banner promo' },
+        Features: { es: 'Ventajas' },
+      },
+      categories: { content: { es: 'bloques' } },
+      properties: { 'Promo Title': { en: 'Promo Title', es: 'Título promo' } },
+    });
+    setLocale('es');
+
+    expect(translateBlockLabel('Promo Banner')).toBe('Banner promo');
+    expect(translateBlockLabel('Features')).toBe('Ventajas');
+    expect(translateCategory('content')).toBe('bloques');
+    expect(translatePropertyLabel('Promo Title')).toBe('Título promo');
+
+    dispose();
+    expect(translateBlockLabel('Promo Banner')).toBe('Promo Banner');
+    expect(translateBlockLabel('Features')).toBe('Características');
+    expect(translateCategory('content')).toBe('contenido');
+    expect(translatePropertyLabel('Promo Title')).toBe('Promo Title');
   });
 });

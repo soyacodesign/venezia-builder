@@ -30,6 +30,9 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 ## 5. Internacionalización (`svelte/i18n`)
 - Cero strings visibles hardcodeados. Todas las cadenas de texto se gestionan mediante la función tipada `t(key, params)` en `svelte/i18n`.
 - Paridad 1:1 estricta entre los diccionarios `en` y `es` validada por suite de tests unitarios.
+- **Inyectable:** `registerMessages({ en?, es? })` añade claves de pack o sobreescribe textos built-in (con disposer); `setTranslator(fn | null)` conecta el traductor del host (`fn(key, params) => string | undefined`; `undefined` o excepción cae al texto registrado/built-in); `refreshTranslations()` avisa cambios si el traductor no es reactivo. `t()` acepta `MessageKey` o claves propias (`TranslationKey`).
+- **Labels de schema:** `registerSchemaLabels({ blocks?, categories?, properties? })` traduce labels de bloques, categorías y propiedades por su texto fuente en inglés (útil para packs); precedencia externo → mapa built-in → texto fuente.
+- El locale del editor es estado global reactivo (`setLocale('en' | 'es')`); llama a la API antes de montar `EditorApp` o al cambiar el idioma del host.
 
 ## 6. Estrategia de Testing (Etapa 3)
 - **Entorno jsdom selectivo**: `vitest.config.ts` mantiene `environment: 'node'` por defecto para velocidad en tests de TS puro (`core/`, `adapters/`). Los tests de componentes que requieren DOM interactivo utilizan la anotación `// @vitest-environment jsdom` por archivo.

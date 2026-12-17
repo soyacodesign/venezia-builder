@@ -8,6 +8,69 @@ import type { Locale } from './messages';
 import { localeState } from './locale.svelte';
 
 type Translations = Record<string, Record<Locale, string>>;
+type LocaleText = Partial<Record<Locale, string>>;
+type ExternalLabelList = Array<{ source: string; translations: LocaleText }>;
+
+export interface SchemaLabelTranslations {
+  blocks?: Record<string, LocaleText>;
+  categories?: Record<string, LocaleText>;
+  properties?: Record<string, LocaleText>;
+}
+
+const externalBlockLabels: ExternalLabelList = [];
+const externalCategoryLabels: ExternalLabelList = [];
+const externalPropertyLabels: ExternalLabelList = [];
+
+/**
+ * Registers translations for schema metadata (block labels, categories and
+ * property labels), keyed by their English source string. Entries take
+ * precedence over built-in translations and return to fallback on dispose.
+ */
+export function registerSchemaLabels(translations: SchemaLabelTranslations): () => void {
+  const added: Array<{
+    list: ExternalLabelList;
+    entry: { source: string; translations: LocaleText };
+  }> = [];
+
+  const add = (list: ExternalLabelList, source: string, value: LocaleText | undefined): void => {
+    if (!value) return;
+    const entry = { source, translations: { ...value } };
+    list.push(entry);
+    added.push({ list, entry });
+  };
+  for (const [source, value] of Object.entries(translations.blocks ?? {})) {
+    add(externalBlockLabels, source, value);
+  }
+  for (const [source, value] of Object.entries(translations.categories ?? {})) {
+    add(externalCategoryLabels, source, value);
+  }
+  for (const [source, value] of Object.entries(translations.properties ?? {})) {
+    add(externalPropertyLabels, source, value);
+  }
+  localeState.revision += 1;
+
+  let disposed = false;
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    for (let index = added.length - 1; index >= 0; index -= 1) {
+      const item = added[index]!;
+      const position = item.list.indexOf(item.entry);
+      if (position >= 0) item.list.splice(position, 1);
+    }
+    localeState.revision += 1;
+  };
+}
+
+function pickExternal(list: ExternalLabelList, source: string, locale: Locale): string | undefined {
+  for (let index = list.length - 1; index >= 0; index -= 1) {
+    const item = list[index]!;
+    if (item.source !== source) continue;
+    const value = item.translations[locale];
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
 
 export const blockLabelTranslations: Translations = {
   Hero: { en: 'Hero', es: 'Hero' },
@@ -187,20 +250,25 @@ export const propertyLabelTranslations: Translations = {
   'Align Content': { en: 'Align Content', es: 'Alinear Contenido' },
 };
 
-function pick(map: Translations, source: string): string {
+function pick(map: Translations, external: ExternalLabelList, source: string): string {
+  // Read the revision so Svelte updates when labels are registered.
+  void localeState.revision;
+  const locale = localeState.current;
+  const externalValue = pickExternal(external, source, locale);
+  if (externalValue !== undefined) return externalValue;
   const entry = map[source];
   if (!entry) return source;
-  return entry[localeState.current] ?? entry.en ?? source;
+  return entry[locale] ?? entry.en ?? source;
 }
 
 export function translateBlockLabel(label: string): string {
-  return pick(blockLabelTranslations, label);
+  return pick(blockLabelTranslations, externalBlockLabels, label);
 }
 
 export function translateCategory(category: string): string {
-  return pick(categoryTranslations, category);
+  return pick(categoryTranslations, externalCategoryLabels, category);
 }
 
 export function translatePropertyLabel(label: string): string {
-  return pick(propertyLabelTranslations, label);
+  return pick(propertyLabelTranslations, externalPropertyLabels, label);
 }

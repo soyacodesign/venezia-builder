@@ -9,6 +9,31 @@
 
 ## Public API (`venezia-builder`)
 
+### i18n (`getLocale`, `setLocale`, `t`, `registerMessages`, `setTranslator`, `refreshTranslations`, `registerSchemaLabels`)
+
+- `setLocale('en' | 'es')` / `getLocale()` — reactive built-in locale.
+- `t(key, params?)` — looks up the external translator first (when set), then
+  messages registered with `registerMessages`, then built-in `messages` for the
+  active locale with English fallback, and finally the key itself. `{param}`
+  placeholders are interpolated after resolution. `TranslationKey` accepts
+  built-in `MessageKey` or custom pack keys.
+- `registerMessages({ en?: Record<string, string>, es?: Record<string, string> })`
+  — adds custom keys and/or overrides built-in strings for a locale. Returns a
+  disposer restoring the previous entries. Built-in `messages.ts` stays
+  untouched and keeps its 1:1 `en`/`es` parity.
+- `setTranslator(fn | null)` — external translator adapter `(key, params) =>
+  string | undefined`. Returning `undefined` or throwing falls back to
+  registered/built-in messages. Pass `null` to remove it.
+- `refreshTranslations()` — bumps the reactive translation revision (call it
+  when the host app's own locale changes with a non-reactive translator).
+- `registerSchemaLabels({ blocks?, categories?, properties? })` — registers
+  translations keyed by the English source label for block labels, categories
+  and property labels (for packs/custom schema text). Precedence: external
+  (last registered) → built-in label maps → source string. Returns a disposer.
+- Exported from the package root, `venezia-builder/editor` and
+  `venezia-builder/renderer` (set locale/translations before SSR publish to
+  localize renderer labels).
+
 ### `validatePage(input: unknown, options?: ValidatePageOptions): ValidatedPage`
 
 Validates unknown input against the strict schema. Returns a branded `ValidatedPage` or throws `PageValidationError` with machine-readable issues. Block content and repeater items reject unknown fields (`unknown_property`).

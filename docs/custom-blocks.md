@@ -127,7 +127,8 @@ What registration enables:
 - Palette catalog: custom blocks are appended to the group matching their
   category (`layout → layout`, `content → content`, `media → media`,
   `form → form`). Unknown label/property strings fall back to the schema source
-  text until translations are provided.
+  text; translate pack block/category/property labels with
+  `registerSchemaLabels({ blocks: { 'Promo Banner': { en: 'Promo Banner', es: 'Banner promo' } }, properties: { … } })`.
 
 Collisions or invalid schemas throw `BlockRegistryError` (`invalid_block_schema`,
 `invalid_block_extension`, `block_type_exists`) and leave no partial state. The

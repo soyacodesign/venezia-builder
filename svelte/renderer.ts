@@ -48,6 +48,23 @@ export { default as AudioRenderer } from './blocks/audio/AudioRenderer.svelte';
 export { default as MapRenderer } from './blocks/map/MapRenderer.svelte';
 export { blockTemplates, getBlockTemplate, type BlockTemplate } from './templates/registry';
 export {
+  getLocale,
+  setLocale,
+  t,
+  registerMessages,
+  setTranslator,
+  refreshTranslations,
+} from './i18n';
+export type {
+  Locale,
+  MessageKey,
+  TranslationKey,
+  TranslationParams,
+  ExternalTranslator,
+  ExternalMessages,
+} from './i18n';
+export { registerSchemaLabels, type SchemaLabelTranslations } from './i18n/schemaLabels';
+export {
   blockRegistry,
   getBlockSchema,
   registerBlockSchemas,

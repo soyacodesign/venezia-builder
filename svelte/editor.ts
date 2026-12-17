@@ -29,5 +29,20 @@ export {
   type BlockRendererProps,
   type BlockEditorProps,
 } from './blocks/registry';
-export { getLocale, setLocale, t } from './i18n';
-export type { Locale, MessageKey } from './i18n';
+export {
+  getLocale,
+  setLocale,
+  t,
+  registerMessages,
+  setTranslator,
+  refreshTranslations,
+} from './i18n';
+export type {
+  Locale,
+  MessageKey,
+  TranslationKey,
+  TranslationParams,
+  ExternalTranslator,
+  ExternalMessages,
+} from './i18n';
+export { registerSchemaLabels, type SchemaLabelTranslations } from './i18n/schemaLabels';

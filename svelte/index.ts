@@ -16,8 +16,23 @@ export {
   type SupabaseStorageClientLike,
 } from './media/supabaseMediaAdapter';
 export type { MediaAdapter, MediaAsset } from './media/types';
-export { getLocale, setLocale, t } from './i18n';
-export type { Locale, MessageKey } from './i18n';
+export {
+  getLocale,
+  setLocale,
+  t,
+  registerMessages,
+  setTranslator,
+  refreshTranslations,
+} from './i18n';
+export type {
+  Locale,
+  MessageKey,
+  TranslationKey,
+  TranslationParams,
+  ExternalTranslator,
+  ExternalMessages,
+} from './i18n';
+export { registerSchemaLabels, type SchemaLabelTranslations } from './i18n/schemaLabels';
 export { renderPublishedPage } from './publish/renderPage';
 export { blockCssByType, getBlockCss, getPageBlockCss } from './publish/blockCss';
 export {

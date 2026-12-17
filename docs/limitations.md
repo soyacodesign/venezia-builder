@@ -47,6 +47,13 @@ public contract: read it before shipping a page built with the library.
   browser profile.
 - Page JSON imports are capped at 512 KB before parsing. Larger files are rejected in the
   editor before they are read.
+- **i18n scope:** built-in locales are `en` and `es`; custom message keys and
+  schema-label translations can be injected (`registerMessages`,
+  `registerSchemaLabels`) and an external translator can be adapted
+  (`setTranslator`). Arbitrary locale codes and RTL/pluralization rules are not
+  built into the editor i18n runtime; use the host app's translator adapter for
+  those. Translation state is module-global (one active locale/translator per
+  runtime), and built-in dictionaries keep strict `en`/`es` key parity.
 - **Block packs (extension registry):** `registerBlockPack()`/`validatePage(..., { blocks })`
   accept blocks from trusted application/pack code. Schema validation, strict
   content validation, safe URLs, heading rules and `Block.customCss` validation
@@ -54,7 +61,7 @@ public contract: read it before shipping a page built with the library.
   sandboxed or passed through the `customCss` parser. Packs own their 0 KB JS
   guarantee, accessibility, styling and CSS budget; built-in output gates only
   audit the built-in fixture. Custom palette labels/property labels fall back to
-  the schema source strings until translated.
+  the schema source strings until translated with `registerSchemaLabels()`.
 - **Custom CSS** (`Block.customCss`) is intentionally not free-form: only the validated
   declaration allowlist (colors/tokens, visual typography, spacing, borders, radius,
   opacity, widths/heights and enums) is accepted; selectors, at-rules, `url()`, CSS
