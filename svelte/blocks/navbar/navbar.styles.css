@@ -68,10 +68,10 @@
   text-decoration: underline;
 }
 .sb-navbar-cta {
-  padding: 0.5rem 1rem;
-  border-radius: var(--sb-border-radius, 0.375rem);
-  background: var(--sb-c-primary, #2563eb);
-  color: #ffffff;
+  padding: var(--sb-button-padding-y, 0.5rem) var(--sb-button-padding-x, 1rem);
+  border-radius: var(--sb-button-radius, var(--sb-border-radius, 0.375rem));
+  background-color: var(--sb-button-bg, var(--sb-c-primary, #2563eb));
+  color: var(--sb-button-color, #ffffff);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;

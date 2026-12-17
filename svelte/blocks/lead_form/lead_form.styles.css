@@ -28,11 +28,11 @@
   box-sizing: border-box;
 }
 .sb-lead_form-button {
-  padding: 0.875rem 1.5rem;
+  padding: var(--sb-button-padding-y, 0.875rem) var(--sb-button-padding-x, 1.5rem);
   border: none;
-  border-radius: var(--sb-border-radius, 6px);
-  background-color: var(--sb-c-primary, #2563eb);
-  color: #fff;
+  border-radius: var(--sb-button-radius, var(--sb-border-radius, 6px));
+  background-color: var(--sb-button-bg, var(--sb-c-primary, #2563eb));
+  color: var(--sb-button-color, #fff);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
