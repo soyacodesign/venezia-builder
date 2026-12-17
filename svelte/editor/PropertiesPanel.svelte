@@ -93,6 +93,13 @@
     return errors;
   });
   const fieldErrorCount = $derived(fieldErrors.size);
+  const customCssError = $derived.by(() => {
+    if (!selectedBlockPath) return '';
+    const issue = store.validationIssues.find(
+      (entry) => entry.path === `${selectedBlockPath}.customCss`,
+    );
+    return issue ? validationMessage(issue.code) : '';
+  });
 
   async function handleTabKeydown(event: KeyboardEvent, tab: Tab): Promise<void> {
     const index = TAB_ORDER.indexOf(tab);
@@ -521,6 +528,29 @@
                 })}
             />
           </div>
+          <div class="form-group">
+            <label for="block-custom-css" class="form-label">{t('properties.customCss')}</label>
+            <textarea
+              id="block-custom-css"
+              class="form-input"
+              rows="4"
+              spellcheck="false"
+              placeholder={t('properties.customCssPlaceholder')}
+              aria-describedby="block-custom-css-hint"
+              aria-invalid={customCssError ? 'true' : undefined}
+              value={selectedBlock.customCss ?? ''}
+              oninput={(e) =>
+                store.updateBlockCustomCss(
+                  selectedBlock.id,
+                  (e.target as HTMLTextAreaElement).value,
+                )}></textarea>
+            <p id="block-custom-css-hint" class="properties-panel__hint">
+              {t('properties.customCssHint')}
+            </p>
+            {#if customCssError}
+              <p class="properties-panel__error" role="alert">{customCssError}</p>
+            {/if}
+          </div>
           <fieldset class="style-fieldset">
             <legend>{t('properties.visibility')}</legend>
             <label class="checkbox-field" for="block-hide-tablet">
@@ -663,6 +693,15 @@
     border-radius: 0.25rem;
     font: inherit;
     font-size: 0.8125rem;
+  }
+
+  textarea.form-input {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .form-input[aria-invalid='true'] {
+    border-color: #b91c1c;
   }
 
   .style-mode {

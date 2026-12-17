@@ -144,6 +144,34 @@ describe('svelte/editor/PropertiesPanel', () => {
     expect(getByLabelText('Custom CSS Classes')).toBeTruthy();
   });
 
+  it('edits custom CSS from Advanced tab and shows localized validation error', async () => {
+    const store = new EditorStore();
+    const block = store.addBlock('hero');
+    store.selectBlock(block.id);
+
+    const { getByRole, getByLabelText } = render(PropertiesPanel, { props: { store } });
+    await fireEvent.click(getByRole('tab', { name: 'Advanced' }));
+
+    const customCss = getByLabelText('Custom CSS') as HTMLTextAreaElement;
+    expect(customCss.value).toBe('');
+    expect(customCss.getAttribute('aria-describedby')).toBe('block-custom-css-hint');
+    expect(customCss.getAttribute('aria-invalid')).toBeNull();
+
+    await fireEvent.input(customCss, {
+      target: { value: 'color: #112233;\npadding-top: 1rem;' },
+    });
+    expect(store.selectedBlock?.customCss).toBe('color: #112233;\npadding-top: 1rem;');
+
+    await fireEvent.input(customCss, { target: { value: 'position: fixed;' } });
+    expect(store.applyTemplate(store.currentPage)).toBe(false);
+    await tick();
+    expect(getByRole('alert').textContent).toContain('Use only allowed CSS declarations');
+    expect(customCss.getAttribute('aria-invalid')).toBe('true');
+
+    await fireEvent.input(customCss, { target: { value: '   ' } });
+    expect(store.selectedBlock?.customCss).toBeUndefined();
+  });
+
   it('updates visibility and animation from Advanced tab', async () => {
     const store = new EditorStore();
     const block = store.addBlock('hero');
