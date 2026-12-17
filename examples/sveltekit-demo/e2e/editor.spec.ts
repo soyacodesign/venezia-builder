@@ -1072,10 +1072,64 @@ test.describe('Venezia Builder E2E', () => {
     await expect(carousel).toHaveAttribute('style', /--sb-carousel-cols: 2/);
     await expect(carousel).toHaveAttribute('style', /--sb-carousel-gap: 2rem/);
 
+    await page.getByLabel('Navigation', { exact: true }).selectOption('both');
+    await expect(carousel).toHaveClass(/sb-carousel--autoplay/);
+    await expect(carousel).toHaveClass(/sb-carousel--arrows/);
+    await expect(carousel).toHaveClass(/sb-carousel--dots/);
+    const autonav = carousel.locator('.sb-carousel-autonav');
+    await expect(autonav.locator('.sb-carousel-arrow--next')).toBeVisible();
+    await expect(autonav.locator('.sb-carousel-dot')).toHaveCount(3);
+    const autoplayAnimation = await track.evaluate(
+      (element) => getComputedStyle(element).animationName,
+    );
+    expect(autoplayAnimation).toBe('sb-carousel-marquee');
+
+    await autonav
+      .locator('.sb-carousel-arrow--next')
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(page).toHaveURL(/-slide-2$/);
+    await expect(
+      carousel.locator('.sb-carousel-slide').nth(1).locator('.sb-carousel-arrow--next'),
+    ).toBeVisible();
+    const targetAnimation = await track.evaluate(
+      (element) => getComputedStyle(element).animationName,
+    );
+    expect(targetAnimation).toBe('none');
+    await page.evaluate(() => {
+      location.hash = '';
+    });
+    await expect(autonav.locator('.sb-carousel-arrow--next')).toBeVisible();
+
     await page.getByLabel('Autoplay', { exact: true }).uncheck();
     await expect(carousel).toHaveClass(/sb-carousel--manual/);
     await expect(carousel.locator('.sb-carousel-slide--clone')).toHaveCount(0);
+    await expect(carousel.locator('.sb-carousel-autonav')).toHaveCount(0);
     await expect(track).toHaveCSS('scroll-snap-type', 'x mandatory');
+
+    await page.getByLabel('Arrows position', { exact: true }).selectOption('outside');
+    await expect(carousel).toHaveClass(/sb-carousel--arrows-outside/);
+    const firstSlide = carousel.locator('.sb-carousel-slide').first();
+    await expect(firstSlide.locator('.sb-carousel-arrow')).toHaveCount(2);
+    await expect(firstSlide.locator('.sb-carousel-dot')).toHaveCount(3);
+    await expect(firstSlide.locator('.sb-carousel-arrow--next')).toBeVisible();
+    await expect(
+      carousel.locator('.sb-carousel-slide').nth(1).locator('.sb-carousel-arrow--next'),
+    ).toBeHidden();
+
+    await firstSlide
+      .locator('.sb-carousel-arrow--next')
+      .evaluate((element) => (element as HTMLElement).click());
+    await expect(page).toHaveURL(/-slide-2$/);
+    await expect(
+      carousel.locator('.sb-carousel-slide').nth(1).locator('.sb-carousel-arrow--next'),
+    ).toBeVisible();
+    await expect(firstSlide.locator('.sb-carousel-arrow--next')).toBeHidden();
+
+    await page.getByLabel('Navigation', { exact: true }).selectOption('dots');
+    await expect(carousel).not.toHaveClass(/sb-carousel--arrows/);
+    await expect(carousel).toHaveClass(/sb-carousel--dots/);
+    await page.getByLabel('Dots position', { exact: true }).selectOption('inside');
+    await expect(carousel).not.toHaveClass(/sb-carousel--dots-outside/);
   });
 
   test('configures CSS transitions from the Style tab', async ({ page }) => {

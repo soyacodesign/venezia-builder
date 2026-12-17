@@ -70,6 +70,45 @@ export const carouselSchema: BlockSchema = {
       defaultValue: 'left',
     },
     {
+      name: 'navigation',
+      label: 'Navigation',
+      type: 'select',
+      options: ['none', 'arrows', 'dots', 'both'],
+      defaultValue: 'none',
+    },
+    {
+      name: 'arrowsPosition',
+      label: 'Arrows position',
+      type: 'select',
+      options: ['inside', 'outside'],
+      defaultValue: 'inside',
+    },
+    {
+      name: 'dotsPosition',
+      label: 'Dots position',
+      type: 'select',
+      options: ['outside', 'inside'],
+      defaultValue: 'outside',
+    },
+    {
+      name: 'arrowsSize',
+      label: 'Arrows size',
+      type: 'length',
+      defaultValue: '2.75rem',
+    },
+    {
+      name: 'dotsSize',
+      label: 'Dots size',
+      type: 'length',
+      defaultValue: '0.625rem',
+    },
+    {
+      name: 'dotsGap',
+      label: 'Space between dots',
+      type: 'length',
+      defaultValue: '0.5rem',
+    },
+    {
       name: 'items',
       label: 'Slides',
       type: 'repeater',
@@ -125,6 +164,12 @@ export const carouselSchema: BlockSchema = {
     pauseOnHover: true,
     autoplaySpeed: 5000,
     direction: 'left',
+    navigation: 'none',
+    arrowsPosition: 'inside',
+    dotsPosition: 'outside',
+    arrowsSize: '2.75rem',
+    dotsSize: '0.625rem',
+    dotsGap: '0.5rem',
     items: [
       {
         id: 'slide-1',

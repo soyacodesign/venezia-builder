@@ -272,6 +272,122 @@ describe('v3 widgets (SSR)', () => {
     expect(body).not.toContain('aria-hidden="true"');
   });
 
+  it('carousel renders CSS-only arrows and dots in manual mode', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-nav',
+        content: {
+          title: 'Inside our space',
+          autoplay: false,
+          arrowsPosition: 'outside',
+          dotsPosition: 'inside',
+          arrowsSize: '3rem',
+          dotsSize: '8px',
+          dotsGap: '6px',
+          navigation: 'both',
+          items: [
+            { id: 's1', title: 'One' },
+            { id: 's2', title: 'Two' },
+            { id: 's3', title: 'Three' },
+          ],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--manual');
+    expect(body).not.toContain('sb-carousel--autoplay');
+    expect(body).not.toContain('sb-carousel-slide--clone');
+    expect(body).toContain('sb-carousel--arrows');
+    expect(body).toContain('sb-carousel--arrows-outside');
+    expect(body).toContain('sb-carousel--dots');
+    expect(body).not.toContain('sb-carousel--dots-outside');
+    expect(body).toContain('--sb-carousel-arrow-size: 3rem');
+    expect(body).toContain('--sb-carousel-dot-size: 8px');
+    expect(body).toContain('--sb-carousel-dot-gap: 6px');
+    expect(body).toContain('id="sb-carousel-widget-nav-slide-1"');
+    expect(body).toContain('href="#sb-carousel-widget-nav-slide-2"');
+    expect(body).toContain('aria-label="Previous slide"');
+    expect(body).toContain('aria-label="Next slide"');
+    expect(body).toContain('aria-label="Go to slide 3"');
+    expect(body.match(/aria-current="true"/g)?.length).toBe(3);
+  });
+
+  it('carousel navigation can be dots-only and clamps sizes', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-dots',
+        content: {
+          title: 'Inside our space',
+          autoplay: false,
+          navigation: 'dots',
+          arrowsSize: 'calc(1px)',
+          dotsSize: 'not-a-length',
+          dotsGap: '999999999999999999999999999999999999999rem',
+          items: [
+            { id: 's1', title: 'One' },
+            { id: 's2', title: 'Two' },
+          ],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--manual');
+    expect(body).toContain('sb-carousel--dots');
+    expect(body).not.toContain('sb-carousel--arrows');
+    expect(body).not.toContain('sb-carousel-arrow--');
+    expect(body).toContain('--sb-carousel-dot-size: 0.625rem');
+    expect(body).toContain('--sb-carousel-dot-gap: 0.5rem');
+    expect(body).toContain('aria-current="true"');
+  });
+
+  it('carousel keeps autoplay marquee with navigation controls and unique slide ids', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-auto-nav',
+        content: {
+          title: 'Inside our space',
+          slidesPerView: 4,
+          autoplay: true,
+          navigation: 'both',
+          items: [
+            { id: 's1', title: 'One' },
+            { id: 's2', title: 'Two' },
+          ],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--autoplay');
+    expect(body).toContain('sb-carousel--arrows');
+    expect(body).toContain('sb-carousel--dots');
+    expect(body).toContain('sb-carousel-slide--clone');
+    expect(body).toContain('sb-carousel-autonav');
+    expect(body).toContain('href="#sb-carousel-widget-auto-nav-slide-2"');
+    expect(body).toContain('aria-current="true"');
+    expect(body.match(/id="sb-carousel-widget-auto-nav-slide-1"/g)?.length).toBe(1);
+    expect(body.match(/id="sb-carousel-widget-auto-nav-slide-2"/g)?.length).toBe(1);
+  });
+
+  it('carousel without navigation keeps autoplay marquee', () => {
+    const body = render(CarouselRenderer, {
+      props: {
+        id: 'widget-auto',
+        content: {
+          title: 'Inside our space',
+          autoplay: true,
+          navigation: 'none',
+          items: [
+            { id: 's1', title: 'One' },
+            { id: 's2', title: 'Two' },
+          ],
+        },
+      },
+    }).body;
+
+    expect(body).toContain('sb-carousel--autoplay');
+    expect(body).not.toContain('sb-carousel-nav');
+  });
+
   it('cta renders a heading, subtitle and button', () => {
     const body = render(CtaRenderer, {
       props: {

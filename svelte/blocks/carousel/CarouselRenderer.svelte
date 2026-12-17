@@ -29,6 +29,12 @@
       pauseOnHover?: boolean;
       autoplaySpeed?: number;
       direction?: 'left' | 'right';
+      navigation?: 'none' | 'arrows' | 'dots' | 'both';
+      arrowsPosition?: 'inside' | 'outside';
+      dotsPosition?: 'outside' | 'inside';
+      arrowsSize?: string;
+      dotsSize?: string;
+      dotsGap?: string;
       items?: Slide[];
     };
     styles?: StyleProps | undefined;
@@ -52,6 +58,21 @@
     return boundNumber(rounded, 1, 10);
   }
 
+  function lengthValue(value: unknown, fallback: string): string {
+    return typeof value === 'string' && value.length <= 32 && isCssLength(value) ? value : fallback;
+  }
+
+  function prevIndex(index: number, count: number): number {
+    return index === 0 ? count - 1 : index - 1;
+  }
+
+  function nextIndex(index: number, count: number): number {
+    return index >= count - 1 ? 0 : index + 1;
+  }
+
+  const slideId = (index: number): string => `sb-carousel-${id ?? 'carousel'}-slide-${index + 1}`;
+  const slideHref = (index: number): string => `#${slideId(index)}`;
+
   const desktopSlides = $derived(slidesValue(content.slidesPerView, 3));
   const tabletSlides = $derived(
     typeof content.slidesPerViewTablet === 'number' && content.slidesPerViewTablet > 0
@@ -63,11 +84,20 @@
       ? slidesValue(content.slidesPerViewMobile, tabletSlides)
       : tabletSlides,
   );
-  const gap = $derived(
-    typeof content.gap === 'string' && content.gap.length <= 32 && isCssLength(content.gap)
-      ? content.gap
-      : '1rem',
-  );
+  const gap = $derived(lengthValue(content.gap, '1rem'));
+  const arrowSize = $derived(lengthValue(content.arrowsSize, '2.75rem'));
+  const dotSize = $derived(lengthValue(content.dotsSize, '0.625rem'));
+  const dotGap = $derived(lengthValue(content.dotsGap, '0.5rem'));
+  const navigation = $derived.by(() => {
+    const raw = content.navigation;
+    if (raw === 'arrows' || raw === 'dots' || raw === 'both') return raw;
+    return 'none' as const;
+  });
+  const hasControls = $derived(navigation !== 'none' && items.length > 1);
+  const showArrows = $derived(hasControls && (navigation === 'arrows' || navigation === 'both'));
+  const showDots = $derived(hasControls && (navigation === 'dots' || navigation === 'both'));
+  const arrowsOutside = $derived(showArrows && content.arrowsPosition === 'outside');
+  const dotsOutside = $derived(showDots && content.dotsPosition !== 'inside');
   const autoplay = $derived(content.autoplay === true);
   const pauseOnHover = $derived(content.pauseOnHover !== false);
   const autoplaySpeed = $derived.by(() => {
@@ -133,6 +163,9 @@
       `--sb-carousel-gap: ${gap}`,
       `--sb-carousel-duration: ${duration}ms`,
       `--sb-carousel-direction: ${direction}`,
+      `--sb-carousel-arrow-size: ${arrowSize}`,
+      `--sb-carousel-dot-size: ${dotSize}`,
+      `--sb-carousel-dot-gap: ${dotGap}`,
     ].join('; '),
   );
   const carouselClass = $derived(
@@ -140,6 +173,10 @@
       'sb-carousel',
       autoplay ? 'sb-carousel--autoplay' : 'sb-carousel--manual',
       autoplay && pauseOnHover ? 'sb-carousel--pause-on-hover' : '',
+      showArrows ? 'sb-carousel--arrows' : '',
+      arrowsOutside ? 'sb-carousel--arrows-outside' : '',
+      showDots ? 'sb-carousel--dots' : '',
+      dotsOutside ? 'sb-carousel--dots-outside' : '',
       id ? `sb-${id}` : '',
       advancedClasses(advanced),
     ]
@@ -189,15 +226,82 @@
           aria-label={content.title || t('blocks.carousel.region')}
           tabindex="0"
         >
-          {#each renderedSlides as slide (slide.key)}
+          {#each renderedSlides as slide, index (slide.key)}
             <article
+              id={slide.duplicate ? undefined : slideId(index)}
               class={`sb-carousel-slide${slide.duplicate ? ' sb-carousel-slide--clone' : ''}`}
               aria-hidden={slide.hidden ? 'true' : undefined}
             >
               {@render slideContent(slide.item)}
+              {#if hasControls && !slide.duplicate}
+                <!-- eslint-disable svelte/no-navigation-without-resolve -->
+                <div class="sb-carousel-nav">
+                  {#if showArrows}
+                    <a
+                      class="sb-carousel-arrow sb-carousel-arrow--prev"
+                      href={slideHref(prevIndex(index, items.length))}
+                      aria-label={t('blocks.carousel.previous')}>‹</a
+                    >
+                    <a
+                      class="sb-carousel-arrow sb-carousel-arrow--next"
+                      href={slideHref(nextIndex(index, items.length))}
+                      aria-label={t('blocks.carousel.next')}>›</a
+                    >
+                  {/if}
+                  {#if showDots}
+                    <div class="sb-carousel-dots">
+                      {#each items as item, dotIndex (item.id ?? dotIndex)}
+                        <a
+                          class={`sb-carousel-dot${
+                            dotIndex === index ? ' sb-carousel-dot--active' : ''
+                          }`}
+                          href={slideHref(dotIndex)}
+                          aria-label={t('blocks.carousel.goToSlide', { index: dotIndex + 1 })}
+                          aria-current={dotIndex === index ? 'true' : undefined}
+                        >
+                          <span class="sb-carousel-dot-mark" aria-hidden="true"></span>
+                        </a>
+                      {/each}
+                    </div>
+                  {/if}
+                </div>
+                <!-- eslint-enable svelte/no-navigation-without-resolve -->
+              {/if}
             </article>
           {/each}
         </div>
+        {#if autoplay && hasControls}
+          <!-- eslint-disable svelte/no-navigation-without-resolve -->
+          <div class="sb-carousel-autonav">
+            {#if showArrows}
+              <a
+                class="sb-carousel-arrow sb-carousel-arrow--prev"
+                href={slideHref(items.length - 1)}
+                aria-label={t('blocks.carousel.previous')}>‹</a
+              >
+              <a
+                class="sb-carousel-arrow sb-carousel-arrow--next"
+                href={slideHref(1)}
+                aria-label={t('blocks.carousel.next')}>›</a
+              >
+            {/if}
+            {#if showDots}
+              <div class="sb-carousel-dots">
+                {#each items as item, dotIndex (item.id ?? dotIndex)}
+                  <a
+                    class={`sb-carousel-dot${dotIndex === 0 ? ' sb-carousel-dot--active' : ''}`}
+                    href={slideHref(dotIndex)}
+                    aria-label={t('blocks.carousel.goToSlide', { index: dotIndex + 1 })}
+                    aria-current={dotIndex === 0 ? 'true' : undefined}
+                  >
+                    <span class="sb-carousel-dot-mark" aria-hidden="true"></span>
+                  </a>
+                {/each}
+              </div>
+            {/if}
+          </div>
+          <!-- eslint-enable svelte/no-navigation-without-resolve -->
+        {/if}
       </div>
     {/if}
   </div>

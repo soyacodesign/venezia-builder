@@ -298,6 +298,9 @@ export type MessageKey =
   | 'blocks.navbar.primaryNav'
   | 'blocks.navbar.menu'
   | 'blocks.carousel.region'
+  | 'blocks.carousel.previous'
+  | 'blocks.carousel.next'
+  | 'blocks.carousel.goToSlide'
   | 'blocks.gallery.lightboxLabel'
   | 'blocks.gallery.closeLightbox'
   | 'blockPalette.title'
@@ -667,6 +670,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Primary',
     'blocks.navbar.menu': 'Menu',
     'blocks.carousel.region': 'Carousel',
+    'blocks.carousel.previous': 'Previous slide',
+    'blocks.carousel.next': 'Next slide',
+    'blocks.carousel.goToSlide': 'Go to slide {index}',
     'blocks.gallery.lightboxLabel': 'Image {index}: {alt}',
     'blocks.gallery.closeLightbox': 'Close lightbox',
     'blockPalette.title': 'Elements',
@@ -1037,6 +1043,9 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'blocks.navbar.primaryNav': 'Principal',
     'blocks.navbar.menu': 'Menú',
     'blocks.carousel.region': 'Carrusel',
+    'blocks.carousel.previous': 'Diapositiva anterior',
+    'blocks.carousel.next': 'Diapositiva siguiente',
+    'blocks.carousel.goToSlide': 'Ir a la diapositiva {index}',
     'blocks.gallery.lightboxLabel': 'Imagen {index}: {alt}',
     'blocks.gallery.closeLightbox': 'Cerrar lightbox',
     'blockPalette.title': 'Elementos',
