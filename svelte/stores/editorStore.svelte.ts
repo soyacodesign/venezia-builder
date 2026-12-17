@@ -19,6 +19,18 @@ import { diffPageVersions, type PageDiff } from '../../core/history/pageDiff';
 import { SvelteDate } from 'svelte/reactivity';
 import type { SeoResult } from '../../core/types/seo';
 import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storage/versionedAdapter';
+import type {
+  PageDocument,
+  PageSettings,
+  PageSummary,
+  PageWriteInput,
+} from '../../core/types/pageRepository';
+import {
+  MAX_PAGE_DESCRIPTION_LENGTH,
+  MAX_PAGE_TITLE_LENGTH,
+  isVersionedPageRepository,
+  type PageRepository,
+} from '../../core/storage/pageRepository';
 
 import { getBlockSchema } from '../../core/blocks/registry';
 import { normalizeContainerWidths } from '../../core/blocks/container/presets';
@@ -38,6 +50,10 @@ export class EditorStore {
   lastAutosavedAt = $state<string | null>(null);
   versions = $state<PageVersionInfo[]>([]);
   isLoadingVersions = $state<boolean>(false);
+  pages = $state<PageSummary[]>([]);
+  currentPageId = $state<string | null>(null);
+  pageSettings = $state<PageSettings | null>(null);
+  isLoadingPages = $state<boolean>(false);
 
   private history = $state.raw<string[]>([]);
   private historyIndex = $state(-1);
@@ -949,6 +965,252 @@ export class EditorStore {
     } catch (err: unknown) {
       this.recordError(err, 'Unknown version rename error');
       return false;
+    }
+  }
+
+  private applyRepositoryDocument(document: PageDocument): void {
+    const validated = validatePage(document.page);
+    this.currentPage = validated;
+    this.currentPageId = document.settings.id;
+    this.pageSettings = document.settings;
+    this.selectedBlockId = null;
+    this.history = [];
+    this.historyIndex = -1;
+    this.isDirty = false;
+    this.recordSnapshot();
+  }
+
+  private upsertPageSummary(settings: PageSettings, blockCount: number): void {
+    const summary: PageSummary = { ...settings, blockCount };
+    this.pages = this.pages.some((page) => page.id === settings.id)
+      ? this.pages.map((page) => (page.id === settings.id ? summary : page))
+      : [...this.pages, summary];
+  }
+
+  private buildPageWriteInput(id: string, validated: ValidatedPage): PageWriteInput {
+    const settings = this.pageSettings;
+    const slug = settings?.slug ?? id;
+    const titleSource = validated.seo.title.trim();
+    const descriptionSource = validated.seo.description.trim();
+    const title = (titleSource || settings?.title || slug).slice(0, MAX_PAGE_TITLE_LENGTH);
+    const description = (descriptionSource || settings?.description || '').slice(
+      0,
+      MAX_PAGE_DESCRIPTION_LENGTH,
+    );
+    return {
+      slug,
+      title,
+      description,
+      page: validated,
+    };
+  }
+
+  async loadPages(repository: PageRepository): Promise<boolean> {
+    this.isLoadingPages = true;
+    try {
+      this.pages = await repository.listPages();
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page list error');
+      return false;
+    } finally {
+      this.isLoadingPages = false;
+    }
+  }
+
+  async initializeRepository(
+    repository: PageRepository,
+    preferredPageId?: string,
+  ): Promise<boolean> {
+    this.isLoading = true;
+    this.lastError = null;
+    this.validationIssues = [];
+    this.flushHistory();
+    try {
+      const pages = await repository.listPages();
+      this.pages = pages;
+      if (pages.length === 0) {
+        this.currentPage = createDefaultPage(createDefaultSettings());
+        this.currentPageId = null;
+        this.pageSettings = null;
+        this.selectedBlockId = null;
+        this.history = [];
+        this.historyIndex = -1;
+        this.isDirty = false;
+        this.recordSnapshot();
+        return true;
+      }
+      const target = pages.find((page) => page.id === preferredPageId) ?? pages[0];
+      if (!target) return true;
+      const document = await repository.loadPage(target.id);
+      if (!document) {
+        this.lastError = 'Page not found';
+        return false;
+      }
+      this.applyRepositoryDocument(document);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page load error');
+      return false;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async openRepositoryPage(repository: PageRepository, id: string): Promise<boolean> {
+    if (this.currentPageId === id) return true;
+    if (this.currentPageId && this.isDirty) {
+      const saved = await this.saveRepositoryPage(repository);
+      if (!saved) return false;
+    }
+    this.isLoading = true;
+    this.lastError = null;
+    this.validationIssues = [];
+    this.flushHistory();
+    try {
+      const document = await repository.loadPage(id);
+      if (!document) {
+        this.lastError = 'Page not found';
+        return false;
+      }
+      this.applyRepositoryDocument(document);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page load error');
+      return false;
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async createRepositoryPage(
+    repository: PageRepository,
+    input: { slug: string; title?: string; description?: string },
+  ): Promise<boolean> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const sourcePage =
+        this.currentPageId === null && this.isDirty
+          ? this.currentPage
+          : createDefaultPage(createDefaultSettings());
+      const page = validatePage(sourcePage);
+      const suffix =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now()}`;
+      const id = `page-${suffix}`;
+      const settings = await repository.savePage(id, {
+        slug: input.slug,
+        ...(input.title !== undefined ? { title: input.title } : {}),
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        page,
+      });
+      this.currentPage = page;
+      this.currentPageId = settings.id;
+      this.pageSettings = settings;
+      this.selectedBlockId = null;
+      this.history = [];
+      this.historyIndex = -1;
+      this.isDirty = false;
+      this.recordSnapshot();
+      this.upsertPageSummary(settings, flattenBlocks(page.blocks).length);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page create error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async saveRepositoryPage(repository: PageRepository): Promise<boolean> {
+    const id = this.currentPageId;
+    if (!id) {
+      this.lastError = 'No active page selected';
+      return false;
+    }
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const validated = this.prepareValidatedPage();
+      this.currentPage = validated;
+      const settings = await repository.savePage(id, this.buildPageWriteInput(id, validated));
+      this.pageSettings = settings;
+      this.isDirty = false;
+      this.lastAutosavedAt = new SvelteDate().toISOString();
+      this.upsertPageSummary(settings, flattenBlocks(validated.blocks).length);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page save error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async publishRepositoryPage(repository: PageRepository): Promise<boolean> {
+    const id = this.currentPageId;
+    if (!id) {
+      this.lastError = 'No active page selected';
+      return false;
+    }
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      const validated = this.prepareValidatedPage();
+      this.currentPage = validated;
+      const input = this.buildPageWriteInput(id, validated);
+      const versioned = isVersionedPageRepository(repository) ? repository : null;
+      const settings =
+        versioned?.publishPage && typeof versioned.publishPage === 'function'
+          ? await versioned.publishPage(id, input)
+          : await repository.savePage(id, input);
+      this.pageSettings = settings;
+      this.isDirty = false;
+      this.lastAutosavedAt = null;
+      this.upsertPageSummary(settings, flattenBlocks(validated.blocks).length);
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page publish error');
+      return false;
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  async deleteRepositoryPage(repository: PageRepository, id: string): Promise<boolean> {
+    this.isSaving = true;
+    this.beginPersist();
+    try {
+      await repository.deletePage(id);
+      this.pages = this.pages.filter((page) => page.id !== id);
+      if (this.currentPageId === id) {
+        const next = this.pages[0];
+        if (next) {
+          const document = await repository.loadPage(next.id);
+          if (!document) {
+            this.lastError = 'Page not found';
+            return false;
+          }
+          this.applyRepositoryDocument(document);
+        } else {
+          this.currentPage = createDefaultPage(createDefaultSettings());
+          this.currentPageId = null;
+          this.pageSettings = null;
+          this.selectedBlockId = null;
+          this.history = [];
+          this.historyIndex = -1;
+          this.isDirty = false;
+          this.recordSnapshot();
+        }
+      }
+      return true;
+    } catch (err: unknown) {
+      this.recordError(err, 'Unknown page delete error');
+      return false;
+    } finally {
+      this.isSaving = false;
     }
   }
 }

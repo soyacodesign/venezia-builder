@@ -1,0 +1,486 @@
+<script lang="ts">
+  import type { EditorStore } from '../stores/editorStore.svelte';
+  import {
+    MAX_PAGE_DESCRIPTION_LENGTH,
+    MAX_PAGE_TITLE_LENGTH,
+    normalizePageSlug,
+    type PageRepository,
+  } from '../../core/storage/pageRepository';
+  import { getLocale, t } from '../i18n';
+
+  interface Props {
+    open: boolean;
+    store: EditorStore;
+    repository: PageRepository;
+    onclose: () => void;
+  }
+
+  let { open, store, repository, onclose }: Props = $props();
+  const uid = $props.id();
+  let slug = $state('');
+  let title = $state('');
+  let description = $state('');
+  let error = $state<string | null>(null);
+  let creating = $state(false);
+  let openingId = $state<string | null>(null);
+  let deletingId = $state<string | null>(null);
+  let pendingDeleteId = $state<string | null>(null);
+
+  $effect(() => {
+    if (!open) return;
+    void store.loadPages(repository);
+    pendingDeleteId = null;
+    error = null;
+  });
+
+  function formatDate(iso: string): string {
+    try {
+      return new Intl.DateTimeFormat(getLocale(), {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  }
+
+  function closePanel(): void {
+    pendingDeleteId = null;
+    error = null;
+    onclose();
+  }
+
+  function pageLabel(page: { title: string; slug: string }): string {
+    return page.title.trim() || page.slug;
+  }
+
+  async function openPage(id: string): Promise<void> {
+    if (openingId || deletingId || creating) return;
+    error = null;
+    openingId = id;
+    const ok = await store.openRepositoryPage(repository, id);
+    openingId = null;
+    if (ok) {
+      closePanel();
+    } else {
+      error = t('pages.errorOpen');
+    }
+  }
+
+  async function deletePage(id: string): Promise<void> {
+    if (openingId || deletingId || creating) return;
+    if (pendingDeleteId !== id) {
+      pendingDeleteId = id;
+      return;
+    }
+    error = null;
+    deletingId = id;
+    const ok = await store.deleteRepositoryPage(repository, id);
+    deletingId = null;
+    pendingDeleteId = null;
+    if (!ok) {
+      error = t('pages.errorDelete');
+    }
+  }
+
+  async function createPage(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (creating || openingId || deletingId) return;
+    error = null;
+    const normalized = normalizePageSlug(slug);
+    if (!normalized) {
+      error = t('pages.errorSlug');
+      return;
+    }
+    creating = true;
+    try {
+      if (store.currentPageId && store.isDirty) {
+        const saved = await store.saveRepositoryPage(repository);
+        if (!saved) {
+          error = t('pages.errorCreate');
+          return;
+        }
+      }
+      const ok = await store.createRepositoryPage(repository, {
+        slug: normalized,
+        title: title.trim(),
+        description: description.trim(),
+      });
+      if (!ok) {
+        error = t('pages.errorCreate');
+        return;
+      }
+      slug = '';
+      title = '';
+      description = '';
+      closePanel();
+    } finally {
+      creating = false;
+    }
+  }
+</script>
+
+<svelte:window
+  onkeydown={(event) => {
+    if (open && event.key === 'Escape') closePanel();
+  }}
+/>
+
+{#if open}
+  <div class="pages-layer">
+    <button type="button" class="pages-backdrop" aria-label={t('pages.close')} onclick={closePanel}
+    ></button>
+    <div class="pages-dialog" role="dialog" aria-modal="true" aria-labelledby={`${uid}-title`}>
+      <header class="pages-header">
+        <h2 id={`${uid}-title`}>{t('pages.title')}</h2>
+        <button
+          type="button"
+          class="pages-close"
+          aria-label={t('pages.close')}
+          title={t('pages.close')}
+          onclick={closePanel}
+        >
+          ×
+        </button>
+      </header>
+
+      {#if error}
+        <p class="pages-error" role="alert">{error}</p>
+      {/if}
+
+      <section class="pages-section" aria-label={t('pages.listLabel')}>
+        {#if store.isLoadingPages}
+          <p class="pages-empty">{t('pages.loading')}</p>
+        {:else if store.pages.length === 0}
+          <p class="pages-empty">{t('pages.empty')}</p>
+        {:else}
+          <ul class="pages-list">
+            {#each store.pages as page (page.id)}
+              {@const isCurrent = store.currentPageId === page.id}
+              {@const label = pageLabel(page)}
+              <li class="pages-item" class:is-current={isCurrent}>
+                <div class="pages-item-main">
+                  <p class="pages-item-title">{label}</p>
+                  <p class="pages-item-slug">/{page.slug}</p>
+                  <p class="pages-item-meta">
+                    <span class={`pages-status pages-status--${page.status}`}>
+                      {page.status === 'published'
+                        ? t('pages.status.published')
+                        : t('pages.status.draft')}
+                    </span>
+                    <span>{t('pages.blocks', { count: page.blockCount })}</span>
+                    <span>{formatDate(page.updatedAt)}</span>
+                  </p>
+                </div>
+                <div class="pages-item-actions">
+                  {#if isCurrent}
+                    <span class="pages-current-badge">{t('pages.current')}</span>
+                  {:else}
+                    <button
+                      type="button"
+                      class="pages-secondary"
+                      disabled={openingId !== null || deletingId !== null || creating}
+                      onclick={() => openPage(page.id)}
+                    >
+                      {t('pages.open', { title: label, slug: page.slug })}
+                    </button>
+                  {/if}
+                  <button
+                    type="button"
+                    class="pages-danger"
+                    class:is-confirming={pendingDeleteId === page.id}
+                    disabled={openingId !== null || deletingId !== null || creating}
+                    onclick={() => deletePage(page.id)}
+                  >
+                    {pendingDeleteId === page.id
+                      ? t('pages.deleteConfirm', { title: label, slug: page.slug })
+                      : t('pages.delete', { title: label, slug: page.slug })}
+                  </button>
+                </div>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+
+      <section class="pages-section">
+        <h3 class="pages-subtitle">{t('pages.createTitle')}</h3>
+        <form class="pages-create" onsubmit={createPage}>
+          <div class="pages-field">
+            <label for={`${uid}-slug`}>{t('pages.slugLabel')}</label>
+            <input
+              id={`${uid}-slug`}
+              type="text"
+              required
+              maxlength={80}
+              autocomplete="off"
+              spellcheck="false"
+              placeholder={t('pages.slugPlaceholder')}
+              bind:value={slug}
+              disabled={creating}
+            />
+          </div>
+          <div class="pages-field">
+            <label for={`${uid}-title-input`}>{t('pages.titleLabel')}</label>
+            <input
+              id={`${uid}-title-input`}
+              type="text"
+              maxlength={MAX_PAGE_TITLE_LENGTH}
+              placeholder={t('pages.titlePlaceholder')}
+              bind:value={title}
+              disabled={creating}
+            />
+          </div>
+          <div class="pages-field">
+            <label for={`${uid}-description`}>{t('pages.descriptionLabel')}</label>
+            <textarea
+              id={`${uid}-description`}
+              rows="2"
+              maxlength={MAX_PAGE_DESCRIPTION_LENGTH}
+              placeholder={t('pages.descriptionPlaceholder')}
+              bind:value={description}
+              disabled={creating}></textarea>
+          </div>
+          <button type="submit" class="pages-primary" disabled={creating}>
+            {creating ? t('pages.creating') : t('pages.create')}
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .pages-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .pages-backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgb(15 23 42 / 0.45);
+    cursor: pointer;
+  }
+
+  .pages-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: min(640px, 100%);
+    max-height: min(85vh, 720px);
+    overflow-y: auto;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 20px 50px rgb(15 23 42 / 0.3);
+  }
+
+  .pages-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .pages-header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .pages-close {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .pages-error {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  .pages-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .pages-empty {
+    margin: 0;
+    color: #475569;
+  }
+
+  .pages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pages-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+  }
+
+  .pages-item.is-current {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .pages-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .pages-item-title {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .pages-item-slug {
+    margin: 0;
+    color: #475569;
+    font-size: 0.875rem;
+  }
+
+  .pages-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    color: #475569;
+    font-size: 0.8125rem;
+  }
+
+  .pages-status {
+    font-weight: 600;
+  }
+
+  .pages-status--published {
+    color: #166534;
+  }
+
+  .pages-status--draft {
+    color: #92400e;
+  }
+
+  .pages-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pages-current-badge {
+    color: #1d4ed8;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .pages-secondary,
+  .pages-danger,
+  .pages-primary {
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pages-secondary {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  .pages-danger {
+    border: 1px solid #fecaca;
+    background: #ffffff;
+    color: #991b1b;
+  }
+
+  .pages-danger.is-confirming {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .pages-primary {
+    border: 1px solid #1d4ed8;
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .pages-subtitle {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .pages-create {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pages-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .pages-field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .pages-field input,
+  .pages-field textarea {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font: inherit;
+    color: #0f172a;
+    background: #ffffff;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+</style>

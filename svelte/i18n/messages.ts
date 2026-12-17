@@ -65,6 +65,32 @@ export type MessageKey =
   | 'editor.versions'
   | 'editor.saveDraft'
   | 'editor.publish'
+  | 'editor.pages'
+  | 'pages.title'
+  | 'pages.close'
+  | 'pages.listLabel'
+  | 'pages.empty'
+  | 'pages.current'
+  | 'pages.status.draft'
+  | 'pages.status.published'
+  | 'pages.blocks'
+  | 'pages.open'
+  | 'pages.delete'
+  | 'pages.deleteConfirm'
+  | 'pages.createTitle'
+  | 'pages.slugLabel'
+  | 'pages.slugPlaceholder'
+  | 'pages.titleLabel'
+  | 'pages.titlePlaceholder'
+  | 'pages.descriptionLabel'
+  | 'pages.descriptionPlaceholder'
+  | 'pages.create'
+  | 'pages.creating'
+  | 'pages.loading'
+  | 'pages.errorSlug'
+  | 'pages.errorCreate'
+  | 'pages.errorOpen'
+  | 'pages.errorDelete'
   | 'editor.blockActions'
   | 'editor.blockMenu'
   | 'editor.editBlock'
@@ -428,6 +454,32 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.versions': 'History',
     'editor.saveDraft': 'Save draft',
     'editor.publish': 'Publish',
+    'editor.pages': 'Pages',
+    'pages.title': 'Pages',
+    'pages.close': 'Close pages',
+    'pages.listLabel': 'Page list',
+    'pages.empty': 'No pages yet. Create the first page below.',
+    'pages.current': 'Current page',
+    'pages.status.draft': 'Draft',
+    'pages.status.published': 'Published',
+    'pages.blocks': '{count} blocks',
+    'pages.open': 'Open page {title} (/{slug})',
+    'pages.delete': 'Delete page {title} (/{slug})',
+    'pages.deleteConfirm': 'Confirm delete {title} (/{slug})',
+    'pages.createTitle': 'New page',
+    'pages.slugLabel': 'Slug',
+    'pages.slugPlaceholder': 'e.g. landing-gym',
+    'pages.titleLabel': 'Title',
+    'pages.titlePlaceholder': 'Page title',
+    'pages.descriptionLabel': 'Description',
+    'pages.descriptionPlaceholder': 'Short page description',
+    'pages.create': 'Create page',
+    'pages.creating': 'Creating...',
+    'pages.loading': 'Loading pages...',
+    'pages.errorSlug': 'Use lowercase letters, numbers and single hyphens for the slug.',
+    'pages.errorCreate': 'Could not create the page.',
+    'pages.errorOpen': 'Could not open the page.',
+    'pages.errorDelete': 'Could not delete the page.',
     'editor.blockActions': 'Actions for {type}',
     'editor.blockMenu': 'More actions for {type}',
     'editor.editBlock': 'Edit {type} block',
@@ -800,6 +852,32 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.versions': 'Historial',
     'editor.saveDraft': 'Guardar borrador',
     'editor.publish': 'Publicar',
+    'editor.pages': 'Páginas',
+    'pages.title': 'Páginas',
+    'pages.close': 'Cerrar páginas',
+    'pages.listLabel': 'Lista de páginas',
+    'pages.empty': 'Aún no hay páginas. Crea la primera página abajo.',
+    'pages.current': 'Página actual',
+    'pages.status.draft': 'Borrador',
+    'pages.status.published': 'Publicada',
+    'pages.blocks': '{count} bloques',
+    'pages.open': 'Abrir página {title} (/{slug})',
+    'pages.delete': 'Eliminar página {title} (/{slug})',
+    'pages.deleteConfirm': 'Confirmar borrado de {title} (/{slug})',
+    'pages.createTitle': 'Nueva página',
+    'pages.slugLabel': 'Slug',
+    'pages.slugPlaceholder': 'ej. landing-gimnasio',
+    'pages.titleLabel': 'Título',
+    'pages.titlePlaceholder': 'Título de la página',
+    'pages.descriptionLabel': 'Descripción',
+    'pages.descriptionPlaceholder': 'Descripción breve de la página',
+    'pages.create': 'Crear página',
+    'pages.creating': 'Creando...',
+    'pages.loading': 'Cargando páginas...',
+    'pages.errorSlug': 'Usa minúsculas, números y guiones simples para el slug.',
+    'pages.errorCreate': 'No se pudo crear la página.',
+    'pages.errorOpen': 'No se pudo abrir la página.',
+    'pages.errorDelete': 'No se pudo eliminar la página.',
     'editor.blockActions': 'Acciones para {type}',
     'editor.blockMenu': 'Más acciones para {type}',
     'editor.editBlock': 'Editar bloque {type}',

@@ -6,7 +6,26 @@ import type { PageVersionInfo, VersionedStorageAdapter } from '../../core/storag
 import type { SavedPage, ValidatedPage } from '../../core/types/page';
 import { createDefaultSettings } from '../../core/page/defaultSettings';
 import { createDefaultPage } from '../../core/page/defaultPage';
+import { validatePage } from '../../core/validators/validatePage';
 import { blockRegistry } from '../../core/blocks/registry';
+import { LocalPageRepository } from '../../adapters/localPageRepository';
+import type { StorageLike } from '../../adapters/localStorageAdapter';
+
+class MockPageStorage implements StorageLike {
+  private store: Map<string, string> = new Map();
+
+  getItem(key: string): string | null {
+    return this.store.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.store.set(key, value);
+  }
+
+  removeItem(key: string): void {
+    this.store.delete(key);
+  }
+}
 
 class MockStorageAdapter implements StorageAdapter {
   saved: ValidatedPage | null = null;
@@ -801,5 +820,151 @@ describe('svelte/stores/editorStore', () => {
 
     store.setDevice('desktop');
     expect(store.effectiveHoverStyles(store.selectedBlock!)).toEqual({ opacity: 0.8 });
+  });
+
+  it('initializes an empty repository and creates pages with metadata', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_pages',
+    });
+    const store = new EditorStore();
+
+    expect(await store.initializeRepository(repository)).toBe(true);
+    expect(store.currentPageId).toBeNull();
+    expect(store.pageSettings).toBeNull();
+    expect(store.pages).toEqual([]);
+
+    const created = await store.createRepositoryPage(repository, {
+      slug: 'home',
+      title: 'Home',
+      description: 'Pagina principal',
+    });
+
+    expect(created).toBe(true);
+    expect(store.currentPageId).toMatch(/^page-[A-Za-z0-9-]+$/);
+    expect(store.pageSettings).toMatchObject({
+      slug: 'home',
+      title: 'Home',
+      description: 'Pagina principal',
+      status: 'draft',
+    });
+    expect(store.pages).toHaveLength(1);
+    expect(store.pages[0]).toMatchObject({ id: store.currentPageId, blockCount: 0 });
+    expect(store.isDirty).toBe(false);
+  });
+
+  it('preserves unsaved edits when creating the first page', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_first_page',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    store.addBlock('hero');
+
+    expect(
+      await store.createRepositoryPage(repository, { slug: 'landing', title: 'Landing' }),
+    ).toBe(true);
+    const id = store.currentPageId!;
+    const document = await repository.loadPage(id);
+    expect(document?.page.blocks).toHaveLength(1);
+    expect(store.pages[0]?.blockCount).toBe(1);
+  });
+
+  it('saves drafts, switches pages preserving dirty edits, and publishes versions', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_switch_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const homeId = store.currentPageId!;
+    const homeBlock = store.addBlock('hero');
+    expect(await store.saveRepositoryPage(repository)).toBe(true);
+    expect(store.isDirty).toBe(false);
+    expect(store.lastAutosavedAt).not.toBeNull();
+    expect(store.pages[0]?.blockCount).toBe(1);
+
+    expect(await store.createRepositoryPage(repository, { slug: 'about', title: 'About' })).toBe(
+      true,
+    );
+    const aboutId = store.currentPageId!;
+    expect(aboutId).not.toBe(homeId);
+    expect(store.pages).toHaveLength(2);
+
+    const aboutBlock = store.addBlock('hero');
+    expect(store.isDirty).toBe(true);
+    const opened = await store.openRepositoryPage(repository, homeId);
+    expect(opened, store.lastError ?? '').toBe(true);
+    expect(store.currentPageId).toBe(homeId);
+    expect(store.currentPage.blocks).toHaveLength(1);
+    expect(store.currentPage.blocks[0]?.id).toBe(homeBlock.id);
+
+    const aboutDocument = await repository.loadPage(aboutId);
+    expect(aboutDocument?.page.blocks).toHaveLength(1);
+    expect(aboutDocument?.page.blocks[0]?.id).toBe(aboutBlock.id);
+
+    expect(await store.publishRepositoryPage(repository)).toBe(true);
+    expect(store.pageSettings?.status).toBe('published');
+    expect(store.pageSettings?.publishedAt).toBeTypeOf('string');
+    expect(store.pages.find((page) => page.id === homeId)?.status).toBe('published');
+    const versions = await repository.listVersions(homeId);
+    expect(versions).toHaveLength(1);
+    expect(await repository.loadVersion(homeId, versions[0]!.id)).toEqual(store.currentPage);
+  });
+
+  it('deletes repository pages and falls back to another page or a blank default', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_delete_pages',
+    });
+    const store = new EditorStore();
+    await store.initializeRepository(repository);
+    await store.createRepositoryPage(repository, { slug: 'home', title: 'Home' });
+    const homeId = store.currentPageId!;
+    await store.createRepositoryPage(repository, { slug: 'about', title: 'About' });
+    const aboutId = store.currentPageId!;
+
+    expect(await store.deleteRepositoryPage(repository, homeId)).toBe(true);
+    expect(store.pages.map((page) => page.id)).toEqual([aboutId]);
+    expect(store.currentPageId).toBe(aboutId);
+
+    expect(await store.deleteRepositoryPage(repository, aboutId)).toBe(true);
+    expect(store.pages).toEqual([]);
+    expect(store.currentPageId).toBeNull();
+    expect(store.pageSettings).toBeNull();
+    expect(store.currentPage.blocks).toEqual([]);
+  });
+
+  it('loads the requested page on initialize and reports repository errors', async () => {
+    const repository = new LocalPageRepository({
+      storage: new MockPageStorage(),
+      prefix: 'store_load_pages',
+    });
+    await repository.savePage('home', {
+      slug: 'home',
+      title: 'Home',
+      page: validatePage(createDefaultPage(createDefaultSettings())),
+    });
+    await repository.savePage('about', {
+      slug: 'about',
+      title: 'About',
+      page: validatePage(createDefaultPage(createDefaultSettings())),
+    });
+    const store = new EditorStore();
+
+    expect(await store.initializeRepository(repository, 'about')).toBe(true);
+    expect(store.currentPageId).toBe('about');
+    expect(store.pageSettings?.title).toBe('About');
+    expect(store.pages).toHaveLength(2);
+
+    const invalid = new EditorStore();
+    await invalid.initializeRepository(repository);
+    expect(await invalid.saveRepositoryPage(repository)).toBe(true);
+    expect(await invalid.createRepositoryPage(repository, { slug: 'Bad Slug' })).toBe(false);
+    expect(invalid.lastError).not.toBeNull();
+    expect(await invalid.openRepositoryPage(repository, 'missing')).toBe(false);
+    expect(invalid.lastError).toBe('Page not found');
   });
 });

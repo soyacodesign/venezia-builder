@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { StorageAdapter } from '../../core/storage/adapter';
+  import type { PageRepository } from '../../core/storage/pageRepository';
   import { EditorStore } from '../stores/editorStore.svelte';
   import SiteSettingsPanel from '../settings/SiteSettingsPanel.svelte';
   import Canvas from './Canvas.svelte';
@@ -15,6 +17,7 @@
   import PagePreview from '../preview/PagePreview.svelte';
   import SeoPanel from './SeoPanel.svelte';
   import VersionsPanel from './VersionsPanel.svelte';
+  import PagesPanel from './PagesPanel.svelte';
   import InsertPicker from './InsertPicker.svelte';
   import NavigatorPanel from './NavigatorPanel.svelte';
   import {
@@ -25,6 +28,8 @@
 
   interface Props {
     adapter?: StorageAdapter;
+    repository?: PageRepository;
+    pageId?: string;
     store?: EditorStore;
     mediaAdapter?: MediaAdapter | undefined;
     autosave?: boolean;
@@ -34,6 +39,8 @@
 
   let {
     adapter,
+    repository,
+    pageId,
     store = new EditorStore(),
     mediaAdapter,
     autosave = true,
@@ -45,6 +52,7 @@
   let templatesOpen = $state(false);
   let seoOpen = $state(false);
   let versionsOpen = $state(false);
+  let pagesOpen = $state(false);
   let previewMode = $state(false);
   let structureOpen = $state(false);
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
@@ -81,11 +89,36 @@
     }
   });
 
+  let initializedRepository: PageRepository | null = null;
+  let initializedPageId: string | undefined;
+
+  $effect(() => {
+    const repo = repository;
+    const wanted = pageId;
+    if (!repo) return;
+    if (initializedRepository === repo && initializedPageId === wanted) return;
+    initializedRepository = repo;
+    initializedPageId = wanted;
+    untrack(() => {
+      void store.initializeRepository(repo, wanted);
+    });
+  });
+
   $effect(() => {
     const changed = store.revision > 0;
     const currentAdapter = versionedAdapter;
-    if (!autosave || !changed || !currentAdapter?.saveDraft || !store.isDirty) return;
+    if (!autosave || !changed || !store.isDirty) return;
 
+    if (repository) {
+      if (!store.currentPageId) return;
+      const repo = repository;
+      const timer = setTimeout(() => {
+        void store.saveRepositoryPage(repo);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+
+    if (!currentAdapter?.saveDraft) return;
     const timer = setTimeout(() => {
       void store.saveDraft(currentAdapter);
     }, 1500);
@@ -107,11 +140,19 @@
   }
 
   async function handlePublish(): Promise<void> {
+    if (repository) {
+      await store.publishRepositoryPage(repository);
+      return;
+    }
     if (!adapter) return;
     await store.publish(adapter);
   }
 
   async function handleSaveDraft(): Promise<void> {
+    if (repository) {
+      await store.saveRepositoryPage(repository);
+      return;
+    }
     if (!versionedAdapter) return;
     await store.saveDraft(versionedAdapter);
   }
@@ -124,7 +165,8 @@
       }
       return;
     }
-    if (templatesOpen || seoOpen || versionsOpen || mediaOpen || insertTarget !== null) return;
+    if (templatesOpen || seoOpen || versionsOpen || mediaOpen || pagesOpen || insertTarget !== null)
+      return;
 
     const target = event.target;
     const isEditable =
@@ -209,6 +251,11 @@
         <button type="button" class="history-button" onclick={() => (seoOpen = true)}>
           {t('editor.seo')}
         </button>
+        {#if repository}
+          <button type="button" class="history-button" onclick={() => (pagesOpen = true)}>
+            {t('editor.pages')}
+          </button>
+        {/if}
         {#if versionedAdapter}
           <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
             {t('editor.versions')}
@@ -266,21 +313,24 @@
         >
           {t('editor.redo')}
         </button>
-        {#if versionedAdapter?.saveDraft}
+        {#if repository || versionedAdapter?.saveDraft}
           <button
             type="button"
             class="history-button"
-            disabled={store.isSaving || store.isAutosaving || !store.isDirty}
+            disabled={store.isSaving ||
+              store.isAutosaving ||
+              !store.isDirty ||
+              (repository !== undefined && !store.currentPageId)}
             onclick={handleSaveDraft}
           >
             {store.isAutosaving ? t('editor.saving') : t('editor.saveDraft')}
           </button>
         {/if}
-        {#if adapter}
+        {#if adapter || repository}
           <button
             type="button"
             class="save-button"
-            disabled={store.isSaving}
+            disabled={store.isSaving || (repository !== undefined && !store.currentPageId)}
             onclick={handlePublish}
           >
             {store.isSaving ? t('editor.saving') : t('editor.publish')}
@@ -380,7 +430,7 @@
               open={panelMode === 'settings'}
               settings={store.settings}
               onchange={(updated) => store.updateSettings(updated)}
-              onsave={adapter
+              onsave={repository || adapter
                 ? handlePublish
                 : versionedAdapter?.saveDraft
                   ? handleSaveDraft
@@ -475,6 +525,10 @@
       adapter={versionedAdapter}
       onclose={() => (versionsOpen = false)}
     />
+  {/if}
+
+  {#if repository}
+    <PagesPanel open={pagesOpen} {store} {repository} onclose={() => (pagesOpen = false)} />
   {/if}
 
   <InsertPicker

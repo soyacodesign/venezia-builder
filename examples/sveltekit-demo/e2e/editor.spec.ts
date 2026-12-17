@@ -1271,4 +1271,75 @@ test.describe('Venezia Builder E2E', () => {
     await firstToggle.locator('summary').evaluate((element) => (element as HTMLElement).click());
     await expect(firstToggle).toHaveAttribute('open', '');
   });
+
+  test('manages multiple pages with the local page repository', async ({ page }) => {
+    await page.goto('/pages');
+    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
+    await expect(pagesButton).toBeVisible();
+    await pagesButton.click();
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('No pages yet. Create the first page below.')).toBeVisible();
+
+    await dialog.getByLabel('Slug', { exact: true }).fill('Bad Slug');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog.getByRole('alert')).toContainText('Use lowercase letters');
+
+    await dialog.getByLabel('Slug', { exact: true }).fill('home');
+    await dialog.getByLabel('Title', { exact: true }).fill('Home');
+    await dialog.getByLabel('Description', { exact: true }).fill('Main landing page');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await expandPaletteGroup(page, 'Content');
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await page.getByRole('button', { name: /^Publish$/i }).click();
+    await expect(page.getByRole('button', { name: /^Publish$/i })).toBeEnabled();
+
+    await pagesButton.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Published')).toBeVisible();
+    await dialog.getByLabel('Slug', { exact: true }).fill('about');
+    await dialog.getByLabel('Title', { exact: true }).fill('About');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Hero block/i }).click();
+    await showWidgetsPanel(page);
+    await page.getByRole('button', { name: /Add Text block/i }).click();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await expect(page.locator('.builder-block-text')).toHaveCount(1);
+
+    await pagesButton.click();
+    const homeSlug = dialog.locator('.pages-item-slug', { hasText: /^\/home$/ });
+    const aboutSlug = dialog.locator('.pages-item-slug', { hasText: /^\/about$/ });
+    await expect(homeSlug).toBeVisible();
+    await expect(aboutSlug).toBeVisible();
+    const homeItem = dialog.locator('.pages-item', { hasText: '/home' });
+    await homeItem.getByRole('button', { name: /Open page/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.builder-block-hero')).toHaveCount(1);
+    await expect(page.locator('.builder-block-text')).toHaveCount(0);
+
+    await pagesButton.click();
+    const homeItemAgain = dialog.locator('.pages-item', { hasText: '/home' });
+    await homeItemAgain.getByRole('button', { name: /Delete page/ }).click();
+    await homeItemAgain.getByRole('button', { name: /Confirm delete/ }).click();
+    await expect(homeSlug).toHaveCount(0);
+    await expect(aboutSlug).toBeVisible();
+    await expect(dialog.getByText('Current page')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.builder-block-text')).toHaveCount(1);
+
+    await page.reload();
+    await expect(page.locator('.builder-block-text')).toHaveCount(1);
+    await pagesButton.click();
+    await expect(dialog.locator('.pages-item-slug', { hasText: /^\/about$/ })).toBeVisible();
+    await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toHaveCount(0);
+    await expect(dialog.getByText('Published')).toHaveCount(0);
+  });
 });

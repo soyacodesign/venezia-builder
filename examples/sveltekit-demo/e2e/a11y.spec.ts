@@ -143,6 +143,23 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el panel de páginas multi-página no introduce violaciones axe', async ({ page }) => {
+    await page.goto('/pages');
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Pages' });
+    await expect(dialog).toBeVisible();
+    await expectNoViolations(page);
+
+    await dialog.getByLabel('Slug', { exact: true }).fill('home');
+    await dialog.getByLabel('Title', { exact: true }).fill('Home');
+    await dialog.getByRole('button', { name: 'Create page' }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('/home', { exact: true })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('el historial con diff visual no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.locator('.block-palette__group-toggle', { hasText: 'Content' }).click();

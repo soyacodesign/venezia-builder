@@ -97,19 +97,28 @@ root and require the `svelte` condition (SvelteKit/Vite).
 
 ## Editor API (`venezia-builder`)
 
-### `<EditorApp adapter={adapter} store={store} mediaAdapter={mediaAdapter} autosave={true} previewUrl={undefined} iframePreview={true} />`
+### `<EditorApp adapter={adapter} repository={repository} pageId={pageId} store={store} mediaAdapter={mediaAdapter} autosave={true} previewUrl={undefined} iframePreview={true} />`
 
-- `adapter?: StorageAdapter` — storage implementation for load/save.
+- `adapter?: StorageAdapter` — storage implementation for load/save (single-page mode).
+- `repository?: PageRepository` — multi-page repository; when provided, `EditorApp`
+  lists pages, loads `pageId` (or the first page), shows the `Pages` panel, autosaves
+  drafts through `savePage()` and publishes through `publishPage()` when available.
+  Single-page `adapter` and `repository` are independent modes; prefer one.
+- `pageId?: string` — initial page id to load when `repository` is provided (falls
+  back to the first page or an empty default page if none exists).
 - `store?: EditorStore` — store instance; a new one is created if omitted.
 - `mediaAdapter?: MediaAdapter` — enables the media picker for image fields.
-- `autosave?: boolean` — debounces draft saves to versioned adapters (default `true`).
+- `autosave?: boolean` — debounces draft saves to versioned adapters/repository
+  (default `true`).
 - `previewUrl?: string` — optional consumer-owned read-only route loaded in the
   preview iframe instead of the generated `srcdoc`.
 - `iframePreview?: boolean` — when `true` (default), Preview mode renders an
   isolated `PagePreview` iframe; set `false` to keep the legacy in-editor canvas
   as fallback.
 
-`EditorApp` does not load automatically. Call `store.load(adapter)` from `onMount` in your route.
+With `adapter`, `EditorApp` does not load automatically: call `store.load(adapter)`
+from `onMount` in your route. With `repository`, `EditorApp` initializes itself
+(`store.initializeRepository(repository, pageId)`).
 
 ### `<PagePreview page={page} device="desktop" previewUrl={undefined} title={undefined} />`
 
@@ -143,6 +152,15 @@ Svelte 5 runes-powered store:
 - `save(adapter)` validates before saving; `load(adapter)` validates on load.
 - `saveDraft(adapter)`, `publish(adapter)`, `loadDraft(adapter)` — draft and
   publish flow for versioned adapters.
+- `pages`, `currentPageId`, `pageSettings`, `isLoadingPages` — multi-page state.
+- `initializeRepository(repository, preferredPageId?)` — lists pages and loads
+  the requested/first page; `loadPages(repository)` refreshes the list.
+- `openRepositoryPage(repository, id)` — saves dirty edits first, then loads the
+  page; `createRepositoryPage(repository, { slug, title?, description? })` creates
+  a page (preserving unsaved edits when creating the first page) and makes it
+  current; `saveRepositoryPage(repository)` and `publishRepositoryPage(repository)`
+  validate/save/publish the current page; `deleteRepositoryPage(repository, id)`
+  deletes with version cascade and falls back to the remaining page or a blank page.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.
@@ -283,10 +301,16 @@ legacy single-page key (`venezia_saved_page` by default) contains a `SavedPage`,
 it is migrated to page `home` with slug `home`; the legacy key is preserved and
 an existing index (even `[]`) prevents re-migration.
 
-The page repository is independent from the editor UI in this phase: `EditorApp`
-still consumes `StorageAdapter`, while consumers (or the upcoming multi-page
-panel) can use `PageRepository` directly. Domains, routing, auth and tenancy
-remain the consumer's responsibility.
+`EditorApp` integrates the repository through an optional `repository` prop
+(plus optional `pageId`): it shows a `Pages` panel to list, create, open and
+delete pages (two-step delete), initializes the store from the repository,
+autosaves via `savePage()` and publishes via `publishPage()` when available
+(the page index then records `status: 'published'` and a per-page version).
+`VersionsPanel` remains wired to `VersionedStorageAdapter`; a per-page version
+history UI for `VersionedPageRepository` is not implemented yet, though
+`listVersions(pageId)`/`loadVersion(pageId, versionId)`, `renameVersion` and
+`deleteVersion` are available programmatically. Domains, routing, auth and
+tenancy remain the consumer's responsibility.
 
 ---
 
