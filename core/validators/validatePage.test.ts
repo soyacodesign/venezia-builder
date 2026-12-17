@@ -1791,4 +1791,88 @@ describe('core/validators/validatePage', () => {
       ).toBe(true);
     }
   });
+
+  it('acepta y canonicaliza customCss seguro por bloque', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_custom_css',
+      type: 'hero',
+      content: {},
+      customCss: '  COLOR: var(--sb-c-primary);\n letter-spacing: -0.02em; margin-left: auto; ',
+    });
+    const validated = validatePage(page);
+    expect(validated.blocks[0]?.customCss).toBe(
+      'color: var(--sb-c-primary);\nletter-spacing: -0.02em;\nmargin-left: auto;',
+    );
+    expect(() => validatePage(validated)).not.toThrow();
+
+    const empty = createDefaultPage(validSettings);
+    empty.blocks.push({ id: 'b_empty_css', type: 'hero', content: {}, customCss: '   ' });
+    expect(validatePage(empty).blocks[0]?.customCss).toBeUndefined();
+  });
+
+  it('rechaza customCss inválido y tokens desconocidos con issue localizado', () => {
+    const cases: Array<[string, string]> = [
+      ['color: #fff; } body { color: blue;', 'invalid_custom_css'],
+      ['position: fixed;', 'invalid_custom_css'],
+      ['background-image: url(https://example.com/x.png);', 'invalid_custom_css'],
+      ['color: #fff !important;', 'invalid_custom_css'],
+      ['font-size: calc(1rem + 1px);', 'invalid_custom_css'],
+      ['color: var(--sb-c-missing);', 'unknown_global_token'],
+    ];
+    for (const [customCss, code] of cases) {
+      const page = createDefaultPage(validSettings);
+      page.blocks.push({ id: 'b_bad_css', type: 'hero', content: {}, customCss });
+      expect(() => validatePage(page)).toThrow(PageValidationError);
+      try {
+        validatePage(page);
+      } catch (error) {
+        const err = error as PageValidationError;
+        expect(
+          err.issues.some((issue) => issue.code === code && issue.path === 'blocks[0].customCss'),
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('valida customCss en bloques hijos anidados', () => {
+    const page = createDefaultPage(validSettings);
+    page.blocks.push({
+      id: 'b_parent',
+      type: 'container',
+      content: {},
+      children: [
+        {
+          id: 'b_child',
+          type: 'hero',
+          content: {},
+          customCss: 'color: #112233; padding-top: 1rem;',
+        },
+      ],
+    });
+    const validated = validatePage(page);
+    expect(validated.blocks[0]?.children?.[0]?.customCss).toBe(
+      'color: #112233;\npadding-top: 1rem;',
+    );
+
+    const invalid = createDefaultPage(validSettings);
+    invalid.blocks.push({
+      id: 'b_parent_bad',
+      type: 'container',
+      content: {},
+      children: [{ id: 'b_child_bad', type: 'hero', content: {}, customCss: 'display: none;' }],
+    });
+    expect(() => validatePage(invalid)).toThrow(PageValidationError);
+    try {
+      validatePage(invalid);
+    } catch (error) {
+      const err = error as PageValidationError;
+      expect(
+        err.issues.some(
+          (issue) =>
+            issue.code === 'invalid_custom_css' && issue.path === 'blocks[0].children[0].customCss',
+        ),
+      ).toBe(true);
+    }
+  });
 });

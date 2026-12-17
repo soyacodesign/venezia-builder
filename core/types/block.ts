@@ -8,5 +8,6 @@ export interface Block {
   styles?: StyleProps;
   responsive?: { tablet?: StyleProps; mobile?: StyleProps };
   advanced?: AdvancedProps;
+  customCss?: string;
   children?: Block[];
 }

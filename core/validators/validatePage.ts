@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { getBlockSchema } from '../blocks/registry.js';
 import {
+  extractCustomCssColorTokens,
+  parseCustomCss,
+  serializeCustomCss,
+} from '../security/customCss.js';
+import {
   CONTAINER_ALIGN_CONTENT,
   CONTAINER_ALIGN_ITEMS,
   CONTAINER_CONTENT_WIDTHS,
@@ -40,6 +45,7 @@ export type ValidationCode =
   | 'invalid_length'
   | 'invalid_color'
   | 'invalid_custom_class'
+  | 'invalid_custom_css'
   | 'invalid_image'
   | 'invalid_custom_property'
   | 'unknown_property'
@@ -63,6 +69,7 @@ const VALIDATION_CODES: readonly string[] = [
   'invalid_length',
   'invalid_color',
   'invalid_custom_class',
+  'invalid_custom_css',
   'invalid_image',
   'invalid_custom_property',
   'unknown_property',
@@ -377,6 +384,7 @@ type ParsedBlock = {
       }
     | undefined;
   advanced?: AdvancedProps | undefined;
+  customCss?: string | undefined;
   children?: ParsedBlock[] | undefined;
 };
 
@@ -400,6 +408,7 @@ const BlockSchema = z.lazy(() =>
       })
       .optional(),
     advanced: AdvancedPropsSchema.optional(),
+    customCss: z.string().optional(),
     children: z.array(BlockSchema).max(MAX_CHILDREN_PER_CONTAINER).optional(),
   }),
 ) as unknown as z.ZodType<ParsedBlock>;
@@ -1269,6 +1278,12 @@ function buildBlock(parsed: ParsedBlock): Block {
     block.responsive = responsive;
   }
   if (parsed.advanced !== undefined) block.advanced = buildAdvancedProps(parsed.advanced);
+  if (parsed.customCss !== undefined) {
+    const parsedCustomCss = parseCustomCss(parsed.customCss);
+    if (parsedCustomCss.ok && parsedCustomCss.declarations.length > 0) {
+      block.customCss = serializeCustomCss(parsedCustomCss.declarations);
+    }
+  }
   if (parsed.children !== undefined && parsed.children.length > 0) {
     block.children = parsed.children.map(buildBlock);
   }
@@ -1482,6 +1497,27 @@ export function validatePage(input: unknown): ValidatedPage {
         settings,
         issues,
       );
+    }
+
+    if (parsedBlock.customCss !== undefined) {
+      const parsedCustomCss = parseCustomCss(parsedBlock.customCss);
+      if (!parsedCustomCss.ok) {
+        issues.push({
+          code: 'invalid_custom_css',
+          path: `${basePath}.customCss`,
+          message: parsedCustomCss.message,
+        });
+      } else {
+        for (const tokenId of extractCustomCssColorTokens(parsedCustomCss.declarations)) {
+          if (!settings.colors.some((color) => color.id === tokenId)) {
+            issues.push({
+              code: 'unknown_global_token',
+              path: `${basePath}.customCss`,
+              message: `Global color token not found in settings: ${tokenId}`,
+            });
+          }
+        }
+      }
     }
 
     if ('headingLevel' in parsedBlock.content && parsedBlock.content.headingLevel !== undefined) {
