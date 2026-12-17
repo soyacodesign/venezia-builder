@@ -183,12 +183,14 @@ Svelte 5 runes-powered store:
   the draft (reloading the published page if it is active); `deleteRepositoryPage(repository, id)` deletes with
   version/draft cascade and falls back to the remaining page or a blank page.
 - `exportRepositoryBackup(repository)` saves pending edits as a draft when needed and
-  returns a JSON backup of every page (metadata, committed content and stored draft)
-  or `null` on failure; `importRepositoryBackup(repository, text)` validates the
-  backup fail-closed (2 MB / 200 pages, validated pages), rejects slug conflicts
-  without changing existing pages, restores published/draft pages and drafts with new
-  page ids, and rolls back pages created if a write fails. Version history is not
-  part of the backup.
+  returns a JSON backup of every page (metadata, committed content, stored draft and
+  version history with snapshots, labels, ids and timestamps) or `null` on failure;
+  `importRepositoryBackup(repository, text)` validates the backup fail-closed
+  (8 MB / 200 pages / 200 versions per page, validated pages; format v1 and v2 accepted),
+  rejects slug conflicts without changing existing pages, restores published/draft pages,
+  drafts and versions with new page ids (subject to the repository `maxVersions`
+  retention; requires `importVersion` and, for published pages with history,
+  `publishPage`/`deleteVersion`), and rolls back pages created if a write fails.
 - `loadVersions(adapter)`, `versions`, `restoreVersion(adapter, id)`,
   `compareVersion(adapter, id)` — persistent published history and read-only
   diff against the current page.
@@ -311,8 +313,11 @@ interface PageRepository {
 `slug_taken`, `invalid_settings`, `page_not_found`, `storage_unavailable`,
 `storage_read`, `quota_exceeded`). The optional `VersionedPageRepository`
 extension adds `publishPage` (marks the page published and records a version per
-page), per-page drafts (`loadDraft`, `saveDraft`, `discardDraft`), `deleteVersion`
-and `renameVersion`.
+page), per-page drafts (`loadDraft`, `saveDraft`, `discardDraft`), `deleteVersion`,
+`renameVersion` and `importVersion(pageId, info, page)` (stores a version snapshot with
+the supplied `PageVersionInfo` id/timestamp/status/label/blockCount; repositories keep
+versions newest-first so callers restoring a full history import oldest first, and
+retention still applies).
 
 `LocalPageRepository` implements the contract over `StorageLike` (dependency
 injectable, same as `LocalStorageAdapter`) with configurable `prefix`

@@ -62,13 +62,17 @@ public contract: read it before shipping a page built with the library.
   version loads it into the editor as dirty changes until you Publish. It is browser-local
   convenience storage, not a multi-user backend; routing, authentication, domains and tenancy
   are not provided.
-- The `Pages` panel can export/import a `venezia-pages-backup` JSON file (format version 1,
-  capped at 2 MB and 200 pages, validated fail-closed). It includes each page's slug, title,
-  description, status, committed content and stored per-page draft. Import adds pages with
-  new ids, fails without changes when a slug already exists or when the repository cannot
-  restore a published page/draft, and rolls back pages created if a write fails. Version
-  history, labels, timestamps, media files and hosting are not part of the backup and remain
-  your responsibility.
+- The `Pages` panel can export/import a `venezia-pages-backup` JSON file (format v2;
+  v1 backups are still accepted; capped at 8 MB, 200 pages and 200 versions per page,
+  validated fail-closed). It includes each page's slug, title, description, status,
+  committed content, stored per-page draft and version history (snapshot plus version
+  id, timestamp, status, label and block count). Import adds pages with new ids, fails
+  without changes when a slug already exists or when the repository cannot restore a
+  published page/draft/version history (needs `importVersion`, and for published pages
+  with history `publishPage`/`deleteVersion`), and rolls back pages created if a write
+  fails. Restored version history is subject to the target repository `maxVersions`
+  retention. Page timestamps (`createdAt`/`updatedAt`/`publishedAt`), media files and
+  hosting are not part of the backup and remain your responsibility.
 - Version restore loads a snapshot into the editor; publish it to make it current. Hosting,
   media files and retention policies remain your responsibility.
 - The Carousel is CSS-only by design. Autoplay is a continuous CSS marquee (not a JS-driven
