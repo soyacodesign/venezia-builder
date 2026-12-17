@@ -591,4 +591,38 @@ describe('core/compiler/css', () => {
     );
     expect(empty).toBe('');
   });
+
+  it('emits global button variables, preserves referenced tokens and defends invalid values', () => {
+    const css = compileGlobalCss(
+      {
+        ...baseSettings,
+        buttons: {
+          color: { source: 'custom', value: '#ffffff' },
+          backgroundColor: { source: 'global', tokenId: 'secondary' },
+          borderRadius: '12px',
+          paddingY: '0.625rem',
+          paddingX: '1.25rem',
+        },
+      },
+      { usedColorIds: new Set(['primary']), usedFontIds: new Set(['heading']) },
+    );
+    expect(css).toContain('--sb-button-color: #ffffff;');
+    expect(css).toContain('--sb-button-bg: var(--sb-c-secondary);');
+    expect(css).toContain('--sb-c-secondary: rgb(0, 100, 200);');
+    expect(css).toContain('--sb-button-radius: 12px;');
+    expect(css).toContain('--sb-button-padding-y: 0.625rem;');
+    expect(css).toContain('--sb-button-padding-x: 1.25rem;');
+
+    const invalid = compileGlobalCss({
+      ...baseSettings,
+      buttons: {
+        borderRadius: '-4px',
+        paddingY: 'calc(1rem + 1px)',
+        backgroundColor: { source: 'global', tokenId: 'missing' },
+      },
+    });
+    expect(invalid).not.toContain('--sb-button-radius');
+    expect(invalid).not.toContain('--sb-button-padding-y');
+    expect(invalid).not.toContain('--sb-button-bg');
+  });
 });

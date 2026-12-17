@@ -146,6 +146,12 @@ export function compileGlobalCss(settings: GlobalSettings, options?: GlobalCssOp
       internalColorIds.add(settings.background.gradient.to.tokenId);
     }
   }
+  if (settings.buttons?.color?.source === 'global') {
+    internalColorIds.add(settings.buttons.color.tokenId);
+  }
+  if (settings.buttons?.backgroundColor?.source === 'global') {
+    internalColorIds.add(settings.buttons.backgroundColor.tokenId);
+  }
   for (const typography of Object.values(settings.typographyPresets)) {
     if (typography.font.source === 'global') internalFontIds.add(typography.font.tokenId);
   }
@@ -207,6 +213,25 @@ export function compileGlobalCss(settings: GlobalSettings, options?: GlobalCssOp
         backgroundDecls.push('background-image: var(--sb-page-bg-image);');
       }
     }
+  }
+
+  if (settings.buttons) {
+    if (settings.buttons.color) {
+      const color = resolveColor(settings.buttons.color, settings);
+      if (color) vars.push(`  --sb-button-color: ${color};`);
+    }
+    if (settings.buttons.backgroundColor) {
+      const color = resolveColor(settings.buttons.backgroundColor, settings);
+      if (color) vars.push(`  --sb-button-bg: ${color};`);
+    }
+    const buttonLength = (value: string | undefined): string | null =>
+      value && isCssLength(value) && !value.startsWith('-') ? value : null;
+    const radius = buttonLength(settings.buttons.borderRadius);
+    if (radius) vars.push(`  --sb-button-radius: ${radius};`);
+    const paddingY = buttonLength(settings.buttons.paddingY);
+    if (paddingY) vars.push(`  --sb-button-padding-y: ${paddingY};`);
+    const paddingX = buttonLength(settings.buttons.paddingX);
+    if (paddingX) vars.push(`  --sb-button-padding-x: ${paddingX};`);
   }
 
   const tabletTypeVars: string[] = [];
