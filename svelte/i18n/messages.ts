@@ -75,8 +75,11 @@ export type MessageKey =
   | 'pages.status.published'
   | 'pages.blocks'
   | 'pages.open'
+  | 'pages.openShort'
   | 'pages.delete'
   | 'pages.deleteConfirm'
+  | 'pages.deleteShort'
+  | 'pages.deleteConfirmShort'
   | 'pages.createTitle'
   | 'pages.slugLabel'
   | 'pages.slugPlaceholder'
@@ -464,8 +467,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.status.published': 'Published',
     'pages.blocks': '{count} blocks',
     'pages.open': 'Open page {title} (/{slug})',
+    'pages.openShort': 'Open',
     'pages.delete': 'Delete page {title} (/{slug})',
     'pages.deleteConfirm': 'Confirm delete {title} (/{slug})',
+    'pages.deleteShort': 'Delete',
+    'pages.deleteConfirmShort': 'Confirm delete',
     'pages.createTitle': 'New page',
     'pages.slugLabel': 'Slug',
     'pages.slugPlaceholder': 'e.g. landing-gym',
@@ -862,8 +868,11 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'pages.status.published': 'Publicada',
     'pages.blocks': '{count} bloques',
     'pages.open': 'Abrir página {title} (/{slug})',
+    'pages.openShort': 'Abrir',
     'pages.delete': 'Eliminar página {title} (/{slug})',
     'pages.deleteConfirm': 'Confirmar borrado de {title} (/{slug})',
+    'pages.deleteShort': 'Eliminar',
+    'pages.deleteConfirmShort': 'Confirmar borrado',
     'pages.createTitle': 'Nueva página',
     'pages.slugLabel': 'Slug',
     'pages.slugPlaceholder': 'ej. landing-gimnasio',

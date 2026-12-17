@@ -850,6 +850,8 @@ describe('svelte/stores/editorStore', () => {
     });
     expect(store.pages).toHaveLength(1);
     expect(store.pages[0]).toMatchObject({ id: store.currentPageId, blockCount: 0 });
+    expect(store.currentPage.seo.title).toBe('Home');
+    expect(store.currentPage.seo.description).toBe('Pagina principal');
     expect(store.isDirty).toBe(false);
   });
 
@@ -885,6 +887,7 @@ describe('svelte/stores/editorStore', () => {
     expect(store.isDirty).toBe(false);
     expect(store.lastAutosavedAt).not.toBeNull();
     expect(store.pages[0]?.blockCount).toBe(1);
+    expect(store.pageSettings?.title).toBe('Home');
 
     expect(await store.createRepositoryPage(repository, { slug: 'about', title: 'About' })).toBe(
       true,

@@ -179,22 +179,26 @@
                     <button
                       type="button"
                       class="pages-secondary"
+                      aria-label={t('pages.open', { title: label, slug: page.slug })}
                       disabled={openingId !== null || deletingId !== null || creating}
                       onclick={() => openPage(page.id)}
                     >
-                      {t('pages.open', { title: label, slug: page.slug })}
+                      {t('pages.openShort')}
                     </button>
                   {/if}
                   <button
                     type="button"
                     class="pages-danger"
                     class:is-confirming={pendingDeleteId === page.id}
+                    aria-label={pendingDeleteId === page.id
+                      ? t('pages.deleteConfirm', { title: label, slug: page.slug })
+                      : t('pages.delete', { title: label, slug: page.slug })}
                     disabled={openingId !== null || deletingId !== null || creating}
                     onclick={() => deletePage(page.id)}
                   >
                     {pendingDeleteId === page.id
-                      ? t('pages.deleteConfirm', { title: label, slug: page.slug })
-                      : t('pages.delete', { title: label, slug: page.slug })}
+                      ? t('pages.deleteConfirmShort')
+                      : t('pages.deleteShort')}
                   </button>
                 </div>
               </li>

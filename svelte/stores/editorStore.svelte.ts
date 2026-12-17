@@ -1094,7 +1094,16 @@ export class EditorStore {
         this.currentPageId === null && this.isDirty
           ? this.currentPage
           : createDefaultPage(createDefaultSettings());
-      const page = validatePage(sourcePage);
+      const title = input.title?.trim();
+      const description = input.description?.trim();
+      const page = validatePage({
+        ...sourcePage,
+        seo: {
+          ...sourcePage.seo,
+          ...(title ? { title } : {}),
+          ...(description ? { description } : {}),
+        },
+      });
       const suffix =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
           ? crypto.randomUUID()
