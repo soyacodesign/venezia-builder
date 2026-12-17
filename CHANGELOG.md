@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.3 — 2026-12-17
+
+Release 0.1.3: paridad del editor estilo Elementor, catálogo ampliado, carrusel CSS-only y multi-página.
+
+### Added
+
+- **Multi-página:** contrato `PageRepository`/`VersionedPageRepository`, adaptador público `venezia-builder/adapters/localPages` (`LocalPageRepository`) con índice de páginas, contenido y versiones por página, slugs únicos normalizados, borrado en cascada, rollback ante cuota y migración única desde el documento legacy `venezia_saved_page`; panel **Páginas** en el editor para listar, crear, abrir y eliminar en dos pasos; props `repository`/`pageId` en `EditorApp` y métodos multi-página en `EditorStore`; demo `/pages`; i18n EN/ES y docs.
+- **Editor estilo Elementor:** panel lateral único y colapsable (Widgets/Bloque/Sitio/Capas), paleta compacta con búsqueda y categorías plegables, lienzo vacío con "Añadir contenedor", Container Flexbox clásico con controles de layout y overrides responsive por dispositivo, selector de estructura, panel flotante Estructura, Navigator recursivo, edición inline en Heading/Text/Button, inserción exacta con `+`, drag desde paleta, barra flotante por bloque, menú contextual, atajos de teclado, preview en iframe aislado (`srcdoc`, `sandbox=""`), plantillas personalizadas con IO JSON, vista previa SEO y medidas de accesibilidad/axe.
+- **Estilos y Site Settings:** fondo global de página, tipografía por roles H1–H6/body/button, transiciones CSS configurables (duración/easing/delay), hover CSS-only con overrides responsive por dispositivo, visibilidad por dispositivo y animaciones CSS respetando `prefers-reduced-motion`.
+- **Catálogo (35 bloques):** nuevos widgets P3 (Icon List, Image Box, Icon, Social Icons, Tabs CSS-only, Toggle nativo, Alert, Progress nativo, Star Rating, Video), Audio nativo y Map seguro; embeds de vídeo con privacidad (`youtube-nocookie`, Vimeo `dnt=1`), mapa OpenStreetMap por coordenadas y lightbox CSS-only en Gallery.
+- **Carrusel CSS-only:** `autoplay`, `pauseOnHover`, `autoplaySpeed`, `direction`, `gap`, `slidesPerView` responsive; flechas y puntos `:target` con áreas táctiles de 24 px, foco visible, pausa al hover/focus sobre todo el carrusel y autoplay marquee activo con navegación superpuesta.
+- **Historial:** diff visual por versión, poda configurable (`maxVersions` 1–100), borrado individual, renombrado de etiquetas y restauración de borradores/versiones.
+
+### Fixed
+
+- Scrollbars duplicadas y scroll horizontal del canvas; desbordes y alertas de validación en la topbar; errores de validación obsoletos al cambiar de página; filas de color recortadas en Site Settings; validación de headings deduplicada y mapeo de errores anidados; hitos de historial y cuota con rollback; títulos de página preservados al guardar y acciones compactas en el panel Páginas.
+
 ## 0.1.2 — 2026-12-14
 
 ### Patch Changes

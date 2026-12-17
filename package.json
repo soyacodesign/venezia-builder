@@ -1,6 +1,6 @@
 {
   "name": "venezia-builder",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Visual block-based page builder for SvelteKit: semantic HTML + minimal CSS with 0 KB JS in the published output.",
   "keywords": [
     "svelte",
