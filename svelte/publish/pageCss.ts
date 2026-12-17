@@ -3,7 +3,12 @@
 // Shared CSS assembly for the publish flow and the editor iframe preview.
 import type { ValidatedPage } from '../../core/types/page';
 import type { GlobalSettings } from '../../core/types/global';
-import { compileGlobalCss, compileBlockCss, compileVisibilityCss } from '../../core/compiler/css';
+import {
+  collectUsedGlobalTokenIds,
+  compileGlobalCss,
+  compileBlockCss,
+  compileVisibilityCss,
+} from '../../core/compiler/css';
 import { compileContainerLayoutCss } from '../../core/compiler/containerLayout';
 import { flattenBlocks } from '../../core/page/flattenBlocks.js';
 import { getPageBlockCss } from './blockCss';
@@ -13,7 +18,6 @@ export function compilePublishedCss(
   settings: GlobalSettings,
   blockCss: string = getPageBlockCss(page),
 ): string {
-  const globalCss = compileGlobalCss(settings);
   const visibilityCss = compileVisibilityCss(settings);
 
   let compiledBlocksCss = '';
@@ -35,6 +39,14 @@ export function compilePublishedCss(
       }
     }
   }
+
+  const usedTokens = collectUsedGlobalTokenIds(
+    [visibilityCss, blockCss, compiledBlocksCss, containerLayoutCss].join('\n'),
+  );
+  const globalCss = compileGlobalCss(settings, {
+    usedColorIds: usedTokens.colorIds,
+    usedFontIds: usedTokens.fontIds,
+  });
 
   // Orden: :root global -> visibilidad -> CSS plano de bloques -> overrides compilados de StyleProps (.sb-<id>) -> layout de Container
   return [

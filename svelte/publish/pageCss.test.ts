@@ -24,6 +24,54 @@ describe('svelte/publish/pageCss', () => {
     expect(css).toContain('.sb-hero_1');
   });
 
+  it('prunes unused global color/font tokens while keeping referenced and internal ones', () => {
+    const settings = createDefaultSettings();
+    settings.colors.push({ id: 'unused_brand', name: 'Unused brand', value: '#abcdef' });
+    settings.fonts.push({
+      id: 'unused_font',
+      name: 'Unused font',
+      family: 'Lato',
+      fallback: 'sans-serif',
+      weights: [400],
+    });
+    const page = createDefaultPage(settings);
+    page.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+      styles: { color: { source: 'global', tokenId: 'unused_brand' } },
+    });
+    const validated = validatePage(page);
+
+    const css = compilePublishedCss(validated, validated.globalSettings);
+
+    expect(css).toContain('--sb-c-unused_brand');
+    expect(css).not.toContain('--sb-f-unused_font');
+    expect(css).toContain('--sb-c-primary');
+    expect(css).toContain('--sb-c-background');
+    expect(css).toContain('--sb-f-heading');
+
+    const prunedSettings = createDefaultSettings();
+    prunedSettings.colors.push({ id: 'unused_brand', name: 'Unused brand', value: '#abcdef' });
+    prunedSettings.fonts.push({
+      id: 'unused_font',
+      name: 'Unused font',
+      family: 'Lato',
+      fallback: 'sans-serif',
+      weights: [400],
+    });
+    const plainPage = createDefaultPage(prunedSettings);
+    plainPage.blocks.push({
+      id: 'hero_1',
+      type: 'hero',
+      content: structuredClone(blockRegistry.hero!.defaults),
+    });
+    const validatedPlain = validatePage(plainPage);
+    const prunedCss = compilePublishedCss(validatedPlain, validatedPlain.globalSettings);
+    expect(prunedCss).not.toContain('--sb-c-unused_brand');
+    expect(prunedCss).not.toContain('--sb-f-unused_font');
+  });
+
   it('includes compiled container layout rules in published CSS', () => {
     const page = createDefaultPage(createDefaultSettings());
     page.blocks.push(

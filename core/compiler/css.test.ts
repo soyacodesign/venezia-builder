@@ -1,6 +1,7 @@
 // core/compiler/css.test.ts
 import { describe, it, expect } from 'vitest';
 import {
+  collectUsedGlobalTokenIds,
   compileGlobalCss,
   compileBlockCss,
   compileVisibilityCss,
@@ -100,6 +101,49 @@ describe('core/compiler/css', () => {
     expect(css).toContain('--sb-border-radius: 8px;');
     expect(css).toContain('--sb-container-width: 1200px;');
     expect(css).toContain('--sb-section-gap: 4rem;');
+  });
+
+  it('collectUsedGlobalTokenIds extracts color and font references from CSS', () => {
+    const refs = collectUsedGlobalTokenIds(
+      '.a{color:var(--sb-c-primary,#111);background:var(--sb-c-secondary);font-family:var(--sb-f-heading,"Inter",sans-serif)}.b{color:var(--sb-c-primary)}',
+    );
+    expect([...refs.colorIds].sort()).toEqual(['primary', 'secondary']);
+    expect([...refs.fontIds]).toEqual(['heading']);
+  });
+
+  it('compileGlobalCss with options prunes unreferenced colors/fonts and keeps internal references', () => {
+    const settings: GlobalSettings = {
+      ...baseSettings,
+      colors: [...baseSettings.colors, { id: 'unused', name: 'Unused', value: '#123456' }],
+      fonts: [
+        ...baseSettings.fonts,
+        {
+          id: 'unusedFont',
+          name: 'Unused Font',
+          family: 'Lato',
+          fallback: 'sans-serif',
+          weights: [400],
+        },
+      ],
+      background: {
+        color: { source: 'global', tokenId: 'secondary' },
+      },
+    };
+    const full = compileGlobalCss(settings);
+    expect(full).toContain('--sb-c-unused');
+    expect(full).toContain('--sb-f-unusedFont');
+
+    const css = compileGlobalCss(settings, {
+      usedColorIds: new Set(['primary']),
+      usedFontIds: new Set(),
+    });
+    expect(css).toContain('--sb-c-primary');
+    expect(css).toContain('--sb-c-secondary');
+    expect(css).not.toContain('--sb-c-unused');
+    expect(css).toContain('--sb-f-heading');
+    expect(css).toContain('--sb-f-body');
+    expect(css).not.toContain('--sb-f-unusedFont');
+    expect(css).toContain('--sb-page-bg-color: var(--sb-c-secondary);');
   });
 
   it('compileGlobalCss con fallback malicioso (regresión C1 en emisor): escapa y no escapa del bloque :root', () => {

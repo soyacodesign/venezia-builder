@@ -106,17 +106,61 @@ export function formatFontFamily(family: string): string {
   return cleanParts.join(', ');
 }
 
-export function compileGlobalCss(settings: GlobalSettings): string {
+export interface GlobalCssOptions {
+  usedColorIds?: ReadonlySet<string>;
+  usedFontIds?: ReadonlySet<string>;
+}
+
+export function collectUsedGlobalTokenIds(css: string): {
+  colorIds: Set<string>;
+  fontIds: Set<string>;
+} {
+  const colorIds = new Set<string>();
+  const fontIds = new Set<string>();
+  const colorPattern = /var\(--sb-c-([A-Za-z0-9_-]+)/g;
+  const fontPattern = /var\(--sb-f-([A-Za-z0-9_-]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = colorPattern.exec(css)) !== null) {
+    const id = match[1];
+    if (id) colorIds.add(id);
+  }
+  while ((match = fontPattern.exec(css)) !== null) {
+    const id = match[1];
+    if (id) fontIds.add(id);
+  }
+  return { colorIds, fontIds };
+}
+
+export function compileGlobalCss(settings: GlobalSettings, options?: GlobalCssOptions): string {
+  const internalColorIds = new Set<string>();
+  const internalFontIds = new Set<string>();
+  if (settings.background?.color && settings.background.color.source === 'global') {
+    internalColorIds.add(settings.background.color.tokenId);
+  }
+  if (settings.background?.gradient) {
+    if (settings.background.gradient.from.source === 'global') {
+      internalColorIds.add(settings.background.gradient.from.tokenId);
+    }
+    if (settings.background.gradient.to.source === 'global') {
+      internalColorIds.add(settings.background.gradient.to.tokenId);
+    }
+  }
+  for (const typography of Object.values(settings.typographyPresets)) {
+    if (typography.font.source === 'global') internalFontIds.add(typography.font.tokenId);
+  }
+  const usedColorIds = options?.usedColorIds;
+  const usedFontIds = options?.usedFontIds;
   const vars: string[] = [];
 
   for (const c of settings.colors) {
-    if (isCssIdentifier(c.id) && isSafeColorValue(c.value)) {
-      vars.push(`  --sb-c-${c.id}: ${c.value};`);
-    }
+    if (!isCssIdentifier(c.id) || !isSafeColorValue(c.value)) continue;
+    if (usedColorIds && !usedColorIds.has(c.id) && !internalColorIds.has(c.id)) continue;
+    vars.push(`  --sb-c-${c.id}: ${c.value};`);
   }
 
   for (const f of settings.fonts) {
     if (!isCssIdentifier(f.id)) continue;
+    if (usedFontIds && !usedFontIds.has(f.id) && !internalFontIds.has(f.id)) continue;
     const familyFormatted = formatFontFamily(f.family);
     const fallbackFormatted = formatFontFamily(f.fallback);
     const parts: string[] = [];

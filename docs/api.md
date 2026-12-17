@@ -80,15 +80,25 @@ It exposes:
 - `extractSeo`
 - `diffPageVersions`, `valuesEqual`, and diff types (`PageDiff`, `PageBlockDiff`,
   `PageBlockChangeKind`, `PageDiffArea`)
-- `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`
+- `compileBlockCss`, `compileGlobalCss`, `compileVisibilityCss`,
+  `collectUsedGlobalTokenIds`
 - `PAGE_ID_REGEX`, `PAGE_SLUG_REGEX`, `MAX_PAGE_SLUG_LENGTH`, `MAX_PAGE_TITLE_LENGTH`,
   `MAX_PAGE_DESCRIPTION_LENGTH`, `PageRepositoryError`, `isValidPageId`,
   `normalizePageSlug`, `isVersionedPageRepository`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
   `GlobalSettings`, `GlobalBackground`, `StyleProps`, `HoverStyleProps`,
   `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`,
-  `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`, `PageWriteInput`,
-  `PageRepository`, `VersionedPageRepository`, `PageRepositoryErrorCode`.
+  `GlobalCssOptions`, `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`,
+  `PageWriteInput`, `PageRepository`, `VersionedPageRepository`,
+  `PageRepositoryErrorCode`.
+
+`compileGlobalCss(settings, options?)` emits the `:root` variables. Without
+`options` it keeps every color/font token (backwards compatible). When
+`usedColorIds`/`usedFontIds` are provided (as `compilePublishedCss()` does), it
+prunes unreferenced `--sb-c-*` / `--sb-f-*` tokens while always keeping tokens
+referenced by the global background or typography presets.
+`collectUsedGlobalTokenIds(css)` extracts referenced color/font token ids from
+generated CSS (including `var(..., fallback)` uses).
 
 Svelte components (`EditorApp`, `EditorStore`, renderers) live in the package
 root and require the `svelte` condition (SvelteKit/Vite).

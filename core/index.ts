@@ -18,7 +18,13 @@ export {
   type PageBlockChangeKind,
   type PageDiffArea,
 } from './history/pageDiff.js';
-export { compileBlockCss, compileGlobalCss, compileVisibilityCss } from './compiler/css.js';
+export {
+  compileBlockCss,
+  compileGlobalCss,
+  compileVisibilityCss,
+  collectUsedGlobalTokenIds,
+  type GlobalCssOptions,
+} from './compiler/css.js';
 export { compileContainerLayoutCss } from './compiler/containerLayout.js';
 export { MAX_BLOCK_DEPTH, MAX_TOTAL_BLOCKS, MAX_CHILDREN_PER_CONTAINER } from './limits.js';
 export {

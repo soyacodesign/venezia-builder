@@ -29,7 +29,8 @@ gzip.
 ## Elementor problems avoided
 
 - No editor runtime in the published page.
-- No global kit CSS with unused widgets.
+- **No global kit CSS with unused widgets** or unreferenced global color/font
+  tokens (published `:root` keeps only referenced tokens).
 - No nested wrapper explosion beyond the blocks the author adds.
 - No animations or scripts blocking first paint.
 - No external font/icon requests by default.

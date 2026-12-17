@@ -10,7 +10,9 @@ The publish flow turns a `ValidatedPage` into standalone HTML + CSS:
 1. **Validation:** `validatePage()` is the only producer of `ValidatedPage`.
 2. **SSR rendering:** `render()` from `svelte/server` renders each block; Svelte hydration markers are stripped.
 3. **CSS aggregation:**
-   - `:root` variables from `compileGlobalCss()`.
+   - `:root` variables from `compileGlobalCss()`, with unreferenced global
+  color/font tokens pruned by `compilePublishedCss()` (tokens used by blocks,
+  the global background or typography presets are kept).
    - Plain block styles from `svelte/blocks/shared.styles.css` and
      `svelte/blocks/<type>/<type>.styles.css`.
    - `.sb-<id>` overrides from `compileBlockCss()`.
