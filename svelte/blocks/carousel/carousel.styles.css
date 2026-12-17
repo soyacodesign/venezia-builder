@@ -24,18 +24,11 @@
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--sb-c-secondary, #475569) 45%, transparent) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .sb-carousel-track::-webkit-scrollbar {
-  height: 6px;
-}
-.sb-carousel-track::-webkit-scrollbar-track {
-  background: transparent;
-}
-.sb-carousel-track::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--sb-c-secondary, #475569) 45%, transparent);
+  display: none;
 }
 .sb-carousel-track:focus-visible {
   outline: 3px solid var(--sb-c-primary, #2563eb);
