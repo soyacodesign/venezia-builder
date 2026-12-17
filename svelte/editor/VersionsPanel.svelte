@@ -76,7 +76,7 @@
     try {
       return new Intl.DateTimeFormat(getLocale(), {
         dateStyle: 'medium',
-        timeStyle: 'short',
+        timeStyle: 'medium',
       }).format(new Date(iso));
     } catch {
       return iso;
