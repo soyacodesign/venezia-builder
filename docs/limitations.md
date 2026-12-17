@@ -54,12 +54,15 @@ public contract: read it before shipping a page built with the library.
   (`invalid_custom_css`), with limits of 2,000 characters and 24 declarations per block.
   It is scoped to `.sb-<id>`, counts toward page CSS size and is not a substitute for
   site-wide themes or arbitrary selectors.
-- **Elementor-style site settings scope:** global button typography exists today and
-  richer global button colors/background/radius/padding are planned as a later phase.
-  Global image sizes/quality/format conversion belong to the consumer `MediaAdapter`
-  (not the core), site identity (logo, favicon, site name) belongs to the consumer's
-  layout/head, global form-field styling is deferred until `lead_form` grows validation
-  states, and WooCommerce/ecommerce is out of scope for the MIT core.
+- **Elementor-style site settings scope:** global button typography and appearance are
+  implemented (`GlobalSettings.buttons`: text/background colors with global tokens,
+  non-negative radius, vertical/horizontal padding, reset to per-block defaults,
+  compiled to `--sb-button-*` variables with CSS-only hover/focus, 0 KB JS). One global
+  button style is supported in v1 (no separate primary/secondary tabs or configurable
+  hover states). Global image sizes/quality/format conversion belong to the consumer
+  `MediaAdapter` (not the core); site identity (logo, favicon, site name) belongs to
+  the consumer's layout/head; global form-field styling is deferred until `lead_form`
+  grows validation states; WooCommerce/ecommerce is out of scope for the MIT core.
 - `LocalStorageAdapter` does not silently discard the oldest version when the browser quota is
   exhausted. It rolls back the failed write, throws `StorageQuotaError` and surfaces the alert
   in the editor; free space or delete old versions before retrying.

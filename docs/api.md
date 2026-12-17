@@ -30,6 +30,22 @@ omitted, so the live preview never emits unsafe CSS). Published CSS still has 0 
 these declarations count toward the page CSS budget and color tokens they reference
 are preserved by token pruning.
 
+### Global button styles (`GlobalSettings.buttons?`)
+
+Optional `GlobalButtonStyles`: `color` / `backgroundColor` (`TokenOrValue<CssColor>`)
+and non-negative `borderRadius`, `paddingY`, `paddingX` (`CssLength`). Validated
+strictly (unknown keys rejected, lengths fail with `invalid_length`, colors/tokens
+validated and checked with `unknown_global_token`). `compileGlobalCss()` emits only
+the provided `:root` variables `--sb-button-color`, `--sb-button-bg`,
+`--sb-button-radius`, `--sb-button-padding-y` and `--sb-button-padding-x`, keeping
+referenced global color tokens during published token pruning. Components consume
+them through `var(--sb-button-*, fallback)` so defaults stay unchanged when the
+setting is absent: Button primary/secondary (secondary stays outlined using
+`--sb-button-bg`), Hero CTA, Plans CTA, Navbar CTA, Lead Form submit, Map link and CTA
+link shape. Text links (Columns, Icon Box, Image Box) and Social Icons labels keep
+their local surfaces; filled buttons get CSS-only hover brightness and visible
+`:focus-visible` outlines (0 KB JS).
+
 ### `createDefaultPage(settings: GlobalSettings): SavedPage`
 
 Creates a clean default page with `schemaVersion: 1` and an empty block list.
@@ -103,7 +119,7 @@ It exposes:
   `MAX_PAGE_DESCRIPTION_LENGTH`, `PageRepositoryError`, `isValidPageId`,
   `normalizePageSlug`, `isVersionedPageRepository`
 - Types: `SavedPage`, `ValidatedPage`, `Block`, `BlockType`, `BlockSchema`,
-  `GlobalSettings`, `GlobalBackground`, `StyleProps`, `HoverStyleProps`,
+  `GlobalSettings`, `GlobalBackground`, `GlobalButtonStyles`, `StyleProps`, `HoverStyleProps`,
   `TransitionProps`, `TransitionEasing`, `AdvancedProps`, `SeoResult`, `JsonLdNode`,
   `GlobalCssOptions`, `PageStatus`, `PageSettings`, `PageSummary`, `PageDocument`,
   `PageWriteInput`, `PageRepository`, `VersionedPageRepository`,
