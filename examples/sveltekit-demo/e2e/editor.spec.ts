@@ -223,6 +223,13 @@ test.describe('Venezia Builder E2E', () => {
     await expect(alert).toContainText('1 field(s) need attention before saving');
     await expect(alert).toContainText(/heading/i);
     expect((await alert.innerText()).match(/Fix the heading level/g)?.length).toBe(1);
+
+    await page.locator('.container-empty__add').first().click();
+    await page
+      .getByRole('dialog', { name: 'Insert widget' })
+      .getByRole('button', { name: 'Add Hero block' })
+      .click();
+    await expect(alert).toHaveCount(0);
   });
 
   test('keeps nested widgets inside the canvas and grows the canvas with content', async ({

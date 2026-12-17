@@ -81,6 +81,7 @@ export class EditorStore {
       return;
     }
     this.validationIssues = [];
+    this.lastError = null;
     this.revision += 1;
 
     const now = Date.now();
