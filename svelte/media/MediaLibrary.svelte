@@ -210,7 +210,7 @@
     position: absolute;
     inset: 0;
     border: none;
-    background: rgb(15 23 42 / 0.6);
+    background: var(--vz-editor-backdrop);
     cursor: pointer;
   }
 
@@ -220,10 +220,13 @@
     max-height: min(760px, 90vh);
     overflow-y: auto;
     padding: 1.25rem;
-    border-radius: 0.5rem;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 20px 40px rgb(15 23 42 / 0.3);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
+    color-scheme: dark;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .media-header {
@@ -236,17 +239,24 @@
 
   .media-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--vz-editor-font-size-lg);
+    font-weight: 600;
   }
 
   .media-close {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     font-size: 1.25rem;
     cursor: pointer;
+  }
+
+  .media-close:hover {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .media-form {
@@ -259,17 +269,25 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
-    color: #334155;
+    color: var(--vz-editor-text-secondary);
   }
 
   .media-field input {
     min-height: 44px;
     padding: 0.375rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
     font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+  }
+
+  .media-field input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
   }
 
   .media-size {
@@ -281,12 +299,19 @@
   .media-primary {
     min-height: 44px;
     padding: 0.375rem 0.75rem;
-    border: none;
-    border-radius: 0.375rem;
-    background: #1d4ed8;
-    color: #ffffff;
-    font-weight: 600;
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
+  }
+
+  .media-primary:hover:not(:disabled) {
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
   }
 
   .media-primary:disabled {
@@ -297,11 +322,16 @@
   .media-danger {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #fca5a5;
-    border-radius: 0.375rem;
-    background: #fee2e2;
-    color: #b91c1c;
+    border: 1px solid var(--vz-editor-error);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
     cursor: pointer;
+  }
+
+  .media-danger:hover {
+    background: var(--vz-editor-error-hover);
+    color: var(--vz-editor-on-error);
   }
 
   .media-upload {
@@ -309,20 +339,20 @@
     flex-direction: column;
     gap: 0.25rem;
     margin-bottom: 1rem;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
-    color: #334155;
+    color: var(--vz-editor-text-secondary);
   }
 
   .media-note,
   .media-empty {
-    color: #475569;
-    font-size: 0.875rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-md);
   }
 
   .media-error {
-    color: #b91c1c;
-    font-size: 0.875rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-md);
   }
 
   .media-grid {
@@ -339,23 +369,24 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.5rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
   }
 
   .media-card img {
     width: 100%;
     height: 120px;
     object-fit: cover;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .media-meta {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
-    font-size: 0.75rem;
-    color: #475569;
+    font-size: var(--vz-editor-font-size-xs);
+    color: var(--vz-editor-text-secondary);
   }
 
   .media-actions {
