@@ -215,7 +215,7 @@
   .navigator-action:hover:not(:disabled) {
     border-color: var(--vz-editor-primary);
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .navigator-action:disabled {

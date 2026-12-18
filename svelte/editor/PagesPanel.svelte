@@ -764,7 +764,6 @@
     background: var(--vz-editor-bg-panel);
     color: var(--vz-editor-text-primary);
     box-shadow: var(--vz-editor-shadow-popover);
-    color-scheme: dark;
     scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
@@ -794,7 +793,7 @@
 
   .pages-close:hover {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .pages-error {
@@ -976,7 +975,7 @@
   }
 
   .pages-current-badge {
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     font-size: var(--vz-editor-font-size-md);
     font-weight: 600;
   }

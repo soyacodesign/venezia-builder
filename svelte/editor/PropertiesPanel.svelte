@@ -673,7 +673,7 @@
   }
 
   .properties-panel__tab.is-active {
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     border-bottom-color: var(--vz-editor-primary);
   }
 
