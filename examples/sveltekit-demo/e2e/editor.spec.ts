@@ -2,6 +2,19 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
+async function clickTopbarAction(page: Page, name: string): Promise<void> {
+  const topbar = page.locator('header.editor-topbar');
+  const direct = topbar.getByRole('button', { name, exact: true });
+  const more = topbar.getByRole('button', { name: 'More actions', exact: true });
+  await expect(direct.or(more).first()).toBeVisible();
+  if (await direct.isVisible().catch(() => false)) {
+    await direct.click();
+    return;
+  }
+  await more.click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 async function expandPaletteGroup(page: Page, label: string): Promise<void> {
   const toggle = page.locator('.block-palette__group-toggle', { hasText: label });
   if ((await toggle.getAttribute('aria-expanded')) === 'false') {
@@ -72,11 +85,11 @@ test.describe('Venezia Builder E2E', () => {
     await expect(heroTitle).toContainText('Build Beautiful High-Performance Pages');
 
     // 3b. Device preview switches the canvas width
-    await page.getByRole('button', { name: 'Tablet' }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--tablet/);
-    await page.getByRole('button', { name: 'Mobile' }).click();
+    await clickTopbarAction(page, 'Mobile');
     await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--mobile/);
-    await page.getByRole('button', { name: 'Desktop' }).click();
+    await clickTopbarAction(page, 'Desktop');
     await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--desktop/);
 
     // 4. Select the block by clicking it
@@ -100,7 +113,7 @@ test.describe('Venezia Builder E2E', () => {
     expect(initialPrimary).toBe('#2563eb');
 
     // 8. Update Primary color in Site Settings panel and verify compiled CSS changes
-    await page.getByRole('button', { name: 'Site settings' }).click();
+    await clickTopbarAction(page, 'Site settings');
     const primaryColorInput = page.locator('#color-val-primary');
     await primaryColorInput.fill('#ff0000');
     const updatedPrimary = await canvasCssVar(page, '--sb-c-primary');
@@ -120,7 +133,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('customizes page background, section gap and breakpoints', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Site settings' }).click();
+    await clickTopbarAction(page, 'Site settings');
 
     const backgroundGroup = page.locator('.control-group').filter({ hasText: 'Page Background' });
     await backgroundGroup.locator('select').selectOption('secondary');
@@ -147,7 +160,7 @@ test.describe('Venezia Builder E2E', () => {
     const buttonLink = page.locator('.builder-block-button .sb-button-link');
     await expect(buttonLink).toBeVisible();
 
-    await page.getByRole('button', { name: 'Site settings' }).click();
+    await clickTopbarAction(page, 'Site settings');
     const buttonsDetails = page
       .locator('details.settings-item')
       .filter({ has: page.locator('summary', { hasText: 'Buttons' }) });
@@ -350,7 +363,7 @@ test.describe('Venezia Builder E2E', () => {
   test('opens and closes the floating Structure panel', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();
-    await page.getByRole('button', { name: 'Structure', exact: true }).click();
+    await clickTopbarAction(page, 'Structure');
 
     const panel = page.getByRole('complementary', { name: 'Structure' });
     await expect(panel).toBeVisible();
@@ -369,7 +382,7 @@ test.describe('Venezia Builder E2E', () => {
       .getByRole('button', { name: 'Row', exact: true })
       .click();
 
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.getByText(/Editing Tablet layout/)).toBeVisible();
     await page
       .getByRole('group', { name: 'Direction' })
@@ -389,7 +402,7 @@ test.describe('Venezia Builder E2E', () => {
       /@media \(max-width: 768px\)[\s\S]*\.sb-[^ ]+ > \.sb-container-inner[\s\S]*flex-direction: column;/,
     );
 
-    await page.getByRole('button', { name: 'Mobile', exact: true }).click();
+    await clickTopbarAction(page, 'Mobile');
     await expect(page.getByText(/Editing Mobile layout/)).toBeVisible();
     await page.getByRole('spinbutton', { name: 'Width', exact: true }).fill('90');
 
@@ -487,7 +500,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('applies a starter template from the template gallery', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Templates' }).click();
+    await clickTopbarAction(page, 'Templates');
 
     const dialog = page.getByRole('dialog', { name: 'Templates' });
     await expect(dialog).toBeVisible();
@@ -503,7 +516,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.goto('/');
     await expandPaletteGroup(page, 'Content');
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
-    await page.getByRole('button', { name: 'Templates' }).click();
+    await clickTopbarAction(page, 'Templates');
 
     const dialog = page.getByRole('dialog', { name: 'Templates' });
     await dialog.getByRole('textbox', { name: 'Template name' }).fill('My landing');
@@ -516,7 +529,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('imports page JSON and exports the current page', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Templates' }).click();
+    await clickTopbarAction(page, 'Templates');
 
     const dialog = page.getByRole('dialog', { name: 'Templates' });
     await dialog
@@ -527,7 +540,7 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog).toBeHidden();
     await expect(page.locator('.builder-block')).not.toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Templates' }).click();
+    await clickTopbarAction(page, 'Templates');
     const downloadPromise = page.waitForEvent('download');
     await dialog.getByRole('button', { name: 'Export JSON' }).click();
     const download = await downloadPromise;
@@ -536,7 +549,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('rejects oversized JSON imports before parsing', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Templates' }).click();
+    await clickTopbarAction(page, 'Templates');
 
     const dialog = page.getByRole('dialog', { name: 'Templates' });
     await dialog.locator('input[type="file"]').setInputFiles({
@@ -551,7 +564,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('edits SEO fields and shows Google and WhatsApp previews', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'SEO', exact: true }).click();
+    await clickTopbarAction(page, 'SEO');
 
     const dialog = page.getByRole('dialog', { name: 'SEO and social preview' });
     await dialog.getByRole('textbox', { name: 'Page title' }).fill('Venezia Test Page');
@@ -569,7 +582,7 @@ test.describe('Venezia Builder E2E', () => {
     await expandPaletteGroup(page, 'Content');
     await page.getByRole('button', { name: /Add Hero Block/i }).click();
     await page.getByRole('button', { name: /^Publish$/i }).click();
-    await page.getByRole('button', { name: 'History' }).click();
+    await clickTopbarAction(page, 'History');
 
     const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
     await expect(dialog).toBeVisible();
@@ -591,7 +604,7 @@ test.describe('Venezia Builder E2E', () => {
     await showWidgetsPanel(page);
     await page.getByRole('button', { name: /Add Text block/i }).click();
 
-    await page.getByRole('button', { name: 'History' }).click();
+    await clickTopbarAction(page, 'History');
     const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
     await expect(dialog).toBeVisible();
 
@@ -743,7 +756,7 @@ test.describe('Venezia Builder E2E', () => {
         .toBe('1');
     }
 
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.locator('#block-opacity')).toHaveValue('0.5');
     await page.locator('#block-opacity').fill('0.7');
     await page.locator('#block-opacity').press('Tab');
@@ -754,9 +767,9 @@ test.describe('Venezia Builder E2E', () => {
     );
     expect(hasTabletHoverRule).toBe(true);
 
-    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await clickTopbarAction(page, 'Desktop');
     await expect(page.locator('#block-opacity')).toHaveValue('0.5');
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.locator('#block-opacity')).toHaveValue('0.7');
   });
 
@@ -772,10 +785,10 @@ test.describe('Venezia Builder E2E', () => {
     await expect(heading).toHaveClass(/sb-hide-tablet/);
     await expect(heading).toHaveClass(/sb-anim-fade-up/);
 
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(heading).toBeHidden();
 
-    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await clickTopbarAction(page, 'Desktop');
     if (test.info().project.name !== 'mobile') {
       await expect(heading).toBeVisible();
     }
@@ -856,7 +869,7 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
 
-    await page.getByRole('button', { name: 'Mobile', exact: true }).click();
+    await clickTopbarAction(page, 'Mobile');
     await expect(previewFrame).toHaveClass(/preview-frame--mobile/);
     expect(
       await previewContent
@@ -864,7 +877,7 @@ test.describe('Venezia Builder E2E', () => {
         .evaluate(() => window.matchMedia('(max-width: 480px)').matches),
     ).toBe(true);
 
-    await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await clickTopbarAction(page, 'Desktop');
     await expect(previewFrame).toHaveClass(/preview-frame--desktop/);
     expect(
       await previewContent
@@ -892,7 +905,7 @@ test.describe('Venezia Builder E2E', () => {
     const heading = previewContent.locator('.sb-heading');
 
     await expect(heading).toBeVisible();
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.locator('iframe.preview-frame')).toHaveClass(/preview-frame--tablet/);
     await expect(heading).toBeHidden();
   });
@@ -1372,9 +1385,10 @@ test.describe('Venezia Builder E2E', () => {
 
   test('manages multiple pages with the local page repository', async ({ page }) => {
     await page.goto('/pages');
-    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
-    await expect(pagesButton).toBeVisible();
-    await pagesButton.click();
+    const openPages = async () => {
+      await clickTopbarAction(page, 'Pages');
+    };
+    await openPages();
     const dialog = page.getByRole('dialog', { name: 'Pages' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('No pages yet. Create the first page below.')).toBeVisible();
@@ -1396,7 +1410,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.getByRole('button', { name: /^Publish$/i }).click();
     await expect(page.getByRole('button', { name: /^Publish$/i })).toBeEnabled();
 
-    await pagesButton.click();
+    await openPages();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Published')).toBeVisible();
     await dialog.getByLabel('Slug', { exact: true }).fill('about');
@@ -1411,7 +1425,7 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('.builder-block-hero')).toHaveCount(1);
     await expect(page.locator('.builder-block-text')).toHaveCount(1);
 
-    await pagesButton.click();
+    await openPages();
     const homeSlug = dialog.locator('.pages-item-slug', { hasText: /^\/home$/ });
     const aboutSlug = dialog.locator('.pages-item-slug', { hasText: /^\/about$/ });
     await expect(homeSlug).toBeVisible();
@@ -1422,7 +1436,7 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.locator('.builder-block-hero')).toHaveCount(1);
     await expect(page.locator('.builder-block-text')).toHaveCount(0);
 
-    await pagesButton.click();
+    await openPages();
     const homeItemAgain = dialog.locator('.pages-item', { hasText: '/home' });
     await homeItemAgain.getByRole('button', { name: /Delete page/ }).click();
     await homeItemAgain.getByRole('button', { name: /Confirm delete/ }).click();
@@ -1435,7 +1449,7 @@ test.describe('Venezia Builder E2E', () => {
 
     await page.reload();
     await expect(page.locator('.builder-block-text')).toHaveCount(1);
-    await pagesButton.click();
+    await openPages();
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/about$/ })).toBeVisible();
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toHaveCount(0);
     await expect(dialog.getByText('Published')).toHaveCount(0);
@@ -1443,7 +1457,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('manages per-page history with the local page repository', async ({ page }) => {
     await page.goto('/pages');
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
     await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
     await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
@@ -1472,7 +1486,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.getByRole('button', { name: /^Publish$/i }).click();
     await expect.poll(versionCount).toBe(2);
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     const historyDialog = page.getByRole('dialog', { name: 'Page history' });
     await expect(historyDialog).toBeVisible();
     const versionItems = historyDialog.locator('.versions-item');
@@ -1496,7 +1510,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.getByRole('button', { name: /^Publish$/i }).click();
     await expect.poll(versionCount).toBe(3);
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     await expect(historyDialog).toBeVisible();
     await expect(versionItems).toHaveCount(3);
     await historyDialog
@@ -1512,8 +1526,10 @@ test.describe('Venezia Builder E2E', () => {
 
   test('edits page metadata in the pages panel', async ({ page }) => {
     await page.goto('/pages');
-    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
-    await pagesButton.click();
+    const openPages = async () => {
+      await clickTopbarAction(page, 'Pages');
+    };
+    await openPages();
     const dialog = page.getByRole('dialog', { name: 'Pages' });
     await dialog.getByLabel('Slug', { exact: true }).fill('home');
     await dialog.getByLabel('Title', { exact: true }).fill('Home');
@@ -1521,7 +1537,7 @@ test.describe('Venezia Builder E2E', () => {
     await dialog.getByRole('button', { name: 'Create page' }).click();
     await expect(dialog).toBeHidden();
 
-    await pagesButton.click();
+    await openPages();
     const homeItem = dialog.locator('.pages-item', { hasText: '/home' });
     await homeItem.getByRole('button', { name: /Edit page/ }).click();
     await homeItem.getByLabel('Slug', { exact: true }).fill('inicio');
@@ -1537,7 +1553,7 @@ test.describe('Venezia Builder E2E', () => {
     await dialog.getByRole('button', { name: 'Create page' }).click();
     await expect(dialog).toBeHidden();
 
-    await pagesButton.click();
+    await openPages();
     const aboutItem = dialog.locator('.pages-item', { hasText: '/about' });
     await aboutItem.getByRole('button', { name: /Edit page/ }).click();
     await aboutItem.getByLabel('Slug', { exact: true }).fill('inicio');
@@ -1546,7 +1562,7 @@ test.describe('Venezia Builder E2E', () => {
     await aboutItem.getByRole('button', { name: 'Cancel', exact: true }).click();
 
     await page.reload();
-    await pagesButton.click();
+    await openPages();
     const persisted = dialog.locator('.pages-item', { hasText: '/inicio' });
     await expect(persisted.locator('.pages-item-title')).toHaveText('Inicio');
     await expect(dialog.locator('.pages-item', { hasText: '/home' })).toHaveCount(0);
@@ -1556,7 +1572,7 @@ test.describe('Venezia Builder E2E', () => {
     page,
   }) => {
     await page.goto('/pages');
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
     await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
     await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
@@ -1604,14 +1620,14 @@ test.describe('Venezia Builder E2E', () => {
     await expect.poll(versionCount).toBe(1);
 
     await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Draft headline');
-    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await clickTopbarAction(page, 'Save draft');
     await expect.poll(draftHeroTitle).toBe('Draft headline');
     expect(await publishedHeroTitle()).toBe('Build Beautiful High-Performance Pages');
 
     await page.reload();
     await expect(page.locator('.sb-hero-title')).toHaveText('Draft headline');
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     const historyDialog = page.getByRole('dialog', { name: 'Page history' });
     await expect(historyDialog).toBeVisible();
     await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toBeVisible();
@@ -1634,7 +1650,7 @@ test.describe('Venezia Builder E2E', () => {
       .toBe(0);
     expect(await publishedHeroTitle()).toBe('Draft headline');
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     await expect(historyDialog).toBeVisible();
     await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toHaveCount(0);
     await expect(historyDialog.locator('.versions-item')).toHaveCount(2);
@@ -1644,7 +1660,7 @@ test.describe('Venezia Builder E2E', () => {
     page,
   }) => {
     await page.goto('/pages');
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const pagesDialog = page.getByRole('dialog', { name: 'Pages' });
     await pagesDialog.getByLabel('Slug', { exact: true }).fill('home');
     await pagesDialog.getByLabel('Title', { exact: true }).fill('Home');
@@ -1671,7 +1687,7 @@ test.describe('Venezia Builder E2E', () => {
       .toBe(1);
 
     await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Draft to discard');
-    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await clickTopbarAction(page, 'Save draft');
     await expect
       .poll(() =>
         page.evaluate(() =>
@@ -1684,7 +1700,7 @@ test.describe('Venezia Builder E2E', () => {
 
     await page.reload();
     await expect(page.locator('.sb-hero-title')).toHaveText('Draft to discard');
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     const historyDialog = page.getByRole('dialog', { name: 'Page history' });
     await expect(historyDialog).toBeVisible();
     await expect(historyDialog.getByRole('heading', { name: 'Draft' })).toBeVisible();
@@ -1716,7 +1732,7 @@ test.describe('Venezia Builder E2E', () => {
 
   test('duplicates a page from the pages panel', async ({ page }) => {
     await page.goto('/pages');
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const dialog = page.getByRole('dialog', { name: 'Pages' });
     await dialog.getByLabel('Slug', { exact: true }).fill('home');
     await dialog.getByLabel('Title', { exact: true }).fill('Home');
@@ -1733,7 +1749,7 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
 
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const homeItem = dialog.locator('.pages-item', { hasText: '/home' });
     await homeItem.getByRole('button', { name: /Duplicate page/ }).click();
     await expect(homeItem.getByText('Duplicate page', { exact: true })).toBeVisible();
@@ -1756,7 +1772,7 @@ test.describe('Venezia Builder E2E', () => {
     expect(copyId).not.toBeNull();
     await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe(copyId);
 
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const copyItem = dialog.locator('.pages-item', { hasText: '/home-copia' });
     await expect(copyItem.locator('.pages-item-title')).toHaveText('Home copia');
     await expect(copyItem.getByText('Current page')).toBeVisible();
@@ -1777,7 +1793,7 @@ test.describe('Venezia Builder E2E', () => {
 
     await page.reload();
     await expect.poll(() => new URL(page.url()).searchParams.get('page')).toBe(copyId);
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home$/ })).toBeVisible();
     await expect(dialog.locator('.pages-item-slug', { hasText: /^\/home-copia$/ })).toBeVisible();
     const copyAfterReload = dialog.locator('.pages-item', {
@@ -1790,8 +1806,10 @@ test.describe('Venezia Builder E2E', () => {
     page,
   }) => {
     await page.goto('/pages');
-    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
-    await pagesButton.click();
+    const openPages = async () => {
+      await clickTopbarAction(page, 'Pages');
+    };
+    await openPages();
     const dialog = page.getByRole('dialog', { name: 'Pages' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Export backup' })).toBeDisabled();
@@ -1811,7 +1829,7 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     const historyDialog = page.getByRole('dialog', { name: 'Page history' });
     await expect(historyDialog).toBeVisible();
     const historyVersion = historyDialog.locator('.versions-item').first();
@@ -1822,7 +1840,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.keyboard.press('Escape');
     await expect(historyDialog).toBeHidden();
 
-    await pagesButton.click();
+    await openPages();
     await expect(dialog).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
     await dialog.getByRole('button', { name: 'Export backup' }).click();
@@ -1858,7 +1876,7 @@ test.describe('Venezia Builder E2E', () => {
 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    await pagesButton.click();
+    await openPages();
     await expect(dialog.getByText('No pages yet. Create the first page below.')).toBeVisible();
 
     const fileInput = dialog.locator('input[type="file"]');
@@ -1880,7 +1898,7 @@ test.describe('Venezia Builder E2E', () => {
       'Build Beautiful High-Performance Pages',
     );
 
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await clickTopbarAction(page, 'History');
     await expect(historyDialog).toBeVisible();
     await expect(historyDialog.locator('.versions-item')).toHaveCount(1);
     await expect(historyDialog.locator('.versions-label')).toHaveText('Launch backup');
@@ -1891,11 +1909,13 @@ test.describe('Venezia Builder E2E', () => {
 
   test('filters pages by title and slug in the pages panel', async ({ page }) => {
     await page.goto('/pages');
-    const pagesButton = page.getByRole('button', { name: 'Pages', exact: true });
+    const openPages = async () => {
+      await clickTopbarAction(page, 'Pages');
+    };
     const dialog = page.getByRole('dialog', { name: 'Pages' });
 
     const createPage = async (slug: string, title: string): Promise<void> => {
-      await pagesButton.click();
+      await openPages();
       await expect(dialog).toBeVisible();
       await dialog.getByLabel('Slug', { exact: true }).fill(slug);
       await dialog.getByLabel('Title', { exact: true }).fill(title);
@@ -1907,7 +1927,7 @@ test.describe('Venezia Builder E2E', () => {
     await createPage('sobre-nosotros', 'Página sobre nosotros');
     await createPage('contacto', 'Contacto');
 
-    await pagesButton.click();
+    await openPages();
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.pages-item')).toHaveCount(3);
 
@@ -1934,7 +1954,7 @@ test.describe('Venezia Builder E2E', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
-    await pagesButton.click();
+    await openPages();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel('Search pages', { exact: true })).toHaveValue('');
     await expect(dialog.locator('.pages-item')).toHaveCount(3);
@@ -2133,7 +2153,7 @@ test.describe('Venezia Builder E2E', () => {
     const selected = await readOverlays();
     expect(selected.heading.afterOpacity).toBe('1');
     expect(selected.heading.afterShadow).toContain('rgb(12, 13, 14)');
-    expect(selected.heading.afterShadow).toContain('rgb(240, 171, 252)');
+    expect(selected.heading.afterShadow).toContain('rgb(184, 75, 50)');
     expect(selected.heading.toolbarVisibility).toBe('visible');
     expect(selected.container.afterOpacity).toBe('0');
     expect(selected.container.toolbarVisibility).toBe('hidden');
@@ -2197,7 +2217,7 @@ test.describe('Venezia Builder E2E', () => {
       expect(dragState.hasDropClass).toBe(true);
       expect(dragState.beforeContent).toBe('""');
       expect(dragState.beforeHeight).toBe('4px');
-      expect(dragState.beforeBackground).toBe('rgb(240, 171, 252)');
+      expect(dragState.beforeBackground).toBe('rgb(184, 75, 50)');
       expect(dragState.beforeShadow).toContain('rgb(12, 13, 14)');
       expect(dragState.hoverOpacity).toBe('0');
       expect(dragState.rectStable).toBe(true);
@@ -2210,5 +2230,117 @@ test.describe('Venezia Builder E2E', () => {
     const deselected = await readOverlays();
     expect(deselected.heading.afterOpacity).toBe('0');
     expect(deselected.container.afterOpacity).toBe('0');
+  });
+
+  test('editor chrome uses the architectural dark palette with AA contrast tokens', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('header.editor-topbar')).toBeVisible();
+    const normalize = (value: string): string => {
+      const hex = value.trim().toLowerCase();
+      if (/^#[0-9a-f]{3}$/.test(hex)) {
+        return (
+          '#' +
+          hex
+            .slice(1)
+            .split('')
+            .map((char) => char + char)
+            .join('')
+        );
+      }
+      return hex;
+    };
+    const tokens = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('.editor-app')!);
+      const read = (name: string) => style.getPropertyValue(name).trim().toLowerCase();
+      const resolve = (value: string) => {
+        const match = /^var\((--[\w-]+)\)$/.exec(value);
+        return match?.[1] ? read(match[1]) : value;
+      };
+      return {
+        primary: read('--vz-editor-primary'),
+        primaryHover: read('--vz-editor-primary-hover'),
+        onPrimary: read('--vz-editor-on-primary'),
+        accentFg: read('--vz-editor-accent-fg'),
+        bgTopbar: read('--vz-editor-bg-topbar'),
+        bgPanel: read('--vz-editor-bg-panel'),
+        bgField: read('--vz-editor-bg-field'),
+        bgRaised: read('--vz-editor-bg-raised'),
+        bgHover: read('--vz-editor-bg-hover'),
+        bgSelected: read('--vz-editor-bg-selected'),
+        textPrimary: read('--vz-editor-text-primary'),
+        textSecondary: read('--vz-editor-text-secondary'),
+        textTertiary: read('--vz-editor-text-tertiary'),
+        focusRing: resolve(read('--vz-editor-focus-ring')),
+      };
+    });
+    for (const key of Object.keys(tokens) as Array<keyof typeof tokens>) {
+      tokens[key] = normalize(tokens[key]);
+    }
+
+    expect(tokens.primary).toBe('#b84b32');
+    expect(tokens.onPrimary).toBe('#ffffff');
+    expect(tokens.accentFg).toBe('#e07a5f');
+    expect(tokens.focusRing).toBe(tokens.accentFg);
+    expect(contrastRatio(tokens.onPrimary, tokens.primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(tokens.onPrimary, tokens.primaryHover)).toBeGreaterThanOrEqual(4.5);
+
+    const surfaces = [
+      tokens.bgTopbar,
+      tokens.bgPanel,
+      tokens.bgField,
+      tokens.bgRaised,
+      tokens.bgHover,
+      tokens.bgSelected,
+    ];
+    for (const surface of surfaces) {
+      expect(contrastRatio(tokens.accentFg, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(tokens.textPrimary, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(tokens.textSecondary, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(tokens.textTertiary, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(tokens.focusRing, surface)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test('collapses secondary topbar actions into the overflow menu on narrow viewports', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/');
+    const topbar = page.locator('header.editor-topbar');
+    await expect(topbar).toBeVisible();
+    const barBox = await topbar.boundingBox();
+    expect(barBox?.height ?? 999).toBeLessThanOrEqual(50);
+    await expect(topbar.locator('.topbar-secondary').first()).toBeHidden();
+
+    const more = topbar.getByRole('button', { name: 'More actions', exact: true });
+    await expect(more).toBeVisible();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('menu', { name: 'More actions' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Templates', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(more).toBeFocused();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    await expect(topbar.locator('.device-switcher')).toBeHidden();
+    await more.click();
+    const tabletItem = page.getByRole('menuitem', { name: 'Tablet', exact: true });
+    await expect(tabletItem).toBeVisible();
+    await tabletItem.click();
+    await expect(page.locator('.canvas-container')).toHaveClass(/canvas-container--tablet/);
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+
+    const metrics = await page.evaluate(() => {
+      const bar = document.querySelector('.editor-topbar') as HTMLElement;
+      return { width: bar.clientWidth, scrollWidth: bar.scrollWidth, height: bar.offsetHeight };
+    });
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width + 1);
+    expect(metrics.height).toBeLessThanOrEqual(50);
   });
 });

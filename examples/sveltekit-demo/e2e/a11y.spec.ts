@@ -1,6 +1,19 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+async function clickTopbarAction(page: Page, name: string): Promise<void> {
+  const topbar = page.locator('header.editor-topbar');
+  const direct = topbar.getByRole('button', { name, exact: true });
+  const more = topbar.getByRole('button', { name: 'More actions', exact: true });
+  await expect(direct.or(more).first()).toBeVisible();
+  if (await direct.isVisible().catch(() => false)) {
+    await direct.click();
+    return;
+  }
+  await more.click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 /**
  * Gate de accesibilidad del editor.
  *
@@ -92,17 +105,29 @@ test.describe('Venezia Builder a11y', () => {
     await expectNoViolations(page);
   });
 
+  test('el menú de acciones de la topbar no introduce violaciones axe', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/');
+    const more = page.getByRole('button', { name: 'More actions', exact: true });
+    await expect(more).toBeVisible();
+    await more.click();
+    await expect(page.getByRole('menu', { name: 'More actions' })).toBeVisible();
+    await expectNoViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
   test('el panel de Container responsive no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: /Add Container block/i }).click();
-    await page.getByRole('button', { name: 'Tablet', exact: true }).click();
+    await clickTopbarAction(page, 'Tablet');
     await expect(page.getByText(/Editing Tablet layout/)).toBeVisible();
     await expectNoViolations(page);
   });
 
   test('site settings con fondo global no introduce violaciones axe', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Site settings' }).click();
+    await clickTopbarAction(page, 'Site settings');
     await page.locator('#background-gradient-angle').fill('45');
     await expect(page.getByRole('button', { name: 'Remove gradient' })).toBeVisible();
     await expectNoViolations(page);
@@ -155,7 +180,7 @@ test.describe('Venezia Builder a11y', () => {
 
   test('el panel de páginas multi-página no introduce violaciones axe', async ({ page }) => {
     await page.goto('/pages');
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     const dialog = page.getByRole('dialog', { name: 'Pages' });
     await expect(dialog).toBeVisible();
     await expectNoViolations(page);
@@ -164,7 +189,7 @@ test.describe('Venezia Builder a11y', () => {
     await dialog.getByLabel('Title', { exact: true }).fill('Home');
     await dialog.getByRole('button', { name: 'Create page' }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole('button', { name: 'Pages', exact: true }).click();
+    await clickTopbarAction(page, 'Pages');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('/home', { exact: true })).toBeVisible();
     await expectNoViolations(page);
@@ -181,7 +206,7 @@ test.describe('Venezia Builder a11y', () => {
     await page.getByRole('button', { name: /^Publish$/i }).click();
     await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Changed title');
 
-    await page.getByRole('button', { name: 'History' }).click();
+    await clickTopbarAction(page, 'History');
     const dialog = page.getByRole('dialog', { name: 'Drafts and versions' });
     await dialog.getByRole('button', { name: 'Compare', exact: true }).click();
     await expect(dialog.getByText('Modified: 1')).toBeVisible();
