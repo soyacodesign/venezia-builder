@@ -73,6 +73,7 @@ export type MessageKey =
   | 'editor.saveDraft'
   | 'editor.publish'
   | 'editor.pages'
+  | 'editor.moreActions'
   | 'pages.title'
   | 'pages.close'
   | 'pages.listLabel'
@@ -509,6 +510,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Save draft',
     'editor.publish': 'Publish',
     'editor.pages': 'Pages',
+    'editor.moreActions': 'More actions',
     'pages.title': 'Pages',
     'pages.close': 'Close pages',
     'pages.listLabel': 'Page list',
@@ -957,6 +959,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.saveDraft': 'Guardar borrador',
     'editor.publish': 'Publicar',
     'editor.pages': 'Páginas',
+    'editor.moreActions': 'Más acciones',
     'pages.title': 'Páginas',
     'pages.close': 'Cerrar páginas',
     'pages.listLabel': 'Lista de páginas',

@@ -11,7 +11,7 @@
   import './editorTheme.css';
   import { t } from '../i18n';
   import { validationMessage } from '../i18n/validation';
-  import { ChevronLeft, ChevronRight, Layers, X } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Ellipsis, Layers, X } from '@lucide/svelte';
   import type { MediaAdapter, MediaAsset } from '../media/types';
   import MediaLibrary from '../media/MediaLibrary.svelte';
   import { setMediaPicker } from '../media/mediaContext';
@@ -63,6 +63,9 @@
   let pagesOpen = $state(false);
   let previewMode = $state(false);
   let structureOpen = $state(false);
+  let moreOpen = $state(false);
+  let topbarMoreEl: HTMLDivElement | undefined = $state();
+  let moreButtonEl: HTMLButtonElement | undefined = $state();
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
   let panelMode = $state<'widgets' | 'properties' | 'settings' | 'navigator'>('widgets');
   let panelCollapsed = $state(false);
@@ -165,12 +168,30 @@
     await store.saveDraft(versionedAdapter);
   }
 
+  function closeMoreMenu(restoreFocus = false): void {
+    if (!moreOpen) return;
+    moreOpen = false;
+    if (restoreFocus) moreButtonEl?.focus();
+  }
+
+  function handleWindowClick(event: MouseEvent): void {
+    if (!moreOpen) return;
+    const target = event.target;
+    if (topbarMoreEl && target instanceof Node && topbarMoreEl.contains(target)) return;
+    closeMoreMenu();
+  }
+
   function handleKeydown(event: KeyboardEvent): void {
     if (previewMode) {
       if (event.key === 'Escape') {
         event.preventDefault();
         previewMode = false;
       }
+      return;
+    }
+    if (moreOpen && event.key === 'Escape') {
+      event.preventDefault();
+      closeMoreMenu(true);
       return;
     }
     if (templatesOpen || seoOpen || versionsOpen || mediaOpen || pagesOpen || insertTarget !== null)
@@ -212,7 +233,11 @@
   }
 </script>
 
-<svelte:window onkeydown={handleKeydown} onfocusout={() => store.flushHistory()} />
+<svelte:window
+  onkeydown={handleKeydown}
+  onclick={handleWindowClick}
+  onfocusout={() => store.flushHistory()}
+/>
 
 <svelte:head>
   <style bind:this={styleEl}></style>
@@ -232,7 +257,7 @@
       {#if !previewMode}
         <button
           type="button"
-          class="history-button history-button--icon"
+          class="history-button history-button--icon topbar-secondary"
           class:is-active={structureOpen}
           aria-pressed={structureOpen}
           aria-label={t('editor.structure')}
@@ -243,7 +268,7 @@
         </button>
         <button
           type="button"
-          class="history-button"
+          class="history-button topbar-secondary"
           class:is-active={panelMode === 'settings' && !panelCollapsed}
           aria-pressed={panelMode === 'settings' && !panelCollapsed}
           onclick={() => {
@@ -253,19 +278,35 @@
         >
           {t('editor.siteSettings')}
         </button>
-        <button type="button" class="history-button" onclick={() => (templatesOpen = true)}>
+        <button
+          type="button"
+          class="history-button topbar-secondary"
+          onclick={() => (templatesOpen = true)}
+        >
           {t('editor.templates')}
         </button>
-        <button type="button" class="history-button" onclick={() => (seoOpen = true)}>
+        <button
+          type="button"
+          class="history-button topbar-secondary"
+          onclick={() => (seoOpen = true)}
+        >
           {t('editor.seo')}
         </button>
         {#if repository}
-          <button type="button" class="history-button" onclick={() => (pagesOpen = true)}>
+          <button
+            type="button"
+            class="history-button topbar-secondary"
+            onclick={() => (pagesOpen = true)}
+          >
             {t('editor.pages')}
           </button>
         {/if}
         {#if versionedAdapter || (repository && store.currentPageId)}
-          <button type="button" class="history-button" onclick={() => (versionsOpen = true)}>
+          <button
+            type="button"
+            class="history-button topbar-secondary"
+            onclick={() => (versionsOpen = true)}
+          >
             {t('editor.versions')}
           </button>
         {/if}
@@ -324,7 +365,7 @@
         {#if repository || versionedAdapter?.saveDraft}
           <button
             type="button"
-            class="history-button"
+            class="history-button topbar-secondary"
             disabled={store.isSaving ||
               store.isAutosaving ||
               !store.isDirty ||
@@ -344,6 +385,154 @@
             {store.isSaving ? t('editor.saving') : t('editor.publish')}
           </button>
         {/if}
+        <div class="topbar-more" bind:this={topbarMoreEl}>
+          <button
+            bind:this={moreButtonEl}
+            type="button"
+            class="history-button history-button--icon"
+            aria-label={t('editor.moreActions')}
+            title={t('editor.moreActions')}
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onclick={() => (moreOpen = !moreOpen)}
+          >
+            <Ellipsis size={18} aria-hidden="true" />
+          </button>
+          {#if moreOpen}
+            <div class="topbar-more__menu" role="menu" aria-label={t('editor.moreActions')}>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                onclick={() => {
+                  closeMoreMenu();
+                  structureOpen = !structureOpen;
+                }}
+              >
+                <Layers size={16} aria-hidden="true" />
+                {t('editor.structure')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                onclick={() => {
+                  closeMoreMenu();
+                  panelMode = 'settings';
+                  panelCollapsed = false;
+                }}
+              >
+                {t('editor.siteSettings')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                onclick={() => {
+                  closeMoreMenu();
+                  templatesOpen = true;
+                }}
+              >
+                {t('editor.templates')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                onclick={() => {
+                  closeMoreMenu();
+                  seoOpen = true;
+                }}
+              >
+                {t('editor.seo')}
+              </button>
+              {#if repository}
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="topbar-more__item"
+                  onclick={() => {
+                    closeMoreMenu();
+                    pagesOpen = true;
+                  }}
+                >
+                  {t('editor.pages')}
+                </button>
+              {/if}
+              {#if versionedAdapter || (repository && store.currentPageId)}
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="topbar-more__item"
+                  onclick={() => {
+                    closeMoreMenu();
+                    versionsOpen = true;
+                  }}
+                >
+                  {t('editor.versions')}
+                </button>
+              {/if}
+              <div class="topbar-more__divider"></div>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                disabled={!store.canUndo}
+                onclick={() => {
+                  closeMoreMenu();
+                  store.undo();
+                }}
+              >
+                {t('editor.undo')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="topbar-more__item"
+                disabled={!store.canRedo}
+                onclick={() => {
+                  closeMoreMenu();
+                  store.redo();
+                }}
+              >
+                {t('editor.redo')}
+              </button>
+              {#if repository || versionedAdapter?.saveDraft}
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="topbar-more__item"
+                  disabled={store.isSaving ||
+                    store.isAutosaving ||
+                    !store.isDirty ||
+                    (repository !== undefined && !store.currentPageId)}
+                  onclick={() => {
+                    closeMoreMenu();
+                    void handleSaveDraft();
+                  }}
+                >
+                  {store.isAutosaving ? t('editor.saving') : t('editor.saveDraft')}
+                </button>
+              {/if}
+              <div class="topbar-more__device" role="group" aria-label={t('editor.device.label')}>
+                {#each ['desktop', 'tablet', 'mobile'] as const as device (device)}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="topbar-more__item topbar-more__device-btn"
+                    class:is-active={store.device === device}
+                    onclick={() => {
+                      closeMoreMenu();
+                      store.setDevice(device);
+                    }}
+                  >
+                    {t(`editor.device.${device}`)}
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {/if}
+        </div>
       {/if}
     </div>
   </header>
@@ -597,6 +786,7 @@
   }
 
   .editor-topbar {
+    position: relative;
     height: var(--vz-editor-topbar-height);
     background: var(--vz-editor-bg-topbar);
     color: var(--vz-editor-text-primary);
@@ -749,7 +939,6 @@
     color: var(--vz-editor-text-primary);
     border-right: 1px solid var(--vz-editor-divider);
     overflow: hidden;
-    color-scheme: dark;
   }
 
   .editor-side-panel.is-collapsed {
@@ -868,6 +1057,87 @@
     padding: 0.4rem;
   }
 
+  .topbar-more {
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .topbar-more__menu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 210px;
+    padding: 0.3rem;
+    border: 1px solid var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
+  }
+
+  .topbar-more__item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.55rem;
+    border: none;
+    border-radius: var(--vz-editor-radius-sm);
+    background: transparent;
+    color: var(--vz-editor-text-secondary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .topbar-more__item:hover:not(:disabled) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
+  }
+
+  .topbar-more__item:disabled {
+    color: var(--vz-editor-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .topbar-more__item.is-active {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-accent-fg);
+  }
+
+  .topbar-more__divider {
+    height: 1px;
+    margin: 0.2rem 0.15rem;
+    background: var(--vz-editor-divider);
+  }
+
+  .topbar-more__device {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+
+  .topbar-more__device-btn {
+    justify-content: center;
+    padding: 0 0.25rem;
+    border: 1px solid var(--vz-editor-divider);
+  }
+
+  .topbar-more__device-btn.is-active {
+    background: var(--vz-editor-bg-selected);
+    border-color: var(--vz-editor-border-strong);
+    color: var(--vz-editor-text-primary);
+  }
+
   .structure-panel {
     position: absolute;
     top: 1rem;
@@ -883,7 +1153,6 @@
     color: var(--vz-editor-text-primary);
     box-shadow: var(--vz-editor-shadow-popover);
     overflow: hidden;
-    color-scheme: dark;
   }
 
   .structure-panel__header {
@@ -927,6 +1196,34 @@
     max-height: 60vh;
   }
 
+  @media (max-width: 1120px) {
+    .topbar-secondary {
+      display: none !important;
+    }
+
+    .topbar-more {
+      display: block;
+    }
+
+    .editor-topbar:has(.status-error) {
+      height: auto;
+      min-height: var(--vz-editor-topbar-height);
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+
+    .editor-topbar:has(.status-error) .topbar-actions {
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .editor-topbar:has(.status-error) .status-error {
+      flex-basis: 100%;
+      max-width: none;
+      padding: 0 0.15rem 0.15rem;
+    }
+  }
+
   @media (max-width: 1024px) {
     .editor-app {
       height: auto;
@@ -935,20 +1232,12 @@
     }
 
     .editor-topbar {
-      height: auto;
-      min-height: var(--vz-editor-topbar-height);
-      flex-wrap: wrap;
+      padding: 0 0.75rem;
       gap: 0.5rem;
-      padding: 0.5rem 1rem;
     }
 
     .topbar-actions {
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .status-error {
-      flex-basis: 100%;
+      gap: 0.4rem;
     }
 
     .editor-workspace {
@@ -966,6 +1255,55 @@
     .editor-side-panel.is-collapsed {
       width: 100%;
       max-height: none;
+    }
+  }
+
+  @media (max-width: 782px) {
+    .builder-logo {
+      display: none;
+    }
+
+    .editor-topbar {
+      padding: 0 0.6rem;
+      gap: 0.35rem;
+    }
+
+    .topbar-actions {
+      gap: 0.3rem;
+    }
+
+    .device-button {
+      padding: 0 0.35rem;
+      font-size: 11px;
+    }
+
+    .history-button {
+      padding: 0 0.55rem;
+      font-size: 12px;
+    }
+
+    .history-button--icon {
+      padding: 0;
+      min-width: var(--vz-editor-control-height);
+    }
+
+    .save-button {
+      padding: 0 0.65rem;
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .device-switcher {
+      display: none;
+    }
+
+    .editor-app.is-preview .device-switcher {
+      display: inline-flex;
+    }
+
+    .topbar-more__device {
+      display: grid;
     }
   }
 </style>
