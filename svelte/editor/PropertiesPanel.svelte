@@ -609,108 +609,139 @@
 
 <style>
   .properties-panel {
-    width: 320px;
-    background: #ffffff;
-    border-left: 1px solid #e2e8f0;
+    width: 100%;
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    border-left: none;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
     overflow-y: auto;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .properties-panel__empty {
     padding: 2rem 1rem;
     text-align: center;
-    color: #475569;
-    font-size: 0.875rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-sm);
   }
 
   .properties-panel__header {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
-    background: #ffffff;
+    min-height: var(--vz-editor-topbar-height);
+    padding: 0.5rem 1rem;
+    background: var(--vz-editor-bg-topbar);
+    border-bottom: 1px solid var(--vz-editor-divider);
     flex-shrink: 0;
   }
 
   .properties-panel__title {
     margin: 0;
-    color: #0f172a;
-    font-size: 0.875rem;
-    font-weight: 700;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-md);
+    font-weight: 600;
   }
 
   .properties-panel__tabs {
     display: flex;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border-bottom: 1px solid var(--vz-editor-divider);
+    background: var(--vz-editor-bg-panel);
+    flex-shrink: 0;
   }
 
   .properties-panel__tab {
     flex: 1;
-    min-height: 44px;
+    min-height: var(--vz-editor-control-height);
     border: none;
     background: transparent;
-    font-size: 0.8125rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-md);
     font-weight: 500;
-    color: #64748b;
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
     border-bottom: 2px solid transparent;
-    transition: all 0.15s ease;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
-  .properties-panel__tab:hover {
-    color: #1e293b;
+  .properties-panel__tab:hover:not(.is-active) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .properties-panel__tab.is-active {
-    color: #2563eb;
-    border-bottom-color: #2563eb;
-    background: #ffffff;
+    color: var(--vz-editor-primary);
+    border-bottom-color: var(--vz-editor-primary);
   }
 
   .properties-panel__body {
-    padding: 0.75rem;
+    padding: var(--vz-editor-panel-padding);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--vz-editor-control-gap);
   }
 
   .properties-panel__section {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--vz-editor-control-gap);
   }
 
   .form-group {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.375rem;
   }
 
   .form-label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    line-height: 1.43;
+    color: var(--vz-editor-text-secondary);
   }
 
   .form-input {
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.25rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
+  }
+
+  .form-input::placeholder {
+    color: var(--vz-editor-text-placeholder);
+  }
+
+  .form-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .form-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .form-input:disabled {
+    background: var(--vz-editor-bg-disabled);
+    color: var(--vz-editor-text-disabled);
+    cursor: not-allowed;
   }
 
   textarea.form-input {
     min-height: 96px;
+    padding: 0.375rem 0.5rem;
     resize: vertical;
   }
 
   .form-input[aria-invalid='true'] {
-    border-color: #b91c1c;
+    border-color: var(--vz-editor-error);
   }
 
   .style-mode {
@@ -718,30 +749,31 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.25rem;
     padding: 0.25rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
-    background: #f8fafc;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
   }
 
   .style-mode__btn {
     min-height: 32px;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
     font: inherit;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
   }
 
-  .style-mode__btn:hover {
-    background: #e2e8f0;
+  .style-mode__btn:hover:not(.is-active) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .style-mode__btn.is-active {
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
   }
 
   .style-fieldset {
@@ -749,16 +781,16 @@
     flex-direction: column;
     gap: 0.5rem;
     margin: 0;
-    padding: 0.625rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    padding: 0.75rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .style-fieldset legend {
     padding: 0 0.25rem;
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #334155;
+    color: var(--vz-editor-text-secondary);
   }
 
   .checkbox-field {
@@ -766,76 +798,75 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 36px;
-    color: #374151;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
     cursor: pointer;
   }
 
   .checkbox-field input {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--vz-editor-primary);
   }
 
   .properties-panel__btn-secondary {
-    min-height: 36px;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    background: #ffffff;
-    color: #334155;
-    font-size: 0.75rem;
-    font-weight: 600;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.75rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
   }
 
   .properties-panel__btn-secondary:hover {
-    background: #f1f5f9;
+    background: var(--vz-editor-bg-selected);
   }
 
   .properties-panel__btn-delete {
     margin-top: 0.5rem;
-    min-height: 36px;
-    background: #b91c1c;
-    color: #ffffff;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.75rem;
+    background: var(--vz-editor-error);
+    color: var(--vz-editor-on-error);
     border: none;
-    border-radius: 0.25rem;
-    font-size: 0.75rem;
-    font-weight: 600;
+    border-radius: var(--vz-editor-radius-sm);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
   }
 
   .properties-panel__btn-delete:hover {
-    background: #991b1b;
+    background: var(--vz-editor-error-hover);
   }
 
   .properties-panel__error {
     margin: 0;
     padding: 0.5rem 0.75rem;
-    border: 1px solid #fca5a5;
-    border-radius: 0.375rem;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 0.8125rem;
+    border: 1px solid var(--vz-editor-error);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 500;
   }
 
   .properties-panel__hint {
     margin: 0;
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
     line-height: 1.5;
-  }
-
-  .properties-panel__tab:focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: -3px;
   }
 
   @media (max-width: 1024px) {
     .properties-panel {
       width: 100%;
       border-left: none;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--vz-editor-divider);
       overflow-y: visible;
     }
   }
@@ -851,18 +882,18 @@
     }
 
     .form-label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .form-input {
       min-height: 44px;
-      padding: 0.375rem 0.5rem;
-      font-size: 0.875rem;
+      padding: 0 0.5rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .style-mode__btn {
       min-height: 44px;
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .style-fieldset {
@@ -871,18 +902,18 @@
     }
 
     .style-fieldset legend {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .checkbox-field {
       min-height: 44px;
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .properties-panel__btn-secondary,
     .properties-panel__btn-delete {
       min-height: 44px;
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .properties-panel__btn-delete {
@@ -890,7 +921,7 @@
     }
 
     .properties-panel__hint {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
   }
 </style>

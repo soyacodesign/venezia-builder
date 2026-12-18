@@ -28,7 +28,10 @@
   --vz-editor-primary-hover: #eb8efb;
   --vz-editor-primary-active: #f3bafd;
   --vz-editor-on-primary: #0c0d0e;
+  --vz-editor-on-error: #ffffff;
   --vz-editor-error: #dc2626;
+  --vz-editor-error-hover: #b91c1c;
+  --vz-editor-error-surface: rgba(220, 38, 38, 0.14);
   --vz-editor-error-text: #fca5a5;
   --vz-editor-success: #0a875a;
   --vz-editor-success-text: #34d399;

@@ -585,14 +585,16 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 1rem;
-    background: #f8fafc;
-    border-right: 1px solid #e2e8f0;
-    width: 320px;
-    max-width: 380px;
+    padding: var(--vz-editor-panel-padding);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    border-right: none;
+    width: 100%;
+    max-width: none;
     flex-shrink: 0;
     overflow-y: auto;
     box-sizing: border-box;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .settings-panel__header {
@@ -604,9 +606,9 @@
 
   .settings-panel__header h2 {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: #0f172a;
+    font-size: var(--vz-editor-font-size-lg);
+    font-weight: 600;
+    color: var(--vz-editor-text-primary);
   }
 
   .settings-group {
@@ -617,31 +619,35 @@
 
   .settings-group__title {
     margin: 0;
-    color: #64748b;
-    font-size: 0.6875rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   .settings-item {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.5rem;
-    background: #ffffff;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-md);
+    background: var(--vz-editor-bg-panel);
     overflow: hidden;
   }
 
   .settings-item__summary {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--vz-editor-control-height);
     padding: 0.5rem 0.75rem;
-    color: #1e293b;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
     list-style: none;
     user-select: none;
+  }
+
+  .settings-item__summary:hover {
+    background: var(--vz-editor-bg-hover);
   }
 
   .settings-item__summary::-webkit-details-marker {
@@ -651,7 +657,7 @@
   .settings-item__summary::after {
     content: '›';
     margin-left: auto;
-    color: #64748b;
+    color: var(--vz-editor-text-tertiary);
     font-size: 1rem;
     line-height: 1;
     transition: transform 0.15s ease;
@@ -662,8 +668,8 @@
   }
 
   .settings-item__summary:focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: -3px;
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: -2px;
   }
 
   .settings-item__body {
@@ -671,8 +677,8 @@
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
-    padding: 0.25rem 0.75rem 0.75rem;
-    border-top: 1px solid #f1f5f9;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-top: 1px solid var(--vz-editor-divider);
   }
 
   .settings-item__body .color-list,
@@ -683,29 +689,31 @@
   .settings-panel__footer {
     margin-top: auto;
     padding-top: 0.5rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--vz-editor-divider);
   }
 
   .settings-save {
     width: 100%;
     min-height: 44px;
     padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 0.5rem;
-    background: #2563eb;
-    color: #ffffff;
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
     font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: var(--vz-editor-font-size-md);
+    font-weight: 500;
+    line-height: var(--vz-editor-line-button);
     cursor: pointer;
   }
 
   .settings-save:hover {
-    background: #1d4ed8;
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
   }
 
   .settings-save:focus-visible {
-    outline: 3px solid #60a5fa;
+    outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: 2px;
   }
 
@@ -722,14 +730,14 @@
     gap: 0.5rem;
     margin: 0.75rem 0 0;
     padding: 0.625rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .background-gradient legend {
     padding: 0 0.25rem;
-    color: #334155;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
   }
 
@@ -741,8 +749,9 @@
 
   .buttons-hint {
     margin: 0;
-    color: #64748b;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
+    line-height: 1.5;
   }
 
   .layout-field {
@@ -784,10 +793,10 @@
   .font-row {
     flex-direction: column;
     align-items: stretch;
-    background: #ffffff;
+    background: var(--vz-editor-bg-field);
     padding: 0.75rem;
-    border-radius: 4px;
-    border: 1px solid #e2e8f0;
+    border-radius: var(--vz-editor-radius-sm);
+    border: 1px solid var(--vz-editor-divider);
   }
 
   .field-label {
@@ -799,9 +808,9 @@
   }
 
   .label-text {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .sr-only {
@@ -816,61 +825,89 @@
   }
 
   .touch-target {
-    min-height: 32px;
-    min-width: 32px;
+    min-height: var(--vz-editor-control-height);
+    min-width: var(--vz-editor-control-height);
     box-sizing: border-box;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
   }
 
   .text-input {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+  }
+
+  .text-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .text-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .color-picker {
     cursor: pointer;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
     padding: 2px;
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
   }
 
   .btn-primary {
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 4px;
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
     padding: 0.5rem 1rem;
+    font: inherit;
+    font-weight: 500;
     cursor: pointer;
     width: 100%;
   }
 
+  .btn-primary:hover {
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
+  }
+
   .btn-danger {
     flex: 0 0 auto;
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fca5a5;
-    border-radius: 4px;
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
+    border: 1px solid var(--vz-editor-error);
+    border-radius: var(--vz-editor-radius-sm);
     cursor: pointer;
   }
 
+  .btn-danger:hover {
+    background: var(--vz-editor-error-hover);
+    color: var(--vz-editor-on-error);
+  }
+
   .btn-secondary {
-    min-height: 32px;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    background: #ffffff;
-    color: #334155;
-    font-size: 0.75rem;
-    font-weight: 600;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.75rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
   }
 
   .btn-secondary:hover {
-    background: #f1f5f9;
+    background: var(--vz-editor-bg-selected);
   }
 
   @media (max-width: 1024px) {
@@ -878,7 +915,7 @@
       width: 100%;
       max-width: none;
       border-right: none;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--vz-editor-divider);
       overflow-y: visible;
     }
   }
@@ -887,11 +924,11 @@
     .touch-target {
       min-height: 44px;
       min-width: 44px;
-      font-size: 0.875rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .text-input {
-      padding: 0.5rem;
+      padding: 0 0.5rem;
     }
   }
 </style>
