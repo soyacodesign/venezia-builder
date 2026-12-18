@@ -1176,12 +1176,14 @@ test.describe('Venezia Builder E2E', () => {
     const nextArrow = autonav.locator('.sb-carousel-arrow--next');
     // Canvas block content is inert while not editing inline; make it focusable to
     // exercise the published focus-within pause rule without CDP.
+    await page.mouse.move(4, 4);
     await page.evaluate(() => {
       document.querySelector('.builder-block-carousel .block-content')?.removeAttribute('inert');
     });
     await nextArrow.focus();
     await expect(track).toHaveCSS('animation-play-state', 'paused');
     await nextArrow.evaluate((element) => (element as HTMLElement).blur());
+    await page.mouse.move(4, 4);
     await expect(track).toHaveCSS('animation-play-state', 'running');
 
     await autonav
