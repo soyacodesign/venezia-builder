@@ -50,7 +50,7 @@ jobs:
   e2e:
     name: e2e + axe
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: verify
     steps:
       - name: Checkout
@@ -73,7 +73,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: E2E + accessibility (Playwright + axe)
         run: pnpm test:e2e
