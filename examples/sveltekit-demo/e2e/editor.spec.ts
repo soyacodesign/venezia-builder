@@ -22,6 +22,35 @@ async function canvasCssVar(page: Page, name: string): Promise<string> {
     );
 }
 
+function relativeLuminance(hex: string): number {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) throw new Error(`Expected a 6-digit hex color, received "${hex}"`);
+  const channels = [0, 2, 4].map((offset) => {
+    const value = Number.parseInt(match[1]!.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const lighter = Math.max(relativeLuminance(foreground), relativeLuminance(background));
+  const darker = Math.min(relativeLuminance(foreground), relativeLuminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+interface RectMetrics {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function expectSameRect(actual: RectMetrics, expected: RectMetrics): void {
+  for (const key of ['left', 'top', 'width', 'height'] as const) {
+    expect(Math.abs(actual[key] - expected[key])).toBeLessThanOrEqual(1);
+  }
+}
+
 test.describe('Venezia Builder E2E', () => {
   test('adds hero block, edits text, updates style, and saves to localStorage', async ({
     page,
@@ -1909,5 +1938,277 @@ test.describe('Venezia Builder E2E', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel('Search pages', { exact: true })).toHaveValue('');
     await expect(dialog.locator('.pages-item')).toHaveCount(3);
+  });
+
+  test('keeps nested container geometry WYSIWYG with a single empty drop zone', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Add container', exact: true }).click();
+    const root = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+    await expect(root).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'More actions for Container' }).click();
+    await page.getByRole('menuitem', { name: 'Add new container' }).click();
+    const nested = root.locator(
+      '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
+    );
+    await expect(nested).toHaveCount(1);
+
+    const emptyState = await page.evaluate(() => {
+      const readBox = (element: Element) => {
+        const style = getComputedStyle(element);
+        return {
+          padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+          border: [
+            style.borderTopWidth,
+            style.borderRightWidth,
+            style.borderBottomWidth,
+            style.borderLeftWidth,
+          ],
+        };
+      };
+      const canvas = document.querySelector('.canvas-container')!;
+      const blocks = Array.from(document.querySelectorAll('.builder-block'));
+      const contentContainers = Array.from(document.querySelectorAll('.block-content--container'));
+      const surfaces = Array.from(
+        document.querySelectorAll('.builder-block-container .sb-container'),
+      );
+      const emptyZone = document.querySelector('.container-empty')!;
+      const emptyStyle = getComputedStyle(emptyZone);
+      return {
+        canvasPadding: readBox(canvas).padding,
+        blockBoxes: blocks.map(readBox),
+        contentBoxes: contentContainers.map(readBox),
+        surfaceBoxes: surfaces.map(readBox),
+        emptyZone: {
+          style: emptyStyle.borderTopStyle,
+          width: emptyStyle.borderTopWidth,
+          paddingTop: emptyStyle.paddingTop,
+        },
+        emptyZoneCount: document.querySelectorAll('.container-empty').length,
+        nestedFlowMinHeight: getComputedStyle(document.querySelector('.nested-flow')!).minHeight,
+      };
+    });
+
+    expect(emptyState.canvasPadding).toEqual(['0px', '0px', '0px', '0px']);
+    for (const box of [...emptyState.blockBoxes, ...emptyState.contentBoxes]) {
+      expect(box.padding).toEqual(['0px', '0px', '0px', '0px']);
+      expect(box.border).toEqual(['0px', '0px', '0px', '0px']);
+    }
+    for (const box of emptyState.surfaceBoxes) {
+      expect(box.padding).toEqual(['16px', '24px', '16px', '24px']);
+      expect(box.border).toEqual(['0px', '0px', '0px', '0px']);
+    }
+    expect(emptyState.emptyZoneCount).toBe(1);
+    expect(emptyState.emptyZone.style).toBe('dashed');
+    expect(emptyState.emptyZone.width).toBe('1px');
+    expect(emptyState.emptyZone.paddingTop).not.toBe('0px');
+    expect(emptyState.nestedFlowMinHeight).toBe('0px');
+
+    await nested.locator('.container-empty__add').click();
+    const dialog = page.getByRole('dialog', { name: 'Insert widget' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Add Heading block' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(nested.locator('.builder-block-heading')).toHaveCount(1);
+
+    const geometry = await page.evaluate(() => {
+      const rect = (element: Element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, top: box.top, width: box.width, height: box.height };
+      };
+      const canvas = document.querySelector('.canvas-container')!;
+      const canvasBox = canvas.getBoundingClientRect();
+      const viewport = document.querySelector('.canvas-viewport')!;
+      const headingBlock = document.querySelector('.builder-block-heading')!;
+      const headingContent = headingBlock.querySelector(':scope > .block-content')!;
+      const headingRenderer = headingBlock.querySelector('.sb-heading')!;
+      const nestedContainer = headingBlock.closest('.builder-block-container')!;
+      const nestedContainerContent = nestedContainer.querySelector(
+        ':scope > .block-content--container',
+      )!;
+      const nestedSurface = nestedContainer.querySelector(
+        ':scope > .block-content--container > .sb-container',
+      )!;
+      const surfaceStyle = getComputedStyle(nestedSurface);
+      const blocks = Array.from(document.querySelectorAll('#editor-canvas .builder-block'));
+      const blockBoxes = blocks.map((block) => block.getBoundingClientRect());
+      return {
+        headingBlock: rect(headingBlock),
+        headingContent: rect(headingContent),
+        headingRenderer: rect(headingRenderer),
+        nestedContainer: rect(nestedContainer),
+        nestedContainerContent: rect(nestedContainerContent),
+        nestedSurface: rect(nestedSurface),
+        surfacePadding: [
+          surfaceStyle.paddingTop,
+          surfaceStyle.paddingRight,
+          surfaceStyle.paddingBottom,
+          surfaceStyle.paddingLeft,
+        ],
+        minBlockLeft: Math.min(...blockBoxes.map((box) => box.left)),
+        maxBlockRight: Math.max(...blockBoxes.map((box) => box.right)),
+        canvasLeft: canvasBox.left,
+        canvasRight: canvasBox.right,
+        viewportScrollWidth: viewport.scrollWidth,
+        viewportClientWidth: viewport.clientWidth,
+      };
+    });
+
+    expect(geometry.surfacePadding).toEqual(['16px', '24px', '16px', '24px']);
+    expectSameRect(geometry.headingBlock, geometry.headingContent);
+    expectSameRect(geometry.headingBlock, geometry.headingRenderer);
+    expectSameRect(geometry.nestedContainer, geometry.nestedContainerContent);
+    expectSameRect(geometry.nestedContainer, geometry.nestedSurface);
+    expect(geometry.viewportScrollWidth).toBeLessThanOrEqual(geometry.viewportClientWidth);
+    expect(geometry.minBlockLeft).toBeGreaterThanOrEqual(geometry.canvasLeft - 1);
+    expect(geometry.maxBlockRight).toBeLessThanOrEqual(geometry.canvasRight + 1);
+  });
+
+  test('paints hover, selection and drop chrome as accessible non-layout overlays', async ({
+    page,
+  }) => {
+    const isMobile = test.info().project.name === 'mobile';
+    await page.goto('/');
+    await page.getByRole('button', { name: /Add Container block/i }).click();
+    const container = page.locator('#editor-canvas .blocks-flow > .builder-block-container');
+    await container.locator('.container-empty__add').click();
+    const dialog = page.getByRole('dialog', { name: 'Insert widget' });
+    await dialog.getByRole('button', { name: 'Add Heading block' }).click();
+    await expect(dialog).toBeHidden();
+    const headingBlock = container.locator('.builder-block-heading');
+    await expect(headingBlock).toHaveCount(1);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.builder-block.is-selected')).toHaveCount(0);
+    await page.mouse.move(0, 0);
+
+    const readOverlays = () =>
+      page.evaluate(() => {
+        const read = (selector: string) => {
+          const element = document.querySelector(selector)!;
+          const after = getComputedStyle(element, '::after');
+          const before = getComputedStyle(element, '::before');
+          const toolbar = element.querySelector(':scope > .block-toolbar');
+          const box = element.getBoundingClientRect();
+          return {
+            afterOpacity: after.opacity,
+            afterShadow: after.boxShadow,
+            beforeContent: before.content,
+            beforeHeight: before.height,
+            beforeBackground: before.backgroundColor,
+            beforeShadow: before.boxShadow,
+            toolbarVisibility: toolbar ? getComputedStyle(toolbar).visibility : null,
+            rect: { left: box.left, top: box.top, width: box.width, height: box.height },
+          };
+        };
+        return {
+          heading: read('.builder-block-heading'),
+          container: read('.builder-block-container'),
+        };
+      });
+
+    const normal = await readOverlays();
+    expect(normal.heading.afterOpacity).toBe('0');
+    expect(normal.heading.afterShadow).toBe('none');
+    expect(normal.container.afterOpacity).toBe('0');
+    expect(normal.heading.toolbarVisibility).toBe('hidden');
+    expect(normal.container.toolbarVisibility).toBe('hidden');
+
+    if (!isMobile) {
+      await headingBlock.hover();
+      const hovered = await readOverlays();
+      expect(hovered.heading.afterOpacity).toBe('1');
+      expect(hovered.heading.afterShadow).toContain('rgb(37, 99, 235)');
+      expect(hovered.heading.toolbarVisibility).toBe('visible');
+      expect(hovered.container.afterOpacity).toBe('0');
+      expect(hovered.container.toolbarVisibility).toBe('hidden');
+      expectSameRect(hovered.heading.rect, normal.heading.rect);
+      expectSameRect(hovered.container.rect, normal.container.rect);
+    }
+
+    await page.getByRole('button', { name: 'Select Heading block' }).click();
+    await expect(headingBlock).toHaveClass(/is-selected/);
+    const selected = await readOverlays();
+    expect(selected.heading.afterOpacity).toBe('1');
+    expect(selected.heading.afterShadow).toContain('rgb(12, 13, 14)');
+    expect(selected.heading.afterShadow).toContain('rgb(240, 171, 252)');
+    expect(selected.heading.toolbarVisibility).toBe('visible');
+    expect(selected.container.afterOpacity).toBe('0');
+    expect(selected.container.toolbarVisibility).toBe('hidden');
+    expectSameRect(selected.heading.rect, normal.heading.rect);
+    expectSameRect(selected.container.rect, normal.container.rect);
+
+    const tokens = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('.editor-app')!);
+      const read = (name: string) => style.getPropertyValue(name).trim();
+      return {
+        hover: read('--vz-editor-canvas-hover'),
+        selection: read('--vz-editor-canvas-selection'),
+        contrast: read('--vz-editor-canvas-selection-contrast'),
+        focus: read('--vz-editor-focus-ring-canvas'),
+      };
+    });
+    expect(contrastRatio(tokens.contrast, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.selection, tokens.contrast)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.hover, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.hover, tokens.contrast)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.focus, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.focus, tokens.contrast)).toBeGreaterThanOrEqual(3);
+
+    if (!isMobile) {
+      const dragState = await page.evaluate(async () => {
+        const target = document.querySelector('.builder-block-heading')!;
+        const before = target.getBoundingClientRect();
+        const dataTransfer = new DataTransfer();
+        dataTransfer.setData('application/x-venezia-block', 'text');
+        const box = target.getBoundingClientRect();
+        target.dispatchEvent(
+          new DragEvent('dragover', {
+            bubbles: true,
+            cancelable: true,
+            clientX: box.left + box.width / 2,
+            clientY: box.top + 1,
+            dataTransfer,
+          }),
+        );
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const beforePseudo = getComputedStyle(target, '::before');
+        const afterPseudo = getComputedStyle(target, '::after');
+        const after = target.getBoundingClientRect();
+        const result = {
+          hasDropClass: target.classList.contains('drop-before'),
+          beforeContent: beforePseudo.content,
+          beforeHeight: beforePseudo.height,
+          beforeBackground: beforePseudo.backgroundColor,
+          beforeShadow: beforePseudo.boxShadow,
+          hoverOpacity: afterPseudo.opacity,
+          rectStable:
+            Math.abs(before.left - after.left) <= 1 &&
+            Math.abs(before.top - after.top) <= 1 &&
+            Math.abs(before.width - after.width) <= 1 &&
+            Math.abs(before.height - after.height) <= 1,
+        };
+        target.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true }));
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        return { ...result, leftClass: target.classList.contains('drop-before') };
+      });
+      expect(dragState.hasDropClass).toBe(true);
+      expect(dragState.beforeContent).toBe('""');
+      expect(dragState.beforeHeight).toBe('4px');
+      expect(dragState.beforeBackground).toBe('rgb(240, 171, 252)');
+      expect(dragState.beforeShadow).toContain('rgb(12, 13, 14)');
+      expect(dragState.hoverOpacity).toBe('0');
+      expect(dragState.rectStable).toBe(true);
+      expect(dragState.leftClass).toBe(false);
+    }
+
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.builder-block.is-selected')).toHaveCount(0);
+    const deselected = await readOverlays();
+    expect(deselected.heading.afterOpacity).toBe('0');
+    expect(deselected.container.afterOpacity).toBe('0');
   });
 });

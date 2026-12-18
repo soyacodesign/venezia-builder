@@ -171,6 +171,43 @@ describe('svelte/editor/Canvas', () => {
     expect(screen.getAllByRole('menu')).toHaveLength(1);
   });
 
+  it('renders nested container children directly inside the published container wrapper', () => {
+    const testBlocks: Block[] = [
+      {
+        id: 'b-container-1',
+        type: 'container',
+        content: { direction: 'column' },
+        styles: {},
+        advanced: {},
+        children: [
+          {
+            id: 'b-heading-nested',
+            type: 'heading',
+            content: { text: 'Nested heading', headingLevel: 2 },
+            styles: {},
+            advanced: {},
+          },
+        ],
+      },
+    ];
+
+    render(Canvas, { blocks: testBlocks, selectedId: 'b-heading-nested' });
+
+    const container = document.querySelector('.builder-block-container');
+    const content = container?.querySelector(':scope > .block-content--container');
+    const surface = content?.querySelector(':scope > .sb-container');
+    const inner = surface?.querySelector(':scope > .sb-container-inner.nested-flow');
+    const nestedBlock = inner?.querySelector(':scope > .builder-block-heading');
+
+    expect(container).toBeTruthy();
+    expect(content).toBeTruthy();
+    expect(surface).toBeTruthy();
+    expect(inner).toBeTruthy();
+    expect(nestedBlock).toBeTruthy();
+    expect(nestedBlock?.classList.contains('is-selected')).toBe(true);
+    expect(inner?.querySelector('.container-empty')).toBeNull();
+  });
+
   it('does not open the context menu in preview mode', async () => {
     const testBlocks: Block[] = [
       {
