@@ -125,9 +125,9 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0.125rem 0.25rem;
-    border: 2px solid #60a5fa;
-    border-radius: 0.25rem;
-    background: #ffffff;
+    border: 2px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    background: transparent;
     outline: none;
   }
 
@@ -142,7 +142,7 @@
     box-sizing: border-box;
     min-width: 8rem;
     max-width: 100%;
-    border: 2px solid #60a5fa;
+    border: 2px solid var(--vz-editor-primary);
     outline: none;
     text-align: center;
     cursor: text;
@@ -150,6 +150,6 @@
 
   .inline-editor__input:focus,
   .inline-editor__button:focus {
-    box-shadow: 0 0 0 2px rgb(37 99 235 / 0.25);
+    box-shadow: 0 0 0 2px var(--vz-editor-bg-topbar);
   }
 </style>

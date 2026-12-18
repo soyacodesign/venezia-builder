@@ -109,7 +109,7 @@
     position: absolute;
     inset: 0;
     border: none;
-    background: rgb(15 23 42 / 0.6);
+    background: var(--vz-editor-backdrop);
     cursor: pointer;
   }
 
@@ -119,10 +119,13 @@
     max-height: min(760px, 90vh);
     overflow-y: auto;
     padding: 1.25rem;
-    border-radius: 0.5rem;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 20px 40px rgb(15 23 42 / 0.3);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
+    color-scheme: dark;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .insert-header {
@@ -135,23 +138,31 @@
 
   .insert-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-lg);
+    font-weight: 600;
   }
 
   .insert-header p {
     margin: 0.25rem 0 0;
-    color: #475569;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-sm);
   }
 
   .insert-close {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     font-size: 1.25rem;
     cursor: pointer;
+  }
+
+  .insert-close:hover {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .insert-search {
@@ -164,7 +175,7 @@
   .insert-search-icon {
     position: absolute;
     left: 0.625rem;
-    color: #94a3b8;
+    color: var(--vz-editor-text-tertiary);
     pointer-events: none;
   }
 
@@ -172,11 +183,26 @@
     width: 100%;
     min-height: 44px;
     padding: 0.375rem 2rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #f8fafc;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--vz-editor-font-size-md);
+  }
+
+  .insert-search input::placeholder {
+    color: var(--vz-editor-text-placeholder);
+  }
+
+  .insert-search input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .insert-search input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .insert-clear {
@@ -188,14 +214,15 @@
     width: 2rem;
     height: 2rem;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #64748b;
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
   }
 
   .insert-clear:hover {
-    background: #e2e8f0;
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .insert-grid {
@@ -212,34 +239,35 @@
     gap: 0.375rem;
     min-height: 72px;
     padding: 0.5rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
-    background: #ffffff;
-    color: #1e293b;
-    font-size: 0.8125rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-secondary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 500;
     text-align: center;
     cursor: pointer;
   }
 
   .insert-widget:hover {
-    border-color: #2563eb;
-    background: #eff6ff;
-    color: #1d4ed8;
+    border-color: var(--vz-editor-primary);
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-text-primary);
   }
 
   .insert-widget:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: 2px;
   }
 
   .insert-widget-icon {
     display: inline-flex;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .insert-widget:hover .insert-widget-icon {
-    color: #1d4ed8;
+    color: var(--vz-editor-primary);
   }
 
   .insert-widget-name {
@@ -249,10 +277,10 @@
   .insert-empty {
     margin: 0;
     padding: 1rem;
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.375rem;
-    color: #475569;
-    font-size: 0.875rem;
+    border: 1px dashed var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-sm);
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-md);
     text-align: center;
   }
 </style>
