@@ -34,10 +34,13 @@
   --vz-editor-error-surface: rgba(220, 38, 38, 0.14);
   --vz-editor-error-text: #fca5a5;
   --vz-editor-success: #0a875a;
+  --vz-editor-success-surface: rgba(10, 135, 90, 0.18);
   --vz-editor-success-text: #34d399;
   --vz-editor-warning: #f59e0b;
+  --vz-editor-warning-surface: rgba(245, 158, 11, 0.16);
   --vz-editor-warning-text: #fbbf24;
   --vz-editor-info: #2563eb;
+  --vz-editor-info-surface: rgba(37, 99, 235, 0.18);
   --vz-editor-info-text: #93c5fd;
   --vz-editor-focus-ring: #f0abfc;
   --vz-editor-focus-ring-canvas: #2563eb;

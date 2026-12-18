@@ -549,7 +549,7 @@
     position: absolute;
     inset: 0;
     border: none;
-    background: rgb(15 23 42 / 0.6);
+    background: var(--vz-editor-backdrop);
     cursor: pointer;
   }
 
@@ -559,10 +559,13 @@
     max-height: min(760px, 90vh);
     overflow-y: auto;
     padding: 1.25rem;
-    border-radius: 0.5rem;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 20px 40px rgb(15 23 42 / 0.3);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
+    color-scheme: dark;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .versions-header {
@@ -575,17 +578,24 @@
 
   .versions-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--vz-editor-font-size-lg);
+    font-weight: 600;
   }
 
   .versions-close {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     font-size: 1.25rem;
     cursor: pointer;
+  }
+
+  .versions-close:hover {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .versions-draft {
@@ -595,26 +605,26 @@
     gap: 1rem;
     padding: 0.75rem;
     margin-bottom: 1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
-    background: #f8fafc;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
   }
 
   .versions-draft h3,
   .versions-subtitle {
     margin: 0 0 0.25rem;
-    font-size: 0.875rem;
+    font-size: var(--vz-editor-font-size-md);
   }
 
   .versions-draft p {
     margin: 0;
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   .versions-meta {
     margin-top: 0.25rem !important;
-    color: #64748b !important;
+    color: var(--vz-editor-text-tertiary) !important;
   }
 
   .versions-list {
@@ -631,8 +641,9 @@
     flex-direction: column;
     gap: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
   }
 
   .versions-item-main {
@@ -644,28 +655,29 @@
 
   .versions-label {
     margin: 0 0 0.125rem;
-    color: #0f172a;
+    color: var(--vz-editor-text-primary);
     font-size: 0.9375rem;
-    font-weight: 700;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
 
   .versions-date {
     margin: 0;
-    font-size: 0.875rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-md);
     font-weight: 600;
   }
 
   .versions-status {
     margin: 0.125rem 0 0;
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   .versions-current {
     margin: 0 0 0.75rem;
-    color: #64748b;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   .versions-actions {
@@ -680,33 +692,41 @@
   .versions-danger {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #fca5a5;
-    border-radius: 0.375rem;
-    background: #fee2e2;
-    color: #b91c1c;
+    border: 1px solid var(--vz-editor-error);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
     font-size: 1.125rem;
     cursor: pointer;
   }
 
   .versions-danger:hover {
-    background: #fecaca;
+    background: var(--vz-editor-error-hover);
+    color: var(--vz-editor-on-error);
   }
 
   .versions-danger-text {
     min-height: 44px;
     padding: 0.375rem 0.75rem;
-    border: 1px solid #fca5a5;
-    border-radius: 0.375rem;
-    background: #ffffff;
-    color: #b91c1c;
-    font-weight: 600;
+    border: 1px solid var(--vz-editor-error);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
   }
 
+  .versions-danger-text:hover {
+    background: var(--vz-editor-error-hover);
+    color: var(--vz-editor-on-error);
+  }
+
   .versions-danger-text.is-confirming {
-    border-color: #b91c1c;
-    background: #b91c1c;
-    color: #ffffff;
+    border-color: var(--vz-editor-error);
+    background: var(--vz-editor-error);
+    color: var(--vz-editor-on-error);
   }
 
   .versions-draft-actions {
@@ -718,19 +738,26 @@
 
   .versions-draft-error {
     margin: 0.25rem 0 0;
-    color: #b91c1c;
-    font-size: 0.75rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   .versions-secondary {
     min-height: 44px;
     padding: 0.375rem 0.75rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
-    color: #1d4ed8;
-    font-weight: 600;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
+  }
+
+  .versions-secondary:hover:not(:disabled) {
+    background: var(--vz-editor-bg-selected);
+    border-color: var(--vz-editor-primary);
   }
 
   .versions-rename {
@@ -738,18 +765,23 @@
     flex-direction: column;
     gap: 0.5rem;
     padding-top: 0.75rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--vz-editor-divider);
   }
 
   .versions-rename-input {
     min-height: 44px;
     padding: 0.375rem 0.5rem;
-    border: 1px solid #94a3b8;
-    border-radius: 0.375rem;
-    background: #ffffff;
-    color: #0f172a;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--vz-editor-font-size-md);
+  }
+
+  .versions-rename-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
   }
 
   .versions-rename-actions {
@@ -761,29 +793,32 @@
   .versions-primary {
     min-height: 44px;
     padding: 0.375rem 0.75rem;
-    border: 1px solid #1d4ed8;
-    border-radius: 0.375rem;
-    background: #1d4ed8;
-    color: #ffffff;
-    font-weight: 600;
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
   }
 
   .versions-primary:hover:not(:disabled) {
-    background: #1e40af;
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
   }
 
   .versions-secondary:disabled,
   .versions-primary:disabled,
   .versions-rename-input:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
   .versions-rename-error {
     margin: 0;
-    color: #b91c1c;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
   }
 
@@ -792,27 +827,27 @@
     flex-direction: column;
     gap: 0.5rem;
     padding-top: 0.75rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--vz-editor-divider);
   }
 
   .versions-diff-against {
     margin: 0;
-    color: #334155;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
   }
 
   .versions-diff-status,
   .versions-diff-empty {
     margin: 0;
-    color: #475569;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-sm);
   }
 
   .versions-diff-error {
     margin: 0;
-    color: #b91c1c;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
   }
 
@@ -828,30 +863,30 @@
     display: inline-flex;
     padding: 0.125rem 0.5rem;
     border-radius: 9999px;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 0.75rem;
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
   }
 
   .versions-diff-chip--added {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--vz-editor-success-surface);
+    color: var(--vz-editor-success-text);
   }
 
   .versions-diff-chip--removed {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
   }
 
   .versions-diff-chip--modified {
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--vz-editor-warning-surface);
+    color: var(--vz-editor-warning-text);
   }
 
   .versions-diff-chip--moved {
-    background: #dbeafe;
-    color: #1e40af;
+    background: var(--vz-editor-info-surface);
+    color: var(--vz-editor-info-text);
   }
 
   .versions-diff-list {
@@ -865,26 +900,26 @@
 
   .versions-diff-item {
     padding: 0.5rem 0.625rem;
-    border: 1px solid #e2e8f0;
-    border-left: 3px solid #94a3b8;
-    border-radius: 0.375rem;
-    background: #f8fafc;
+    border: 1px solid var(--vz-editor-divider);
+    border-left: 3px solid var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-panel);
   }
 
   .versions-diff-item--added {
-    border-left-color: #16a34a;
+    border-left-color: var(--vz-editor-success-text);
   }
 
   .versions-diff-item--removed {
-    border-left-color: #dc2626;
+    border-left-color: var(--vz-editor-error);
   }
 
   .versions-diff-item--modified {
-    border-left-color: #d97706;
+    border-left-color: var(--vz-editor-warning);
   }
 
   .versions-diff-item--moved {
-    border-left-color: #2563eb;
+    border-left-color: var(--vz-editor-info);
   }
 
   .versions-diff-item-head {
@@ -895,61 +930,61 @@
   }
 
   .versions-diff-kind {
-    font-size: 0.6875rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .versions-diff-kind--added {
-    color: #166534;
+    color: var(--vz-editor-success-text);
   }
 
   .versions-diff-kind--removed {
-    color: #991b1b;
+    color: var(--vz-editor-error-text);
   }
 
   .versions-diff-kind--modified {
-    color: #92400e;
+    color: var(--vz-editor-warning-text);
   }
 
   .versions-diff-kind--moved {
-    color: #1e40af;
+    color: var(--vz-editor-info-text);
   }
 
   .versions-diff-block {
-    color: #0f172a;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 600;
   }
 
   .versions-diff-id {
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   .versions-diff-details {
     margin: 0.25rem 0 0;
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
     line-height: 1.4;
   }
 
   .versions-empty {
     margin: 0;
     padding: 1rem;
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.375rem;
-    color: #475569;
-    font-size: 0.875rem;
+    border: 1px dashed var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-sm);
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-md);
     text-align: center;
   }
 
   .versions-note {
     margin: 1rem 0 0;
-    color: #64748b;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   @media (max-width: 640px) {
