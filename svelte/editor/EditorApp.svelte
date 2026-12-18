@@ -696,7 +696,7 @@
 
   .device-button.is-active {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-text-primary);
   }
 
   .history-button {
@@ -726,9 +726,9 @@
   }
 
   .history-button.is-active {
-    background: var(--vz-editor-primary);
-    border-color: var(--vz-editor-primary);
-    color: var(--vz-editor-on-primary);
+    background: var(--vz-editor-bg-selected);
+    border-color: var(--vz-editor-border-strong);
+    color: var(--vz-editor-text-primary);
   }
 
   .editor-side-slot {
@@ -783,9 +783,9 @@
     display: flex;
     align-items: stretch;
     gap: 0.125rem;
-    padding: 0.25rem;
+    padding: 0 0.25rem;
     border-bottom: 1px solid var(--vz-editor-divider);
-    background: var(--vz-editor-bg-topbar);
+    background: var(--vz-editor-bg-panel);
     flex-shrink: 0;
   }
 
@@ -800,7 +800,7 @@
     min-height: var(--vz-editor-control-height);
     padding: 0.25rem 0.375rem;
     border: none;
-    border-radius: var(--vz-editor-radius-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--vz-editor-text-secondary);
     font: inherit;
@@ -815,9 +815,10 @@
   }
 
   .editor-panel-tab.is-active {
-    background: var(--vz-editor-bg-selected);
+    background: transparent;
     color: var(--vz-editor-text-primary);
     box-shadow: inset 0 -2px 0 var(--vz-editor-primary);
+    font-weight: 600;
   }
 
   .editor-panel-tab:disabled {

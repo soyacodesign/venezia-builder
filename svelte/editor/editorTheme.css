@@ -13,7 +13,7 @@
   --vz-editor-bg-selected: rgba(255, 255, 255, 0.16);
   --vz-editor-bg-disabled: rgba(255, 255, 255, 0.12);
   --vz-editor-backdrop: rgba(0, 0, 0, 0.55);
-  --vz-editor-canvas-bg: #f1f5f9;
+  --vz-editor-canvas-bg: #ffffff;
 
   /* Text */
   --vz-editor-text-primary: #ffffff;
@@ -46,8 +46,16 @@
   --vz-editor-focus-ring-canvas: #2563eb;
   --vz-editor-primary-glow: rgba(240, 171, 252, 0.35);
   --vz-editor-primary-muted: rgba(240, 171, 252, 0.5);
+  --vz-editor-primary-surface: rgba(240, 171, 252, 0.14);
   --vz-editor-canvas-guide: rgba(12, 13, 14, 0.35);
   --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
+  --vz-editor-canvas-text: #1f2124;
+  --vz-editor-canvas-text-secondary: #667085;
+  --vz-editor-canvas-control-bg: #f2f2f2;
+  --vz-editor-canvas-control-bg-hover: #e6e6e6;
+  --vz-editor-canvas-control-color: #1f2124;
+  --vz-editor-canvas-control-border: rgba(12, 13, 14, 0.12);
+  --vz-editor-canvas-control-shadow: 0 1px 4px rgba(12, 13, 14, 0.12);
   --vz-editor-preview-bg: #ffffff;
   --vz-editor-preview-text: #202124;
   --vz-editor-preview-muted: #4d5156;

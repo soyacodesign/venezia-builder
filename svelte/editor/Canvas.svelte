@@ -191,10 +191,7 @@
     background-image: var(--sb-page-bg-image, none);
     color: var(--sb-c-text, #0f172a);
     min-height: 80vh;
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-    border-radius: var(--sb-border-radius, 4px);
+    border-radius: 0;
     padding: 2rem;
     box-sizing: border-box;
     display: flex;
@@ -225,24 +222,24 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
-    width: min(560px, 100%);
-    min-height: 220px;
-    margin: auto;
-    padding: 2rem;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 160px;
+    margin: 0;
+    padding: 1.5rem;
     box-sizing: border-box;
-    border: 2px dashed var(--vz-editor-border-strong);
-    border-radius: var(--vz-editor-radius-md);
-    background: var(--vz-editor-bg-panel);
-    color: var(--vz-editor-text-secondary);
+    border: 1px dashed var(--vz-editor-canvas-guide-soft);
+    border-radius: 0;
+    background: transparent;
+    color: var(--vz-editor-canvas-text-secondary);
     font-size: var(--vz-editor-font-size-md);
     line-height: var(--vz-editor-line-body);
   }
 
   .canvas-empty--drag-over {
     border-color: var(--vz-editor-primary);
-    background: var(--vz-editor-bg-raised);
-    color: var(--vz-editor-text-primary);
+    background: var(--vz-editor-primary-surface);
+    color: var(--vz-editor-canvas-text);
   }
 
   .canvas-empty__add {

@@ -12,6 +12,7 @@
     normalizeCatalogText,
     widgetIcons,
   } from './widgetCatalog';
+  import { beginBlockDrag, endBlockDrag } from './blockDrag';
 
   interface Props {
     onadd: (type: string) => void;
@@ -50,6 +51,7 @@
 
   function handleDragStart(event: DragEvent, type: string): void {
     if (!event.dataTransfer) return;
+    beginBlockDrag(type);
     event.dataTransfer.setData('application/x-venezia-block', type);
     event.dataTransfer.setData('text/plain', type);
     event.dataTransfer.effectAllowed = 'copy';
@@ -126,6 +128,7 @@
                   title={label}
                   onclick={() => onadd(block.type)}
                   ondragstart={(event) => handleDragStart(event, block.type)}
+                  ondragend={endBlockDrag}
                 >
                   <span class="block-palette__widget-icon" aria-hidden="true">
                     <Icon size={18} />
@@ -150,7 +153,7 @@
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    padding: var(--vz-editor-panel-padding);
+    padding: 0.75rem;
     gap: 0.75rem;
     overflow: hidden;
     box-sizing: border-box;
@@ -161,14 +164,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0;
   }
 
   .block-palette__title {
-    font-size: var(--vz-editor-font-size-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--vz-editor-text-tertiary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--vz-editor-text-primary);
     margin: 0;
   }
 
@@ -202,6 +204,7 @@
   .block-palette__tab.is-active {
     border-bottom-color: var(--vz-editor-primary);
     color: var(--vz-editor-text-primary);
+    font-weight: 600;
   }
 
   .block-palette__search {
@@ -291,20 +294,20 @@
     gap: 0.375rem;
     width: 100%;
     min-height: var(--vz-editor-control-height);
-    padding: 0.375rem 0.5rem;
+    padding: 0.375rem 0.25rem;
     border: none;
     border-radius: var(--vz-editor-radius-sm);
-    background: var(--vz-editor-bg-raised);
+    background: transparent;
     color: var(--vz-editor-text-primary);
     font: inherit;
-    font-size: var(--vz-editor-font-size-xs);
-    font-weight: 700;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
 
   .block-palette__group-toggle:hover:not(:disabled) {
-    background: var(--vz-editor-bg-selected);
+    background: var(--vz-editor-bg-hover);
   }
 
   .block-palette__group-toggle:disabled {
