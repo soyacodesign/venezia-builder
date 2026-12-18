@@ -124,9 +124,9 @@
   }
 
   .control-label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .link-sides {
@@ -135,21 +135,22 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    background: #ffffff;
-    color: #475569;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
   }
 
   .link-sides:hover {
-    background: #f1f5f9;
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-text-primary);
   }
 
   .link-sides.is-active {
-    border-color: #2563eb;
-    background: #eff6ff;
-    color: #1d4ed8;
+    border-color: var(--vz-editor-primary);
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .spacing-grid {
@@ -166,24 +167,37 @@
   }
 
   .field-sublabel {
-    font-size: 0.6875rem;
-    color: #64748b;
+    font-size: var(--vz-editor-font-size-xs);
+    color: var(--vz-editor-text-tertiary);
     text-transform: uppercase;
   }
 
   .touch-target {
-    min-height: 32px;
+    min-height: var(--vz-editor-control-height);
     box-sizing: border-box;
   }
 
   .form-input {
     width: 100%;
-    min-height: 32px;
-    padding: 0.25rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    font-size: 0.75rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.25rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
     text-align: center;
+  }
+
+  .form-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .form-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
@@ -192,7 +206,7 @@
     }
 
     .control-label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .link-sides {
@@ -205,7 +219,7 @@
     }
 
     .field-sublabel {
-      font-size: 0.75rem;
+      font-size: var(--vz-editor-font-size-xs);
     }
 
     .touch-target,
@@ -214,8 +228,8 @@
     }
 
     .form-input {
-      padding: 0.375rem;
-      font-size: 0.8125rem;
+      padding: 0 0.375rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
   }
 </style>

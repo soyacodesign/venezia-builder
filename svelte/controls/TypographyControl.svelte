@@ -121,9 +121,9 @@
   }
 
   .control-label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .field-row {
@@ -143,23 +143,39 @@
   }
 
   .field-sublabel {
-    font-size: 0.6875rem;
-    color: #64748b;
+    font-size: var(--vz-editor-font-size-xs);
+    color: var(--vz-editor-text-tertiary);
   }
 
   .touch-target {
-    min-height: 32px;
+    min-height: var(--vz-editor-control-height);
     box-sizing: border-box;
   }
 
   .form-select,
   .form-input {
     width: 100%;
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    font-size: 0.8125rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    color-scheme: dark;
+  }
+
+  .form-select:focus,
+  .form-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .form-select:focus-visible,
+  .form-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .sr-only {
@@ -179,7 +195,7 @@
     }
 
     .control-label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .field-row-grid {
@@ -191,7 +207,7 @@
     }
 
     .field-sublabel {
-      font-size: 0.75rem;
+      font-size: var(--vz-editor-font-size-xs);
     }
 
     .touch-target,
@@ -202,8 +218,8 @@
 
     .form-select,
     .form-input {
-      padding: 0.5rem;
-      font-size: 0.875rem;
+      padding: 0 0.5rem;
+      font-size: var(--vz-editor-font-size-md);
     }
   }
 </style>

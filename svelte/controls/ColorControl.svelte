@@ -107,15 +107,16 @@
   }
 
   .control-label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .mode-toggle {
     display: flex;
-    background: #e2e8f0;
-    border-radius: 4px;
+    background: var(--vz-editor-bg-field);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
     padding: 2px;
   }
 
@@ -123,33 +124,54 @@
     min-height: 26px;
     border: none;
     background: transparent;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.75rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 500;
-    border-radius: 3px;
+    border-radius: var(--vz-editor-radius-sm);
     cursor: pointer;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
+  }
+
+  .toggle-btn:hover:not(.active) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .toggle-btn.active {
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
   }
 
   .touch-target {
-    min-height: 32px;
+    min-height: var(--vz-editor-control-height);
     box-sizing: border-box;
   }
 
   .form-select,
   .form-input {
     width: 100%;
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    font-size: 0.8125rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    color-scheme: dark;
+  }
+
+  .form-select:focus,
+  .form-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .form-select:focus-visible,
+  .form-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .custom-color-row {
@@ -161,8 +183,9 @@
   .color-picker {
     width: 32px;
     height: 32px;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
     padding: 2px;
     cursor: pointer;
   }
@@ -184,11 +207,12 @@
     }
 
     .control-label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .toggle-btn {
       min-height: 44px;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .touch-target,
@@ -199,8 +223,8 @@
 
     .form-select,
     .form-input {
-      padding: 0.5rem;
-      font-size: 0.875rem;
+      padding: 0 0.5rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .color-picker {
