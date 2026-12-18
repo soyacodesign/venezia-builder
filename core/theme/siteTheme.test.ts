@@ -124,6 +124,30 @@ describe('core site theme contract', () => {
     expect(css).not.toContain(':root[');
   });
 
+  it('scopes attribute dark mode for both html and canvas attributes', () => {
+    const theme = parseSiteTheme({
+      version: 1,
+      id: 'acme-attr',
+      dark: {
+        mode: 'attribute',
+        colors: { background: '#0b1120' },
+        semantic: { bg: { source: 'global', tokenId: 'background' } },
+      },
+    });
+    const settings = applySiteTheme(createDefaultSettings(), theme);
+
+    const scoped = compileSiteThemeCss(settings, theme, { scopeSelector: '.canvas-container' });
+    expect(scoped).toContain(
+      '.canvas-container[data-theme="dark"], :root[data-theme="dark"] .canvas-container {',
+    );
+    expect(scoped).toContain('--sb-c-background: #0b1120;');
+    expect(scoped).toContain('--sb-color-bg: var(--sb-c-background);');
+
+    const published = compileSiteThemeCss(settings, theme);
+    expect(published).toContain(':root[data-theme="dark"] {');
+    expect(published).not.toContain('.canvas-container');
+  });
+
   it('fails closed on unknown color token references', () => {
     const theme: SiteTheme = {
       version: 1,

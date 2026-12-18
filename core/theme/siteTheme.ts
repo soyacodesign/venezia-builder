@@ -513,7 +513,10 @@ export function compileSiteThemeCss(
     if (darkDecls.length > 0) {
       const darkRule = `{\n${darkDecls.join('\n')}\n}`;
       if ((dark.mode ?? 'media') === 'attribute') {
-        parts.push(`${rootSelector}[data-theme="dark"] ${darkRule}`);
+        const selector = scopeSelector
+          ? `${scopeSelector}[data-theme="dark"], :root[data-theme="dark"] ${scopeSelector}`
+          : ':root[data-theme="dark"]';
+        parts.push(`${selector} ${darkRule}`);
       } else {
         parts.push(
           `@media (prefers-color-scheme: dark) {\n  ${rootSelector} ${darkRule.replace(/\n/g, '\n  ')}\n}`,

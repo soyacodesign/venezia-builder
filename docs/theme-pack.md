@@ -103,7 +103,10 @@ When a theme is present, `compileSiteThemeCss()` emits:
 - `--sb-color-*` gives packs and custom blocks stable semantic names.
 - `dark.mode: 'media'` follows the OS (`prefers-color-scheme`, automatic).
 - `dark.mode: 'attribute'` emits `:root[data-theme="dark"]` rules; the host sets
-  `data-theme="dark"` on `<html>` (for example from a theme toggle).
+  `data-theme="dark"` on `<html>` (for example from a theme toggle). In the
+  scoped editor canvas the rule also matches `:root[data-theme="dark"]
+  .canvas-container` (and `.canvas-container[data-theme="dark"]`), so the live
+  canvas mirrors the published dark state.
 - `theme.css` is appended after the compiled theme variables and before block
   styles/overrides.
 - **Live editor canvas isolation:** `EditorStore.previewCss` calls
