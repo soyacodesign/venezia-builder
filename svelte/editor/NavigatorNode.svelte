@@ -153,7 +153,7 @@
 
   .navigator-select.is-selected {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     font-weight: 600;
   }
 
@@ -164,7 +164,7 @@
   }
 
   .navigator-select.is-selected .navigator-icon {
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .navigator-label {

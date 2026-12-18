@@ -658,7 +658,6 @@
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.12s ease;
-    color-scheme: dark;
   }
 
   .builder-block.is-selected > .block-toolbar,
@@ -699,7 +698,7 @@
 
   .block-toolbar__btn:hover:not(:disabled) {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .block-toolbar__btn:disabled {
@@ -799,7 +798,7 @@
     border: 1px solid var(--vz-editor-divider);
     border-radius: 9999px;
     background: var(--vz-editor-bg-raised);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     box-shadow: var(--vz-editor-shadow-popover);
   }
 
@@ -881,7 +880,7 @@
 
   .block-type-badge {
     background: var(--vz-editor-bg-raised);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     padding: 0.25rem 0.5rem;
     border-radius: var(--vz-editor-radius-sm);
     font-weight: 600;
