@@ -570,33 +570,47 @@
     position: relative;
     box-sizing: border-box;
     max-width: 100%;
-    border: 1px dashed var(--vz-editor-canvas-guide);
-    border-radius: var(--sb-border-radius, 4px);
-    padding: 1.5rem;
-  }
-
-  .builder-block.is-nested {
-    border-color: var(--vz-editor-canvas-guide-soft);
-  }
-
-  .builder-block.is-selected {
-    border-style: solid;
-    border-color: var(--vz-editor-primary);
-    box-shadow: 0 0 0 2px var(--vz-editor-primary-glow);
-  }
-
-  .builder-block.is-preview,
-  .builder-block.is-preview.is-nested,
-  .builder-block.is-preview.is-selected {
+    border: 0;
+    border-radius: 0;
     padding: 0;
-    border-color: transparent;
+  }
+
+  /*
+   * Selection and hover chrome are painted by pseudo-elements above page
+   * content, so they never consume layout or shift the WYSIWYG geometry.
+   * The selection ring pairs a dark outer stroke with the primary accent:
+   * dark is visible on light pages, primary is visible on dark pages.
+   */
+  .builder-block::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 0;
     box-shadow: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .builder-block.is-selected::after {
+    opacity: 1;
+    box-shadow:
+      inset 0 0 0 2px var(--vz-editor-canvas-selection-contrast),
+      inset 0 0 0 4px var(--vz-editor-canvas-selection);
+  }
+
+  .builder-block:not(.is-selected):not(.drop-before):not(.drop-after):hover:not(
+      :has(.builder-block:hover)
+    )::after {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px var(--vz-editor-canvas-hover);
+  }
+
+  .builder-block.is-preview::after {
+    display: none;
   }
 
   .builder-block.is-preview .block-content--container {
-    padding: 0;
-    border: none;
-    border-radius: 0;
     pointer-events: none;
   }
 
@@ -607,19 +621,15 @@
     width: 100%;
     height: 100%;
     padding: 0;
-    border: 2px solid transparent;
-    border-radius: inherit;
+    border: 0;
+    border-radius: 0;
     background: transparent;
     cursor: pointer;
   }
 
-  .block-select:hover {
-    border-color: var(--vz-editor-primary-muted);
-  }
-
   .block-select:focus-visible {
-    outline: 2px solid var(--vz-editor-focus-ring);
-    outline-offset: 2px;
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: -2px;
   }
 
   .builder-block.is-editing .block-select {
@@ -706,6 +716,7 @@
 
   @media (max-width: 720px) {
     .block-toolbar {
+      top: -1.75rem;
       right: 0;
       flex-wrap: nowrap;
       max-width: none;
@@ -721,12 +732,31 @@
     outline-offset: -2px;
   }
 
-  .builder-block.drop-before {
-    box-shadow: inset 0 3px 0 var(--vz-editor-primary);
+  .builder-block.drop-before::before,
+  .builder-block.drop-after::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    height: 4px;
+    border-radius: 0;
+    background: var(--vz-editor-canvas-selection);
+    box-shadow: 0 0 0 1px var(--vz-editor-canvas-selection-contrast);
+    pointer-events: none;
   }
 
-  .builder-block.drop-after {
-    box-shadow: inset 0 -3px 0 var(--vz-editor-primary);
+  .builder-block.drop-before::after,
+  .builder-block.drop-after::after {
+    opacity: 0;
+  }
+
+  .builder-block.drop-before::before {
+    top: -2px;
+  }
+
+  .builder-block.drop-after::before {
+    bottom: -2px;
   }
 
   .insert-button {
@@ -778,7 +808,7 @@
   }
 
   .insert-button:focus-visible {
-    outline: 2px solid var(--vz-editor-focus-ring);
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
     outline-offset: 2px;
   }
 
@@ -802,9 +832,9 @@
 
   .block-content--container {
     pointer-events: auto;
-    padding: 1rem;
-    border: 1px solid var(--vz-editor-canvas-guide-soft);
-    border-radius: var(--vz-editor-radius-md);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   .builder-block-container > .block-select {
@@ -921,7 +951,8 @@
   }
 
   .container-empty--drag-over {
-    border-color: var(--vz-editor-primary);
+    border-color: var(--vz-editor-canvas-selection);
+    box-shadow: inset 0 0 0 2px var(--vz-editor-canvas-selection-contrast);
     background: var(--vz-editor-primary-surface);
   }
 
@@ -944,6 +975,11 @@
   .container-empty__add:hover {
     border-color: var(--vz-editor-primary-hover);
     background: var(--vz-editor-primary-hover);
+  }
+
+  .container-empty__add:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: 2px;
   }
 
   .container-empty__drop {
@@ -984,7 +1020,7 @@
   }
 
   .nested-flow {
-    min-height: 2rem;
+    min-height: 0;
   }
 
   .builder-block:hover

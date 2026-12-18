@@ -47,6 +47,9 @@
   --vz-editor-primary-glow: rgba(240, 171, 252, 0.35);
   --vz-editor-primary-muted: rgba(240, 171, 252, 0.5);
   --vz-editor-primary-surface: rgba(240, 171, 252, 0.14);
+  --vz-editor-canvas-hover: #2563eb;
+  --vz-editor-canvas-selection: #f0abfc;
+  --vz-editor-canvas-selection-contrast: #0c0d0e;
   --vz-editor-canvas-guide: rgba(12, 13, 14, 0.35);
   --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
   --vz-editor-canvas-text: #1f2124;

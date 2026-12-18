@@ -184,6 +184,11 @@
     pointer-events: none;
   }
 
+  /*
+   * The page canvas must match the published geometry. The viewport gutter is
+   * an editor-only frame around the page, not part of the page layout; the
+   * canvas itself adds no padding or borders.
+   */
   .canvas-container {
     width: 100%;
     max-width: var(--sb-container-width, 1200px);
@@ -192,7 +197,7 @@
     color: var(--sb-c-text, #0f172a);
     min-height: 80vh;
     border-radius: 0;
-    padding: 2rem;
+    padding: 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -237,7 +242,8 @@
   }
 
   .canvas-empty--drag-over {
-    border-color: var(--vz-editor-primary);
+    border-color: var(--vz-editor-canvas-selection);
+    box-shadow: inset 0 0 0 2px var(--vz-editor-canvas-selection-contrast);
     background: var(--vz-editor-primary-surface);
     color: var(--vz-editor-canvas-text);
   }
@@ -264,6 +270,11 @@
     border-color: var(--vz-editor-primary-hover);
   }
 
+  .canvas-empty__add:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: 2px;
+  }
+
   .blocks-flow {
     display: flex;
     flex-direction: column;
@@ -272,11 +283,14 @@
 
   @media (max-width: 1024px) {
     .canvas-viewport {
+      padding: 2rem 1rem 1rem;
+    }
+
+    .canvas-viewport--preview {
       padding: 1rem;
     }
 
     .canvas-container {
-      padding: 1rem;
       min-height: 40vh;
     }
   }
