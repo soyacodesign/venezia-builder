@@ -118,7 +118,8 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    background: #ffffff;
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
   }
 
   .navigator-header {
@@ -132,20 +133,20 @@
 
   .navigator-header h3 {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #64748b;
+    color: var(--vz-editor-text-tertiary);
   }
 
   .navigator-count {
     min-width: 1.5rem;
     padding: 0.125rem 0.375rem;
     border-radius: 9999px;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 0.6875rem;
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
     text-align: center;
   }
@@ -155,6 +156,7 @@
     min-height: 0;
     overflow-y: auto;
     padding: 0 0.375rem 0.5rem;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .navigator-tree {
@@ -166,10 +168,10 @@
   .navigator-empty {
     margin: 0.75rem;
     padding: 1rem;
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.375rem;
-    color: #64748b;
-    font-size: 0.8125rem;
+    border: 1px dashed var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-sm);
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-sm);
     text-align: center;
   }
 
@@ -179,15 +181,15 @@
     gap: 0.25rem;
     flex-shrink: 0;
     padding: 0.5rem 0.75rem 0.75rem;
-    border-top: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border-top: 1px solid var(--vz-editor-divider);
+    background: var(--vz-editor-bg-panel);
   }
 
   .navigator-selected-label {
     overflow: hidden;
-    color: #334155;
-    font-size: 0.75rem;
-    font-weight: 700;
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -203,32 +205,33 @@
     justify-content: center;
     flex: 1;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    background: #ffffff;
-    color: #334155;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     cursor: pointer;
   }
 
   .navigator-action:hover:not(:disabled) {
-    border-color: #2563eb;
-    background: #eff6ff;
-    color: #1d4ed8;
+    border-color: var(--vz-editor-primary);
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .navigator-action:disabled {
-    opacity: 0.4;
+    background: var(--vz-editor-bg-disabled);
+    color: var(--vz-editor-text-disabled);
     cursor: not-allowed;
   }
 
   .navigator-action--danger:hover:not(:disabled) {
-    border-color: #b91c1c;
-    background: #fef2f2;
-    color: #b91c1c;
+    border-color: var(--vz-editor-error);
+    background: var(--vz-editor-error-surface);
+    color: var(--vz-editor-error-text);
   }
 
   .navigator-action:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: 2px;
   }
 </style>

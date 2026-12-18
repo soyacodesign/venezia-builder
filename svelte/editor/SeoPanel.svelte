@@ -176,7 +176,7 @@
     position: absolute;
     inset: 0;
     border: none;
-    background: rgb(15 23 42 / 0.6);
+    background: var(--vz-editor-backdrop);
     cursor: pointer;
   }
 
@@ -186,10 +186,13 @@
     max-height: min(820px, 92vh);
     overflow-y: auto;
     padding: 1.25rem;
-    border-radius: 0.5rem;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 20px 40px rgb(15 23 42 / 0.3);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
+    color-scheme: dark;
+    scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
   .seo-header {
@@ -202,17 +205,25 @@
 
   .seo-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-lg);
+    font-weight: 600;
   }
 
   .seo-close {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     font-size: 1.25rem;
     cursor: pointer;
+  }
+
+  .seo-close:hover {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .seo-layout {
@@ -231,19 +242,39 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #334155;
+    color: var(--vz-editor-text-secondary);
   }
 
   .seo-field input,
   .seo-field textarea {
     min-height: 44px;
     padding: 0.375rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
     font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 400;
+  }
+
+  .seo-field input::placeholder,
+  .seo-field textarea::placeholder {
+    color: var(--vz-editor-text-placeholder);
+  }
+
+  .seo-field input:focus,
+  .seo-field textarea:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .seo-field input:focus-visible,
+  .seo-field textarea:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .seo-field textarea {
@@ -251,7 +282,7 @@
   }
 
   .seo-field small {
-    color: #64748b;
+    color: var(--vz-editor-text-tertiary);
     font-weight: 400;
   }
 
@@ -261,15 +292,15 @@
     gap: 0.75rem;
     margin: 0.5rem 0 0;
     padding: 0.75rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .seo-fieldset legend {
     padding: 0 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: #334155;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 600;
+    color: var(--vz-editor-text-secondary);
   }
 
   .seo-previews {
@@ -280,50 +311,50 @@
 
   .seo-preview-card {
     padding: 0.75rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
-    background: #f8fafc;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
   }
 
   .seo-preview-card h3 {
     margin: 0 0 0.5rem;
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #64748b;
+    color: var(--vz-editor-text-tertiary);
   }
 
   .google-result {
     padding: 0.75rem;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-preview-bg);
   }
 
   .google-url {
     margin: 0 0 0.125rem;
-    color: #202124;
-    font-size: 0.75rem;
+    color: var(--vz-editor-preview-text);
+    font-size: var(--vz-editor-font-size-xs);
     overflow-wrap: anywhere;
   }
 
   .google-title {
     margin: 0 0 0.125rem;
-    color: #1a0dab;
+    color: var(--vz-editor-preview-link);
     font-size: 1rem;
     line-height: 1.3;
   }
 
   .google-description {
     margin: 0;
-    color: #4d5156;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-preview-muted);
+    font-size: var(--vz-editor-font-size-sm);
     line-height: 1.4;
   }
 
   .whatsapp-card {
     overflow: hidden;
-    border-radius: 0.375rem;
-    background: #ffffff;
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-preview-bg);
   }
 
   .whatsapp-card img {
@@ -339,22 +370,22 @@
 
   .whatsapp-site {
     margin: 0;
-    color: #667781;
+    color: var(--vz-editor-preview-chat-meta);
     font-size: 0.6875rem;
     text-transform: uppercase;
   }
 
   .whatsapp-title {
     margin: 0.125rem 0;
-    color: #111b21;
+    color: var(--vz-editor-preview-chat-text);
     font-size: 0.9375rem;
     font-weight: 600;
   }
 
   .whatsapp-description {
     margin: 0;
-    color: #667781;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-preview-chat-meta);
+    font-size: var(--vz-editor-font-size-sm);
     line-height: 1.4;
   }
 

@@ -45,6 +45,12 @@
   --vz-editor-primary-muted: rgba(240, 171, 252, 0.5);
   --vz-editor-canvas-guide: rgba(12, 13, 14, 0.35);
   --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
+  --vz-editor-preview-bg: #ffffff;
+  --vz-editor-preview-text: #202124;
+  --vz-editor-preview-muted: #4d5156;
+  --vz-editor-preview-link: #1a0dab;
+  --vz-editor-preview-chat-meta: #667781;
+  --vz-editor-preview-chat-text: #111b21;
 
   /* Borders, radii and shadows */
   --vz-editor-divider: rgba(255, 255, 255, 0.12);

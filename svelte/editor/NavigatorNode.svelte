@@ -90,11 +90,11 @@
     align-items: center;
     gap: 0.125rem;
     min-height: 44px;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .navigator-row:hover {
-    background: #f1f5f9;
+    background: var(--vz-editor-bg-hover);
   }
 
   .navigator-toggle,
@@ -111,21 +111,21 @@
   .navigator-toggle {
     padding: 0;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
   }
 
   .navigator-toggle:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-text-primary);
   }
 
   .navigator-toggle:focus-visible,
   .navigator-select:focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: -3px;
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: -2px;
   }
 
   .navigator-select {
@@ -137,30 +137,34 @@
     min-height: 44px;
     padding: 0.25rem 0.5rem;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #334155;
+    color: var(--vz-editor-text-secondary);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 500;
     text-align: left;
     cursor: pointer;
   }
 
+  .navigator-select:hover {
+    color: var(--vz-editor-text-primary);
+  }
+
   .navigator-select.is-selected {
-    background: #e0f2fe;
-    color: #1d4ed8;
-    font-weight: 700;
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
+    font-weight: 600;
   }
 
   .navigator-icon {
     display: inline-flex;
     flex-shrink: 0;
-    color: #64748b;
+    color: var(--vz-editor-text-tertiary);
   }
 
   .navigator-select.is-selected .navigator-icon {
-    color: #1d4ed8;
+    color: var(--vz-editor-primary);
   }
 
   .navigator-label {
