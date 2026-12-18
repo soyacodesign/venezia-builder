@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.4 — 2026-12-17
+
+Release 0.1.4: extensibilidad (bloques, i18n, islas y tema/pack), multi-página completa y estilos globales.
+
+### Added
+
+- **Registro de bloques extensible:** `registerBlockSchemas`/`BlockRegistryError`, `validatePage(input, { blocks })` con registro aislado por llamada y `registerBlockPack` en Svelte (schema, renderer SSR, CSS, editor opcional y catálogo de paleta, con disposer y colisiones fail-closed). Un pack externo añade bloques sin tocar el core; docs en `custom-blocks.md`.
+- **i18n inyectable:** `registerMessages` (claves/overrides EN/ES con disposer), `setTranslator` (adaptador de traductor externo con fallback), `refreshTranslations` y `registerSchemaLabels` (labels de bloques/categorías/propiedades para packs); `t()` acepta claves propias.
+- **Política 0 KB + islas declaradas:** contrato `IslandDeclaration`/`IslandAllowlist` y gate `scripts/check-output.mjs --islands <allowlist.json>` con marcador `data-venezia-island`, allowlist fail-closed, `src` externo HTTPS, presupuesto de 8 KB gzip por isla inline y 16 KB gzip total inline. Sin allowlist el gate sigue estricto 0 KB; docs en `publishing.md`.
+- **Tema/pack de sitio:** `SiteTheme` versionado externo a `SavedPage` (`parseSiteTheme`, `applySiteTheme`, `compileSiteThemeCss`) con colores, fuentes, tokens semánticos `--sb-color-*`, dark mode CSS-only (`prefers-color-scheme` o `data-theme="dark"`), fondo, botones y CSS del pack; integrado en `renderPublishedPage`, `compilePublishedCss`, preview, plantillas, `EditorApp` (`siteTheme`) y `EditorStore.setSiteTheme()`. Docs en `theme-pack.md`.
+- **Multi-página (continuación):** historial y diff por página, edición de metadatos (slug/título/descripción), borradores separados por página con descarte, duplicar página, backup/export e import v2 (incluye historial de versiones con rollback), búsqueda/filtro por título o slug y persistencia de la página activa en la URL de la demo.
+- **CSS personalizado seguro:** `Block.customCss` con parser declarativo por allowlist (colores/tokens, tipografía, espaciado, bordes, radio, opacidad y medidas; límites 2.000 caracteres y 24 declaraciones), validación en `validatePage` (`invalid_custom_css`), editor en la pestaña Advanced y compilación aislada `.sb-<id>` en preview y publicado.
+- **Botones globales:** `GlobalSettings.buttons` (`color`, `backgroundColor`, `borderRadius`, `paddingY`, `paddingX`) compilado a `--sb-button-*`, consumido por Button/Hero/Plans/Navbar/Lead Form/Map/CTA con hover/focus CSS-only y sección **Botones** con restablecer en Site Settings.
+- **Backups de páginas:** formato `venezia-pages-backup` v1/v2 con validación fail-closed, export/import desde el panel Páginas y restauración de historial.
+
+### Changed
+
+- **Podado de tokens globales:** el CSS publicado omite tokens `--sb-c-*` / `--sb-f-*` no referenciados por bloques, tema, layout o presets globales.
+- **Limpieza de frontera pública:** `check-public-boundary.mjs` ahora también escanea el contenido trackeado para evitar referencias internas.
+
+### Fixed
+
+- **Historial:** las marcas de tiempo de versiones incluyen segundos para distinguir publicaciones del mismo minuto.
+- **Panel Páginas:** `EditorStore.clearError()` evita mostrar el error crudo en la topbar tras un error tratado en el panel; acciones compactas y formularios inline más claros.
+
 ## 0.1.3 — 2026-12-17
 
 Release 0.1.3: paridad del editor estilo Elementor, catálogo ampliado, carrusel CSS-only y multi-página.
