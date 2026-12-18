@@ -565,7 +565,7 @@
 
   .template-option.is-active {
     border-color: var(--vz-editor-primary);
-    background: var(--vz-editor-bg-selected);
+    background: var(--vz-editor-info-surface);
   }
 
   .template-option__name {

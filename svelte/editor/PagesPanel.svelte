@@ -352,7 +352,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       backupNotice = t('pages.exported');
     } finally {
       backupAction = null;
@@ -925,7 +925,7 @@
 
   .pages-item.is-current {
     border-color: var(--vz-editor-primary);
-    background: var(--vz-editor-bg-selected);
+    background: var(--vz-editor-info-surface);
   }
 
   .pages-item-main {
