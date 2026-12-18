@@ -663,7 +663,10 @@
 
   .builder-block.is-selected > .block-toolbar,
   .builder-block:hover:not(:has(.builder-block:hover)) > .block-toolbar,
-  .builder-block:focus-within:not(:has(.builder-block:focus-within)) > .block-toolbar {
+  .builder-block:focus-within:not(:has(.builder-block:focus-within)):not(
+      :has(.builder-block.is-selected)
+    )
+    > .block-toolbar {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -814,9 +817,29 @@
 
   .builder-block.is-selected > .insert-button,
   .builder-block:hover:not(:has(.builder-block:hover)) > .insert-button,
-  .builder-block:focus-within:not(:has(.builder-block:focus-within)) > .insert-button {
+  .builder-block:focus-within:not(:has(.builder-block:focus-within)):not(
+      :has(.builder-block.is-selected)
+    )
+    > .insert-button {
     opacity: 1;
     visibility: visible;
+  }
+
+  @media (max-width: 720px) {
+    .insert-button {
+      top: auto;
+      bottom: -22px;
+      transform: none;
+    }
+
+    .insert-button--before {
+      left: 0.25rem;
+    }
+
+    .insert-button--after {
+      right: 0.25rem;
+      left: auto;
+    }
   }
 
   .block-content {
