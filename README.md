@@ -19,7 +19,7 @@ Visual block-based page builder for SvelteKit. Semantic HTML + minimal CSS with 
 - **Flexible containers**: Containers switch between column and row layouts and accept any widget via click or drag inside. An empty Container offers Elementor-style structure presets that build editable nested column containers, and the empty canvas adds a Container first.
 - **SEO previews**: Google and WhatsApp cards fed by the page title, description, canonical URL and Open Graph fields.
 - **Svelte 5 editor**: runes-based store with undo/redo, block previews and CSS variable compilation.
-- **Split entries**: `venezia-builder/editor` for authoring, `venezia-builder/renderer` for SSR/publish, plus the combined root export.
+- **Split entries**: `venezia-builder/core` for Node/Svelte-free runtime; `venezia-builder/editor` for authoring and `venezia-builder/renderer` for SSR/publish (SvelteKit/Vite), plus the combined root export. See [Entries and runtimes](#entries-and-runtimes).
 - **CSS budget**: CSS gzip ≤ 10 KB, CSS raw ≤ 14 KB, HTML + CSS gzip ≤ 8 KB and HTML ≤ 50 KB. See `docs/performance.md`.
 
 > All 35 blocks are schema-driven and editable in the editor. Internal operating notes are not published in this repository.
@@ -84,6 +84,22 @@ pnpm add venezia-builder
 ```
 
 For a fully static HTML + CSS file, use the publish flow. `renderPublishedPage()` aggregates the block CSS automatically; pass a third argument only to override it.
+
+### Entries and runtimes
+
+| Entry | Runtime | Use it for |
+|---|---|---|
+| `venezia-builder/core` | Node ESM without a bundler (Svelte-free) | `validatePage`, defaults, CSS compiler, `SiteTheme`, island contract, SEO/diff helpers, repository/storage contracts and types |
+| `venezia-builder/renderer` | SvelteKit / Vite / Svelte bundler | `.svelte` SSR renderers, `renderPublishedPage`, publish CSS helpers, templates, pack registration and i18n |
+| `venezia-builder/editor` | SvelteKit / Vite / Svelte bundler (browser + SSR) | `EditorApp`, `PagePreview`, `EditorStore`, settings/controls, i18n and media adapters |
+| `venezia-builder` | SvelteKit / Vite / Svelte bundler | Combined export kept for backwards compatibility |
+| `venezia-builder/adapters/*` | Node ESM or bundler (no `.svelte`) | `LocalStorageAdapter`, `SupabaseAdapter`, `LocalPageRepository` |
+
+`renderer`, `editor` and the root export contain Svelte 5 components, so they must be
+compiled by a Svelte-aware bundler (SvelteKit/Vite). Importing them directly from raw
+Node ESM is not supported: Node cannot load `.svelte` files. Pure Node/server logic
+that does not render components lives in `venezia-builder/core`; SvelteKit SSR bundles
+the renderer entry through Vite as usual.
 
 ## Documentation
 

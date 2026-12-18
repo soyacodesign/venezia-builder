@@ -2,10 +2,27 @@
 
 ## Entries
 
-- `venezia-builder/editor` — `EditorApp`, `PagePreview`, `EditorStore`, media adapters and i18n.
+- `venezia-builder/core` — **Node/Svelte-free** ESM runtime (explicit `.js` imports):
+  `validatePage`, defaults, CSS compiler, `SiteTheme`, island contract, SEO/diff
+  helpers, repository/storage contracts and types. Works with plain `node` without
+  a bundler.
+- `venezia-builder/editor` — `EditorApp`, `PagePreview`, `EditorStore`, media adapters
+  and i18n. Contains Svelte 5 components; requires a Svelte-aware bundler
+  (SvelteKit/Vite).
 - `venezia-builder/renderer` — SSR renderers, `renderPublishedPage`, CSS helpers,
-  templates and validation.
-- `venezia-builder` — combined export kept for backwards compatibility.
+  templates, pack registry and i18n. Contains Svelte 5 components; requires a
+  Svelte-aware bundler (SvelteKit/Vite).
+- `venezia-builder` — combined export kept for backwards compatibility (also contains
+  Svelte components; requires SvelteKit/Vite).
+- `venezia-builder/adapters/*` — localStorage, Supabase and local page repository
+  adapters (no `.svelte`; usable from Node ESM or a bundler).
+
+SvelteKit/Vite compiles the `.svelte` files when building SSR and client bundles, so
+importing `./renderer` or `./editor` from routes/components is supported. Importing
+them **directly from raw Node ESM is not supported** because Node cannot execute
+`.svelte` files; use `venezia-builder/core` for Svelte-free server/Node logic. In the
+browser, the editor entry is an application bundle and ships JavaScript; only the
+published output is governed by the 0 KB JS/islands policy.
 
 ## Public API (`venezia-builder`)
 
