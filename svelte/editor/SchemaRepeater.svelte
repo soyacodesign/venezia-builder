@@ -85,7 +85,7 @@
 
   .schema-error {
     margin: 0.25rem 0 0;
-    color: #b91c1c;
+    color: var(--vz-editor-error-text);
     font-size: 0.75rem;
     font-weight: 500;
   }

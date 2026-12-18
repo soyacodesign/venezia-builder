@@ -259,9 +259,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .schema-sublabel {
@@ -269,17 +269,35 @@
   }
 
   .schema-input {
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.25rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
     box-sizing: border-box;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--vz-editor-font-size-sm);
+    color-scheme: dark;
+  }
+
+  .schema-input::placeholder {
+    color: var(--vz-editor-text-placeholder);
+  }
+
+  .schema-input:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .schema-input:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .schema-textarea {
     min-height: 72px;
+    padding: 0.375rem 0.5rem;
     resize: vertical;
   }
 
@@ -287,15 +305,16 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 32px;
-    font-size: 0.75rem;
+    min-height: var(--vz-editor-control-height);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 500;
-    color: #374151;
+    color: var(--vz-editor-text-secondary);
   }
 
   .schema-check input {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--vz-editor-primary);
   }
 
   .schema-image {
@@ -303,8 +322,8 @@
     flex-direction: column;
     gap: 0.375rem;
     padding: 0.5rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
   }
 
   .schema-image-size {
@@ -314,47 +333,53 @@
   }
 
   .schema-library {
-    min-height: 32px;
-    padding: 0.25rem 0.625rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.375rem;
-    background: #ffffff;
-    color: #1d4ed8;
-    font-size: 0.75rem;
-    font-weight: 600;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.625rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
+  }
+
+  .schema-library:hover {
+    background: var(--vz-editor-bg-selected);
+    border-color: var(--vz-editor-primary);
   }
 
   .schema-error {
     margin: 0.25rem 0 0;
-    color: #b91c1c;
-    font-size: 0.75rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 500;
   }
 
   .schema-input[aria-invalid='true'] {
-    border-color: #dc2626;
-    background: #fef2f2;
+    border-color: var(--vz-editor-error);
+    background: var(--vz-editor-error-surface);
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
     .schema-label,
     .schema-sublabel {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
       font-weight: 500;
-      color: #374151;
+      color: var(--vz-editor-text-secondary);
     }
 
     .schema-sublabel {
-      font-size: 0.75rem;
+      font-size: var(--vz-editor-font-size-xs);
       font-weight: 600;
-      color: #475569;
+      color: var(--vz-editor-text-secondary);
     }
 
     .schema-input {
       min-height: 44px;
-      padding: 0.375rem 0.5rem;
-      font-size: 0.875rem;
+      padding: 0 0.5rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .schema-textarea {
@@ -363,12 +388,12 @@
 
     .schema-check {
       min-height: 44px;
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .schema-check input {
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
     }
 
     .schema-image-size {
@@ -377,7 +402,7 @@
 
     .schema-library {
       min-height: 44px;
-      padding: 0.375rem 0.75rem;
+      padding: 0 0.75rem;
     }
   }
 </style>
