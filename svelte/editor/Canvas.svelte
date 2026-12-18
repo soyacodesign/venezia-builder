@@ -159,7 +159,7 @@
   .canvas-viewport {
     flex: 1;
     overflow-y: auto;
-    background: #f1f5f9;
+    background: var(--vz-editor-canvas-bg);
     padding: 2rem;
     display: flex;
     justify-content: center;
@@ -172,8 +172,8 @@
   }
 
   .canvas-viewport:focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: -3px;
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: -2px;
   }
 
   .canvas-viewport--preview {
@@ -227,36 +227,41 @@
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    border: 2px dashed #cbd5e1;
-    border-radius: var(--sb-border-radius, 4px);
-    color: #64748b;
-    font-size: 1.125rem;
+    border: 2px dashed var(--vz-editor-border-strong);
+    border-radius: var(--vz-editor-radius-md);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-secondary);
+    font-size: var(--vz-editor-font-size-md);
+    line-height: var(--vz-editor-line-body);
     margin: 2rem;
   }
 
   .canvas-empty--drag-over {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color: var(--vz-editor-primary);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
   }
 
   .canvas-empty__add {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border: 1px solid #2563eb;
-    border-radius: 0.375rem;
-    background: #2563eb;
-    color: #ffffff;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 1rem;
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
     font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: var(--vz-editor-font-size-md);
+    font-weight: 500;
+    line-height: var(--vz-editor-line-button);
     cursor: pointer;
   }
 
   .canvas-empty__add:hover {
-    background: #1d4ed8;
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
   }
 
   .blocks-flow {

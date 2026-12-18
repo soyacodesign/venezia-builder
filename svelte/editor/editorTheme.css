@@ -1,0 +1,84 @@
+/*
+ * Editor chrome tokens (dark shell, light page canvas).
+ * Values follow the reference design system tokens; the page canvas keeps
+ * using its own --sb-* variables and stays untouched.
+ */
+.editor-app {
+  /* Surfaces */
+  --vz-editor-bg-topbar: #0c0d0e;
+  --vz-editor-bg-panel: #1f2124;
+  --vz-editor-bg-field: #16181b;
+  --vz-editor-bg-raised: #2a2d32;
+  --vz-editor-bg-hover: rgba(255, 255, 255, 0.08);
+  --vz-editor-bg-selected: rgba(255, 255, 255, 0.16);
+  --vz-editor-bg-disabled: rgba(255, 255, 255, 0.12);
+  --vz-editor-backdrop: rgba(0, 0, 0, 0.55);
+  --vz-editor-canvas-bg: #f1f5f9;
+
+  /* Text */
+  --vz-editor-text-primary: #ffffff;
+  --vz-editor-text-secondary: #babfc5;
+  --vz-editor-text-tertiary: #9da5ae;
+  --vz-editor-text-disabled: #515962;
+  --vz-editor-text-placeholder: #9da5ae;
+  --vz-editor-text-inverse: #0c0d0e;
+
+  /* Accent and states */
+  --vz-editor-primary: #f0abfc;
+  --vz-editor-primary-hover: #eb8efb;
+  --vz-editor-primary-active: #f3bafd;
+  --vz-editor-on-primary: #0c0d0e;
+  --vz-editor-error: #dc2626;
+  --vz-editor-error-text: #fca5a5;
+  --vz-editor-success: #0a875a;
+  --vz-editor-success-text: #34d399;
+  --vz-editor-warning: #f59e0b;
+  --vz-editor-warning-text: #fbbf24;
+  --vz-editor-info: #2563eb;
+  --vz-editor-info-text: #93c5fd;
+  --vz-editor-focus-ring: #f0abfc;
+  --vz-editor-focus-ring-canvas: #2563eb;
+
+  /* Borders, radii and shadows */
+  --vz-editor-divider: rgba(255, 255, 255, 0.12);
+  --vz-editor-border-strong: rgba(255, 255, 255, 0.24);
+  --vz-editor-radius-sm: 3px;
+  --vz-editor-radius-md: 4px;
+  --vz-editor-radius-lg: 8px;
+  --vz-editor-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  /* Typography */
+  --vz-editor-font-ui: 'Roboto', 'Helvetica', 'Arial', system-ui, sans-serif;
+  --vz-editor-font-size-xs: 12px;
+  --vz-editor-font-size-sm: 13px;
+  --vz-editor-font-size-md: 14px;
+  --vz-editor-font-size-lg: 16px;
+  --vz-editor-line-body: 1.43;
+  --vz-editor-line-button: 1.75;
+
+  /* Layout */
+  --vz-editor-topbar-height: 48px;
+  --vz-editor-panel-width: 300px;
+  --vz-editor-rail-width: 44px;
+  --vz-editor-control-gap: 15px;
+  --vz-editor-panel-padding: 20px;
+  --vz-editor-control-height: 34px;
+}
+
+@media (max-width: 1439px) {
+  .editor-app {
+    --vz-editor-panel-width: 280px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .editor-app {
+    --vz-editor-control-height: 44px;
+  }
+}
+
+@media (max-width: 782px) {
+  .editor-app {
+    --vz-editor-topbar-height: 46px;
+  }
+}

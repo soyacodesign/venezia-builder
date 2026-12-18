@@ -8,6 +8,7 @@
   import Canvas from './Canvas.svelte';
   import BlockPalette from './BlockPalette.svelte';
   import PropertiesPanel from './PropertiesPanel.svelte';
+  import './editorTheme.css';
   import { t } from '../i18n';
   import { validationMessage } from '../i18n/validation';
   import { ChevronLeft, ChevronRight, Layers, X } from '@lucide/svelte';
@@ -568,17 +569,13 @@
     height: 100vh;
     width: 100%;
     overflow: hidden;
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
+    font-family: var(--vz-editor-font-ui);
+    font-size: var(--vz-editor-font-size-md);
+    line-height: var(--vz-editor-line-body);
   }
 
   .editor-app :global(:where(button, a, input, select, textarea, [tabindex]):focus-visible) {
-    outline: 3px solid #60a5fa;
+    outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: 2px;
   }
 
@@ -588,10 +585,10 @@
     left: 0.5rem;
     z-index: 100;
     padding: 0.5rem 1rem;
-    background: #2563eb;
-    color: #ffffff;
-    border-radius: 0 0 0.375rem 0.375rem;
-    font-weight: 600;
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    border-radius: 0 0 var(--vz-editor-radius-sm) var(--vz-editor-radius-sm);
+    font-weight: 500;
     text-decoration: none;
   }
 
@@ -600,21 +597,22 @@
   }
 
   .editor-topbar {
-    height: 56px;
-    background: #0f172a;
-    color: #f8fafc;
+    height: var(--vz-editor-topbar-height);
+    background: var(--vz-editor-bg-topbar);
+    color: var(--vz-editor-text-primary);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1.5rem;
-    border-bottom: 1px solid #334155;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--vz-editor-divider);
     flex-shrink: 0;
   }
 
   .builder-logo {
     font-weight: 700;
-    font-size: 1.125rem;
-    letter-spacing: -0.025em;
+    font-size: var(--vz-editor-font-size-lg);
+    letter-spacing: 0.01em;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -622,7 +620,7 @@
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem;
     min-width: 0;
   }
 
@@ -631,8 +629,8 @@
     max-width: 300px;
     min-width: 0;
     overflow: hidden;
-    color: #f87171;
-    font-size: 0.75rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-xs);
     line-height: 1.25;
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
@@ -641,69 +639,96 @@
   }
 
   .save-button {
-    background: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 4px;
-    padding: 0.5rem 1.25rem;
-    font-weight: 600;
-    font-size: 0.875rem;
-    min-height: 44px;
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
+    padding: 0 1rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-md);
+    font-weight: 500;
+    line-height: var(--vz-editor-line-button);
+    min-height: var(--vz-editor-control-height);
     cursor: pointer;
   }
 
+  .save-button:hover:not(:disabled) {
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
+  }
+
+  .save-button:active:not(:disabled) {
+    background: var(--vz-editor-primary-active);
+    border-color: var(--vz-editor-primary-active);
+  }
+
   .save-button:disabled {
-    opacity: 0.6;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
   .device-switcher {
     display: inline-flex;
-    gap: 0.25rem;
+    gap: 0.125rem;
     padding: 0.125rem;
-    border: 1px solid #475569;
-    border-radius: 4px;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-panel);
   }
 
   .device-button {
-    min-height: 36px;
-    padding: 0.25rem 0.5rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
     border: none;
-    border-radius: 3px;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #cbd5e1;
-    font-size: 0.75rem;
-    font-weight: 600;
+    color: var(--vz-editor-text-secondary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
     cursor: pointer;
+  }
+
+  .device-button:hover:not(.is-active) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .device-button.is-active {
-    background: #475569;
-    color: #ffffff;
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-primary);
   }
 
   .history-button {
-    background: #334155;
-    color: #f8fafc;
-    border: 1px solid #475569;
-    border-radius: 4px;
-    padding: 0.4rem 0.8rem;
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    padding: 0 0.75rem;
+    font: inherit;
     font-weight: 500;
-    font-size: 0.8125rem;
-    min-height: 44px;
-    min-width: 44px;
+    font-size: var(--vz-editor-font-size-sm);
+    line-height: var(--vz-editor-line-button);
+    min-height: var(--vz-editor-control-height);
+    min-width: var(--vz-editor-control-height);
     cursor: pointer;
   }
 
+  .history-button:hover:not(:disabled):not(.is-active) {
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-text-primary);
+  }
+
   .history-button:disabled {
-    opacity: 0.4;
+    background: var(--vz-editor-bg-disabled);
+    color: var(--vz-editor-text-disabled);
     cursor: not-allowed;
   }
 
   .history-button.is-active {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
+    background: var(--vz-editor-primary);
+    border-color: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
   }
 
   .editor-side-slot {
@@ -717,16 +742,18 @@
   .editor-side-panel {
     display: flex;
     flex-direction: column;
-    width: 320px;
+    width: var(--vz-editor-panel-width);
     flex-shrink: 0;
     min-height: 0;
-    background: #ffffff;
-    border-right: 1px solid #e2e8f0;
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    border-right: 1px solid var(--vz-editor-divider);
     overflow: hidden;
+    color-scheme: dark;
   }
 
   .editor-side-panel.is-collapsed {
-    width: 44px;
+    width: var(--vz-editor-rail-width);
     align-items: center;
     padding-top: 0.25rem;
   }
@@ -736,19 +763,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    min-width: 44px;
-    min-height: 40px;
+    width: var(--vz-editor-rail-width);
+    min-width: var(--vz-editor-rail-width);
+    min-height: var(--vz-editor-control-height);
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
   }
 
   .editor-panel-rail:hover,
   .editor-panel-collapse:hover {
-    background: #e2e8f0;
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .editor-panel-tabs {
@@ -756,8 +784,8 @@
     align-items: stretch;
     gap: 0.125rem;
     padding: 0.25rem;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border-bottom: 1px solid var(--vz-editor-divider);
+    background: var(--vz-editor-bg-topbar);
     flex-shrink: 0;
   }
 
@@ -769,30 +797,31 @@
 
   .editor-panel-tab {
     flex: 1;
-    min-height: 40px;
+    min-height: var(--vz-editor-control-height);
     padding: 0.25rem 0.375rem;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
     font: inherit;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--vz-editor-font-size-sm);
+    font-weight: 500;
     cursor: pointer;
   }
 
-  .editor-panel-tab:hover:not(:disabled) {
-    background: #e2e8f0;
-    color: #0f172a;
+  .editor-panel-tab:hover:not(:disabled):not(.is-active) {
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .editor-panel-tab.is-active {
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--vz-editor-bg-selected);
+    color: var(--vz-editor-text-primary);
+    box-shadow: inset 0 -2px 0 var(--vz-editor-primary);
   }
 
   .editor-panel-tab:disabled {
-    opacity: 0.4;
+    color: var(--vz-editor-text-disabled);
     cursor: not-allowed;
   }
 
@@ -845,13 +874,15 @@
     z-index: 20;
     display: flex;
     flex-direction: column;
-    width: 260px;
+    width: min(280px, calc(100% - 2rem));
     max-height: calc(100% - 2rem);
-    border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
-    background: #ffffff;
-    box-shadow: 0 12px 30px rgb(15 23 42 / 0.18);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-lg);
+    background: var(--vz-editor-bg-panel);
+    color: var(--vz-editor-text-primary);
+    box-shadow: var(--vz-editor-shadow-popover);
     overflow: hidden;
+    color-scheme: dark;
   }
 
   .structure-panel__header {
@@ -860,15 +891,15 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
+    border-bottom: 1px solid var(--vz-editor-divider);
+    background: var(--vz-editor-bg-topbar);
     flex-shrink: 0;
   }
 
   .structure-panel__header h2 {
     margin: 0;
-    color: #1e293b;
-    font-size: 0.8125rem;
+    color: var(--vz-editor-text-primary);
+    font-size: var(--vz-editor-font-size-sm);
     font-weight: 700;
   }
 
@@ -880,15 +911,15 @@
     height: 36px;
     padding: 0;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--vz-editor-radius-sm);
     background: transparent;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
     cursor: pointer;
   }
 
   .structure-panel__close:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: var(--vz-editor-bg-hover);
+    color: var(--vz-editor-text-primary);
   }
 
   .structure-panel :global(.navigator) {
@@ -904,7 +935,7 @@
 
     .editor-topbar {
       height: auto;
-      min-height: 56px;
+      min-height: var(--vz-editor-topbar-height);
       flex-wrap: wrap;
       gap: 0.5rem;
       padding: 0.5rem 1rem;
@@ -928,7 +959,7 @@
       width: 100%;
       max-height: 55vh;
       border-right: none;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--vz-editor-divider);
     }
 
     .editor-side-panel.is-collapsed {
