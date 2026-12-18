@@ -221,19 +221,22 @@
   }
 
   .canvas-empty {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1rem;
+    width: min(560px, 100%);
+    min-height: 220px;
+    margin: auto;
+    padding: 2rem;
+    box-sizing: border-box;
     border: 2px dashed var(--vz-editor-border-strong);
     border-radius: var(--vz-editor-radius-md);
     background: var(--vz-editor-bg-panel);
     color: var(--vz-editor-text-secondary);
     font-size: var(--vz-editor-font-size-md);
     line-height: var(--vz-editor-line-body);
-    margin: 2rem;
   }
 
   .canvas-empty--drag-over {
