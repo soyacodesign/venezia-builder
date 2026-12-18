@@ -67,9 +67,12 @@ describe('site theme integration in publish and editor', () => {
   it('applies the site theme in EditorStore preview without mutating the page settings', () => {
     const store = new EditorStore();
     store.setSiteTheme(theme);
+    expect(store.previewCss).toContain('.canvas-container {');
     expect(store.previewCss).toContain('--sb-c-primary: #e11d48;');
     expect(store.previewCss).toContain('--sb-color-bg:');
     expect(store.previewCss).toContain('@media (prefers-color-scheme: dark)');
+    expect(store.previewCss).toContain('@scope (.canvas-container)');
+    expect(store.previewCss).not.toContain(':root {');
     expect(store.currentPage.globalSettings.colors.find((c) => c.id === 'primary')?.value).toBe(
       '#2563eb',
     );

@@ -109,6 +109,21 @@ describe('core site theme contract', () => {
     expect(css).not.toContain('prefers-color-scheme');
   });
 
+  it('scopes root, dark mode and pack CSS to a canvas selector', () => {
+    const theme = parseSiteTheme(themeInput);
+    const settings = applySiteTheme(createDefaultSettings(), theme);
+    const css = compileSiteThemeCss(settings, theme, { scopeSelector: '.canvas-container' });
+
+    expect(css.startsWith('.canvas-container {\n')).toBe(true);
+    expect(css).toContain('--sb-color-accent: #be123c;');
+    expect(css).toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain('  .canvas-container {');
+    expect(css).toContain('@scope (.canvas-container) {');
+    expect(css).toContain('.sb-hero { letter-spacing: 0.01em; }');
+    expect(css).not.toContain(':root {');
+    expect(css).not.toContain(':root[');
+  });
+
   it('fails closed on unknown color token references', () => {
     const theme: SiteTheme = {
       version: 1,

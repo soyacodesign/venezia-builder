@@ -106,6 +106,16 @@ When a theme is present, `compileSiteThemeCss()` emits:
   `data-theme="dark"` on `<html>` (for example from a theme toggle).
 - `theme.css` is appended after the compiled theme variables and before block
   styles/overrides.
+- **Live editor canvas isolation:** `EditorStore.previewCss` calls
+  `compileGlobalCss(settings, { scopeSelector: '.canvas-container' })` and
+  `compileSiteThemeCss(settings, theme, { scopeSelector: '.canvas-container' })`
+  (plus extension block CSS wrapped in `@scope (.canvas-container)`). Theme
+  variables, `body`/heading rules and pack CSS therefore apply only inside the
+  page canvas; editor panels/buttons keep their own light chrome. The isolated
+  Preview iframe and published output still receive the unscoped full-document
+  CSS. If the theme's dark mode is active, the canvas previews it (dark page
+  inside the light editor chrome); pack CSS selectors targeting ancestors such
+  as `body`/`:root` only apply in Preview/published, not in the live canvas.
 
 ## Integration points
 

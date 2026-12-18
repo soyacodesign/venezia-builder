@@ -123,11 +123,15 @@ A versioned, external theme supplied at the render/editor boundary (outside
   semantic tokens use `TokenOrValue<CssColor>`.
 - `applySiteTheme(settings, theme?)` — returns a new `GlobalSettings` with the
   theme layered over page settings (does not mutate inputs).
-- `compileSiteThemeCss(settings, theme)` — emits semantic tokens
+- `compileSiteThemeCss(settings, theme, options?)` - emits semantic tokens
   (`--sb-color-bg/surface/text/muted/border/accent/on-accent`), dark mode
   (`@media (prefers-color-scheme: dark)` by default, or
   `:root[data-theme="dark"]` with `dark.mode: "attribute"`), and `theme.css`.
-  Unknown color token references throw `SiteThemeError`.
+  Unknown color token references throw `SiteThemeError`. Optional
+  `options.scopeSelector` (simple class selector, e.g. `.canvas-container`)
+  rewrites `:root`/dark selectors to that scope and wraps `theme.css` in
+  `@scope (<scope>)`; the editor uses this for its live canvas so editor chrome
+  is never styled by page/theme CSS. Published output omits it.
 - Render/publish helpers accept an optional `siteTheme` argument:
   `renderPublishedPage(page, settings, blockCss?, siteTheme?)` and
   `compilePublishedCss(page, settings, blockCss?, siteTheme?)`; preview and
@@ -250,7 +254,11 @@ failed validation.
 `options` it keeps every color/font token (backwards compatible). When
 `usedColorIds`/`usedFontIds` are provided (as `compilePublishedCss()` does), it
 prunes unreferenced `--sb-c-*` / `--sb-f-*` tokens while always keeping tokens
-referenced by the global background or typography presets.
+referenced by the global background or typography presets. Optional
+`options.scopeSelector` (simple class selector) emits `:root` variables, the
+`body` rule and heading rules against that scope instead of the document; the
+editor uses it to isolate its live canvas (`previewCss`). Published output
+does not pass it.
 `collectUsedGlobalTokenIds(css)` extracts referenced color/font token ids from
 generated CSS (including `var(..., fallback)` uses).
 
@@ -318,7 +326,10 @@ Svelte 5 runes-powered store:
 - `addBlock(type, parentId?)` — appends at root or inside a container; `removeBlock(id)`, `moveBlocks(from, to)`, `reorderBlocks(blocks)` work on the tree.
 - `previewReorderBlocks(blocks)` — updates visual order without committing a history snapshot.
 - `globalCss` — compiled `:root` variables.
-- `previewCss` — global CSS plus `.sb-<id>` block overrides.
+- `previewCss` - global CSS plus `.sb-<id>` block overrides, scoped to the
+  editor canvas (`.canvas-container`) so page/theme rules and extension CSS
+  (`@scope`) never style the editor chrome. `globalCss` stays the unscoped
+  `:root`-based global CSS.
 - `save(adapter)` validates before saving; `load(adapter)` validates on load.
 - `saveDraft(adapter)`, `publish(adapter)`, `loadDraft(adapter)` — draft and
   publish flow for versioned adapters.

@@ -625,4 +625,27 @@ describe('core/compiler/css', () => {
     expect(invalid).not.toContain('--sb-button-padding-y');
     expect(invalid).not.toContain('--sb-button-bg');
   });
+
+  it('compileGlobalCss: scopeSelector aísla variables, body y headings al canvas', () => {
+    const settings = {
+      ...baseSettings,
+      typographyPresets: {
+        ...baseSettings.typographyPresets,
+        h1: baseSettings.typographyPresets.heading,
+      },
+      background: { color: { source: 'global' as const, tokenId: 'primary' } },
+    };
+    const scoped = compileGlobalCss(settings, { scopeSelector: '.canvas-container' });
+    expect(scoped.startsWith('.canvas-container {\n')).toBe(true);
+    expect(scoped).toContain('--sb-c-primary: #ff5500;');
+    expect(scoped).toContain('.canvas-container h1 {');
+    expect(scoped).toContain('background-color: var(--sb-page-bg-color);');
+    expect(scoped).not.toContain(':root {');
+    expect(scoped).not.toContain('\nbody {');
+    expect(scoped).not.toContain('\nh1 {');
+
+    // Unsafe/non-simple selectors are ignored (fall back to :root).
+    const unsafe = compileGlobalCss(settings, { scopeSelector: 'body, html' });
+    expect(unsafe.startsWith(':root {\n')).toBe(true);
+  });
 });

@@ -452,12 +452,32 @@ function assertThemeRefs(
   void settings;
 }
 
+export interface SiteThemeCssOptions {
+  /**
+   * Optional CSS scope root (simple class selector such as `.canvas-container`).
+   * When provided, `:root`/dark selectors target that scope and the pack CSS is
+   * wrapped in `@scope (<scope>)` so it cannot reach outside that subtree.
+   */
+  scopeSelector?: string;
+}
+
+const SCOPE_SELECTOR_PATTERN = /^\.[A-Za-z_][A-Za-z0-9_-]*$/;
+
 /**
  * Compiles the theme-only CSS: semantic tokens, dark-mode overrides and the
  * pack's own CSS. `settings` must already include the theme colors/fonts
  * (use `applySiteTheme(settings, theme)`).
  */
-export function compileSiteThemeCss(settings: GlobalSettings, theme: SiteTheme): string {
+export function compileSiteThemeCss(
+  settings: GlobalSettings,
+  theme: SiteTheme,
+  options?: SiteThemeCssOptions,
+): string {
+  const scopeSelector =
+    options?.scopeSelector && SCOPE_SELECTOR_PATTERN.test(options.scopeSelector)
+      ? options.scopeSelector
+      : null;
+  const rootSelector = scopeSelector ?? ':root';
   const settingsTokenIds = new Set(settings.colors.map((color) => color.id));
   const dark = theme.dark;
   const darkTokenIds = new Set<string>([...settingsTokenIds, ...Object.keys(dark?.colors ?? {})]);
@@ -476,7 +496,7 @@ export function compileSiteThemeCss(settings: GlobalSettings, theme: SiteTheme):
     if ((dark.mode ?? 'media') === 'media') baseLines.push('  color-scheme: light dark;');
     else baseLines.push('  color-scheme: light;');
   }
-  const parts: string[] = [`:root {\n${baseLines.join('\n')}\n}`];
+  const parts: string[] = [`${rootSelector} {\n${baseLines.join('\n')}\n}`];
 
   if (dark) {
     const darkDecls: string[] = [];
@@ -493,17 +513,18 @@ export function compileSiteThemeCss(settings: GlobalSettings, theme: SiteTheme):
     if (darkDecls.length > 0) {
       const darkRule = `{\n${darkDecls.join('\n')}\n}`;
       if ((dark.mode ?? 'media') === 'attribute') {
-        parts.push(`:root[data-theme="dark"] ${darkRule}`);
+        parts.push(`${rootSelector}[data-theme="dark"] ${darkRule}`);
       } else {
         parts.push(
-          `@media (prefers-color-scheme: dark) {\n  :root ${darkRule.replace(/\n/g, '\n  ')}\n}`,
+          `@media (prefers-color-scheme: dark) {\n  ${rootSelector} ${darkRule.replace(/\n/g, '\n  ')}\n}`,
         );
       }
     }
   }
 
   if (theme.css && theme.css.trim().length > 0) {
-    parts.push(theme.css.trim());
+    const customCss = theme.css.trim();
+    parts.push(scopeSelector ? `@scope (${scopeSelector}) {\n${customCss}\n}` : customCss);
   }
   return parts.join('\n\n');
 }

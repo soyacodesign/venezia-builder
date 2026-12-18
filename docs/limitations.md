@@ -76,7 +76,11 @@ public contract: read it before shipping a page built with the library.
   tokens are not automatically listed in the per-page Site Settings panel;
   `dark.mode: "attribute"` expects the host to set `data-theme="dark"` on
   `<html>`, and `dark.mode: "media"` follows `prefers-color-scheme` (no built-in
-  toggle button). See `docs/theme-pack.md`.
+  toggle button). In the live editor canvas, global/theme CSS is scoped to
+  `.canvas-container` (and pack CSS wrapped in `@scope`) so editor chrome is
+  never restyled; the canvas still previews dark mode as a dark page inside the
+  light editor chrome, and pack CSS targeting `body`/`:root` only applies in
+  Preview/published. See `docs/theme-pack.md`.
 - **Custom CSS** (`Block.customCss`) is intentionally not free-form: only the validated
   declaration allowlist (colors/tokens, visual typography, spacing, borders, radius,
   opacity, widths/heights and enums) is accepted; selectors, at-rules, `url()`, CSS

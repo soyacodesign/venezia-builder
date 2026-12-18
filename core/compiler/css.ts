@@ -110,7 +110,16 @@ export function formatFontFamily(family: string): string {
 export interface GlobalCssOptions {
   usedColorIds?: ReadonlySet<string>;
   usedFontIds?: ReadonlySet<string>;
+  /**
+   * Optional CSS scope root (simple class selector such as `.canvas-container`).
+   * When provided, `:root` variables and element rules (`body`, headings) are
+   * emitted against that scope instead of the document. Published output does
+   * not pass this option; the editor uses it to isolate its live canvas.
+   */
+  scopeSelector?: string;
 }
+
+const SCOPE_SELECTOR_PATTERN = /^\.[A-Za-z_][A-Za-z0-9_-]*$/;
 
 export function collectUsedGlobalTokenIds(css: string): {
   colorIds: Set<string>;
@@ -133,6 +142,11 @@ export function collectUsedGlobalTokenIds(css: string): {
 }
 
 export function compileGlobalCss(settings: GlobalSettings, options?: GlobalCssOptions): string {
+  const scopeSelector =
+    options?.scopeSelector && SCOPE_SELECTOR_PATTERN.test(options.scopeSelector)
+      ? options.scopeSelector
+      : null;
+  const rootSelector = scopeSelector ?? ':root';
   const internalColorIds = new Set<string>();
   const internalFontIds = new Set<string>();
   if (settings.background?.color && settings.background.color.source === 'global') {
@@ -268,23 +282,28 @@ export function compileGlobalCss(settings: GlobalSettings, options?: GlobalCssOp
       if (role === 'body' && backgroundDecls.length > 0) {
         declarations.push(...backgroundDecls);
       }
+      const selector = scopeSelector
+        ? role === 'body'
+          ? scopeSelector
+          : `${scopeSelector} ${role}`
+        : role;
       baseRules.push(
-        `${role} {\n${declarations.map((declaration) => `  ${declaration}`).join('\n')}\n}`,
+        `${selector} {\n${declarations.map((declaration) => `  ${declaration}`).join('\n')}\n}`,
       );
     }
   }
 
   if (vars.length === 0) return '';
 
-  const parts = [`:root {\n${vars.join('\n')}\n}`];
+  const parts = [`${rootSelector} {\n${vars.join('\n')}\n}`];
   if (tabletTypeVars.length > 0) {
     parts.push(
-      `@media (max-width: ${settings.layout.breakpoints.tablet}px) {\n  :root {\n${tabletTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
+      `@media (max-width: ${settings.layout.breakpoints.tablet}px) {\n  ${rootSelector} {\n${tabletTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
     );
   }
   if (mobileTypeVars.length > 0) {
     parts.push(
-      `@media (max-width: ${settings.layout.breakpoints.mobile}px) {\n  :root {\n${mobileTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
+      `@media (max-width: ${settings.layout.breakpoints.mobile}px) {\n  ${rootSelector} {\n${mobileTypeVars.map((v) => `  ${v}`).join('\n')}\n  }\n}`,
     );
   }
   parts.push(...baseRules);

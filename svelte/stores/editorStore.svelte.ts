@@ -402,8 +402,13 @@ export class EditorStore {
 
   get previewCss(): string {
     const settings = this.effectiveSettings;
-    const globalCss = compileGlobalCss(settings);
-    const themeCss = this.siteTheme ? compileSiteThemeCss(settings, this.siteTheme) : '';
+    // Keep the live editor CSS scoped to the page canvas so global rules
+    // (`:root`, `body`, headings, theme/pack CSS) never style editor chrome.
+    const canvasScope = '.canvas-container';
+    const globalCss = compileGlobalCss(settings, { scopeSelector: canvasScope });
+    const themeCss = this.siteTheme
+      ? compileSiteThemeCss(settings, this.siteTheme, { scopeSelector: canvasScope })
+      : '';
     const visibilityCss = compileVisibilityCss(settings);
     const allBlocks = flattenBlocks(this.currentPage.blocks);
     const containers = allBlocks.filter((block) => block.type === 'container');
@@ -466,12 +471,16 @@ export class EditorStore {
       .filter((css) => css.trim().length > 0);
 
     const extensionBlockCss = getExtensionBlockCss(allBlocks.map((block) => block.type));
+    const scopedExtensionBlockCss =
+      extensionBlockCss.trim().length > 0
+        ? `@scope (${canvasScope}) {\n${extensionBlockCss}\n}`
+        : '';
 
     return [
       globalCss,
       themeCss,
       visibilityCss,
-      extensionBlockCss,
+      scopedExtensionBlockCss,
       ...containerLayoutCss,
       ...containerSupportCss,
       ...blockCss,

@@ -89,6 +89,7 @@ export {
   type SiteThemeFont,
   type SiteThemeDark,
   type SiteTheme,
+  type SiteThemeCssOptions,
   type SiteThemeErrorCode,
 } from '../core/theme/siteTheme';
 export {

@@ -37,6 +37,7 @@ Para garantizar la máxima fluidez y performance en tiempo de diseño:
 ## 5.1 Tema/pack de sitio
 
 - `EditorApp` acepta `siteTheme?: SiteTheme | null` y lo aplica al canvas, al preview iframe, a la galería de plantillas y al CSS publicado; `EditorStore` expone `setSiteTheme(theme | null)`, `effectiveSettings`, `globalCss` y `previewCss`. El `SavedPage` no se modifica: precedencia defaults → página → tema/pack → overrides por bloque. Ver `docs/theme-pack.md`.
+- `previewCss` está aislado al canvas (`.canvas-container`): variables, reglas `body`/headings del tema/página y CSS de packs se emiten con ese scope (y `@scope` para CSS de packs), de modo que nunca afectan a la topbar, paneles ni botones del editor. El chrome del editor es claro por diseño; el canvas puede verse claro u oscuro según el tema (`dark.mode`), y el Preview iframe/publicado reciben el tema completo sin scope.
 
 ## 6. Estrategia de Testing (Etapa 3)
 - **Entorno jsdom selectivo**: `vitest.config.ts` mantiene `environment: 'node'` por defecto para velocidad en tests de TS puro (`core/`, `adapters/`). Los tests de componentes que requieren DOM interactivo utilizan la anotación `// @vitest-environment jsdom` por archivo.

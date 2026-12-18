@@ -119,6 +119,7 @@ describe('registerBlockPack', () => {
     const block = store.addBlock('promo_banner');
     expect(block.content).toEqual(promo.defaults);
     expect(store.previewCss).toContain('.sb-promo_banner');
+    expect(store.previewCss).toContain('@scope (.canvas-container)');
   });
 
   it('disposes every registry entry and leaves built-ins intact', () => {

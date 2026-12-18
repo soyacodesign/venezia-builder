@@ -103,7 +103,7 @@ describe('svelte/stores/editorStore', () => {
     expect(store.globalCss).toContain('--sb-c-primary');
   });
 
-  it('computes previewCss with global tokens and block overrides', () => {
+  it('computes previewCss scoped to the editor canvas with global tokens and block overrides', () => {
     const store = new EditorStore();
     const block = store.addBlock('hero');
     store.updateBlockStyles(block.id, {
@@ -111,7 +111,11 @@ describe('svelte/stores/editorStore', () => {
     });
 
     const css = store.previewCss;
-    expect(css).toContain(':root');
+    expect(css).toContain('.canvas-container {');
+    expect(css).toContain('--sb-c-primary');
+    expect(css).toContain('.canvas-container h1 {');
+    expect(css).not.toContain(':root {');
+    expect(css).not.toContain('\nbody {');
     expect(css).toContain(`.sb-${block.id}`);
     expect(css).toContain('background-color: #ff0000;');
   });
