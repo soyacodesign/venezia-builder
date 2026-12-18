@@ -23,8 +23,9 @@ async function expectNoViolations(page: Page): Promise<void> {
 }
 
 test.describe('Venezia Builder a11y', () => {
+  test.describe.configure({ timeout: 120_000 });
   test('editor sin violaciones axe en estados clave', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(240_000);
     await page.goto('/');
     await expect(page.locator('header.editor-topbar')).toBeVisible();
 

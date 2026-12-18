@@ -198,17 +198,7 @@ test.describe('Venezia Builder E2E', () => {
     async function dragWidgetTo(widget: Locator, target: Locator) {
       await widget.scrollIntoViewIfNeeded();
       await target.scrollIntoViewIfNeeded();
-      const source = await widget.boundingBox();
-      const box = await target.boundingBox();
-      expect(source).not.toBeNull();
-      expect(box).not.toBeNull();
-      await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(source!.x + source!.width / 2 + 10, source!.y + source!.height / 2, {
-        steps: 4,
-      });
-      await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2, { steps: 15 });
-      await page.mouse.up();
+      await widget.dragTo(target);
     }
 
     await dragWidgetTo(
@@ -643,21 +633,14 @@ test.describe('Venezia Builder E2E', () => {
     const hero = page.locator('.builder-block-hero');
     await widget.scrollIntoViewIfNeeded();
     await hero.scrollIntoViewIfNeeded();
-
-    const source = await widget.boundingBox();
     const target = await hero.boundingBox();
-    expect(source).not.toBeNull();
     expect(target).not.toBeNull();
-
-    await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(source!.x + source!.width / 2 + 10, source!.y + source!.height / 2, {
-      steps: 4,
+    await widget.dragTo(hero, {
+      targetPosition: {
+        x: Math.round(target!.width / 2),
+        y: Math.max(1, Math.round(target!.height - 20)),
+      },
     });
-    await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height - 20, {
-      steps: 15,
-    });
-    await page.mouse.up();
 
     await expect(page.locator('.builder-block')).toHaveCount(2);
     const classes = await page
@@ -1178,31 +1161,28 @@ test.describe('Venezia Builder E2E', () => {
     const markBox = await dots.first().locator('.sb-carousel-dot-mark').boundingBox();
     expect(markBox?.width ?? 0).toBeLessThan(dotBox?.width ?? 0);
 
-    const client = await page.context().newCDPSession(page);
-    await client.send('DOM.enable');
-    await client.send('CSS.enable');
-    const { root } = await client.send('DOM.getDocument');
-    const { nodeId } = await client.send('DOM.querySelector', {
-      nodeId: root.nodeId,
-      selector: '.builder-block-carousel .sb-carousel',
+    const carouselBlock = page.locator('.builder-block-carousel');
+    if (test.info().project.name !== 'mobile') {
+      const carouselBox = await carouselBlock.boundingBox();
+      expect(carouselBox).not.toBeNull();
+      await page.mouse.move(
+        carouselBox!.x + carouselBox!.width / 2,
+        carouselBox!.y + carouselBox!.height / 2,
+      );
+      await expect(track).toHaveCSS('animation-play-state', 'paused');
+      await page.mouse.move(4, 4);
+      await expect(track).toHaveCSS('animation-play-state', 'running');
+    }
+    const nextArrow = autonav.locator('.sb-carousel-arrow--next');
+    // Canvas block content is inert while not editing inline; make it focusable to
+    // exercise the published focus-within pause rule without CDP.
+    await page.evaluate(() => {
+      document.querySelector('.builder-block-carousel .block-content')?.removeAttribute('inert');
     });
-    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
-    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
-      'paused',
-    );
-    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
-    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
-      'running',
-    );
-    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus-within'] });
-    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
-      'paused',
-    );
-    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
-    expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe(
-      'running',
-    );
-    await client.detach();
+    await nextArrow.focus();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await nextArrow.evaluate((element) => (element as HTMLElement).blur());
+    await expect(track).toHaveCSS('animation-play-state', 'running');
 
     await autonav
       .locator('.sb-carousel-arrow--next')
