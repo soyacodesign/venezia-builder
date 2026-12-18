@@ -13,6 +13,15 @@ async function showWidgetsPanel(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Elements', exact: true }).click();
 }
 
+async function canvasCssVar(page: Page, name: string): Promise<string> {
+  return page
+    .locator('.canvas-container')
+    .evaluate(
+      (element, property) => getComputedStyle(element).getPropertyValue(property).trim(),
+      name,
+    );
+}
+
 test.describe('Venezia Builder E2E', () => {
   test('adds hero block, edits text, updates style, and saves to localStorage', async ({
     page,
@@ -57,19 +66,15 @@ test.describe('Venezia Builder E2E', () => {
     const styleTab = page.getByRole('tab', { name: 'Style' });
     await styleTab.click();
 
-    // 7. Verify compiled CSS variable in document element (:root)
-    const initialPrimary = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--sb-c-primary').trim(),
-    );
+    // 7. Verify compiled CSS variable is scoped to the page canvas
+    const initialPrimary = await canvasCssVar(page, '--sb-c-primary');
     expect(initialPrimary).toBe('#2563eb');
 
     // 8. Update Primary color in Site Settings panel and verify compiled CSS changes
     await page.getByRole('button', { name: 'Site settings' }).click();
     const primaryColorInput = page.locator('#color-val-primary');
     await primaryColorInput.fill('#ff0000');
-    const updatedPrimary = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--sb-c-primary').trim(),
-    );
+    const updatedPrimary = await canvasCssVar(page, '--sb-c-primary');
     expect(updatedPrimary).toBe('#ff0000');
 
     // 9. Publish to storage
@@ -80,9 +85,7 @@ test.describe('Venezia Builder E2E', () => {
     // 10. Reload page and check persistence
     await page.reload();
     await expect(page.locator('.sb-hero-title')).toHaveText('Revolutionary New Experience');
-    const reloadedPrimary = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--sb-c-primary').trim(),
-    );
+    const reloadedPrimary = await canvasCssVar(page, '--sb-c-primary');
     expect(reloadedPrimary).toBe('#ff0000');
   });
 
@@ -101,13 +104,7 @@ test.describe('Venezia Builder E2E', () => {
       .toBe('rgb(71, 85, 105)');
 
     await page.locator('#layout-section-gap').fill('3rem');
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          getComputedStyle(document.documentElement).getPropertyValue('--sb-section-gap').trim(),
-        ),
-      )
-      .toBe('3rem');
+    await expect.poll(() => canvasCssVar(page, '--sb-section-gap')).toBe('3rem');
 
     await page.locator('#layout-tablet-breakpoint').fill('800');
     await page.locator('#layout-mobile-breakpoint').fill('500');
@@ -162,11 +159,7 @@ test.describe('Venezia Builder E2E', () => {
     await expect
       .poll(() => buttonLink.evaluate((element) => getComputedStyle(element).backgroundColor))
       .toBe('rgb(37, 99, 235)');
-    expect(
-      await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--sb-button-bg'),
-      ),
-    ).toBe('');
+    expect(await canvasCssVar(page, '--sb-button-bg')).toBe('');
   });
 
   test('adds a block inside a container', async ({ page }) => {
