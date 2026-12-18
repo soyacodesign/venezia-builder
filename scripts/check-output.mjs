@@ -35,7 +35,7 @@ if (!fs.existsSync(targetDir)) {
   process.exit(1);
 }
 
-// Island allowlist (ADR-001). Strict 0 KB JS by default; islands are opt-in.
+// Island allowlist. Strict 0 KB JS by default; islands are opt-in.
 const ISLAND_ID_PATTERN = /^[a-z][a-z0-9_-]{0,63}$/;
 const ISLAND_MARKER_ATTRIBUTE = 'data-venezia-island';
 const DEFAULT_ISLAND_MAX_GZIP_BYTES = 8 * 1024;
@@ -452,7 +452,7 @@ if (totalCssBytes === 0) {
 }
 
 // HTML/CSS budgets measure the static core: declared island script bodies are
-// budgeted separately by island rules (ADR-001).
+// budgeted separately by island rules.
 const coreHtmlContent = htmlContent.replace(
   /<script\b[^>]*data-venezia-island\b[^>]*>[\s\S]*?<\/script>/gi,
   '',
@@ -495,7 +495,7 @@ if (rawCssHtmlBytes > maxRawCssHtmlHardBytes) {
   process.exit(1);
 }
 
-// Presupuesto total de islas inline declaradas (ADR-001)
+// Presupuesto total de islas inline declaradas
 if (islandAllowlist && totalInlineIslandGzipBytes > islandAllowlist.maxTotal) {
   gateFail(
     `Total inline island gzip exceeds budget (${totalInlineIslandGzipBytes} B > ${islandAllowlist.maxTotal} B)`,

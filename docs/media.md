@@ -53,7 +53,7 @@ final HTTPS URL plus dimensions.
 ### Example: Supabase Storage (generic)
 
 `SupabaseMediaAdapter` uploads to a Storage bucket using your authenticated
-client. It is a generic adapter; it does not depend on ACO or
+client. It is a generic adapter; it does not depend on any specific product or
 `@supabase/supabase-js`.
 
 ```ts

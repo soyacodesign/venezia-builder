@@ -1,6 +1,6 @@
 // core/theme/siteTheme.ts
 //
-// Versioned site/pack theme contract (ADR-034). A SiteTheme is supplied at the
+// Versioned site/pack theme contract. A SiteTheme is supplied at the
 // render/editor boundary, outside SavedPage, and layers over page global
 // settings: core defaults < page settings < site theme < block overrides.
 import type { GlobalSettings, GlobalBackground, GlobalButtonStyles } from '../types/global.js';

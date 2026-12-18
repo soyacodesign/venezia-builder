@@ -1,6 +1,6 @@
 // core/islands/islands.ts
 //
-// Pure contract for declared published-output islands (ADR-001). Islands are
+// Pure contract for declared published-output islands. Islands are
 // consumer-declared scripts (analytics, pixels, consent, etc.) outside the
 // editable SavedPage. The static core stays 0 KB JS; the publish gate stays
 // strict unless an allowlist is explicitly provided.

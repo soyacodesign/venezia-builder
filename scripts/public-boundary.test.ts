@@ -41,6 +41,24 @@ function withGitRepo(
   }
 }
 
+function withGitRepoContents(files: Record<string, string>, callback: (dir: string) => void) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'public-boundary-'));
+  try {
+    const init = git(dir, ['init', '-q']);
+    expect(init.status, init.stderr).toBe(0);
+    for (const [relPath, content] of Object.entries(files)) {
+      writeFixtureFile(dir, relPath, content);
+    }
+    for (const relPath of Object.keys(files)) {
+      const add = git(dir, ['add', '--', relPath]);
+      expect(add.status, add.stderr).toBe(0);
+    }
+    callback(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function runGuard(targetDir: string) {
   return spawnSync(process.execPath, [scriptPath, targetDir], {
     cwd: rootDir,
@@ -75,6 +93,29 @@ describe('scripts/check-public-boundary.mjs', () => {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain('Public boundary FAIL');
       expect(result.stderr).toContain(forbiddenPath);
+    });
+  });
+
+  it.each([
+    ['ACO', 'Internal note about ACO integration'],
+    ['lowercase aco', "id: 'aco'"],
+    ['acokontrol', 'Migrate acokontrol pages later'],
+    ['ADR number', 'See ADR-034 for the decision'],
+    ['private path', 'C:\\venezia-private\\STATUS.md'],
+  ])('FAIL: rejects tracked content with internal reference (%s)', (_label, content) => {
+    withGitRepoContents({ 'docs/notes.md': content }, (dir) => {
+      const result = runGuard(dir);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('Public boundary FAIL');
+      expect(result.stderr).toContain('docs/notes.md:1');
+    });
+  });
+
+  it('PASS: does not flag ordinary words containing the letters aco or generic ADRs', () => {
+    withGitRepoContents({ 'docs/notes.md': 'acompañar package dataColumn ADRs\n' }, (dir) => {
+      const result = runGuard(dir);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toContain('Public boundary PASS');
     });
   });
 

@@ -11,8 +11,8 @@ import {
 
 const themeInput = {
   version: 1,
-  id: 'aco',
-  name: 'ACO theme',
+  id: 'acme',
+  name: 'Acme theme',
   colors: { primary: '#e11d48', surface: '#f8fafc' },
   fonts: {
     heading: { family: 'Archivo Black', fallback: 'sans-serif', weights: [700] },
@@ -39,7 +39,7 @@ const themeInput = {
 describe('core site theme contract', () => {
   it('parses a valid versioned theme and rejects invalid input fail-closed', () => {
     const theme = parseSiteTheme(themeInput);
-    expect(theme.id).toBe('aco');
+    expect(theme.id).toBe('acme');
     expect(theme.colors?.['primary']).toBe('#e11d48');
     expect(theme.dark?.mode).toBe('media');
 
@@ -95,7 +95,7 @@ describe('core site theme contract', () => {
   it('supports attribute-based dark mode', () => {
     const theme = parseSiteTheme({
       version: 1,
-      id: 'aco-attr',
+      id: 'acme-attr',
       dark: {
         mode: 'attribute',
         colors: { background: '#0b1120' },

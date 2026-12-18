@@ -1,7 +1,7 @@
 # Site Theme & Pack Contract
 
 A **SiteTheme** is a versioned theme/pack layer supplied by the consumer or a
-private pack (for example an ACO pack). It is **not stored in `SavedPage`**; it
+private pack (for example a product-specific pack). It is **not stored in `SavedPage`**; it
 is passed to render, preview and editor APIs and layered over page settings.
 
 Precedence:

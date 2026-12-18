@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +12,25 @@ const FORBIDDEN_BASENAMES = new Set(['agents.md', 'playbook.md', 'status.md']);
 const FORBIDDEN_EXACT_PATHS = new Set(['docs/elementor-v3-parity.md', 'docs/kirki-review.md']);
 const FORBIDDEN_PREFIXES = ['specs/', 'docs/audit/', 'docs/integration/', 'docs/adr/'];
 
+// Content guard: these files hold the pattern definitions/test fixtures.
+const CONTENT_SCAN_EXEMPT = new Set([
+  'scripts/check-public-boundary.mjs',
+  'scripts/public-boundary.test.ts',
+]);
+const FORBIDDEN_CONTENT_PATTERNS = [
+  { label: 'ACO', pattern: /\bACO\b/i },
+  { label: 'acokontrol', pattern: /acokontrol/i },
+  { label: 'ADR-###', pattern: /\bADR-\d{3,4}\b/i },
+  { label: 'venezia-private', pattern: /venezia-private/i },
+];
+
+function normalizePath(file) {
+  return file.replaceAll('\\', '/').replace(/^\.\//, '').toLowerCase();
+}
+
 export function findForbiddenTrackedPaths(paths) {
   return paths.filter((file) => {
-    const normalized = file.replaceAll('\\', '/').replace(/^\.\//, '').toLowerCase();
+    const normalized = normalizePath(file);
     const basename = normalized.split('/').at(-1) ?? normalized;
     return (
       FORBIDDEN_BASENAMES.has(basename) ||
@@ -21,6 +38,21 @@ export function findForbiddenTrackedPaths(paths) {
       FORBIDDEN_PREFIXES.some((prefix) => normalized.startsWith(prefix))
     );
   });
+}
+
+export function findForbiddenContent(file, content) {
+  if (CONTENT_SCAN_EXEMPT.has(normalizePath(file))) return [];
+  const findings = [];
+  const lines = content.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    for (const rule of FORBIDDEN_CONTENT_PATTERNS) {
+      if (rule.pattern.test(line)) {
+        findings.push({ file, line: index + 1, label: rule.label });
+      }
+    }
+  }
+  return findings;
 }
 
 function main() {
@@ -41,6 +73,35 @@ function main() {
     process.stderr.write(
       'Move internal documentation to the private workspace and remove it from Git history if it was published.\n',
     );
+    process.exit(1);
+  }
+
+  const contentFindings = [];
+  for (const file of trackedFiles) {
+    if (CONTENT_SCAN_EXEMPT.has(normalizePath(file))) continue;
+    const fullPath = resolve(root, file);
+    let buffer;
+    try {
+      buffer = fs.readFileSync(fullPath);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      process.stderr.write(
+        `Public boundary FAIL: unable to read tracked file ${file} (${reason})\n`,
+      );
+      process.exit(1);
+    }
+    if (buffer.includes(0)) continue;
+    contentFindings.push(...findForbiddenContent(file, buffer.toString('utf-8')));
+  }
+
+  if (contentFindings.length > 0) {
+    process.stderr.write(
+      'Public boundary FAIL: possible internal references found in tracked content:\n',
+    );
+    for (const finding of contentFindings) {
+      process.stderr.write(`  - ${finding.file}:${finding.line} (${finding.label})\n`);
+    }
+    process.stderr.write('Remove internal names/ADR references from the public repository.\n');
     process.exit(1);
   }
 

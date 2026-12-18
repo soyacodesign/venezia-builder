@@ -10,7 +10,7 @@ import { EditorStore } from '../stores/editorStore.svelte';
 
 const theme = parseSiteTheme({
   version: 1,
-  id: 'aco',
+  id: 'acme',
   colors: { primary: '#e11d48', surface: '#f8fafc' },
   semantic: { accent: { source: 'global', tokenId: 'primary' } },
   dark: {
