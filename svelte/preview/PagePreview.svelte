@@ -68,12 +68,12 @@
     overflow: auto;
     box-sizing: border-box;
     padding: 1rem;
-    background: #f1f5f9;
+    background: var(--vz-editor-canvas-bg);
     display: flex;
     justify-content: safe center;
     align-items: stretch;
     scrollbar-width: thin;
-    scrollbar-color: #94a3b8 transparent;
+    scrollbar-color: var(--vz-editor-canvas-guide) transparent;
   }
 
   .page-preview::-webkit-scrollbar {
@@ -87,7 +87,7 @@
 
   .page-preview::-webkit-scrollbar-thumb {
     border-radius: 9999px;
-    background: #94a3b8;
+    background: var(--vz-editor-canvas-guide);
   }
 
   .page-preview:focus {
@@ -95,8 +95,8 @@
   }
 
   .page-preview:focus-visible {
-    outline: 3px solid #2563eb;
-    outline-offset: -3px;
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: -2px;
   }
 
   .preview-frame {
@@ -106,7 +106,7 @@
     align-self: stretch;
     border: 0;
     border-radius: var(--sb-border-radius, 4px);
-    background: #ffffff;
+    background: var(--vz-editor-preview-bg);
     display: block;
   }
 
