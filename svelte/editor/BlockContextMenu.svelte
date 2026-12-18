@@ -286,7 +286,6 @@
     background: var(--vz-editor-bg-raised);
     color: var(--vz-editor-text-primary);
     box-shadow: var(--vz-editor-shadow-popover);
-    color-scheme: dark;
   }
 
   .block-context-menu__item {
@@ -310,7 +309,7 @@
   .block-context-menu__item:hover:not(:disabled),
   .block-context-menu__item:focus-visible {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
     outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: -2px;
   }

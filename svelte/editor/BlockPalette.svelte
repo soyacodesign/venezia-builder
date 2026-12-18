@@ -372,7 +372,7 @@
   }
 
   .block-palette__widget:hover .block-palette__widget-icon {
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .block-palette__widget-name {
