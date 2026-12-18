@@ -203,7 +203,6 @@
     font: inherit;
     font-size: var(--vz-editor-font-size-sm);
     box-sizing: border-box;
-    color-scheme: dark;
   }
 
   .heading-editor__control::placeholder {

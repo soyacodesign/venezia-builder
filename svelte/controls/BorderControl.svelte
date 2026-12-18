@@ -143,7 +143,6 @@
     color: var(--vz-editor-text-primary);
     font: inherit;
     font-size: var(--vz-editor-font-size-xs);
-    color-scheme: dark;
   }
 
   .form-input:focus,
