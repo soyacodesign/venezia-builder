@@ -41,6 +41,10 @@
   --vz-editor-info-text: #93c5fd;
   --vz-editor-focus-ring: #f0abfc;
   --vz-editor-focus-ring-canvas: #2563eb;
+  --vz-editor-primary-glow: rgba(240, 171, 252, 0.35);
+  --vz-editor-primary-muted: rgba(240, 171, 252, 0.5);
+  --vz-editor-canvas-guide: rgba(12, 13, 14, 0.35);
+  --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
 
   /* Borders, radii and shadows */
   --vz-editor-divider: rgba(255, 255, 255, 0.12);
