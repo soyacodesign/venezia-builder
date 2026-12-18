@@ -278,7 +278,6 @@
     box-sizing: border-box;
     font: inherit;
     font-size: var(--vz-editor-font-size-sm);
-    color-scheme: dark;
   }
 
   .schema-input::placeholder {

@@ -191,7 +191,6 @@
     background: var(--vz-editor-bg-panel);
     color: var(--vz-editor-text-primary);
     box-shadow: var(--vz-editor-shadow-popover);
-    color-scheme: dark;
     scrollbar-color: var(--vz-editor-border-strong) transparent;
   }
 
@@ -223,7 +222,7 @@
 
   .seo-close:hover {
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .seo-layout {
