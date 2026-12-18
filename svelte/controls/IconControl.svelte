@@ -71,7 +71,6 @@
     border-radius: var(--vz-editor-radius-sm);
     background: var(--vz-editor-bg-field);
     color: var(--vz-editor-text-primary);
-    color-scheme: dark;
   }
 
   .icon-control__select:focus {

@@ -150,7 +150,7 @@
   .link-sides.is-active {
     border-color: var(--vz-editor-primary);
     background: var(--vz-editor-bg-selected);
-    color: var(--vz-editor-primary);
+    color: var(--vz-editor-accent-fg);
   }
 
   .spacing-grid {

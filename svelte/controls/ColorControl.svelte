@@ -159,7 +159,6 @@
     color: var(--vz-editor-text-primary);
     font: inherit;
     font-size: var(--vz-editor-font-size-sm);
-    color-scheme: dark;
   }
 
   .form-select:focus,
