@@ -50,9 +50,9 @@
   }
 
   .icon-control__label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .icon-control__input-group {
@@ -63,37 +63,49 @@
 
   .icon-control__select {
     flex: 1;
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.8125rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.25rem;
-    background: #fff;
-    color: #111827;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    color-scheme: dark;
+  }
+
+  .icon-control__select:focus {
+    border-color: var(--vz-editor-primary);
+    outline: none;
+  }
+
+  .icon-control__select:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring);
+    outline-offset: 1px;
   }
 
   .icon-control__preview {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.25rem;
-    background: #f9fafb;
-    color: #374151;
+    width: var(--vz-editor-control-height);
+    height: var(--vz-editor-control-height);
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-secondary);
   }
 
   .icon-control__empty {
-    color: #9ca3af;
-    font-size: 0.75rem;
+    color: var(--vz-editor-text-tertiary);
+    font-size: var(--vz-editor-font-size-xs);
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
     .icon-control__label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
       font-weight: 500;
-      color: #374151;
+      color: var(--vz-editor-text-secondary);
     }
 
     .icon-control__input-group {
@@ -102,8 +114,8 @@
 
     .icon-control__select {
       min-height: 44px;
-      padding: 0.375rem 0.5rem;
-      font-size: 0.875rem;
+      padding: 0 0.5rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .icon-control__preview {

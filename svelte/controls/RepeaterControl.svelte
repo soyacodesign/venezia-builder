@@ -117,29 +117,32 @@
   }
 
   .repeater-control__label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .repeater-control__btn-add {
-    min-height: 32px;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.75rem;
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    border-radius: 0.25rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.625rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-xs);
+    font-weight: 500;
+    background: var(--vz-editor-primary);
+    color: var(--vz-editor-on-primary);
+    border: 1px solid var(--vz-editor-primary);
+    border-radius: var(--vz-editor-radius-sm);
     cursor: pointer;
   }
 
   .repeater-control__btn-add:hover {
-    background: #1d4ed8;
+    background: var(--vz-editor-primary-hover);
+    border-color: var(--vz-editor-primary-hover);
   }
 
   .repeater-control__empty {
-    font-size: 0.8125rem;
-    color: #9ca3af;
+    font-size: var(--vz-editor-font-size-sm);
+    color: var(--vz-editor-text-tertiary);
     font-style: italic;
     margin: 0;
   }
@@ -151,9 +154,9 @@
   }
 
   .repeater-control__item {
-    border: 1px solid #e5e7eb;
-    border-radius: 0.375rem;
-    background: #f9fafb;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
     padding: 0.375rem;
   }
 
@@ -164,9 +167,9 @@
   }
 
   .repeater-control__item-title {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .repeater-control__item-actions {
@@ -175,36 +178,44 @@
   }
 
   .repeater-control__btn-action {
-    min-width: 32px;
-    min-height: 32px;
+    min-width: var(--vz-editor-control-height);
+    min-height: var(--vz-editor-control-height);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #d1d5db;
-    border-radius: 0.25rem;
-    background: #fff;
-    color: #374151;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-raised);
+    color: var(--vz-editor-text-primary);
     cursor: pointer;
-    font-size: 0.8125rem;
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
+  }
+
+  .repeater-control__btn-action:hover:not(:disabled) {
+    background: var(--vz-editor-bg-selected);
+    border-color: var(--vz-editor-primary);
   }
 
   .repeater-control__btn-action:disabled {
-    opacity: 0.4;
+    background: var(--vz-editor-bg-disabled);
+    color: var(--vz-editor-text-disabled);
     cursor: not-allowed;
   }
 
   .repeater-control__btn-action--danger {
-    color: #dc2626;
+    color: var(--vz-editor-error-text);
   }
 
   .repeater-control__btn-action--danger:hover:not(:disabled) {
-    background: #fee2e2;
+    background: var(--vz-editor-error-surface);
+    border-color: var(--vz-editor-error);
   }
 
   .repeater-control__item-content {
     margin-top: 0.375rem;
     padding-top: 0.375rem;
-    border-top: 1px dashed #e5e7eb;
+    border-top: 1px dashed var(--vz-editor-divider);
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
@@ -213,15 +224,15 @@
     }
 
     .repeater-control__label {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
       font-weight: 500;
-      color: #374151;
+      color: var(--vz-editor-text-secondary);
     }
 
     .repeater-control__btn-add {
       min-height: 44px;
-      padding: 0.25rem 0.75rem;
-      font-size: 0.8125rem;
+      padding: 0 0.75rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .repeater-control__item {
@@ -229,13 +240,13 @@
     }
 
     .repeater-control__item-title {
-      font-size: 0.8125rem;
+      font-size: var(--vz-editor-font-size-sm);
     }
 
     .repeater-control__btn-action {
       min-width: 44px;
       min-height: 44px;
-      font-size: 0.875rem;
+      font-size: var(--vz-editor-font-size-md);
     }
 
     .repeater-control__item-content {
