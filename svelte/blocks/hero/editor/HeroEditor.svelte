@@ -108,42 +108,46 @@
   }
 
   .form-label {
-    font-size: 0.75rem;
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 600;
-    color: #475569;
+    color: var(--vz-editor-text-secondary);
   }
 
   .form-control {
     width: 100%;
-    min-height: 32px;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    font-size: 0.8125rem;
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.5rem;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: var(--vz-editor-radius-sm);
+    background: var(--vz-editor-bg-field);
+    color: var(--vz-editor-text-primary);
+    font: inherit;
+    font-size: var(--vz-editor-font-size-sm);
     box-sizing: border-box;
     font-family: inherit;
   }
 
   .form-control:focus {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--vz-editor-focus-ring);
     outline-offset: 1px;
-    border-color: #2563eb;
+    border-color: var(--vz-editor-primary);
   }
 
   .form-textarea {
+    padding: 0.375rem 0.5rem;
     resize: vertical;
   }
 
   .field-error {
     margin: 0;
-    color: #b91c1c;
-    font-size: 0.75rem;
+    color: var(--vz-editor-error-text);
+    font-size: var(--vz-editor-font-size-xs);
     font-weight: 500;
   }
 
   .form-control[aria-invalid='true'] {
-    border-color: #dc2626;
-    background: #fef2f2;
+    border-color: var(--vz-editor-error);
+    background: var(--vz-editor-error-surface);
   }
 
   @media (max-width: 1024px), (pointer: coarse) {
@@ -152,14 +156,14 @@
     }
 
     .form-label {
-      font-size: 0.8125rem;
-      color: #334155;
+      font-size: var(--vz-editor-font-size-sm);
+      color: var(--vz-editor-text-secondary);
     }
 
     .form-control {
       min-height: 44px;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
+      padding: 0 0.75rem;
+      font-size: var(--vz-editor-font-size-md);
     }
   }
 </style>
