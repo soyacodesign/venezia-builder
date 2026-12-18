@@ -1,33 +1,57 @@
 /*
- * Editor chrome tokens (dark shell, light page canvas).
- * Values follow the reference design system tokens; the page canvas keeps
- * using its own --sb-* variables and stays untouched.
+ * Editor chrome tokens — Architectural dark (terracotta) theme.
+ * The page canvas keeps using its own --sb-* variables and stays light.
+ *
+ * Theme-readiness: components only consume these semantic tokens and inherit
+ * color-scheme from --vz-editor-color-scheme. A future light or monochrome
+ * chrome can be added with an override block, e.g.:
+ *
+ *   .editor-app[data-theme="light"] {
+ *     --vz-editor-color-scheme: light;
+ *     --vz-editor-bg-topbar: #ffffff;
+ *     --vz-editor-bg-panel: #ffffff;
+ *     --vz-editor-text-primary: #18181b;
+ *     --vz-editor-primary: #b34731;
+ *     --vz-editor-on-primary: #ffffff;
+ *     --vz-editor-accent-fg: #993b28;
+ *     ...
+ *   }
+ *
+ * Keep foreground text/icons on dark surfaces on --vz-editor-accent-fg
+ * (#E07A5F, >= 4.5:1 AA on all dark surfaces) because --vz-editor-primary
+ * (#B84B32) is a fill token (white text on it is 5.13:1).
  */
 .editor-app {
+  color-scheme: var(--vz-editor-color-scheme, dark);
+
+  /* Color scheme (future theme override hook) */
+  --vz-editor-color-scheme: dark;
+
   /* Surfaces */
-  --vz-editor-bg-topbar: #0c0d0e;
-  --vz-editor-bg-panel: #1f2124;
-  --vz-editor-bg-field: #16181b;
-  --vz-editor-bg-raised: #2a2d32;
-  --vz-editor-bg-hover: rgba(255, 255, 255, 0.08);
-  --vz-editor-bg-selected: rgba(255, 255, 255, 0.16);
-  --vz-editor-bg-disabled: rgba(255, 255, 255, 0.12);
+  --vz-editor-bg-topbar: #1a1a1a;
+  --vz-editor-bg-panel: #1a1a1a;
+  --vz-editor-bg-field: #141414;
+  --vz-editor-bg-raised: #222222;
+  --vz-editor-bg-hover: #282828;
+  --vz-editor-bg-selected: #2a2320;
+  --vz-editor-bg-disabled: rgba(255, 255, 255, 0.08);
   --vz-editor-backdrop: rgba(0, 0, 0, 0.55);
   --vz-editor-canvas-bg: #ffffff;
 
   /* Text */
-  --vz-editor-text-primary: #ffffff;
-  --vz-editor-text-secondary: #babfc5;
-  --vz-editor-text-tertiary: #9da5ae;
-  --vz-editor-text-disabled: #515962;
-  --vz-editor-text-placeholder: #9da5ae;
-  --vz-editor-text-inverse: #0c0d0e;
+  --vz-editor-text-primary: #f4f4f5;
+  --vz-editor-text-secondary: #d4d4d8;
+  --vz-editor-text-tertiary: #a1a1aa;
+  --vz-editor-text-disabled: #71717a;
+  --vz-editor-text-placeholder: #a1a1aa;
+  --vz-editor-text-inverse: #18181b;
 
   /* Accent and states */
-  --vz-editor-primary: #f0abfc;
-  --vz-editor-primary-hover: #eb8efb;
-  --vz-editor-primary-active: #f3bafd;
-  --vz-editor-on-primary: #0c0d0e;
+  --vz-editor-primary: #b84b32;
+  --vz-editor-primary-hover: #a34029;
+  --vz-editor-primary-active: #8f3521;
+  --vz-editor-on-primary: #ffffff;
+  --vz-editor-accent-fg: #e07a5f;
   --vz-editor-on-error: #ffffff;
   --vz-editor-error: #dc2626;
   --vz-editor-error-hover: #b91c1c;
@@ -42,13 +66,13 @@
   --vz-editor-info: #2563eb;
   --vz-editor-info-surface: rgba(37, 99, 235, 0.18);
   --vz-editor-info-text: #93c5fd;
-  --vz-editor-focus-ring: #f0abfc;
+  --vz-editor-focus-ring: var(--vz-editor-accent-fg);
   --vz-editor-focus-ring-canvas: #2563eb;
-  --vz-editor-primary-glow: rgba(240, 171, 252, 0.35);
-  --vz-editor-primary-muted: rgba(240, 171, 252, 0.5);
-  --vz-editor-primary-surface: rgba(240, 171, 252, 0.14);
+  --vz-editor-primary-glow: rgba(184, 75, 50, 0.35);
+  --vz-editor-primary-muted: rgba(184, 75, 50, 0.5);
+  --vz-editor-primary-surface: rgba(184, 75, 50, 0.14);
   --vz-editor-canvas-hover: #2563eb;
-  --vz-editor-canvas-selection: #f0abfc;
+  --vz-editor-canvas-selection: #b84b32;
   --vz-editor-canvas-selection-contrast: #0c0d0e;
   --vz-editor-canvas-guide: rgba(12, 13, 14, 0.35);
   --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
@@ -67,8 +91,8 @@
   --vz-editor-preview-chat-text: #111b21;
 
   /* Borders, radii and shadows */
-  --vz-editor-divider: rgba(255, 255, 255, 0.12);
-  --vz-editor-border-strong: rgba(255, 255, 255, 0.24);
+  --vz-editor-divider: #2e2e2e;
+  --vz-editor-border-strong: #3f3f46;
   --vz-editor-radius-sm: 3px;
   --vz-editor-radius-md: 4px;
   --vz-editor-radius-lg: 8px;
