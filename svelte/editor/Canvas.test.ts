@@ -66,7 +66,8 @@ describe('svelte/editor/Canvas', () => {
     const oninsert = vi.fn();
     const oninsertpreset = vi.fn();
     const onopentemplates = vi.fn();
-    render(Canvas, { blocks: [], oninsert, oninsertpreset, onopentemplates });
+    const onquickinsert = vi.fn();
+    render(Canvas, { blocks: [], oninsert, oninsertpreset, onopentemplates, onquickinsert });
 
     expect(screen.getByText('Start designing')).toBeTruthy();
     const emptyMsg = screen.getByText(/Add a container, choose a layout/i);
@@ -77,20 +78,20 @@ describe('svelte/editor/Canvas', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Add container' }));
     expect(oninsert).toHaveBeenNthCalledWith(1, 'container', null, 0);
 
-    await fireEvent.click(screen.getByRole('button', { name: /Blank container/i }));
-    expect(oninsert).toHaveBeenNthCalledWith(2, 'container', null, 0);
+    await fireEvent.click(screen.getByRole('button', { name: /Add widget/i }));
+    expect(onquickinsert).toHaveBeenCalledTimes(1);
 
     await fireEvent.click(screen.getByRole('button', { name: /2 columns/i }));
     expect(oninsertpreset).toHaveBeenCalledWith([50, 50]);
 
     await fireEvent.click(screen.getByRole('button', { name: /Hero section/i }));
-    expect(oninsert).toHaveBeenNthCalledWith(3, 'hero', null, 0);
+    expect(oninsert).toHaveBeenNthCalledWith(2, 'hero', null, 0);
 
-    await fireEvent.click(screen.getByRole('button', { name: /Templates.*Ready-made pages/i }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: /Templates.*Browse or import templates/i }),
+    );
     expect(onopentemplates).toHaveBeenCalledTimes(1);
-
-    await fireEvent.click(screen.getByRole('button', { name: 'Import template' }));
-    expect(onopentemplates).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: 'Import template' })).toBeNull();
   });
 
   it('renders only placeholder copy in preview mode when the canvas is empty', () => {
@@ -98,7 +99,7 @@ describe('svelte/editor/Canvas', () => {
 
     expect(screen.getByText(/Add a container, choose a layout/i)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add container' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Blank container/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add widget/i })).toBeNull();
   });
 
   it('opens the block context menu on right click and runs actions', async () => {

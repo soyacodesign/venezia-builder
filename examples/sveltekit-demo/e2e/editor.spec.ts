@@ -505,8 +505,13 @@ test.describe('Venezia Builder E2E', () => {
     const canvas = page.locator('#editor-canvas');
 
     await expect(canvas.locator('.canvas-empty__title')).toHaveText('Start designing');
-    await canvas.locator('.canvas-empty__card', { hasText: 'Blank container' }).click();
-    await expect(canvas.locator('.blocks-flow > .builder-block-container')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Import template', exact: true })).toHaveCount(0);
+    await canvas.locator('.canvas-empty__card', { hasText: 'Add widget' }).click();
+    const search = page.locator('.block-palette__search-input');
+    await expect(search).toBeFocused();
+    await search.fill('heading');
+    await page.getByRole('button', { name: 'Add Heading block' }).click();
+    await expect(canvas.locator('.blocks-flow > .builder-block-heading')).toHaveCount(1);
 
     await page.keyboard.press('Control+z');
     await expect(canvas.locator('.canvas-empty__title')).toBeVisible();
@@ -528,20 +533,36 @@ test.describe('Venezia Builder E2E', () => {
     await expect(canvas.locator('.blocks-flow > .builder-block-hero')).toHaveCount(1);
 
     await page.keyboard.press('Control+z');
-    await canvas.locator('.canvas-empty__card', { hasText: 'Ready-made pages' }).click();
+    await canvas.locator('.canvas-empty__card', { hasText: 'Browse or import templates' }).click();
     const dialog = page.getByRole('dialog', { name: 'Templates' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId('template-preview')).toBeVisible();
   });
 
-  test('slash shortcut focuses the widget search from the empty canvas', async ({ page }) => {
+  test('slash shortcut and Add widget card focus search from a collapsed Elements panel', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.locator('#editor-canvas .canvas-empty')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Collapse panel' }).click();
+    await expect(page.locator('.editor-side-panel')).toHaveClass(/is-collapsed/);
     await page.keyboard.press('/');
 
+    const panel = page.locator('.editor-side-panel');
     const search = page.locator('.block-palette__search-input');
+    await expect(panel).not.toHaveClass(/is-collapsed/);
     await expect(search).toBeVisible();
+    await expect(search).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Elements', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await page.getByRole('button', { name: 'Collapse panel' }).click();
+    await expect(panel).toHaveClass(/is-collapsed/);
+    await page.locator('.canvas-empty__card', { hasText: 'Add widget' }).click();
+    await expect(panel).not.toHaveClass(/is-collapsed/);
     await expect(search).toBeFocused();
     await expect(page.getByRole('button', { name: 'Elements', exact: true })).toHaveAttribute(
       'aria-pressed',
