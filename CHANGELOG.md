@@ -2,17 +2,18 @@
 
 ## 0.1.5 — 2026-12-19
 
-Release 0.1.5: chrome arquitectónico terracota con topbar responsive y estado vacío del lienzo con inicio rápido y atajo `/`.
+Release 0.1.5: chrome arquitectónico terracota con topbar responsive, estado vacío del lienzo con inicio rápido y atajo `/`, e iconos de widgets Blueprint con tarjetas chip.
 
 ### Added
 
 - **Tema arquitectónico del editor:** tokens oscuros terracota (`--vz-editor-primary`, `--vz-editor-accent-fg` para texto/iconos/foco AA, `--vz-editor-on-primary` blanco, superficies y estados), `--vz-editor-color-scheme` heredado para preparar futuros temas Light/Mono y preview claro fijo. Migración de foregrounds del chrome a `--vz-editor-accent-fg`.
 - **Topbar responsive:** acciones secundarias agrupadas en menú `⋯` con `aria-haspopup`/`aria-expanded`, cierre con Escape y retorno de foco por debajo de 1120 px; selector de dispositivo en el menú por debajo de 700 px manteniendo Preview y Publicar visibles; errores de validación en fila adicional.
 - **Estado vacío del lienzo:** título, subtítulo, CTA principal `+ Add container` primero, separador "Or start with" / "O empieza con" y 4 tarjetas de inicio rápido con wireframes (Añadir widget, 2 columnas 50/50, Sección hero y Plantillas). "Añadir widget" y el atajo `/` abren la pestaña Elementos, expanden el panel si está colapsado y enfocan el buscador; Plantillas abre la galería con explorar e importar plantillas. i18n EN/ES, layout 4→2 columnas y targets de 44 px en móvil; en preview solo queda la copia no interactiva.
+- **Iconos Blueprint y tarjetas chip:** `WidgetIcon.svelte` renderiza 35 pictogramas propios por tipo de bloque (rejilla 24×24, trazo 1,5, geometría propia y acento terracota vía `--vz-editor-icon-accent`) sin cambiar `BlockSchema.icon`, con fallback a Lucide/`Box` para packs externos; la paleta usa tarjetas fila con chip de icono de 28 px y nombre a la izquierda, InsertPicker chip de 32 px y Navigator 16 px.
 
 ### Fixed
 
-- **Drag & drop en Firefox:** `CanvasBlock.handleDrop` deriva el lado before/after de las coordenadas del evento `drop` si Firefox omite el último `dragover`, evitando descartar inserciones válidas.
+- **Drag & drop en Firefox:** `CanvasBlock.handleDrop` deriva el lado before/after de las coordenadas del evento `drop` si Firefox omite el último `dragover`, evitando descartar inserciones válidas; el E2E de paleta usa un gesto de ratón con pasos intermedios para evitar flakiness de `dragTo` en CI.
 
 ## 0.1.4 — 2026-12-17
 
