@@ -124,6 +124,21 @@
               <h2 class="canvas-empty__title">{t('editor.canvas.emptyTitle')}</h2>
               <p class="canvas-empty__copy">{t('editor.canvas.empty')}</p>
             </div>
+            <div class="canvas-empty__actions">
+              <button
+                type="button"
+                class="canvas-empty__add"
+                onclick={() => oninsert?.('container', null, 0)}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {t('editor.insertContainer')}
+              </button>
+            </div>
+            <p class="canvas-empty__or">
+              <span class="canvas-empty__or-line" aria-hidden="true"></span>
+              <span>{t('editor.canvas.orStartWith')}</span>
+              <span class="canvas-empty__or-line" aria-hidden="true"></span>
+            </p>
             <div class="canvas-empty__grid" role="group" aria-label={t('editor.canvas.quickStart')}>
               <button
                 type="button"
@@ -132,8 +147,15 @@
                 onclick={() => onquickinsert?.()}
               >
                 <span class="canvas-empty__thumb canvas-empty__thumb--widget" aria-hidden="true">
-                  <span class="canvas-empty__wire canvas-empty__wire--widget">
-                    <Plus size={18} />
+                  <span class="canvas-empty__widget-grid">
+                    <span class="canvas-empty__widget-glyph canvas-empty__widget-glyph--heading"
+                    ></span>
+                    <span class="canvas-empty__widget-glyph canvas-empty__widget-glyph--image"
+                    ></span>
+                    <span class="canvas-empty__widget-glyph canvas-empty__widget-glyph--lines"
+                    ></span>
+                    <span class="canvas-empty__widget-glyph canvas-empty__widget-glyph--button"
+                    ></span>
                   </span>
                 </span>
                 <span class="canvas-empty__card-body">
@@ -191,21 +213,11 @@
                 </span>
               </button>
             </div>
-            <div class="canvas-empty__actions">
-              <button
-                type="button"
-                class="canvas-empty__add"
-                onclick={() => oninsert?.('container', null, 0)}
-              >
-                <Plus size={16} aria-hidden="true" />
-                {t('editor.insertContainer')}
-              </button>
-              <p class="canvas-empty__shortcut">
-                <span>{t('editor.canvas.quickInsertPrefix')}</span>
-                <kbd>/</kbd>
-                <span>{t('editor.canvas.quickInsertSuffix')}</span>
-              </p>
-            </div>
+            <p class="canvas-empty__shortcut">
+              <span>{t('editor.canvas.quickInsertPrefix')}</span>
+              <kbd>/</kbd>
+              <span>{t('editor.canvas.quickInsertSuffix')}</span>
+            </p>
           </div>
         {/if}
       </div>
@@ -348,7 +360,7 @@
   .canvas-empty__starter {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
     width: min(100%, 880px);
   }
 
@@ -374,6 +386,23 @@
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.5;
+  }
+
+  .canvas-empty__or {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+    color: var(--vz-editor-canvas-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .canvas-empty__or-line {
+    flex: 1;
+    height: 1px;
+    background: var(--vz-editor-canvas-control-border);
   }
 
   .canvas-empty__grid {
@@ -427,14 +456,58 @@
     background: #ffffff;
   }
 
-  .canvas-empty__wire--widget {
+  .canvas-empty__widget-grid {
     display: grid;
-    place-items: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
     width: 62%;
     height: 46px;
-    border-style: dashed;
-    color: var(--vz-editor-canvas-selection);
-    background: #ffffff;
+    align-items: center;
+  }
+
+  .canvas-empty__widget-glyph {
+    display: block;
+    border-radius: 3px;
+  }
+
+  .canvas-empty__widget-glyph--heading {
+    width: 100%;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--vz-editor-canvas-text);
+  }
+
+  .canvas-empty__widget-glyph--image {
+    justify-self: start;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--vz-editor-canvas-guide);
+    background:
+      radial-gradient(
+        circle at 35% 35%,
+        var(--vz-editor-canvas-selection) 0 2px,
+        transparent 2.5px
+      ),
+      #ffffff;
+  }
+
+  .canvas-empty__widget-glyph--lines {
+    width: 100%;
+    height: 16px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--vz-editor-canvas-guide-soft) 0 2px,
+      transparent 2px 7px
+    );
+  }
+
+  .canvas-empty__widget-glyph--button {
+    justify-self: start;
+    width: 72%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--vz-editor-canvas-selection);
   }
 
   .canvas-empty__thumb--columns {
@@ -562,7 +635,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.3rem;
-    flex-basis: 100%;
+    width: 100%;
     margin: 0;
     color: var(--vz-editor-canvas-text-secondary);
     font-size: 0.75rem;

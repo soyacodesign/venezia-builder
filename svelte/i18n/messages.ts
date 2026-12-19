@@ -58,6 +58,7 @@ export type MessageKey =
   | 'editor.canvas.empty'
   | 'editor.canvas.emptyTitle'
   | 'editor.canvas.quickStart'
+  | 'editor.canvas.orStartWith'
   | 'editor.canvas.addWidget'
   | 'editor.canvas.addWidgetHint'
   | 'editor.canvas.twoColumns'
@@ -506,6 +507,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.empty': 'Add a container, choose a layout, or start from a ready-made template.',
     'editor.canvas.emptyTitle': 'Start designing',
     'editor.canvas.quickStart': 'Quick start',
+    'editor.canvas.orStartWith': 'Or start with',
     'editor.canvas.addWidget': 'Add widget',
     'editor.canvas.addWidgetHint': 'Text, image, button...',
     'editor.canvas.twoColumns': '2 columns',
@@ -967,6 +969,7 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
       'Añade un contenedor, elige una disposición o empieza con una plantilla lista.',
     'editor.canvas.emptyTitle': 'Empieza a diseñar',
     'editor.canvas.quickStart': 'Inicio rápido',
+    'editor.canvas.orStartWith': 'O empieza con',
     'editor.canvas.addWidget': 'Añadir widget',
     'editor.canvas.addWidgetHint': 'Texto, imagen, botón...',
     'editor.canvas.twoColumns': '2 columnas',
