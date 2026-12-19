@@ -62,15 +62,43 @@ describe('svelte/editor/Canvas', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('renders empty canvas placeholder and adds a container from the empty state', async () => {
+  it('renders empty canvas starter cards and inserts blocks, layouts and templates', async () => {
     const oninsert = vi.fn();
-    render(Canvas, { blocks: [], oninsert });
+    const oninsertpreset = vi.fn();
+    const onopentemplates = vi.fn();
+    render(Canvas, { blocks: [], oninsert, oninsertpreset, onopentemplates });
 
-    const emptyMsg = screen.getByText(/Start designing by adding a container/i);
-    expect(emptyMsg.textContent).toContain('Start designing by adding a container');
+    expect(screen.getByText('Start designing')).toBeTruthy();
+    const emptyMsg = screen.getByText(/Add a container, choose a layout/i);
+    expect(emptyMsg.textContent).toContain(
+      'Add a container, choose a layout, or start from a ready-made template.',
+    );
 
     await fireEvent.click(screen.getByRole('button', { name: 'Add container' }));
-    expect(oninsert).toHaveBeenCalledWith('container', null, 0);
+    expect(oninsert).toHaveBeenNthCalledWith(1, 'container', null, 0);
+
+    await fireEvent.click(screen.getByRole('button', { name: /Blank container/i }));
+    expect(oninsert).toHaveBeenNthCalledWith(2, 'container', null, 0);
+
+    await fireEvent.click(screen.getByRole('button', { name: /2 columns/i }));
+    expect(oninsertpreset).toHaveBeenCalledWith([50, 50]);
+
+    await fireEvent.click(screen.getByRole('button', { name: /Hero section/i }));
+    expect(oninsert).toHaveBeenNthCalledWith(3, 'hero', null, 0);
+
+    await fireEvent.click(screen.getByRole('button', { name: /Templates.*Ready-made pages/i }));
+    expect(onopentemplates).toHaveBeenCalledTimes(1);
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Import template' }));
+    expect(onopentemplates).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders only placeholder copy in preview mode when the canvas is empty', () => {
+    render(Canvas, { blocks: [], preview: true });
+
+    expect(screen.getByText(/Add a container, choose a layout/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add container' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Blank container/i })).toBeNull();
   });
 
   it('opens the block context menu on right click and runs actions', async () => {

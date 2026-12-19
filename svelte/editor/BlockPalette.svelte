@@ -16,9 +16,10 @@
 
   interface Props {
     onadd: (type: string) => void;
+    searchInput?: HTMLInputElement | null;
   }
 
-  const { onadd }: Props = $props();
+  let { onadd, searchInput = $bindable(null) }: Props = $props();
 
   let query = $state('');
   let openGroups = $state<Record<string, boolean>>({ ...DEFAULT_OPEN_GROUPS });
@@ -75,6 +76,7 @@
     <input
       type="search"
       class="block-palette__search-input"
+      bind:this={searchInput}
       bind:value={query}
       placeholder={t('blockPalette.searchPlaceholder')}
       aria-label={t('blockPalette.search')}

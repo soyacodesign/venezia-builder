@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { StorageAdapter } from '../../core/storage/adapter';
   import type { PageRepository } from '../../core/storage/pageRepository';
   import type { SiteTheme } from '../../core/theme/siteTheme';
@@ -69,6 +69,7 @@
   let insertTarget = $state<{ parentId: string | null; index: number } | null>(null);
   let panelMode = $state<'widgets' | 'properties' | 'settings' | 'navigator'>('widgets');
   let panelCollapsed = $state(false);
+  let paletteSearchInput = $state<HTMLInputElement | null>(null);
   const versionedAdapter = $derived<VersionedStorageAdapter | null>(
     adapter && isVersionedStorageAdapter(adapter) ? adapter : null,
   );
@@ -168,6 +169,13 @@
     await store.saveDraft(versionedAdapter);
   }
 
+  function handleInsertPreset(widths: readonly number[]): void {
+    const container = store.addBlock('container', null, 0);
+    store.applyContainerPreset(container.id, widths);
+    panelMode = 'properties';
+    panelCollapsed = false;
+  }
+
   function closeMoreMenu(restoreFocus = false): void {
     if (!moreOpen) return;
     moreOpen = false;
@@ -206,7 +214,12 @@
     const mod = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
 
-    if (mod && key === 'z') {
+    if (event.key === '/' && !mod && !event.altKey && !moreOpen && store.blocks.length === 0) {
+      event.preventDefault();
+      panelMode = 'widgets';
+      panelCollapsed = false;
+      void tick().then(() => paletteSearchInput?.focus());
+    } else if (mod && key === 'z') {
       if (event.shiftKey) {
         event.preventDefault();
         store.redo();
@@ -611,6 +624,7 @@
         <div class="editor-panel-content" hidden={panelCollapsed}>
           <div class="editor-panel-pane" hidden={panelMode !== 'widgets'}>
             <BlockPalette
+              bind:searchInput={paletteSearchInput}
               onadd={(type) => {
                 const selected = store.selectedBlock;
                 store.addBlock(type, selected?.type === 'container' ? selected.id : null);
@@ -661,6 +675,8 @@
           panelMode = 'properties';
           panelCollapsed = false;
         }}
+        oninsertpreset={(widths) => handleInsertPreset(widths)}
+        onopentemplates={() => (templatesOpen = true)}
         onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
         onapplycontainerpreset={(id, widths) => store.applyContainerPreset(id, widths)}
         onaddchildcontainer={(id) => store.addChildContainer(id)}
