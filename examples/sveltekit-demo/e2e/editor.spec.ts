@@ -498,6 +498,57 @@ test.describe('Venezia Builder E2E', () => {
     await expect(page.getByRole('heading', { name: 'Edit Container' })).toBeVisible();
   });
 
+  test('empty canvas starter cards create real blocks and open the template gallery', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const canvas = page.locator('#editor-canvas');
+
+    await expect(canvas.locator('.canvas-empty__title')).toHaveText('Start designing');
+    await canvas.locator('.canvas-empty__card', { hasText: 'Blank container' }).click();
+    await expect(canvas.locator('.blocks-flow > .builder-block-container')).toHaveCount(1);
+
+    await page.keyboard.press('Control+z');
+    await expect(canvas.locator('.canvas-empty__title')).toBeVisible();
+
+    await canvas.locator('.canvas-empty__card', { hasText: '2 columns' }).click();
+    const row = canvas.locator('.blocks-flow > .builder-block-container');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.sb-container').first()).toHaveClass(/sb-container--row/);
+    const columns = row.locator(
+      '.block-content--container > .sb-container > .sb-container-inner > .builder-block-container',
+    );
+    await expect(columns).toHaveCount(2);
+
+    await page.keyboard.press('Control+z');
+    await page.keyboard.press('Control+z');
+    await expect(canvas.locator('.canvas-empty__title')).toBeVisible();
+
+    await canvas.locator('.canvas-empty__card', { hasText: 'Hero section' }).click();
+    await expect(canvas.locator('.blocks-flow > .builder-block-hero')).toHaveCount(1);
+
+    await page.keyboard.press('Control+z');
+    await canvas.locator('.canvas-empty__card', { hasText: 'Ready-made pages' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Templates' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByTestId('template-preview')).toBeVisible();
+  });
+
+  test('slash shortcut focuses the widget search from the empty canvas', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#editor-canvas .canvas-empty')).toBeVisible();
+
+    await page.keyboard.press('/');
+
+    const search = page.locator('.block-palette__search-input');
+    await expect(search).toBeVisible();
+    await expect(search).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Elements', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   test('applies a starter template from the template gallery', async ({ page }) => {
     await page.goto('/');
     await clickTopbarAction(page, 'Templates');
