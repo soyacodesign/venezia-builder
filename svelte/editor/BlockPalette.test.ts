@@ -35,6 +35,36 @@ describe('BlockPalette', () => {
     expect(onadd).toHaveBeenCalledWith('hero');
   });
 
+  it('renders blueprint chip icons with 35 unique pictograms', async () => {
+    const { container } = render(BlockPalette, {
+      props: { onadd: vi.fn() },
+    });
+
+    for (const toggle of Array.from(container.querySelectorAll('.block-palette__group-toggle'))) {
+      if (toggle.getAttribute('aria-expanded') === 'false') {
+        await fireEvent.click(toggle);
+      }
+    }
+
+    const widgets = Array.from(container.querySelectorAll('.block-palette__widget'));
+    expect(widgets).toHaveLength(35);
+    const icons = widgets.map((widget) =>
+      widget.querySelector('.block-palette__widget-icon svg.vz-widget-icon'),
+    );
+    expect(icons.every((icon) => icon !== null)).toBe(true);
+    expect(new Set(icons.map((icon) => icon?.innerHTML)).size).toBe(35);
+
+    const markupByLabel = new Map(
+      widgets.map((widget, index) => [widget.getAttribute('aria-label'), icons[index]?.innerHTML]),
+    );
+    expect(markupByLabel.get('Add Star Rating block')).not.toBe(
+      markupByLabel.get('Add Features block'),
+    );
+    expect(markupByLabel.get('Add Image Box block')).not.toBe(
+      markupByLabel.get('Add Gallery block'),
+    );
+  });
+
   it('filters widgets as the user searches', async () => {
     const { getByRole, getByLabelText, queryByLabelText } = render(BlockPalette, {
       props: { onadd: vi.fn() },

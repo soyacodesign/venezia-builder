@@ -52,6 +52,7 @@
   --vz-editor-primary-active: #8f3521;
   --vz-editor-on-primary: #ffffff;
   --vz-editor-accent-fg: #e07a5f;
+  --vz-editor-icon-accent: var(--vz-editor-accent-fg);
   --vz-editor-on-error: #ffffff;
   --vz-editor-error: #dc2626;
   --vz-editor-error-hover: #b91c1c;

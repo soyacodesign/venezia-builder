@@ -5,7 +5,7 @@
   import { ChevronDown, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
-  import { FallbackWidgetIcon, widgetIcons } from './widgetCatalog';
+  import WidgetIcon from './WidgetIcon.svelte';
   import NavigatorNode from './NavigatorNode.svelte';
 
   interface Props {
@@ -22,7 +22,6 @@
   const isCollapsed = $derived(collapsed[block.id] === true);
   const schema = $derived(getBlockSchema(block.type));
   const label = $derived(translateBlockLabel(schema?.label ?? block.type));
-  const Icon = $derived(widgetIcons[schema?.icon ?? ''] ?? FallbackWidgetIcon);
   const isSelected = $derived(block.id === store.selectedBlockId);
 </script>
 
@@ -58,7 +57,9 @@
       aria-pressed={isSelected}
       onclick={() => store.selectBlock(block.id)}
     >
-      <span class="navigator-icon" aria-hidden="true"><Icon size={16} /></span>
+      <span class="navigator-icon" aria-hidden="true">
+        <WidgetIcon type={block.type} icon={schema?.icon ?? ''} size={16} />
+      </span>
       <span class="navigator-label">{label}</span>
     </button>
   </div>

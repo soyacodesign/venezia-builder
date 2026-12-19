@@ -2,7 +2,8 @@
   import { Search, X } from '@lucide/svelte';
   import { t } from '../i18n';
   import { translateBlockLabel } from '../i18n/schemaLabels';
-  import { FallbackWidgetIcon, filterCatalogBlocks, widgetIcons } from './widgetCatalog';
+  import { filterCatalogBlocks } from './widgetCatalog';
+  import WidgetIcon from './WidgetIcon.svelte';
 
   interface Props {
     open: boolean;
@@ -77,14 +78,15 @@
         <div class="insert-grid">
           {#each filteredBlocks as block (block.type)}
             {@const label = translateBlockLabel(block.label)}
-            {@const Icon = widgetIcons[block.icon] ?? FallbackWidgetIcon}
             <button
               type="button"
               class="insert-widget"
               aria-label={t('blockPalette.addBlock', { name: label })}
               onclick={() => insert(block.type)}
             >
-              <span class="insert-widget-icon" aria-hidden="true"><Icon size={22} /></span>
+              <span class="insert-widget-icon" aria-hidden="true">
+                <WidgetIcon type={block.type} icon={block.icon} size={22} />
+              </span>
               <span class="insert-widget-name">{label}</span>
             </button>
           {/each}
@@ -232,12 +234,11 @@
 
   .insert-widget {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    min-height: 72px;
-    padding: 0.5rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.375rem 0.5rem;
     border: 1px solid var(--vz-editor-divider);
     border-radius: var(--vz-editor-radius-sm);
     background: var(--vz-editor-bg-field);
@@ -245,7 +246,8 @@
     font: inherit;
     font-size: var(--vz-editor-font-size-sm);
     font-weight: 500;
-    text-align: center;
+    line-height: 1.2;
+    text-align: left;
     cursor: pointer;
   }
 
@@ -261,15 +263,26 @@
   }
 
   .insert-widget-icon {
-    display: inline-flex;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: 6px;
+    background: var(--vz-editor-bg-raised);
     color: var(--vz-editor-text-secondary);
   }
 
   .insert-widget:hover .insert-widget-icon {
-    color: var(--vz-editor-accent-fg);
+    border-color: var(--vz-editor-primary-muted);
+    background: var(--vz-editor-primary-surface);
+    color: var(--vz-editor-text-primary);
   }
 
   .insert-widget-name {
+    min-width: 0;
     overflow-wrap: anywhere;
   }
 

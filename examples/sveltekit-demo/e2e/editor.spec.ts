@@ -602,6 +602,74 @@ test.describe('Venezia Builder E2E', () => {
     );
   });
 
+  test('uses unique Blueprint icons and chip cards in the Elements palette', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expandPaletteGroup(page, 'Content');
+    await expandPaletteGroup(page, 'Media');
+    await expandPaletteGroup(page, 'Forms');
+
+    const palette = page.locator('.block-palette');
+    const widgets = palette.locator('.block-palette__widget');
+    await expect(widgets).toHaveCount(35);
+    const icons = palette.locator('.block-palette__widget-icon svg.vz-widget-icon');
+    await expect(icons).toHaveCount(35);
+    const markups = await icons.evaluateAll((nodes) => nodes.map((node) => node.innerHTML));
+    expect(new Set(markups).size).toBe(35);
+
+    const iconByLabel = async (label: string) =>
+      page
+        .getByRole('button', { name: `Add ${label} block`, exact: true })
+        .locator('svg.vz-widget-icon')
+        .evaluate((node) => node.innerHTML);
+    expect(await iconByLabel('Star Rating')).not.toBe(await iconByLabel('Features'));
+    expect(await iconByLabel('Icon Box')).not.toBe(await iconByLabel('Icon'));
+    expect(await iconByLabel('Image Box')).not.toBe(await iconByLabel('Gallery'));
+
+    const cardStyle = await widgets.first().evaluate((node) => {
+      const card = getComputedStyle(node);
+      const chip = getComputedStyle(node.querySelector('.block-palette__widget-icon')!);
+      return {
+        display: card.display,
+        flexDirection: card.flexDirection,
+        textAlign: card.textAlign,
+        minHeight: card.minHeight,
+        chipWidth: chip.width,
+        chipHeight: chip.height,
+        chipBorderRadius: chip.borderRadius,
+      };
+    });
+    expect(cardStyle).toMatchObject({
+      display: 'flex',
+      flexDirection: 'row',
+      textAlign: 'left',
+      minHeight: '48px',
+      chipWidth: '28px',
+      chipHeight: '28px',
+      chipBorderRadius: '6px',
+    });
+
+    const accent = await palette
+      .locator('.block-palette__widget-icon .acc')
+      .first()
+      .evaluate((node) => getComputedStyle(node).fill);
+    expect(accent).toBe('rgb(224, 122, 95)');
+
+    await page.getByRole('button', { name: 'Add Heading block', exact: true }).click();
+    await page.getByRole('button', { name: 'Insert after Heading block' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Insert widget' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.vz-widget-icon')).toHaveCount(35);
+    const pickerChip = await dialog
+      .locator('.insert-widget-icon')
+      .first()
+      .evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { width: style.width, height: style.height, borderRadius: style.borderRadius };
+      });
+    expect(pickerChip).toEqual({ width: '32px', height: '32px', borderRadius: '6px' });
+  });
+
   test('applies a starter template from the template gallery', async ({ page }) => {
     await page.goto('/');
     await clickTopbarAction(page, 'Templates');

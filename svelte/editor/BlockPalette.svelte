@@ -6,12 +6,11 @@
   import {
     DEFAULT_OPEN_GROUPS,
     PALETTE_GROUPS,
-    FallbackWidgetIcon,
     blockByType,
     catalogSearchText,
     normalizeCatalogText,
-    widgetIcons,
   } from './widgetCatalog';
+  import WidgetIcon from './WidgetIcon.svelte';
   import { beginBlockDrag, endBlockDrag } from './blockDrag';
 
   interface Props {
@@ -121,7 +120,6 @@
             <div id={`palette-group-${group.id}`} class="block-palette__grid">
               {#each group.blocks as block (block.type)}
                 {@const label = translateBlockLabel(block.label)}
-                {@const Icon = widgetIcons[block.icon] ?? FallbackWidgetIcon}
                 <button
                   type="button"
                   class="block-palette__widget"
@@ -133,7 +131,7 @@
                   ondragend={endBlockDrag}
                 >
                   <span class="block-palette__widget-icon" aria-hidden="true">
-                    <Icon size={18} />
+                    <WidgetIcon type={block.type} icon={block.icon} size={18} />
                   </span>
                   <span class="block-palette__widget-name">{label}</span>
                 </button>
@@ -340,12 +338,11 @@
 
   .block-palette__widget {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    min-height: 64px;
-    padding: 0.5rem 0.25rem;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.3125rem 0.375rem;
     border: 1px solid var(--vz-editor-divider);
     border-radius: var(--vz-editor-radius-sm);
     background: var(--vz-editor-bg-field);
@@ -353,8 +350,8 @@
     font: inherit;
     font-size: var(--vz-editor-font-size-xs);
     font-weight: 500;
-    line-height: 1.15;
-    text-align: center;
+    line-height: 1.18;
+    text-align: left;
     cursor: grab;
   }
 
@@ -369,15 +366,26 @@
   }
 
   .block-palette__widget-icon {
-    display: inline-flex;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--vz-editor-divider);
+    border-radius: 6px;
+    background: var(--vz-editor-bg-raised);
     color: var(--vz-editor-text-secondary);
   }
 
   .block-palette__widget:hover .block-palette__widget-icon {
-    color: var(--vz-editor-accent-fg);
+    border-color: var(--vz-editor-primary-muted);
+    background: var(--vz-editor-primary-surface);
+    color: var(--vz-editor-text-primary);
   }
 
   .block-palette__widget-name {
+    min-width: 0;
     overflow-wrap: anywhere;
   }
 
@@ -403,7 +411,7 @@
     }
 
     .block-palette__grid {
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
     }
   }
 </style>
