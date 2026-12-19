@@ -70,6 +70,7 @@ describe('svelte/editor/Canvas', () => {
     render(Canvas, { blocks: [], oninsert, oninsertpreset, onopentemplates, onquickinsert });
 
     expect(screen.getByText('Start designing')).toBeTruthy();
+    expect(screen.getByText('Or start with')).toBeTruthy();
     const emptyMsg = screen.getByText(/Add a container, choose a layout/i);
     expect(emptyMsg.textContent).toContain(
       'Add a container, choose a layout, or start from a ready-made template.',

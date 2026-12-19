@@ -506,6 +506,13 @@ test.describe('Venezia Builder E2E', () => {
 
     await expect(canvas.locator('.canvas-empty__title')).toHaveText('Start designing');
     await expect(page.getByRole('button', { name: 'Import template', exact: true })).toHaveCount(0);
+    await expect(canvas.locator('.canvas-empty__or')).toContainText('Or start with');
+    await expect(canvas.locator('.canvas-empty__widget-grid')).toBeVisible();
+    const ctaBox = await page
+      .getByRole('button', { name: 'Add container', exact: true })
+      .boundingBox();
+    const cardsBox = await canvas.locator('.canvas-empty__grid').boundingBox();
+    expect(ctaBox?.y ?? 0).toBeLessThan(cardsBox?.y ?? 0);
     await canvas.locator('.canvas-empty__card', { hasText: 'Add widget' }).click();
     const search = page.locator('.block-palette__search-input');
     await expect(search).toBeFocused();
