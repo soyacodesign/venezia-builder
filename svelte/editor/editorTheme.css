@@ -78,6 +78,10 @@
   --vz-editor-canvas-guide-soft: rgba(12, 13, 14, 0.18);
   --vz-editor-canvas-text: #1f2124;
   --vz-editor-canvas-text-secondary: #667085;
+  --vz-editor-canvas-surface-muted: #f7f5f2;
+  --vz-editor-canvas-action-bg: #1f2124;
+  --vz-editor-canvas-action-bg-hover: #32363b;
+  --vz-editor-canvas-action-fg: #ffffff;
   --vz-editor-canvas-control-bg: #f2f2f2;
   --vz-editor-canvas-control-bg-hover: #e6e6e6;
   --vz-editor-canvas-control-color: #1f2124;

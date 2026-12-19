@@ -21,6 +21,8 @@
     onremove?: (id: string) => void;
     onrequestinsert?: (parentId: string | null, index: number) => void;
     oninsert?: (type: string, parentId: string | null, index: number) => void;
+    oninsertpreset?: (widths: readonly number[]) => void;
+    onopentemplates?: () => void;
     onupdatecontent?: (id: string, patch: Record<string, unknown>) => void;
     onapplycontainerpreset?: (id: string, widths: readonly number[]) => void;
     onaddchildcontainer?: (parentId: string) => void;
@@ -40,6 +42,8 @@
     onremove,
     onrequestinsert,
     oninsert,
+    oninsertpreset,
+    onopentemplates,
     onupdatecontent,
     onapplycontainerpreset,
     onaddchildcontainer,
@@ -104,21 +108,110 @@
       <div
         class="canvas-empty"
         class:canvas-empty--drag-over={emptyDragOver}
+        class:canvas-empty--preview={preview}
         role="presentation"
         ondragover={handleEmptyDragOver}
         ondragleave={() => (emptyDragOver = false)}
         ondrop={handleEmptyDrop}
       >
-        <p>{t('editor.canvas.empty')}</p>
-        {#if !preview}
-          <button
-            type="button"
-            class="canvas-empty__add"
-            onclick={() => oninsert?.('container', null, 0)}
-          >
-            <Plus size={16} aria-hidden="true" />
-            {t('editor.insertContainer')}
-          </button>
+        {#if preview}
+          <p class="canvas-empty__preview-copy">{t('editor.canvas.empty')}</p>
+        {:else}
+          <div class="canvas-empty__starter">
+            <div class="canvas-empty__intro">
+              <h2 class="canvas-empty__title">{t('editor.canvas.emptyTitle')}</h2>
+              <p class="canvas-empty__copy">{t('editor.canvas.empty')}</p>
+            </div>
+            <div class="canvas-empty__grid" role="group" aria-label={t('editor.canvas.quickStart')}>
+              <button
+                type="button"
+                class="canvas-empty__card"
+                data-starter="blank"
+                onclick={() => oninsert?.('container', null, 0)}
+              >
+                <span class="canvas-empty__thumb canvas-empty__thumb--blank" aria-hidden="true">
+                  <span class="canvas-empty__wire canvas-empty__wire--frame"></span>
+                </span>
+                <span class="canvas-empty__card-body">
+                  <span class="canvas-empty__card-title">{t('editor.canvas.blankContainer')}</span>
+                  <span class="canvas-empty__card-hint"
+                    >{t('editor.canvas.blankContainerHint')}</span
+                  >
+                </span>
+              </button>
+              <button
+                type="button"
+                class="canvas-empty__card"
+                data-starter="columns"
+                onclick={() => oninsertpreset?.([50, 50])}
+              >
+                <span class="canvas-empty__thumb canvas-empty__thumb--columns" aria-hidden="true">
+                  <span class="canvas-empty__wire canvas-empty__wire--column"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--column"></span>
+                </span>
+                <span class="canvas-empty__card-body">
+                  <span class="canvas-empty__card-title">{t('editor.canvas.twoColumns')}</span>
+                  <span class="canvas-empty__card-hint">{t('editor.canvas.twoColumnsHint')}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="canvas-empty__card"
+                data-starter="hero"
+                onclick={() => oninsert?.('hero', null, 0)}
+              >
+                <span class="canvas-empty__thumb canvas-empty__thumb--hero" aria-hidden="true">
+                  <span class="canvas-empty__wire canvas-empty__wire--eyebrow"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--heading"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--copy"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--cta"></span>
+                </span>
+                <span class="canvas-empty__card-body">
+                  <span class="canvas-empty__card-title">{t('editor.canvas.heroSection')}</span>
+                  <span class="canvas-empty__card-hint">{t('editor.canvas.heroSectionHint')}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="canvas-empty__card"
+                data-starter="templates"
+                onclick={() => onopentemplates?.()}
+              >
+                <span class="canvas-empty__thumb canvas-empty__thumb--templates" aria-hidden="true">
+                  <span class="canvas-empty__wire canvas-empty__wire--tile"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--tile"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--tile"></span>
+                  <span class="canvas-empty__wire canvas-empty__wire--tile"></span>
+                </span>
+                <span class="canvas-empty__card-body">
+                  <span class="canvas-empty__card-title">{t('editor.templates')}</span>
+                  <span class="canvas-empty__card-hint">{t('editor.canvas.templatesHint')}</span>
+                </span>
+              </button>
+            </div>
+            <div class="canvas-empty__actions">
+              <button
+                type="button"
+                class="canvas-empty__add"
+                onclick={() => oninsert?.('container', null, 0)}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {t('editor.insertContainer')}
+              </button>
+              <button
+                type="button"
+                class="canvas-empty__import"
+                onclick={() => onopentemplates?.()}
+              >
+                {t('editor.canvas.importTemplate')}
+              </button>
+              <p class="canvas-empty__shortcut">
+                <span>{t('editor.canvas.quickInsertPrefix')}</span>
+                <kbd>/</kbd>
+                <span>{t('editor.canvas.quickInsertSuffix')}</span>
+              </p>
+            </div>
+          </div>
         {/if}
       </div>
     {:else}
@@ -227,18 +320,27 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 1rem;
     width: 100%;
-    min-height: 160px;
-    margin: 0;
-    padding: 1.5rem;
+    min-height: min(70vh, 640px);
+    padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem);
     box-sizing: border-box;
-    border: 1px dashed var(--vz-editor-canvas-guide-soft);
-    border-radius: 0;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--vz-editor-canvas-text-secondary);
+    font-family: var(--vz-editor-font-ui);
     font-size: var(--vz-editor-font-size-md);
     line-height: var(--vz-editor-line-body);
+  }
+
+  .canvas-empty--preview {
+    min-height: 160px;
+    border: 1px dashed var(--vz-editor-canvas-guide-soft);
+  }
+
+  .canvas-empty__preview-copy {
+    margin: 0;
+    text-align: center;
   }
 
   .canvas-empty--drag-over {
@@ -248,31 +350,263 @@
     color: var(--vz-editor-canvas-text);
   }
 
+  .canvas-empty__starter {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: min(100%, 880px);
+  }
+
+  .canvas-empty__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .canvas-empty__title {
+    margin: 0;
+    color: var(--vz-editor-canvas-text);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .canvas-empty__copy {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .canvas-empty__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .canvas-empty__card {
+    display: flex;
+    flex-direction: column;
+    min-height: 150px;
+    padding: 0;
+    border: 1px solid var(--vz-editor-canvas-control-border);
+    border-radius: var(--vz-editor-radius-lg);
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .canvas-empty__card:hover {
+    border-color: var(--vz-editor-canvas-selection);
+    box-shadow: var(--vz-editor-canvas-control-shadow);
+  }
+
+  .canvas-empty__card:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: 2px;
+  }
+
+  .canvas-empty__thumb {
+    display: grid;
+    place-items: center;
+    min-height: 88px;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: var(--vz-editor-canvas-surface-muted);
+    border-bottom: 1px solid var(--vz-editor-canvas-control-border);
+  }
+
+  .canvas-empty__wire {
+    display: block;
+    border: 1px solid var(--vz-editor-canvas-guide);
+    border-radius: 3px;
+    background: #ffffff;
+  }
+
+  .canvas-empty__wire--frame {
+    width: 62%;
+    height: 46px;
+    border-style: dashed;
+  }
+
+  .canvas-empty__thumb--columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding-inline: 22%;
+  }
+
+  .canvas-empty__wire--column {
+    width: 100%;
+    height: 46px;
+  }
+
+  .canvas-empty__thumb--hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.3rem;
+    padding-inline: 20%;
+  }
+
+  .canvas-empty__wire--eyebrow {
+    width: 22%;
+    height: 4px;
+    border: none;
+    border-radius: 999px;
+    background: var(--vz-editor-canvas-selection);
+  }
+
+  .canvas-empty__wire--heading {
+    width: 84%;
+    height: 9px;
+    border: none;
+    border-radius: 2px;
+    background: var(--vz-editor-canvas-text);
+  }
+
+  .canvas-empty__wire--copy {
+    width: 64%;
+    height: 5px;
+    border: none;
+    border-radius: 999px;
+    background: var(--vz-editor-canvas-guide-soft);
+  }
+
+  .canvas-empty__wire--cta {
+    width: 34%;
+    height: 12px;
+    border: none;
+    border-radius: 2px;
+    background: var(--vz-editor-canvas-selection);
+  }
+
+  .canvas-empty__thumb--templates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+    padding-inline: 22%;
+  }
+
+  .canvas-empty__wire--tile {
+    width: 100%;
+    height: 18px;
+  }
+
+  .canvas-empty__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.8rem 0.8rem;
+  }
+
+  .canvas-empty__card-title {
+    color: var(--vz-editor-canvas-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .canvas-empty__card-hint {
+    color: var(--vz-editor-canvas-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .canvas-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem 0.9rem;
+  }
+
   .canvas-empty__add {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    justify-content: center;
+    gap: 0.4rem;
     min-height: var(--vz-editor-control-height);
-    padding: 0 1rem;
-    border: 1px solid var(--vz-editor-primary);
+    padding: 0 1.1rem;
+    border: 1px solid var(--vz-editor-canvas-action-bg);
     border-radius: var(--vz-editor-radius-sm);
-    background: var(--vz-editor-primary);
-    color: var(--vz-editor-on-primary);
+    background: var(--vz-editor-canvas-action-bg);
+    color: var(--vz-editor-canvas-action-fg);
     font: inherit;
-    font-size: var(--vz-editor-font-size-md);
-    font-weight: 500;
-    line-height: var(--vz-editor-line-button);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
     cursor: pointer;
   }
 
   .canvas-empty__add:hover {
-    background: var(--vz-editor-primary-hover);
-    border-color: var(--vz-editor-primary-hover);
+    background: var(--vz-editor-canvas-action-bg-hover);
+    border-color: var(--vz-editor-canvas-action-bg-hover);
   }
 
   .canvas-empty__add:focus-visible {
     outline: 2px solid var(--vz-editor-focus-ring-canvas);
     outline-offset: 2px;
+  }
+
+  .canvas-empty__import {
+    min-height: var(--vz-editor-control-height);
+    padding: 0 0.9rem;
+    border: 1px solid var(--vz-editor-canvas-control-border);
+    border-radius: var(--vz-editor-radius-sm);
+    background: transparent;
+    color: var(--vz-editor-canvas-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .canvas-empty__import:hover {
+    border-color: var(--vz-editor-canvas-selection);
+    background: var(--vz-editor-primary-surface);
+  }
+
+  .canvas-empty__import:focus-visible {
+    outline: 2px solid var(--vz-editor-focus-ring-canvas);
+    outline-offset: 2px;
+  }
+
+  .canvas-empty__shortcut {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--vz-editor-canvas-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .canvas-empty__shortcut kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid var(--vz-editor-canvas-guide);
+    border-radius: 4px;
+    background: var(--vz-editor-canvas-surface-muted);
+    color: var(--vz-editor-canvas-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   .blocks-flow {
@@ -292,6 +626,30 @@
 
     .canvas-container {
       min-height: 40vh;
+    }
+
+    .canvas-empty {
+      min-height: 40vh;
+      padding: 1.5rem 1rem;
+    }
+
+    .canvas-empty__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .canvas-empty__actions {
+      align-items: stretch;
+    }
+
+    .canvas-empty__add,
+    .canvas-empty__import {
+      width: 100%;
+    }
+
+    .canvas-empty__shortcut {
+      justify-content: center;
     }
   }
 </style>
