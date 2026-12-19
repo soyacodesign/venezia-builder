@@ -23,6 +23,7 @@
     oninsert?: (type: string, parentId: string | null, index: number) => void;
     oninsertpreset?: (widths: readonly number[]) => void;
     onopentemplates?: () => void;
+    onquickinsert?: () => void;
     onupdatecontent?: (id: string, patch: Record<string, unknown>) => void;
     onapplycontainerpreset?: (id: string, widths: readonly number[]) => void;
     onaddchildcontainer?: (parentId: string) => void;
@@ -44,6 +45,7 @@
     oninsert,
     oninsertpreset,
     onopentemplates,
+    onquickinsert,
     onupdatecontent,
     onapplycontainerpreset,
     onaddchildcontainer,
@@ -126,17 +128,17 @@
               <button
                 type="button"
                 class="canvas-empty__card"
-                data-starter="blank"
-                onclick={() => oninsert?.('container', null, 0)}
+                data-starter="widget"
+                onclick={() => onquickinsert?.()}
               >
-                <span class="canvas-empty__thumb canvas-empty__thumb--blank" aria-hidden="true">
-                  <span class="canvas-empty__wire canvas-empty__wire--frame"></span>
+                <span class="canvas-empty__thumb canvas-empty__thumb--widget" aria-hidden="true">
+                  <span class="canvas-empty__wire canvas-empty__wire--widget">
+                    <Plus size={18} />
+                  </span>
                 </span>
                 <span class="canvas-empty__card-body">
-                  <span class="canvas-empty__card-title">{t('editor.canvas.blankContainer')}</span>
-                  <span class="canvas-empty__card-hint"
-                    >{t('editor.canvas.blankContainerHint')}</span
-                  >
+                  <span class="canvas-empty__card-title">{t('editor.canvas.addWidget')}</span>
+                  <span class="canvas-empty__card-hint">{t('editor.canvas.addWidgetHint')}</span>
                 </span>
               </button>
               <button
@@ -197,13 +199,6 @@
               >
                 <Plus size={16} aria-hidden="true" />
                 {t('editor.insertContainer')}
-              </button>
-              <button
-                type="button"
-                class="canvas-empty__import"
-                onclick={() => onopentemplates?.()}
-              >
-                {t('editor.canvas.importTemplate')}
               </button>
               <p class="canvas-empty__shortcut">
                 <span>{t('editor.canvas.quickInsertPrefix')}</span>
@@ -432,10 +427,14 @@
     background: #ffffff;
   }
 
-  .canvas-empty__wire--frame {
+  .canvas-empty__wire--widget {
+    display: grid;
+    place-items: center;
     width: 62%;
     height: 46px;
     border-style: dashed;
+    color: var(--vz-editor-canvas-selection);
+    background: #ffffff;
   }
 
   .canvas-empty__thumb--columns {
@@ -557,29 +556,6 @@
     outline-offset: 2px;
   }
 
-  .canvas-empty__import {
-    min-height: var(--vz-editor-control-height);
-    padding: 0 0.9rem;
-    border: 1px solid var(--vz-editor-canvas-control-border);
-    border-radius: var(--vz-editor-radius-sm);
-    background: transparent;
-    color: var(--vz-editor-canvas-text);
-    font: inherit;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .canvas-empty__import:hover {
-    border-color: var(--vz-editor-canvas-selection);
-    background: var(--vz-editor-primary-surface);
-  }
-
-  .canvas-empty__import:focus-visible {
-    outline: 2px solid var(--vz-editor-focus-ring-canvas);
-    outline-offset: 2px;
-  }
-
   .canvas-empty__shortcut {
     display: inline-flex;
     flex-wrap: wrap;
@@ -643,8 +619,7 @@
       align-items: stretch;
     }
 
-    .canvas-empty__add,
-    .canvas-empty__import {
+    .canvas-empty__add {
       width: 100%;
     }
 

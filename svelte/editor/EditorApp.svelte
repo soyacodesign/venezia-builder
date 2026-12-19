@@ -176,6 +176,12 @@
     panelCollapsed = false;
   }
 
+  function openWidgetSearch(): void {
+    panelMode = 'widgets';
+    panelCollapsed = false;
+    void tick().then(() => paletteSearchInput?.focus());
+  }
+
   function closeMoreMenu(restoreFocus = false): void {
     if (!moreOpen) return;
     moreOpen = false;
@@ -216,9 +222,7 @@
 
     if (event.key === '/' && !mod && !event.altKey && !moreOpen && store.blocks.length === 0) {
       event.preventDefault();
-      panelMode = 'widgets';
-      panelCollapsed = false;
-      void tick().then(() => paletteSearchInput?.focus());
+      openWidgetSearch();
     } else if (mod && key === 'z') {
       if (event.shiftKey) {
         event.preventDefault();
@@ -677,6 +681,7 @@
         }}
         oninsertpreset={(widths) => handleInsertPreset(widths)}
         onopentemplates={() => (templatesOpen = true)}
+        onquickinsert={openWidgetSearch}
         onupdatecontent={(id, patch) => store.updateBlockContent(id, patch)}
         onapplycontainerpreset={(id, widths) => store.applyContainerPreset(id, widths)}
         onaddchildcontainer={(id) => store.addChildContainer(id)}

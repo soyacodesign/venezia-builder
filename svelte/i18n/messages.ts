@@ -58,14 +58,13 @@ export type MessageKey =
   | 'editor.canvas.empty'
   | 'editor.canvas.emptyTitle'
   | 'editor.canvas.quickStart'
-  | 'editor.canvas.blankContainer'
-  | 'editor.canvas.blankContainerHint'
+  | 'editor.canvas.addWidget'
+  | 'editor.canvas.addWidgetHint'
   | 'editor.canvas.twoColumns'
   | 'editor.canvas.twoColumnsHint'
   | 'editor.canvas.heroSection'
   | 'editor.canvas.heroSectionHint'
   | 'editor.canvas.templatesHint'
-  | 'editor.canvas.importTemplate'
   | 'editor.canvas.quickInsertPrefix'
   | 'editor.canvas.quickInsertSuffix'
   | 'editor.canvas.label'
@@ -507,16 +506,15 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
     'editor.canvas.empty': 'Add a container, choose a layout, or start from a ready-made template.',
     'editor.canvas.emptyTitle': 'Start designing',
     'editor.canvas.quickStart': 'Quick start',
-    'editor.canvas.blankContainer': 'Blank container',
-    'editor.canvas.blankContainerHint': 'Start from scratch',
+    'editor.canvas.addWidget': 'Add widget',
+    'editor.canvas.addWidgetHint': 'Text, image, button...',
     'editor.canvas.twoColumns': '2 columns',
     'editor.canvas.twoColumnsHint': '50 / 50 split',
     'editor.canvas.heroSection': 'Hero section',
-    'editor.canvas.heroSectionHint': 'Headline + CTA',
-    'editor.canvas.templatesHint': 'Ready-made pages',
-    'editor.canvas.importTemplate': 'Import template',
+    'editor.canvas.heroSectionHint': 'Popular preset',
+    'editor.canvas.templatesHint': 'Browse or import templates',
     'editor.canvas.quickInsertPrefix': 'Press',
-    'editor.canvas.quickInsertSuffix': 'to insert a widget quickly',
+    'editor.canvas.quickInsertSuffix': 'to add a widget quickly',
     'editor.canvas.label': 'Page canvas',
     'editor.canvas.selectBlock': 'Select {type} block',
     'editor.canvas.emptyContainer': 'Select this container and add blocks from the palette',
@@ -969,16 +967,15 @@ export const messages: Record<Locale, Record<MessageKey, string>> = {
       'Añade un contenedor, elige una disposición o empieza con una plantilla lista.',
     'editor.canvas.emptyTitle': 'Empieza a diseñar',
     'editor.canvas.quickStart': 'Inicio rápido',
-    'editor.canvas.blankContainer': 'Contenedor vacío',
-    'editor.canvas.blankContainerHint': 'Empieza desde cero',
+    'editor.canvas.addWidget': 'Añadir widget',
+    'editor.canvas.addWidgetHint': 'Texto, imagen, botón...',
     'editor.canvas.twoColumns': '2 columnas',
     'editor.canvas.twoColumnsHint': 'División 50 / 50',
     'editor.canvas.heroSection': 'Sección hero',
-    'editor.canvas.heroSectionHint': 'Titular + CTA',
-    'editor.canvas.templatesHint': 'Páginas listas',
-    'editor.canvas.importTemplate': 'Importar plantilla',
+    'editor.canvas.heroSectionHint': 'Bloque popular',
+    'editor.canvas.templatesHint': 'Explora o importa plantillas',
     'editor.canvas.quickInsertPrefix': 'Presiona',
-    'editor.canvas.quickInsertSuffix': 'para insertar un widget rápido',
+    'editor.canvas.quickInsertSuffix': 'para añadir un widget rápido',
     'editor.canvas.label': 'Lienzo de página',
     'editor.canvas.selectBlock': 'Seleccionar bloque {type}',
     'editor.canvas.emptyContainer': 'Selecciona este contenedor y añade bloques desde la paleta',
