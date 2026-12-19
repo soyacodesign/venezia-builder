@@ -223,10 +223,10 @@
     if (preview || !isBlockDrag(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    const side = dropPosition;
+    const side = dropPosition ?? dropSide(event, event.currentTarget as HTMLElement);
     dropPosition = null;
     const type = readDraggedBlockType(event);
-    if (!side || !type || !getBlockSchema(type) || !oninsert) return;
+    if (!type || !getBlockSchema(type) || !oninsert) return;
     oninsert(type, parentId, side === 'before' ? blockIndex : blockIndex + 1);
   }
 
