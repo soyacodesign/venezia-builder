@@ -26,6 +26,31 @@ async function showWidgetsPanel(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Elements', exact: true }).click();
 }
 
+async function dragWidgetToTarget(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  targetYRatio = 0.5,
+): Promise<void> {
+  await source.scrollIntoViewIfNeeded();
+  await target.scrollIntoViewIfNeeded();
+  await expect(source).toBeVisible();
+  await expect(target).toBeVisible();
+  const sourceBox = await source.boundingBox();
+  const targetBox = await target.boundingBox();
+  expect(sourceBox).not.toBeNull();
+  expect(targetBox).not.toBeNull();
+  const startX = sourceBox!.x + sourceBox!.width / 2;
+  const startY = sourceBox!.y + sourceBox!.height / 2;
+  const endX = targetBox!.x + targetBox!.width / 2;
+  const endY = targetBox!.y + targetBox!.height * targetYRatio;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 10, startY + 10, { steps: 5 });
+  await page.mouse.move(endX, endY, { steps: 20 });
+  await page.mouse.up();
+}
+
 async function canvasCssVar(page: Page, name: string): Promise<string> {
   return page
     .locator('.canvas-container')
@@ -752,16 +777,7 @@ test.describe('Venezia Builder E2E', () => {
     await showWidgetsPanel(page);
     const widget = page.locator('.block-palette__widget[aria-label="Add Text block"]');
     const hero = page.locator('.builder-block-hero');
-    await widget.scrollIntoViewIfNeeded();
-    await hero.scrollIntoViewIfNeeded();
-    const target = await hero.boundingBox();
-    expect(target).not.toBeNull();
-    await widget.dragTo(hero, {
-      targetPosition: {
-        x: Math.round(target!.width / 2),
-        y: Math.max(1, Math.round(target!.height - 20)),
-      },
-    });
+    await dragWidgetToTarget(page, widget, hero, 0.75);
 
     await expect(page.locator('.builder-block')).toHaveCount(2);
     const classes = await page
