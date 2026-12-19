@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.5 — 2026-12-19
+
+Release 0.1.5: chrome arquitectónico terracota con topbar responsive y estado vacío del lienzo con inicio rápido y atajo `/`.
+
+### Added
+
+- **Tema arquitectónico del editor:** tokens oscuros terracota (`--vz-editor-primary`, `--vz-editor-accent-fg` para texto/iconos/foco AA, `--vz-editor-on-primary` blanco, superficies y estados), `--vz-editor-color-scheme` heredado para preparar futuros temas Light/Mono y preview claro fijo. Migración de foregrounds del chrome a `--vz-editor-accent-fg`.
+- **Topbar responsive:** acciones secundarias agrupadas en menú `⋯` con `aria-haspopup`/`aria-expanded`, cierre con Escape y retorno de foco por debajo de 1120 px; selector de dispositivo en el menú por debajo de 700 px manteniendo Preview y Publicar visibles; errores de validación en fila adicional.
+- **Estado vacío del lienzo:** título, subtítulo, CTA principal `+ Add container` primero, separador "Or start with" / "O empieza con" y 4 tarjetas de inicio rápido con wireframes (Añadir widget, 2 columnas 50/50, Sección hero y Plantillas). "Añadir widget" y el atajo `/` abren la pestaña Elementos, expanden el panel si está colapsado y enfocan el buscador; Plantillas abre la galería con explorar e importar plantillas. i18n EN/ES, layout 4→2 columnas y targets de 44 px en móvil; en preview solo queda la copia no interactiva.
+
+### Fixed
+
+- **Drag & drop en Firefox:** `CanvasBlock.handleDrop` deriva el lado before/after de las coordenadas del evento `drop` si Firefox omite el último `dragover`, evitando descartar inserciones válidas.
+
 ## 0.1.4 — 2026-12-17
 
 Release 0.1.4: extensibilidad (bloques, i18n, islas y tema/pack), multi-página completa y estilos globales.
